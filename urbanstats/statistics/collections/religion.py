@@ -15,32 +15,28 @@ from urbanstats.statistics.national_census import (
 
 @dataclass(frozen=True)
 class AustralianReligionCounts(AustralianCounts):
-    """
-    Religion not stated is left out of the total, so it does not end up in other religion, which is
-    what is left over.
-    """
+    """Sikhism is one of the other religions, so it is taken out of them."""
 
     def compute(self, shapefile):
         counts = super().compute(shapefile)
-        counts["religion_total_canada"] = counts.pop(
-            "religion_total_with_not_stated"
-        ) - counts.pop("religion_not_stated")
+        counts["religion_other_canada"] = (
+            counts.pop("religion_other_with_sikh")
+            - counts["religion_sikh_canada"]
+            + counts.pop("religion_other_spiritual")
+        )
         return counts
 
 
 class ReligionStatistics(NationalCensusStatistics):
     """Canada's categories, which name the rows, with Australia's matched to them."""
 
-    version = 5
+    version = 6
 
     def census_tables(self) -> CensusTables:
         religion_table = "Total - Religion for the population in private households - 25% sample data (161)"
         return CensusTables(
             [religion_table],
             {
-                "religion_total_canada": [
-                    "Total - Religion for the population in private households - 25% sample data (161)"
-                ],
                 "religion_christian_canada": ["  Christian"],
                 "religion_catholic_canada": ["    Catholic"],
                 "religion_hindu_canada": ["  Hindu"],
@@ -51,7 +47,12 @@ class ReligionStatistics(NationalCensusStatistics):
                 "religion_no_religion_canada": [
                     "  No religion and secular perspectives"
                 ],
+                "religion_other_canada": [
+                    "  Traditional (North American Indigenous) spirituality",
+                    "  Other religions and spiritual traditions",
+                ],
                 None: [
+                    "Total - Religion for the population in private households - 25% sample data (161)",
                     "    Christian, n.o.s. (162)",
                     "    Anabaptist",
                     "    Anglican",
@@ -66,8 +67,6 @@ class ReligionStatistics(NationalCensusStatistics):
                     "    Reformed",
                     "    United Church",
                     "    Other Christian and Christian-related traditions",
-                    "  Traditional (North American Indigenous) spirituality",
-                    "  Other religions and spiritual traditions",
                 ],
             },
             "population",
@@ -131,8 +130,6 @@ class ReligionStatistics(NationalCensusStatistics):
             "Australia": AustralianReligionCounts(
                 {
                     "G14": {
-                        "religion_total_with_not_stated": ["Tot_P"],
-                        "religion_not_stated": ["Religious_affiliation_ns_P"],
                         "religion_christian_canada": ["Christianity_Tot_P"],
                         "religion_catholic_canada": ["Christianity_Catholic_P"],
                         "religion_hindu_canada": ["Hinduism_P"],
@@ -145,21 +142,22 @@ class ReligionStatistics(NationalCensusStatistics):
                             "SB_OSB_NRA_NR_P",
                             "SB_OSB_NRA_SB_P",
                         ],
+                        "religion_other_with_sikh": ["Other_Religions_Tot_P"],
+                        "religion_other_spiritual": ["SB_OSB_NRA_OSB_P"],
                     }
                 }
             ),
         }
 
     def mutate_counts(self, counts):
+        # Both censuses perturb each cell separately, so a difference of cells can be negative, and the
+        # parts need not sum to the published total.
         counts["religion_protestant_canada"] = (
             counts.pop("religion_christian_canada") - counts["religion_catholic_canada"]
         )
-        total = counts.pop("religion_total_canada")
-        counted = [
-            c
-            for c in self.internal_statistic_names_list()
-            if c != "religion_other_canada"
-        ]
-        for col in counted:
+        names = self.internal_statistic_names_list()
+        for col in names:
+            counts[col] = counts[col].clip(lower=0)
+        total = sum(counts[col] for col in names)
+        for col in names:
             counts[col] = counts[col] / total
-        counts["religion_other_canada"] = 1 - sum(counts[col] for col in counted)
