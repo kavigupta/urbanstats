@@ -5,6 +5,7 @@ import { Navigator } from '../navigation/Navigator'
 import { Colors } from '../page_template/color-themes'
 import { useColors } from '../page_template/colors'
 import { useUniverse } from '../universe'
+import { withButtonRole } from '../utils/a11y'
 import { assert } from '../utils/defensive'
 import { useTranspose } from '../utils/transpose'
 import { zIndex } from '../utils/zIndex'
@@ -318,8 +319,7 @@ function PlotDownloadButton(props: { makePlot: () => HTMLElement, shortnames: st
     return (
         <img
             src="/download.png"
-            alt="Download"
-            onClick={async () => {
+            {...withButtonRole('Download', async () => {
                 const plot = props.makePlot()
                 document.body.appendChild(plot)
                 // a pinned tooltip is laid out on the frame after the plot is rendered, so wait for
@@ -338,7 +338,7 @@ function PlotDownloadButton(props: { makePlot: () => HTMLElement, shortnames: st
                     { render: new Set(), wait: new Set() },
                 )
                 plot.remove()
-            }}
+            })}
             width="20"
             height="20"
             style={{ cursor: 'pointer' }}
@@ -387,8 +387,7 @@ function PlotSettingsBar(props: {
             <div style={{ position: 'relative' }}>
                 <img
                     src="/add.png"
-                    alt="Add region"
-                    onClick={() => { setShowSearchBox(!showSearchBox) }}
+                    {...withButtonRole('Add region', () => { setShowSearchBox(!showSearchBox) })}
                     width="20"
                     height="20"
                     style={{ cursor: 'pointer' }}
