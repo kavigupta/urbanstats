@@ -661,6 +661,7 @@ function ComparisonMap({ longnames, colors, attribution }: { longnames: string[]
             <CommonMaplibreMap
                 id={id}
                 ref={setMapRef}
+                label={`Map of ${longnames.join(', ')}`}
             >
                 <PolygonFeatureCollection features={readyFeatures} clickable={true} />
                 <FullscreenControl position="top-left" />

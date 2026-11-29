@@ -31,7 +31,7 @@ interface InsetMapProps {
 }
 
 function InsetMapImpl({ inset, children, editInset, container, i, interactive }: InsetMapProps & {
-    children: (mapLibreProps: Partial<CommonMapProps>, mapChildren: ReactNode, subRef: React.Ref<MapRef>) => ReactNode
+    children: (mapLibreProps: CommonMapProps, mapChildren: ReactNode, subRef: React.Ref<MapRef>) => ReactNode
 }, ref: React.Ref<MapRef>): ReactNode {
     const colors = useColors()
 
@@ -48,7 +48,7 @@ function InsetMapImpl({ inset, children, editInset, container, i, interactive }:
         />
     )
 
-    const mapLibreProps: Partial<CommonMapProps> = {
+    const mapLibreProps: CommonMapProps = {
         style: {
             position: 'absolute',
             inset: 0,
@@ -59,6 +59,7 @@ function InsetMapImpl({ inset, children, editInset, container, i, interactive }:
         },
         interactive,
         testId: id,
+        label: inset.name === undefined ? `Map ${i + 1}` : `Map ${i + 1}: ${inset.name}`,
     }
     // Neighbours in a split overlap by a border so the divider is one border wide
     const { sharedEdges } = inset

@@ -180,6 +180,7 @@ function SYAUGame(props: {
                     guessedColor={jColors.correct}
                     notGuessedColor={jColors.incorrect}
                     voroniHighlightColor={colors.hueColors.blue}
+                    label={`Map of ${pluralType}`}
                 />
             </div>
             <div style={{ marginBlockEnd: '1em' }} />

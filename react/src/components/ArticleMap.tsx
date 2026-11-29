@@ -40,6 +40,7 @@ export function ArticleMap(props: ArticleMapProps): ReactNode {
                 <RelativeLoader loading={firstFeatureWaiting} />
                 <CommonMaplibreMap
                     ref={setMapRef}
+                    label={`Map of ${props.longname}`}
                 >
                     <PolygonFeatureCollection features={readyFeatures} clickable={true} />
                     <FullscreenControl position="top-left" />
