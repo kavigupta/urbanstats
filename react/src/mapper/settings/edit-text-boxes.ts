@@ -22,10 +22,14 @@ const attributesArgs = {
     align: l.optional(l.transformExpr(l.union(Object.keys(alignIdentifierToValue).map(l.identifier)), align => alignIdentifierToValue[align])),
 }
 
-const segmentTypes: [string, (insert: string) => RichTextSegment['insert']][] = [['rtfString', i => i], ['rtfFormula', formula => ({ formula })], ['rtfImage', image => ({ image })]]
+const segmentTypes = [
+    ['rtfString', (i: string) => i, attributesArgs],
+    ['rtfFormula', (formula: string) => ({ formula }), attributesArgs],
+    ['rtfImage', (image: string) => ({ image }), { ...attributesArgs, alt: l.optional(l.string()) }],
+] as const
 
-const richTextSegmentSchema = l.union(segmentTypes.map(([fnId, insert]) =>
-    l.transformExpr(l.call({ fn: l.identifier(fnId), unnamedArgs: [l.string()], namedArgs: attributesArgs }), call => ({
+const richTextSegmentSchema = l.union(segmentTypes.map(([fnId, insert, namedArgs]) =>
+    l.transformExpr(l.call({ fn: l.identifier(fnId), unnamedArgs: [l.string()], namedArgs }), call => ({
         insert: insert(call.unnamedArgs[0]),
         attributes: call.namedArgs,
     } satisfies RichTextSegment)),
