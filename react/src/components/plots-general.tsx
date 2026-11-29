@@ -304,6 +304,7 @@ export function transposeAwareTip<T>(
     const marks: Plot.Markish[] = [
         Plot.tip(rows, (transpose ? Plot.pointerY : Plot.pointerX)({
             ...options,
+            className: 'plot-pointer-tip',
             render: tipRender({ fontSize, legend, leaderColor: colors.textMain }),
         })),
     ]
