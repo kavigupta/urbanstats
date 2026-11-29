@@ -3,11 +3,16 @@ from urbanstats.games.quiz_question_metadata import (
     NATIONAL_ORIGIN,
     QuizQuestionDescriptor,
 )
-from urbanstats.statistics.statistic_collection import ACSUSPRStatisticsColection
+from urbanstats.statistics.national_census import (
+    ACSUSPRCounts,
+    NationalCensusStatistics,
+)
 from urbanstats.statistics.utils import fractionalize
 
 
-class NationalOriginBirthplaceStatistics(ACSUSPRStatisticsColection):
+class NationalOriginBirthplaceStatistics(NationalCensusStatistics):
+    version = 1
+
     def legacy_statistic_names(self):
         return {"Born outside US %": "Born outside country %"}
 
@@ -41,16 +46,16 @@ class NationalOriginBirthplaceStatistics(ACSUSPRStatisticsColection):
             },
         )
 
-    def mutate_acs_results(self, statistics_table):
+    def mutate_counts(self, counts):
         fractionalize(
-            statistics_table,
+            counts,
             "birthplace_non_us",
             "birthplace_us_not_state",
             "birthplace_us_state",
         )
 
-    def acs_name(self):
-        return "birthplace"
+    def country_inputs(self):
+        return {"USA": ACSUSPRCounts(*self.acs_entities())}
 
     def acs_entities(self):
         return [
