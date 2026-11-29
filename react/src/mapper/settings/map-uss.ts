@@ -8,6 +8,7 @@ import { TypeEnvironment, USSType } from '../../urban-stats-script/types-values'
 
 import { parseCondition } from './condition'
 import { parseExpr } from './parseExpr'
+import { renameOldVariables } from './renamed-variables'
 
 export const rootBlockIdent = 'r'
 export const idPreamble = `${rootBlockIdent}p`
@@ -78,7 +79,7 @@ export function convertToMapUss(uss: UrbanStatsASTStatement): MapUSS {
 }
 
 export function mapUSSFromString(rawString: string): MapUSS {
-    const uss = parse(rawString)
+    const uss = parse(renameOldVariables(rawString))
     if (uss.type === 'error') {
         throw new Error(uss.errors.map(error => longMessage({ kind: 'error', ...error }, true)).join(', '))
     }

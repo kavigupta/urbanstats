@@ -9,6 +9,7 @@ import { cancelled, uploadFile } from '../../utils/upload'
 
 import { ActionOptions } from './EditMapperPanel'
 import { convertToMapUss } from './map-uss'
+import { renameOldVariables } from './renamed-variables'
 import { defaultSettings, mapperMetaFields, MapSettings } from './utils'
 
 export function ImportExportCode({ mapSettings, setMapSettings }: { mapSettings: MapSettings, setMapSettings: (v: MapSettings, o: ActionOptions) => void }): ReactNode {
@@ -54,7 +55,7 @@ const metadataSchema = z.object({
 })
 
 function importMapSettings(fileContent: string): { success: true, mapSettings: MapSettings } | { success: false, error: string } {
-    const parsed = parse(fileContent)
+    const parsed = parse(renameOldVariables(fileContent))
     if (parsed.type === 'error') {
         return {
             success: false,

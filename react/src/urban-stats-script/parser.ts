@@ -1,4 +1,3 @@
-import statistic_variables_info from '../data/statistic_variables_info'
 import { applyRewriteRules } from '../mapper/settings/auto-ux-rewrite'
 import { assert } from '../utils/defensive'
 import { reifyString } from '../utils/human-readable-name'
@@ -10,8 +9,6 @@ import { AnnotatedToken, AnnotatedTokenWithValue, lex, Keyword, emptyLocation } 
 import { noLocation, LocInfo, Block } from './location'
 import { BinaryOperatorSymbol, expressionOperatorMap, infixOperators, unaryOperators, UnaryOperatorSymbol } from './operators'
 import type { USSType } from './types-values'
-
-const renamedVariables = new Map<string, string>(Object.entries(statistic_variables_info.renamedVariables))
 
 export interface Decorated<T> {
     node: T
@@ -161,7 +158,7 @@ class ParseState {
                 return { type: 'constant', value: { node: { type: 'string', value: token.token.value }, location: token.location } }
             case 'identifier':
                 this.index++
-                return { type: 'identifier', name: { node: renamedVariables.get(token.token.value) ?? token.token.value, location: token.location } }
+                return { type: 'identifier', name: { node: token.token.value, location: token.location } }
             case 'keyword':
                 return { type: 'error', value: `Unexpected keyword ${token.token.value}`, location: token.location }
             case 'bracket':
