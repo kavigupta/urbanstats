@@ -61,7 +61,7 @@ if (options.headless) {
     // Start display subsystem to browser can run
     // Not a fixed display number, since --network host containers share abstract X sockets
     const xvfb = execa('Xvfb', ['-displayfd', '1', '-ac', '-screen', '0', '2560x1920x24'])
-    process.env.DISPLAY = await new Promise<string>(resolve => xvfb.stdout.once('data', (data: Buffer) => { resolve(`:${data.toString().trim()}`) }))
+    process.env.DISPLAY = await new Promise<string>(resolve => xvfb.stdout!.once('data', (data: Buffer) => { resolve(`:${data.toString().trim()}`) }))
     void execa('bash', ['-c', 'fluxbox >/dev/null 2>&1'])
     if (process.env.URBANSTATS_VNC_PASSWORD) {
         void execa('bash', ['-c', 'x11vnc -display "$DISPLAY" -rfbport "$URBANSTATS_VNC_PORT" -passwd "$URBANSTATS_VNC_PASSWORD" -localhost -forever -shared -quiet'])
