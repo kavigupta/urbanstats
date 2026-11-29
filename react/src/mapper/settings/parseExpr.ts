@@ -141,9 +141,10 @@ function attemptParseExpr(
         case 'expression':
             return parseExpr(expr.value, blockIdent, types, typeEnvironment, fallback, preserveCustomNodes)
         case 'identifier':
+            const varName = typeEnvironment.get(expr.name.node)?.documentation?.replacedBy ?? expr.name.node
             const validVariableSelections = possibilities(types, typeEnvironment).filter(s => s.type === 'variable') as { type: 'variable', name: string }[]
-            if (validVariableSelections.some(s => s.name === expr.name.node)) {
-                return { type: 'identifier', name: { node: expr.name.node, location: emptyLocation(blockIdent) } }
+            if (validVariableSelections.some(s => s.name === varName)) {
+                return { type: 'identifier', name: { node: varName, location: emptyLocation(blockIdent) } }
             }
             return undefined
         case 'constant':
@@ -233,7 +234,7 @@ export function possibilities(target: USSType[], env: TypeEnvironment): Selectio
         const variables: Selection[] = []
         const functions: Selection[] = []
         for (const [name, type] of env) {
-            if (type.documentation?.hidden) {
+            if (type.documentation?.replacedBy !== undefined) {
                 continue
             }
             const t: USSType = type.type

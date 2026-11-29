@@ -14,7 +14,7 @@ export function getAutocompleteOptions(typeEnvironment: TypeEnvironment, tokens:
         }
     }
     for (const [id, value] of typeEnvironment) {
-        if (!value.documentation?.hidden) {
+        if (value.documentation?.replacedBy === undefined) {
             allIdentifiers.add(id)
         }
     }

@@ -194,9 +194,9 @@ export interface Documentation {
      */
     deprecated?: string
     /**
-     * True if this still works in a script, but isn't offered in selectors, autocomplete, or the documentation.
+     * A variable with the same values that is offered in place of this one. This name still works in scripts.
      */
-    hidden?: boolean
+    replacedBy?: string
     /**
      * If present, describes the physical units of the underlying statistic
      * This is primarily intended for statistics that originate from data

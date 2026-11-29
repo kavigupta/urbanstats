@@ -160,7 +160,6 @@ export const defaultTypeEnvironment = (universe: Universe | Universe[] | undefin
 
     for (const variableInfo of statistic_variables_info.variableNames) {
         const order = variableInfo.order
-        // the multi-source variable has the same values; this name only still works for existing scripts
         const singleSourceSet = singleSourceSetOf.get(variableInfo.varName)
         te.set(variableInfo.varName, {
             type: { type: 'vector', elementType: { type: 'number' } },
@@ -172,7 +171,7 @@ export const defaultTypeEnvironment = (universe: Universe | Universe[] | undefin
                 documentationTable: 'mapper-data-variables',
                 fromStatisticColumn: true,
                 deprecated: (variableInfo as { deprecated: string | null }).deprecated ?? (singleSourceSet !== undefined ? `Use ${singleSourceSet.name} instead` : undefined),
-                hidden: singleSourceSet !== undefined,
+                replacedBy: singleSourceSet?.name,
                 unit: statistic_unit_list[variableInfo.index],
             },
         })

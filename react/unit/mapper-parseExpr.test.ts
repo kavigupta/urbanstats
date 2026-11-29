@@ -99,6 +99,20 @@ void test('vectorLiteral with invalid element uses customNode', (): void => {
     assert.strictEqual(unparse(result), `[population, ${customNode('population + 2')}, density_pw_1km]`)
 })
 
+void test('a variable that is replaced parses as its replacement', (): void => {
+    const result = parseExpr(
+        getExpr('hispanic_census'),
+        'test',
+        [numVectorType],
+        createTypeEnvironment(),
+        () => {
+            throw new Error('Fallback should not be called for valid expression')
+        },
+        false,
+    )
+    assert.strictEqual(unparse(result), 'hispanic')
+})
+
 void test('function parameter with constant just works', (): void => {
     const parsed = getExpr(customNode(`linearScale(min=0, max=100)`))
     const typeEnv = createTypeEnvironment()
