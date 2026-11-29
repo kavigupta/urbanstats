@@ -260,7 +260,7 @@ export function mapExpression(e: UrbanStatsASTExpression, mapper: ASTMapper): Ur
     return onExpression(mapped, e)
 }
 
-export function mapStatement(s: UrbanStatsASTStatement, mapper: ASTMapper): UrbanStatsASTStatement {
+function mapStatement(s: UrbanStatsASTStatement, mapper: ASTMapper): UrbanStatsASTStatement {
     const { location: loc = l => l } = mapper
     const expr = (x: UrbanStatsASTExpression): UrbanStatsASTExpression => mapExpression(x, mapper)
     switch (s.type) {
