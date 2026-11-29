@@ -255,7 +255,7 @@ export function EditInsetsHandles(props: {
         'aria-label': string
     } => ({
         'data-test': kind,
-        'aria-label': kind === 'move' ? 'Move' : `Resize from ${kind.replace(/[A-Z]/, letter => ` ${letter.toLowerCase()}`)} corner`,
+        'aria-label': kind === 'move' ? 'Move' : `Resize from ${kind.replaceAll(/[A-Z]/g, letter => ` ${letter.toLowerCase()}`)} corner`,
         'onPointerDown': (e: React.PointerEvent) => {
             if (activeDrag.current !== undefined) {
                 return
