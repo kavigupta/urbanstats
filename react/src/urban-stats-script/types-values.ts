@@ -194,10 +194,6 @@ export interface Documentation {
      */
     deprecated?: string
     /**
-     * A variable with the same values that is offered in place of this one. This name still works in scripts.
-     */
-    replacedBy?: string
-    /**
      * If present, describes the physical units of the underlying statistic
      * This is primarily intended for statistics that originate from data
      * columns; other USS constants will omit this field.

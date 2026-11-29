@@ -145,15 +145,20 @@ def get_human_readable_name_for_variable(
     return base_name
 
 
+def internal_to_variable_name() -> Dict[str, str]:
+    internal_to_variable: Dict[str, str] = {}
+    for statistic_collection in statistic_collections:
+        internal_to_variable.update(statistic_collection.varname_for_each_statistic())
+    assert set(internal_to_variable.keys()) == set(internal_statistic_names())
+    return internal_to_variable
+
+
 def statistic_variables_info() -> Dict[str, Any]:
     """
     Create the metadata files for the statistics.
     This is used to generate the TypeScript files that are used in the frontend.
     """
-    internal_to_variable: Dict[str, str] = {}
-    for statistic_collection in statistic_collections:
-        internal_to_variable.update(statistic_collection.varname_for_each_statistic())
-    assert set(internal_to_variable.keys()) == set(internal_statistic_names())
+    internal_to_variable = internal_to_variable_name()
     internal_to_actual_variable = internal_to_variable.copy()
     multi_source: Dict[str, Any] = {}
     multi_source_variable_names: Set[str] = set()
@@ -187,6 +192,7 @@ def statistic_variables_info() -> Dict[str, Any]:
     result = {
         "variableNames": variable_objects,
         "multiSourceVariables": list(multi_source.items()),
+        "renamedVariables": renamed_variables(),
     }
     return result
 
@@ -251,16 +257,27 @@ def check_sources_agree_on_unit(stats: Iterable[str]) -> None:
         raise ValueError(f"Sources of one variable disagree on its unit: {units}")
 
 
-def multi_source_statistics() -> Iterable[Any]:
+def tree_statistics() -> Iterable[Any]:
     for cat in statistics_tree.categories.values():
         for group in cat.contents.values():
             for by_year in group.by_year.values():
-                for stat in by_year:
-                    # a single source can still be named as a multi-source statistic, so that
-                    # its variable names do not change when another source is added
-                    if len(stat.by_source) == 1 and stat.multi_source_colname is None:
-                        continue
-                    yield stat
+                yield from by_year
+
+
+def multi_source_statistics() -> Iterable[Any]:
+    return [stat for stat in tree_statistics() if len(stat.by_source) > 1]
+
+
+def renamed_variables() -> Dict[str, str]:
+    """Old name -> current name, for the variables named after their source that single-source statistics used to have."""
+    internal_to_variable = internal_to_variable_name()
+    result: Dict[str, str] = {}
+    for stat in tree_statistics():
+        if len(stat.by_source) == 1 and stat.multi_source_colname is not None:
+            [(source, col)] = stat.by_source.items()
+            name = internal_to_variable[col]
+            result[name + "_" + source.variable_suffix] = name
+    return result
 
 
 def output_statistics_metadata() -> None:

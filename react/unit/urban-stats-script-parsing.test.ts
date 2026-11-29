@@ -817,3 +817,7 @@ void test('unparse custom nodes with multiple lines', (): void => {
     const complexNode = parseNoErrorAsCustomNode('x = 1; y = 2; if (x < y) { z = do { a = x; b = y; a + b } } else { z = x * y }; z', 'test')
     assert.deepStrictEqual(unparse(complexNode), 'customNode("x = 1; y = 2; if (x < y) { z = do { a = x; b = y; a + b } } else { z = x * y }; z")')
 })
+
+void test('renamed variables parse as their current names', () => {
+    assert.deepStrictEqual(unparse(parseProgram('hispanic_census = hispanic_census + black_census')), 'hispanic = hispanic + black')
+})
