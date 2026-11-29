@@ -1,13 +1,31 @@
-from urbanstats.acs.load import ACSDataEntity
+from dataclasses import dataclass
+from typing import Tuple
+
+import pandas as pd
+
+from urbanstats.acs.load import ACSDataEntity, aggregated_acs_data
 from urbanstats.games.quiz_question_metadata import (
     EDUCATION_FIELD,
     EDUCATION_LEVEL,
     QuizQuestionDescriptor,
 )
-from urbanstats.statistics.statistic_collection import ACSStatisticsColection
+from urbanstats.statistics.national_census import NationalCensusStatistics
 
 
-class EducationStatistics(ACSStatisticsColection):
+@dataclass(frozen=True)
+class USEducationCounts:
+    entities: Tuple[ACSDataEntity, ...]
+
+    def compute(self, shapefile):
+        return pd.concat(
+            [aggregated_acs_data(2020, e, shapefile.geometry) for e in self.entities],
+            axis=1,
+        )
+
+
+class EducationStatistics(NationalCensusStatistics):
+    version = 1
+
     def name_for_each_statistic(self):
         return {
             "education_high_school": "High School %",
@@ -54,32 +72,33 @@ class EducationStatistics(ACSStatisticsColection):
             ),
         }
 
-    def mutate_acs_results(self, statistics_table):
+    def country_inputs(self):
+        return {"USA": USEducationCounts(tuple(self.acs_entity_dict().values()))}
+
+    def mutate_counts(self, counts):
         education_denominator = (
-            statistics_table.education_no
-            + statistics_table.education_high_school
-            + statistics_table.education_ugrad
-            + statistics_table.education_grad
+            counts.education_no
+            + counts.education_high_school
+            + counts.education_ugrad
+            + counts.education_grad
         )
-        statistics_table["education_high_school"] = (
-            statistics_table.education_high_school
-            + statistics_table.education_ugrad
-            + statistics_table.education_grad
+        counts["education_high_school"] = (
+            counts.education_high_school
+            + counts.education_ugrad
+            + counts.education_grad
         ) / education_denominator
-        statistics_table["education_ugrad"] = (
-            statistics_table.education_ugrad + statistics_table.education_grad
+        counts["education_ugrad"] = (
+            counts.education_ugrad + counts.education_grad
         ) / education_denominator
-        statistics_table["education_grad"] = (
-            statistics_table.education_grad / education_denominator
-        )
-        del statistics_table["education_no"]
+        counts["education_grad"] = counts.education_grad / education_denominator
+        del counts["education_no"]
 
         for column in (
             "education_field_stem",
             "education_field_humanities",
             "education_field_business",
         ):
-            statistics_table[column] = statistics_table[column] / education_denominator
+            counts[column] = counts[column] / education_denominator
 
     def acs_entity_dict(self):
         return dict(
@@ -143,14 +162,4 @@ class EducationStatistics(ACSStatisticsColection):
                     ],
                 },
             ),
-        )
-
-    def acs_name(self):
-        raise NotImplementedError(
-            "This method should not be called since acs_entity_dict is defined"
-        )
-
-    def acs_entity(self):
-        raise NotImplementedError(
-            "This method should not be called since acs_entity_dict is defined"
         )
