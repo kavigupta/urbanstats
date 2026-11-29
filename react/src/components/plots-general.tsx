@@ -318,6 +318,7 @@ function PlotDownloadButton(props: { makePlot: () => HTMLElement, shortnames: st
     return (
         <img
             src="/download.png"
+            alt="Download"
             onClick={async () => {
                 const plot = props.makePlot()
                 document.body.appendChild(plot)
@@ -386,6 +387,7 @@ function PlotSettingsBar(props: {
             <div style={{ position: 'relative' }}>
                 <img
                     src="/add.png"
+                    alt="Add region"
                     onClick={() => { setShowSearchBox(!showSearchBox) }}
                     width="20"
                     height="20"
