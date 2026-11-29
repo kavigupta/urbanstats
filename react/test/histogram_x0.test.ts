@@ -103,8 +103,8 @@ test('histogram-monthly-comparison-mismatched-pair-validity', async (t) => {
 test('histogram-monthly-tooltip-stacks-rain-snow', async (t) => {
     await checkTextboxes(t, ['Weather'])
     await t.click(Selector('[aria-label="Expand Rainfall"]'))
-    await t.hover(Selector('g[aria-label="dot"] circle').nth(0))
-    const tip = Selector('g[aria-label="tip"] tspan')
+    await t.hover(Selector('.histogram-svg-panel circle').nth(0))
+    const tip = Selector('.histogram-svg-panel tspan')
     await t.expect(tip.withText(/^.?Canada: [-\d.]+cm \(Rain\) \/ [-\d.]+cm \(Snow\)$/).exists).ok('Canada should stack Rain / Snow onto one line')
     await t.expect(tip.withText(/^.?Singapore: [-\d.]+cm \(Rain\)$/).exists).ok('Singapore should show a single value, named as Rain')
 })
@@ -163,8 +163,8 @@ test('histogram-monthly-comparison-temperature-pair', async (t) => {
 test('histogram-monthly-tooltip-stacks-high-low', async (t) => {
     await checkTextboxes(t, ['Weather'])
     await t.click(Selector('[aria-label="Expand Mean high temp"]'))
-    await t.hover(Selector('g[aria-label="dot"] circle').nth(0))
-    const tip = Selector('g[aria-label="tip"] tspan')
+    await t.hover(Selector('.histogram-svg-panel circle').nth(0))
+    const tip = Selector('.histogram-svg-panel tspan')
     await t.expect(tip.withText(/^.?High \/ Low$/).exists).ok('the tooltip should name the subseries the stacked values are in')
     await t.expect(tip.withText(/^.?USA: [-\d.]+°F \/ [-\d.]+°F$/).exists).ok('USA should stack High / Low onto one line')
     await t.expect(tip.withText(/^.?Canada: [-\d.]+°F \/ [-\d.]+°F$/).exists).ok('Canada should stack High / Low onto one line')
