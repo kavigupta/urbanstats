@@ -220,6 +220,7 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
     if (wait) {
         await waitForLoading()
     }
+    await checkA11y(`screenshot ${screenshotNumber + 1}`)
     await prepForImage(t, { hover: fullPage, removeEntireMap, resetPaneScroll: selector === undefined })
     if (!removeEntireMap) {
         await waitForMapsToRender()
@@ -464,12 +465,16 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
             await printConsoleMessages(t)
             await printFailedNetworkRequests(t)
             screenshotNumber = 0
+            a11yViolations = []
+            a11yCheckMs = 0
             await safeClearLocalStorage(t)
             await t.resizeWindow(1400, 800)
             await beforeEach?.(t)
         }).skipJsErrors({ pageUrl: /google\.com/ }).afterEach(async (t) => {
             await throwIfTestFailFromConsole(t)
-            await expectNoA11yViolations(t)
+            await checkA11y('end of test')
+            console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+            await t.expect(a11yViolations.length).eql(0, JSON.stringify(a11yViolations, undefined, 2))
             await afterEach?.(t)
         }).requestHooks(requestHooks)
 }
@@ -721,10 +726,18 @@ const runAxe = ClientFunction(() => {
         })))
 }, { dependencies: { axeSource } })
 
-async function expectNoA11yViolations(t: TestController): Promise<void> {
+let a11yViolations: { state: string, violations: Awaited<ReturnType<typeof runAxe>> }[] = []
+let a11yCheckMs = 0
+
+// Violations fail the test in afterEach, so they don't hide failures later in the test
+async function checkA11y(state: string): Promise<void> {
     if (!(await getLocation()).startsWith(target)) {
         return
     }
+    const start = Date.now()
     const violations = await runAxe()
-    await t.expect(violations.length).eql(0, JSON.stringify(violations, undefined, 2))
+    a11yCheckMs += Date.now() - start
+    if (violations.length > 0) {
+        a11yViolations.push({ state, violations })
+    }
 }
