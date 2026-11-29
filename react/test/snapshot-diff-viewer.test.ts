@@ -82,7 +82,7 @@ urbanstatsFixture('snapshot diff viewer', '/index.html')
         await fs.rm(tempDir, { recursive: true, force: true })
     })
 
-const header = Selector('h2')
+const header = Selector('h1')
 
 test('lists every changed reference', async (t) => {
     await t.navigateTo(viewer({ base, head }))
@@ -128,10 +128,10 @@ test('diffs gzipped text', async (t) => {
 
 test('shows added and deleted files', async (t) => {
     await t.navigateTo(viewer({ base, head, tests: 'infinite-statval' }))
-    await t.expect(Selector('h1').withExactText('New File').exists).ok()
+    await t.expect(Selector('h2').withExactText('New File').exists).ok()
     await t.navigateTo(viewer({ base, head, tests: 'mapper-ux_x1' }))
     await t.expect(header.textContent).eql('(1 / 1) mapper-ux_x1 / mobile appearance-1.png')
-    await t.expect(Selector('h1').withExactText('Deleted File').exists).ok()
+    await t.expect(Selector('h2').withExactText('Deleted File').exists).ok()
     await t.expect(Selector('.container img').count).eql(1)
 })
 
@@ -167,7 +167,7 @@ test('reads a local run\'s text diff', async (t) => {
 test('reads a local run\'s new files', async (t) => {
     await t.navigateTo(viewer({ tests: 'infinite-statval' }))
     await t.expect(header.textContent).eql('(1 / 2) infinite-statval / an unbounded value below zero keeps its sign-1.png')
-    await t.expect(Selector('h1').withExactText('New File').exists).ok()
+    await t.expect(Selector('h2').withExactText('New File').exists).ok()
     await t.expect(Selector('.container img').count).eql(1)
 })
 
