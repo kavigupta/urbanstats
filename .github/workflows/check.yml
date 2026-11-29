@@ -227,17 +227,20 @@ jobs:
           # The containers write as root, and later steps write beside what they wrote
           trap 'sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"' EXIT
           env | grep -E '^(GITHUB_|RUNNER_|URBAN|CHECK_RUN_ID=|FORCE_COLOR=)' | grep -v '^GITHUB_PATH=\|^GITHUB_ENV=' > "$RUNNER_TEMP/lane.env"
+          # The quiz tests reseed the backend's database and venv in place, so each lane needs its own
           run_lane() {
+            cp -r "$GITHUB_WORKSPACE/urbanstats-persistent-data" "/tmp/persistent-data-$1"
             docker run --rm \
               --env-file "$RUNNER_TEMP/lane.env" \
               -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+              -v "/tmp/persistent-data-$1:$GITHUB_WORKSPACE/urbanstats-persistent-data" \
               -v "$RUNNER_TEMP:$RUNNER_TEMP:ro" \
               -w "$GITHUB_WORKSPACE/react" \
               "$IMAGE" \
               "git config --global --add safe.directory '*' && npm run test:e2e -- \
                 --proxy=true \
                 --browser=chromium \
-                --test=test/$1.test.ts \
+                --test=test/$2.test.ts \
                 --headless=true \
                 --compare=true \
                 --time-limit-seconds=500 \
@@ -245,11 +248,11 @@ jobs:
           }
           read -r -a lanes <<< "${{ matrix.test-file }}"
           if [ "${#lanes[@]}" -gt 1 ]; then
-            run_lane "${lanes[1]}" > "$RUNNER_TEMP/lane1.log" 2>&1 &
+            run_lane 1 "${lanes[1]}" > "$RUNNER_TEMP/lane1.log" 2>&1 &
             lane1=$!
           fi
           lane0_status=0
-          run_lane "${lanes[0]}" || lane0_status=$?
+          run_lane 0 "${lanes[0]}" || lane0_status=$?
           lane1_status=0
           if [ "${#lanes[@]}" -gt 1 ]; then
             wait "$lane1" || lane1_status=$?
@@ -261,6 +264,13 @@ jobs:
           URBAN_STATS_TEST_PASSWORD: ${{ secrets.URBAN_STATS_TEST_PASSWORD }}
           URBAN_STATS_TEST_TOTP: ${{ secrets.URBAN_STATS_TEST_TOTP }}
           CHECK_RUN_ID: ${{ job.check_run_id }}
+      # Printed only once the first lane finishes, so a timeout or cancellation would lose it
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: second-lane-log-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/lane1.log
+          if-no-files-found: ignore
       - id: artifact-name
         if: "!cancelled()"
         shell: bash
