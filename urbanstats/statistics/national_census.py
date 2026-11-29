@@ -60,6 +60,8 @@ class NationalCensusStatistics(StatisticCollection):
 
     def legacy_statistic_names(self):
         # Canada's, from before the two countries' statistics were merged
+        if "Canada" not in self.country_inputs():
+            return {}
         return statcan_legacy_names(self)
 
     def countries_for_each_statistic(self):
