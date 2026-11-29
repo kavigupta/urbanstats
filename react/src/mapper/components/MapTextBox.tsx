@@ -1,5 +1,6 @@
 import Color from 'color'
 import Quill, { Delta, Parchment, Range } from 'quill'
+import Image from 'quill/formats/image'
 import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 
 import { QuillEditor, defaultAttributes } from '../../components/QuillEditor'
@@ -273,8 +274,10 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                                 if (selection?.index === i) {
                                     const image = prompt('Enter image URL')
                                     if (image) {
+                                        const alt = prompt('Enter image alt text (leave blank if decorative)') ?? ''
                                         const quill = quillRef.current!
-                                        quill.updateContents(new Delta().retain(selection.range.index).delete(selection.range.length).insert({ image }, quill.getFormat(selection.range.index)), 'user')
+                                        // getFormat includes the alt of an adjacent image, so always override it
+                                        quill.updateContents(new Delta().retain(selection.range.index).delete(selection.range.length).insert({ image }, { ...quill.getFormat(selection.range.index), alt: alt || undefined }), 'user')
                                         quill.setSelection(selection.range.index + 1, 'user')
                                     }
                                 }
@@ -374,6 +377,30 @@ Quill.register(fontAttributor, true)
 const sizeAttributor = Quill.import('attributors/style/size') as Parchment.Attributor
 sizeAttributor.whitelist = undefined
 Quill.register(sizeAttributor, true)
+
+// Quill drops empty alt attributes, but images without alt fail accessibility checks
+class ImageWithAlt extends Image {
+    static override create(value: string): Element {
+        const node = super.create(value)
+        node.setAttribute('alt', '')
+        return node
+    }
+
+    static override formats(domNode: Element): Record<string, string | null> {
+        const { alt, ...formats } = super.formats(domNode)
+        return alt ? { ...formats, alt } : formats
+    }
+
+    override format(name: string, value: string): void {
+        if (name === 'alt' && !value) {
+            this.domNode.setAttribute('alt', '')
+        }
+        else {
+            super.format(name, value)
+        }
+    }
+}
+Quill.register('formats/image', ImageWithAlt, true)
 
 // From https://fonts.google.com/icons
 const paths = {
