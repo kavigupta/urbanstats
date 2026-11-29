@@ -158,7 +158,7 @@ function PageRouter({ pageData }: { pageData: PageData }): ReactNode {
         case 'about':
             return <AboutPanel />
         case 'dataCredit':
-            return <pageData.dataCreditPanel />
+            return <pageData.dataCreditPanel tilePath={pageData.tilePath} />
         case 'ussDocumentation':
             return <pageData.ussDocumentationPanel doc={pageData.doc} hash={pageData.hash} />
         case 'quiz':

@@ -1,5 +1,6 @@
-const value: {names: string[], dataCredits: {text: string | null, linkText: string, link: string}[]}[] = [
+const value: {title: string, names: string[], dataCredits: {text: string | null, linkText: string, link: string}[]}[] = [
     {
+        "title": "World Administrative Divisions",
         "names": [
             "Continent",
             "Country",
@@ -24,6 +25,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "US Census Cartographic Boundaries",
         "names": [
             "County",
             "City",
@@ -38,6 +40,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Urban Center",
         "names": [
             "Urban Center"
         ],
@@ -50,6 +53,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Metropolitan Cluster",
         "names": [
             "Metropolitan Cluster"
         ],
@@ -62,6 +66,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "CA Census Division",
         "names": [
             "CA Census Division"
         ],
@@ -74,6 +79,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "CA Population Center",
         "names": [
             "CA Population Center"
         ],
@@ -86,6 +92,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Australian Census",
         "names": [
             "AU LGA",
             "AU Suburb",
@@ -106,6 +113,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "US Census Boundary Files",
         "names": [
             "CSA",
             "MSA",
@@ -125,6 +133,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "CA CMA",
         "names": [
             "CA CMA"
         ],
@@ -137,6 +146,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "CA Census Subdivision",
         "names": [
             "CA Census Subdivision"
         ],
@@ -149,6 +159,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Neighborhood",
         "names": [
             "Neighborhood"
         ],
@@ -161,6 +172,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Historical Congressional Districts",
         "names": [
             "Congressional District (1780s)",
             "Congressional District (1790s)",
@@ -196,6 +208,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Congressional District (2020s)",
         "names": [
             "Congressional District (2020s)"
         ],
@@ -208,6 +221,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "State House District",
         "names": [
             "State House District"
         ],
@@ -265,6 +279,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "State Senate District",
         "names": [
             "State Senate District"
         ],
@@ -317,6 +332,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Congressional District",
         "names": [
             "Congressional District"
         ],
@@ -399,6 +415,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "County Cross CD",
         "names": [
             "County Cross CD"
         ],
@@ -411,6 +428,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "CA Riding",
         "names": [
             "CA Riding"
         ],
@@ -423,6 +441,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Federal Court Jurisdictions",
         "names": [
             "Judicial Circuit",
             "Judicial District"
@@ -436,6 +455,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Media Market",
         "names": [
             "Media Market"
         ],
@@ -448,6 +468,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "USDA County Type",
         "names": [
             "USDA County Type"
         ],
@@ -460,6 +481,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Dartmouth Atlas",
         "names": [
             "Hospital Referral Region",
             "Hospital Service Area"
@@ -473,6 +495,7 @@ const value: {names: string[], dataCredits: {text: string | null, linkText: stri
         ]
     },
     {
+        "title": "Person Circles",
         "names": [
             "1B Person Circle",
             "500M Person Circle",

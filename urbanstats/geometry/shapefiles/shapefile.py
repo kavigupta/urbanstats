@@ -394,9 +394,9 @@ def make_shapefile(
             wikidata_sourcer=wikidata_sourcer,
         ),
         universe_provider=universe_provider,
-        special_data_sources={}
-        if special_data_sources is None
-        else special_data_sources,
+        special_data_sources=(
+            {} if special_data_sources is None else special_data_sources
+        ),
         source_countries=source_countries,
         cross_source_borders=cross_source_borders,
     )
@@ -414,6 +414,34 @@ def multiple_localized_type_names(shapefiles):
     return localized
 
 
+# Kept out of Shapefile.metadata, which is part of the statistics cache key
+DATA_CREDIT_GROUP_TITLES = {
+    "Subnational Region": "World Administrative Divisions",
+    "County": "US Census Cartographic Boundaries",
+    "CSA": "US Census Boundary Files",
+    "AU LGA": "Australian Census",
+    "Congressional District (2010s)": "Historical Congressional Districts",
+    "Judicial District": "Federal Court Jurisdictions",
+    "Hospital Service Area": "Dartmouth Atlas",
+    "1B Person Circle": "Person Circles",
+}
+
+
+def data_credit_group_title(names):
+    titles = [
+        DATA_CREDIT_GROUP_TITLES[n] for n in names if n in DATA_CREDIT_GROUP_TITLES
+    ]
+    if len(names) == 1:
+        assert (
+            not titles
+        ), f"{names[0]} does not share its data credit, so needs no title"
+        return names[0]
+    assert (
+        len(titles) == 1
+    ), f"{names} share a data credit, so exactly one needs an entry in DATA_CREDIT_GROUP_TITLES"
+    return titles[0]
+
+
 def compute_data_credits(ordered_shapefiles):
     types = []
     all_credits = []
@@ -428,6 +456,10 @@ def compute_data_credits(ordered_shapefiles):
         types.append([name])
         all_credits.append(cs)
 
+    all_names = {name for names in types for name in names}
+    assert set(DATA_CREDIT_GROUP_TITLES) <= all_names
+
     return [
-        dict(names=name, dataCredits=credit) for name, credit in zip(types, all_credits)
+        dict(title=data_credit_group_title(names), names=names, dataCredits=credit)
+        for names, credit in zip(types, all_credits)
     ]
