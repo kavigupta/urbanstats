@@ -1,4 +1,4 @@
-import React, { ChangeEvent, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import React, { ChangeEvent, ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { StatisticCellRenderingInfo } from '../components/load-article'
 import { PointerArrow } from '../components/pointer-cell'
@@ -307,7 +307,7 @@ function PerPageSelector(props: {
     const colors = useColors()
     return (
         <div style={{ margin: 'auto', textAlign: 'center' }}>
-            <span>
+            <label>
                 <select
                     style={{ backgroundColor: colors.background, color: colors.textMain }}
                     value={
@@ -325,7 +325,7 @@ function PerPageSelector(props: {
                 </select>
                 {' '}
                 per page
-            </span>
+            </label>
         </div>
     )
 }
@@ -346,6 +346,7 @@ function SelectPage(props: {
     const [pageNumber, setPageNumber] = useState(props.currentPage.toString())
 
     const pageField = useRef<HTMLInputElement>(null)
+    const pageFieldId = useId()
 
     useEffect(() => {
         setPageNumber(props.currentPage.toString())
@@ -383,8 +384,9 @@ function SelectPage(props: {
                 <PointerArrow direction={-1} disabled={disabled.left} />
             </button>
             <div>
-                <span>Page: </span>
+                <label htmlFor={pageFieldId}>Page: </label>
                 <input
+                    id={pageFieldId}
                     ref={pageField}
                     type="text"
                     pattern="[0-9]*"

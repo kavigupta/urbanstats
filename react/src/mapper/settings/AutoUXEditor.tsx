@@ -168,6 +168,7 @@ function ArgumentEditor(props: {
                             disabled
                             data-test="computed-value"
                             data-test-name={props.name}
+                            aria-label={humanReadableName}
                             value={Number((computedValue.value as number).toPrecision(6))}
                             style={{ width: '200px', minWidth: '4em', flexShrink: 2, fontSize: '14px', padding: '4px 8px' }}
                         />

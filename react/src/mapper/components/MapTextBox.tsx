@@ -1,6 +1,6 @@
 import Color from 'color'
 import Quill, { Delta, Parchment, Range } from 'quill'
-import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 
 import { QuillEditor, defaultAttributes } from '../../components/QuillEditor'
 import { useColors } from '../../page_template/colors'
@@ -30,6 +30,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
     const colors = useColors()
     const controlScale = useMobileControlScale()
+    const id = useId()
 
     const refocus = (): void => {
         if (selection?.index === i) {
@@ -191,8 +192,9 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                     {/* Color Picker */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }} data-test="textColor">
-                        <div style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Text</div>
+                        <label htmlFor={`${id}-textColor`} style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Text</label>
                         <input
+                            id={`${id}-textColor`}
                             type="color"
                             value={doRender(format.color)}
                             onChange={(e) => {
@@ -236,8 +238,9 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                     {/* Background Color Picker */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }} data-test="backgroundColor">
-                        <div style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Background</div>
+                        <label htmlFor={`${id}-backgroundColor`} style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Background</label>
                         <input
+                            id={`${id}-backgroundColor`}
                             type="color"
                             value={doRender(label.backgroundColor)}
                             onChange={(e) => {
@@ -287,7 +290,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                     {/* Border */}
                     <div style={{ display: 'flex', alignItems: 'center' }} data-test="borderColor">
-                        <div style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Border</div>
+                        <label htmlFor={`${id}-borderColor`} style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Border</label>
                         <div style={{ width: '2px' }} />
                         <BetterDatalist
                             iframeTitle="Border width"
@@ -309,6 +312,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                             inputStyle={{ borderRadius: '4px 0 0 4px', height: toolbarHeight }}
                         />
                         <input
+                            id={`${id}-borderColor`}
                             type="color"
                             value={doRender(label.borderColor)}
                             onChange={(e) => {
