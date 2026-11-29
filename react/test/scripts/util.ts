@@ -29,21 +29,6 @@ export async function setTOTPWait(testName: string, newValue: number): Promise<v
     await fs.writeFile(`totp_wait_time/${testName}.json`, JSON.stringify(newValue))
 }
 
-// Tests that failed only because of accessibility violations, which are asserted after the test body
-export async function getA11yOnlyFailures(testName: string): Promise<number> {
-    try {
-        return z.number().parse(JSON.parse(await fs.readFile(`a11y_only_failures/${testName}.json`, 'utf-8')))
-    }
-    catch {
-        return 0
-    }
-}
-
-export async function setA11yOnlyFailures(testName: string, newValue: number): Promise<void> {
-    await fs.mkdir('a11y_only_failures', { recursive: true })
-    await fs.writeFile(`a11y_only_failures/${testName}.json`, JSON.stringify(newValue))
-}
-
 export const repoInfo = {
     owner: 'kavigupta',
     // eslint-disable-next-line no-restricted-syntax -- Repo identifier not branding
@@ -55,7 +40,7 @@ export const testHistorySchema = z.array(z.object({
     result: z.discriminatedUnion('status', [
         z.object({ status: z.literal('timeout'), timeLimitSeconds: z.number() }),
         z.object({ status: z.literal('success'), duration: z.number() }),
-        z.object({ status: z.literal('failure'), duration: z.number(), reason: z.enum(['assertions', 'snapshots', 'a11y', 'a11y+snapshots']) }),
+        z.object({ status: z.literal('failure'), duration: z.number(), reason: z.enum(['assertions', 'snapshots']) }),
     ]),
     retries: z.number(),
     github: z.optional(z.object({
