@@ -200,9 +200,11 @@ function RelationshipGroup(props: {
                     : {}),
             }}
         >
-            <Label checkId={props.checkId} fontWeight={400}>
-                {displayName(props.relationshipType)}
-            </Label>
+            <li style={{ display: 'flex' }}>
+                <Label checkId={props.checkId} fontWeight={400}>
+                    {displayName(props.relationshipType)}
+                </Label>
+            </li>
             {
                 (expanded || props.isSearching ? props.regions : props.regions.slice(0, maxRegions)).map((row, i) => (
                     <RelatedButton
@@ -268,10 +270,7 @@ function Row(props: {
                     {displayType(universe, props.buttonType)}
                 </Label>
             </div>
-            <ul style={{
-                paddingInlineStart: '0px',
-                listStyleType: 'none',
-                margin: 0,
+            <div style={{
                 width: `${100 * (1 - propForRegionTypes)}%`,
                 display: 'flex',
                 flexDirection: 'column',
@@ -294,7 +293,7 @@ function Row(props: {
                         )
                     })
                 }
-            </ul>
+            </div>
         </li>
     )
 }
