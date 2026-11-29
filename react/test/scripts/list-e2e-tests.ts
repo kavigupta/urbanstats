@@ -148,6 +148,14 @@ if (assignedCount !== knownTests.length) {
     throw new Error(`Solver placed ${assignedCount} of ${knownTests.length} tests into jobs`)
 }
 
-process.stdout.write(JSON.stringify(Array.from(jobs.values())
+const lanes = Array.from(jobs.values())
     .map(jobTests => jobTests.length > 1 ? `{${jobTests.join(',')}}` : jobTests[0])
-    .concat(unknownTests)))
+    .concat(unknownTests)
+
+// Each CI job runs two lanes side by side, in containers of their own
+const lanePairs: string[] = []
+for (let i = 0; i < lanes.length; i += 2) {
+    lanePairs.push(lanes.slice(i, i + 2).join(' '))
+}
+
+process.stdout.write(JSON.stringify(lanePairs))
