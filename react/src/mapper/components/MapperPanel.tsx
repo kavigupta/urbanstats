@@ -12,7 +12,7 @@ export function MapperPanel(props: { mapSettings: MapSettings, view: boolean, co
     return (
         <>
             {/* The only visible title is the header logo, which mobile hides */}
-            <h1 style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>Urban Stats Mapper</h1>
+            <h1 className="visually-hidden">Urban Stats Mapper</h1>
             {props.view ? <DisplayMap mapSettings={props.mapSettings} /> : <EditMapperPanel {...props} />}
         </>
     )
