@@ -43,7 +43,7 @@ export function GenericShareButton(props: {
         >
             <div>{isShare ? 'Share' : 'Copy'}</div>
             <div style={{ marginInline: '0.25em' }}></div>
-            <img src="/share.png" className="icon" style={{ width: '1em', height: '1em' }} />
+            <img src="/share.png" alt="" className="icon" style={{ width: '1em', height: '1em' }} />
         </button>
     )
 }

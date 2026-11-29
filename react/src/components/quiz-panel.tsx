@@ -72,7 +72,7 @@ function QuizPanelNoResets(props: { quizDescriptor: QuizDescriptor, todayName?: 
         return (
             <PageTemplate>
                 <div>
-                    <div className={headerClass}>Quiz version mismatch</div>
+                    <h1 className={headerClass}>Quiz version mismatch</h1>
                     <div style={{
                         width: '50%',
                         margin: 'auto',
@@ -162,7 +162,7 @@ function QuizPanelNoResets(props: { quizDescriptor: QuizDescriptor, todayName?: 
                     return (
                         <div>
                             <input type="hidden" data-test-loading-quiz={true} />
-                            <div className={headerClass}>{message}</div>
+                            <h1 className={headerClass}>{message}</h1>
                             <LongLoad />
                         </div>
                     )

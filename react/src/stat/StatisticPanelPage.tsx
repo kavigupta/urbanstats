@@ -146,9 +146,9 @@ function StatisticPanelHead({ geographies }: { geographies: GeographySelection[]
     // With one geography the header's flag already shows the universe.
     const single = geographies.length === 1 ? geographies[0] : undefined
     return (
-        <div className={headerTextClass}>
+        <h1 className={headerTextClass}>
             {single === undefined ? describeGeographies(geographies) : displayType(single.universe, single.geographyKind)}
-        </div>
+        </h1>
     )
 }
 

@@ -48,13 +48,13 @@ export function PencilButton({ onEdit, ...buttonProps }: ComponentProps<'button'
     )
 }
 
-export function BetterSelector<T>({ value, onChange, possibleValues, renderValue, onEdit, iframe = false, inputStyle, disabled = false, onBlur }: {
+export function BetterSelector<T>({ value, onChange, possibleValues, renderValue, onEdit, iframeTitle, inputStyle, disabled = false, onBlur }: {
     value: T
     onChange: (newValue: T) => void
     possibleValues: readonly T[] // Memo this for performance
     renderValue: (v: T) => SelectorRenderResult // Memo this for performance
     onEdit?: () => void
-    iframe?: boolean
+    iframeTitle?: string
     inputStyle?: CSSProperties
     disabled?: boolean
     onBlur?: () => void
@@ -136,12 +136,13 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
     }
 
     // eslint-disable-next-line no-restricted-syntax -- Dynamic tag name
-    const InputElem = iframe ? IFrameInput : 'input'
+    const InputElem = iframeTitle !== undefined ? IFrameInput : 'input'
 
     return (
         <div style={{ position: 'relative', flex: '1 1 auto', minWidth: '3em', display: 'flex', alignItems: 'center' }}>
             <InputElem
                 ref={inputRef}
+                title={iframeTitle}
                 type="text"
                 value={searchValue}
                 onChange={(e) => {

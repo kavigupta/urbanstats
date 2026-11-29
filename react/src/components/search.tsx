@@ -161,7 +161,7 @@ function SingleSearchResult(props: SearchResult): ReactNode {
     const src = props.type === 'article' ? searchIconLink(props.typeIndex) : '/icons/search_icons/table.png'
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5em' }}>
-            <img height="25em" src={src} />
+            <img height="25em" src={src} alt={props.type === 'article' ? typesInOrder[props.typeIndex] : 'Statistic'} />
             <div>{props.longname}</div>
         </div>
     )
