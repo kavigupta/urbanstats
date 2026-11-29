@@ -98,6 +98,7 @@ export function Selector(props: {
             {colorValue !== undefined && (
                 <input
                     type="color"
+                    aria-label="Color"
                     value={doRender(colorValue.color, true)}
                     style={{ width: '200px', height: '30.5px' }}
                     onChange={(e) => {
