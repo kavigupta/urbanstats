@@ -47,6 +47,7 @@ export const richTextAttributesSchema = z.object({
     list: z.optional(z.union([z.literal('ordered'), z.literal('bullet'), z.literal('')])),
     indent: z.optional(z.number()),
     align: z.optional(z.enum(['', 'center', 'right', 'justify'])),
+    alt: z.optional(z.string()), // Only applies to images
 })
 
 export const richTextSegmentSchema = z.object({
@@ -113,7 +114,7 @@ const richTextAlignType = {
     name: 'richTextAlign',
 } satisfies USSType
 
-const attributesNamedArgs: { [K in keyof RemoveOptionals<RichTextSegment>['attributes']]-?: NamedFunctionArgumentWithDocumentation } = {
+const attributesNamedArgs: Record<Exclude<keyof RichTextAttributes, 'alt'>, NamedFunctionArgumentWithDocumentation> = {
     size: {
         type: { type: 'concrete', value: { type: 'number' } },
         defaultValue: createConstantExpression(null),
@@ -170,6 +171,7 @@ function attributesFromNamedArgs(namedArgs: Record<string, USSRawValue>): RichTe
         indent: (namedArgs.indent as number | null) ?? undefined,
         align: (namedArgs.align as { value: RichTextAttributes['align'] } | null)?.value,
         strike: (namedArgs.strike as boolean | null) ?? undefined,
+        alt: (namedArgs.alt as string | null | undefined) ?? undefined,
     }).filter(([, v]) => v !== undefined)
 
     if (entries.length === 0) {
@@ -236,7 +238,16 @@ const constructRichTextFormulaSegmentValue: USSValue = {
 } satisfies USSValue
 
 const constructRichTextImageSegmentValue: USSValue = {
-    type: richTextSegmentConstructorType,
+    type: {
+        ...richTextSegmentConstructorType,
+        namedArgs: {
+            ...attributesNamedArgs,
+            alt: {
+                type: { type: 'concrete', value: { type: 'string' } },
+                defaultValue: createConstantExpression(null),
+            },
+        },
+    },
     value: (ctx: Context, posArgs: USSRawValue[], namedArgs: Record<string, USSRawValue>): USSRawValue => {
         const image = posArgs[0] as string
         const attributes = attributesFromNamedArgs(namedArgs)
@@ -252,7 +263,7 @@ const constructRichTextImageSegmentValue: USSValue = {
     documentation: {
         humanReadableName: 'Rich Text Image Segment',
         category: 'richText',
-        longDescription: 'Creates a rich text segment containing an image. The image is represented as a URL string and can have optional formatting attributes.',
+        longDescription: 'Creates a rich text segment containing an image. The image is represented as a URL string and can have optional formatting attributes and alt text describing the image.',
         selectorRendering: { kind: 'subtitleLongDescription' },
         customConstructor: true,
     },
