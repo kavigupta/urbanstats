@@ -425,7 +425,7 @@ export function USSDocumentationPanel(props: { doc?: ConstantCategory, hash?: st
                             sortedCategories={docData.sortedCategories}
                             textHeaderClass={textHeaderClass}
                         />
-                        <Footnotes />
+                        <Footnotes Wrapper="section" />
                     </FootnotesProvider>
                 </PageTemplate>
             </MathJaxContext>
@@ -450,7 +450,7 @@ export function USSDocumentationPanel(props: { doc?: ConstantCategory, hash?: st
                             {section.map((s, index) => <Subsection key={index} section={s} nesting={0} />)}
                         </Header>
                     </div>
-                    <Footnotes />
+                    <Footnotes Wrapper="section" />
                 </FootnotesProvider>
             </PageTemplate>
         </MathJaxContext>
@@ -674,8 +674,9 @@ function DocumentationForCategory(props: { category: ConstantCategory, constants
 export function LongFormDocumentation(props: { name: string, value: USSDocumentedType }): ReactNode {
     const unitSettings = useUnitSettings()
     const colors = useColors()
+    const popover = useContext(linkContext) === 'link'
     return (
-        <Header key={props.name} title={props.name} header="h4" ident={props.name} docQuery={props.value.documentation!.category}>
+        <Header key={props.name} title={props.name} header="h4" ariaLevel={popover ? 2 : 3} ident={props.name} docQuery={props.value.documentation!.category}>
             <div style={{ marginBottom: '20px', marginLeft: '20px' }}>
                 <div style={{ marginBottom: '10px', display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
                     <div>
@@ -753,7 +754,7 @@ function ShortFormTableDocumentation(props: { tableName: DocumentationTable, tab
 
     return (
         <div key={props.tableName} style={{ marginTop: '20px', marginLeft: '20px' }}>
-            <h4 style={{ marginBottom: '15px' }}>{getTableTitle(props.tableName)}</h4>
+            <h4 aria-level={3} style={{ marginBottom: '15px' }}>{getTableTitle(props.tableName)}</h4>
             <p style={{ marginBottom: '15px' }}>{getTableDescription(props.tableName)}</p>
             {createTable(colors, headers, cells)}
         </div>
@@ -883,6 +884,7 @@ function Header(props: {
     title: string
     header: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
     ident: string
+    ariaLevel?: number
     docQuery?: ConstantCategory
     children: ReactNode
 }): ReactNode {
@@ -890,7 +892,7 @@ function Header(props: {
 
     return (
         <>
-            <props.header id={props.ident}>
+            <props.header id={props.ident} aria-level={props.ariaLevel}>
                 {linkKind === 'link' && props.docQuery !== undefined
                     ? (
                             <a

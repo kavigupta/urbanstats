@@ -173,6 +173,7 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
 
     useEffect(() => {
         quillRef.current?.enable(editable)
+        quillRef.current?.root.setAttribute('tabindex', '0')
     }, [editable, quillRef])
 
     useEffect(() => {
