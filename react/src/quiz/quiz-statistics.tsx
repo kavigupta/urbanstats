@@ -1,7 +1,7 @@
 import React, { ReactNode, useContext } from 'react'
 
 import { Navigator } from '../navigation/Navigator'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 
 import { QuizDescriptor, QuizDescriptorWithTime, QuizHistory } from './quiz'
 import { ResultToDisplayForFriends } from './quiz-friends'
@@ -154,7 +154,7 @@ function QuizStatisticsForTimedStatistics(
     )
 }
 export function AudienceStatistics({ total, perQuestion }: { total: number, perQuestion: number[] }): ReactNode {
-    const juxtaColors = useJuxtastatColors()
+    const colors = useColors()
     // two flexboxes of the scores for each
     return (
         <div id="quiz-audience-statistics">
@@ -164,7 +164,7 @@ export function AudienceStatistics({ total, perQuestion }: { total: number, perQ
                     name: `Q${i + 1} Correct`,
                     value: `${(x / total * 100).toFixed(0)}%`,
                     addtl_class: 'quiz-audience-statistics-displayed',
-                    color: x / total > 0.5 ? juxtaColors.correct : juxtaColors.incorrect,
+                    color: x / total > 0.5 ? colors.hueTextColors.green : colors.hueTextColors.red,
                 }
             },
             )}
@@ -337,7 +337,7 @@ function QuizStatisticsForInfinite(
                         name: `#${ordinals[i]}`,
                         value: numCorrects[idx].toString(),
                         additionalClass: 'quiz-audience-statistics-displayed',
-                        color: seedVersions[idx][0] === props.quiz.seed ? colors.hueColors.green : colors.hueColors.blue,
+                        color: seedVersions[idx][0] === props.quiz.seed ? colors.hueTextColors.green : colors.hueTextColors.blue,
                         onClick: () => {
                             void navContext.navigate({
                                 kind: 'quiz',

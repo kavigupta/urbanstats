@@ -190,11 +190,11 @@ function spanFactory(colors: Colors): (token: AnnotatedToken['token'] | EditorEr
                 function levelColor(level: number): string {
                     switch (level % 3) {
                         case 0:
-                            return colors.hueColors.yellow
+                            return colors.hueTextColors.yellow
                         case 1:
-                            return colors.hueColors.pink
+                            return colors.hueTextColors.pink
                         case 2:
-                            return colors.hueColors.blue
+                            return colors.hueTextColors.blue
                         default:
                             throw Error()
                     }
@@ -212,7 +212,7 @@ function spanFactory(colors: Colors): (token: AnnotatedToken['token'] | EditorEr
                         '}': '{',
                     } as const)[token.value]
                     if (brackets.get(openEquivalent) === 0) {
-                        style.color = colors.hueColors.red
+                        style.color = colors.hueTextColors.red
                     }
                     else {
                         brackets.set(openEquivalent, brackets.get(openEquivalent) - 1)
@@ -222,10 +222,10 @@ function spanFactory(colors: Colors): (token: AnnotatedToken['token'] | EditorEr
                 }
                 break
             case 'number':
-                style.color = colors.hueColors.blue
+                style.color = colors.hueTextColors.blue
                 break
             case 'string':
-                style.color = colors.hueColors.green
+                style.color = colors.hueTextColors.green
                 break
             case 'error':
                 // Safari doesn't support the shorthand 🙄
@@ -237,15 +237,15 @@ function spanFactory(colors: Colors): (token: AnnotatedToken['token'] | EditorEr
                 title = token.value
                 break
             case 'operator':
-                style.color = colors.hueColors.orange
+                style.color = colors.hueTextColors.orange
                 break
             case 'identifier':
                 if (basicConstants.includes(token.value)) {
-                    style.color = colors.hueColors.orange
+                    style.color = colors.hueTextColors.orange
                 }
                 break
             case 'keyword':
-                style.color = colors.hueColors.purple
+                style.color = colors.hueTextColors.purple
                 break
         }
 
@@ -266,7 +266,7 @@ export function createPlaceholder(colors: Colors, placeholderText: string): HTML
         'position': 'absolute',
         'user-select': 'none',
         'white-space': 'pre',
-        'color': colors.hueColors.grey,
+        'color': colors.hueTextColors.grey,
         'pointer-events': 'none',
     }
 

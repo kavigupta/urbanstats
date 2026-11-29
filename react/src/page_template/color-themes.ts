@@ -33,10 +33,13 @@ export interface Colors {
     blueLink: string
     mapInsetBorderColor: string
     buttonTextWhite: string
+    buttonTextBlack: string
     brandingColor: string
     bannerURL: string
     mixPct: number
     hueColors: HueColors
+    // Each hue darkened (or lightened) to 4.5:1 against the backgrounds and tints it is written on
+    hueTextColors: HueColors
     screenshotFooterUrl: string
     pencilIcon: string
     wikidataURL: string
@@ -64,7 +67,7 @@ export const colorThemes: Record<Theme, Colors> = {
         slightlyDifferentBackground: '#f7f1e8',
         cleanSlightlyDifferentBackground: '#faf7f2',
         slightlyDifferentBackgroundFocused: '#ffe0e0',
-        highlight: '#d4b5e2',
+        highlight: '#d9bde5',
         textMain: '#000000',
         textMainOpposite: '#ffffff',
         textPointer: '#222222',
@@ -77,10 +80,24 @@ export const colorThemes: Record<Theme, Colors> = {
         blueLink: '#22f',
         mapInsetBorderColor: '#000000',
         buttonTextWhite: '#ffffff',
-        brandingColor: '#8686bf',
+        buttonTextBlack: '#000000',
+        brandingColor: '#6a6a97',
         bannerURL: '/banner.png',
         mixPct: 70,
         hueColors: defaultHueColors,
+        hueTextColors: {
+            blue: '#49659e',
+            orange: '#8d6125',
+            brown: '#935706',
+            purple: '#824da8',
+            red: '#a94a4a',
+            grey: '#686868',
+            darkGrey: '#4e525a',
+            pink: '#954d84',
+            yellow: '#786a1f',
+            green: '#517335',
+            cyan: '#05737a',
+        },
         screenshotFooterUrl: 'screenshot_footer.svg',
         pencilIcon: '/pencil-light.png',
         wikidataURL: '/wikidata-light.svg',
@@ -105,10 +122,18 @@ export const colorThemes: Record<Theme, Colors> = {
         blueLink: '#aaaaff',
         mapInsetBorderColor: '#000000',
         buttonTextWhite: '#ffffff',
+        buttonTextBlack: '#000000',
         brandingColor: '#8686bf',
         bannerURL: '/banner-dark.png',
         mixPct: 50,
         hueColors: defaultHueColors,
+        hueTextColors: {
+            ...defaultHueColors,
+            blue: '#6182c5',
+            brown: '#b6751d',
+            purple: '#a26cca',
+            darkGrey: '#808288',
+        },
         screenshotFooterUrl: 'screenshot_footer_dark.svg',
         pencilIcon: '/pencil-dark.png',
         wikidataURL: '/wikidata-dark.svg',

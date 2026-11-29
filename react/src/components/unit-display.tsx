@@ -34,7 +34,7 @@ function unitColumn(name: HumanReadableElement[], settings: UnitSettings): React
 /** A quantity written in a party's color, set flush right so that a fourth digit overflows left. */
 function InParty({ value, hue }: { value: string, hue: Hue }): ReactNode {
     const colors = useColors()
-    const spanStyle: CSSProperties = { color: colors.hueColors[hue], display: 'flex', justifyContent: 'flex-end' }
+    const spanStyle: CSSProperties = { color: colors.hueTextColors[hue], display: 'flex', justifyContent: 'flex-end' }
     return <span style={spanStyle}>{value}</span>
 }
 
@@ -56,7 +56,7 @@ export function QuantityTogether({ value, stored }: { value: number, stored: Sto
     const { renderedValue, unitName, hue } = writeQuantity(value, stored, settings, 'afterNumber')
     const colors = useColors()
     return (
-        <span style={hue === undefined ? undefined : { color: colors.hueColors[hue] }}>
+        <span style={hue === undefined ? undefined : { color: colors.hueTextColors[hue] }}>
             {renderedValue}
             {unitName.length === 0 ? '' : '\u200b'}
             {reifyReact(unitName, settings)}

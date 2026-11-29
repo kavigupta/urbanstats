@@ -92,7 +92,7 @@ function RepresentativeParty(props: { party?: string | null }): ReactNode {
     }
     // eslint-disable-next-line no-restricted-syntax -- not actual colors, just remapping
     const colorStr = partyPage.party_color === 'black' || partyPage.party_color === 'gray' ? 'grey' : partyPage.party_color
-    const color = colors.hueColors[colorStr]
+    const color = colors.hueTextColors[colorStr]
 
     return (
         <a href={partyPage.wikipedia_page} style={{ textDecoration: 'none', color }} target="_blank" rel="noopener noreferrer">
