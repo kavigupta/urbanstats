@@ -14,7 +14,7 @@ export function Header({ quiz }: { quiz: { kind: QuizKind, name: string | number
     if (typeof quiz.name !== 'number' && quiz.kind !== 'infinite') {
         text += ` ${quiz.name}`
     }
-    return (<div className={useHeaderTextClass()}>{text}</div>)
+    return (<h1 className={useHeaderTextClass()}>{text}</h1>)
 }
 
 export function Footer(props: { length: number, history: QuizHistory[string] }): ReactNode {

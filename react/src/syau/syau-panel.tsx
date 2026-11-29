@@ -55,7 +55,7 @@ export function SYAUPanel(props: { typ?: string, universe?: Universe, counts: Co
                     }
                 : undefined}
         >
-            <div className={headerClass}>So you&apos;re an urbanist?</div>
+            <h1 className={headerClass}>So you&apos;re an urbanist?</h1>
             <div className={subHeaderClass}>
                 Name every
                 <SelectType typ={props.typ} universe={props.universe} counts={props.counts} />
