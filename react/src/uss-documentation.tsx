@@ -437,7 +437,7 @@ export function USSDocumentationPanel(props: { doc?: ConstantCategory, hash?: st
             <PageTemplate>
                 <FootnotesProvider>
                     <div className="serif">
-                        <div className={textHeaderClass}>USS Documentation</div>
+                        <h1 className={textHeaderClass}>USS Documentation</h1>
 
                         <TableOfContents sortedCategories={docData.sortedCategories} />
 
@@ -583,7 +583,7 @@ function ConstantsCategoryPageView(props: {
 
     return (
         <div className="serif uss-documentation">
-            <div className={props.textHeaderClass}>USS Documentation</div>
+            <h1 className={props.textHeaderClass}>USS Documentation</h1>
             <p style={{ marginTop: '8px', marginBottom: '20px' }}>
                 <a
                     style={{ color: colors.textMain }}

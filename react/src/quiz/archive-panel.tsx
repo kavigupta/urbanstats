@@ -48,7 +48,7 @@ export function ArchivePanel({ highlight }: { highlight: string | undefined }): 
 
     return (
         <PageTemplate>
-            <div className={headerClass}>Archive</div>
+            <h1 className={headerClass}>Archive</h1>
             <div className="centered_text serif">
                 {unplayed}
                 {' '}
