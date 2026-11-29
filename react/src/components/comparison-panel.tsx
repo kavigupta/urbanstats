@@ -475,7 +475,7 @@ function ComparisonPanelContents(props: ComparisonPanelProps & { screenshotConte
                         <SortableContext items={localArticlesToUse.map(a => a.shortname)} strategy={transpose ? verticalListSortingStrategy : horizontalListSortingStrategy}>
                             {/* As wide as the table would be if it scrolled in the sidebar layout */}
                             <div style={fullWidth ? { maxWidth: widthColumns / computeScrollColumnsDivisor(false) * desktopContentWidth(windowWidth, false), marginInline: 'auto' } : undefined}>
-                                <div className={headerTextClass}>Comparison</div>
+                                <h1 className={headerTextClass}>Comparison</h1>
                                 <div className={subHeaderTextClass}>{joinedString}</div>
                                 <div style={{ marginBlockEnd: '16px' }}></div>
 

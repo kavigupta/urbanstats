@@ -66,7 +66,7 @@ test('overflows correctly on mobile', async (t) => {
 urbanstatsFixture('article with many /', '/article.html?longname=Victory+Manor%2FEast+Hill%2FDonwood+Neighborhood%2C+Savannah+City%2C+Georgia%2C+USA')
 
 test('loads successfully', async (t) => {
-    await t.expect(Selector('div').withExactText('Victory Manor/East Hill/Donwood, Savannah').exists).ok()
+    await t.expect(Selector('h1').withExactText('Victory Manor/East Hill/Donwood, Savannah').exists).ok()
 })
 
 test('has the correct URL after loading', async (t) => {
@@ -85,7 +85,7 @@ test('when navigating to next media market that is two lines, maintains relative
     }
 
     await t.click(Selector('button[data-test-id="1"]').nth(0))
-    await t.expect(Selector('div').withExactText('Raleigh-Durham (Fayetteville) NC Media Market').exists).ok()
+    await t.expect(Selector('h1').withExactText('Raleigh-Durham (Fayetteville) NC Media Market').exists).ok()
 
     const after = {
         pointerPosition: await pointerPosition(),
@@ -110,7 +110,7 @@ test('when navigating to next media market that is two lines via map click, main
     }
 
     await clickMapFeature(/Raleigh-Durham \(Fayetteville\) NC Media Market/)
-    await t.expect(Selector('div').withExactText('Raleigh-Durham (Fayetteville) NC Media Market').exists).ok()
+    await t.expect(Selector('h1').withExactText('Raleigh-Durham (Fayetteville) NC Media Market').exists).ok()
 
     const after = {
         mapPosition: await mapPosition(),
@@ -125,9 +125,9 @@ test('when navigating to next media market that is two lines via map click, main
 
 test('can navigate back to original navigated shape in map', async (t) => {
     await clickMapFeature(/Raleigh-Durham \(Fayetteville\) NC Media Market/)
-    await t.expect(Selector('div').withExactText('Raleigh-Durham (Fayetteville) NC Media Market').exists).ok()
+    await t.expect(Selector('h1').withExactText('Raleigh-Durham (Fayetteville) NC Media Market').exists).ok()
     await clickMapFeature(/Charlotte NC Media Market, USA/)
-    await t.expect(Selector('div').withExactText('Charlotte NC Media Market').exists).ok()
+    await t.expect(Selector('h1').withExactText('Charlotte NC Media Market').exists).ok()
 })
 
 urbanstatsFixture('historical congressional', '/article.html?longname=Historical+Congressional+District+CA-46%2C+108th-112th+Congress%2C+USA')
@@ -171,7 +171,7 @@ test('loading indicator', async (t) => {
     // Loading indicator appears when shape load fails or is delayed
     await withInterceptedRequests(t, request => request.url.includes('shape') ? 'fail' : 'continue', async () => {
         await t.click(Selector('button[data-test-id="1"]'))
-        await t.expect(Selector('div').withExactText('Roscoe CDP').exists).ok()
+        await t.expect(Selector('h1').withExactText('Roscoe CDP').exists).ok()
         // Loaders are always rendered, hidden until they are loading
         await t.expect(Selector('[data-test-id=longLoad]').filter(e => getComputedStyle(e).opacity === '1').exists).ok()
 

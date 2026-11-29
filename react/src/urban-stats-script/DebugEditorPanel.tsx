@@ -41,6 +41,7 @@ export function DebugEditorPanel(props: { undoChunking?: number }): ReactNode {
 
     return (
         <PageTemplate>
+            <h1 className="visually-hidden">Urban Stats Script Editor</h1>
             {/* Most props to the editors are purposely not memoized for testing purposes. */}
             <div id="test-editor-panel">
                 <Editor
