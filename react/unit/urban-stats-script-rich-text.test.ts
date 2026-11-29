@@ -155,6 +155,20 @@ void test('rtfImage with formatting', () => {
     })
 })
 
+void test('rtfImage with alt text', () => {
+    const ctx = createTestContext()
+
+    const image = evaluate(parseExpr('rtfImage("https://example.com/image.png", alt="A chart")'), ctx)
+    assert.deepEqual(image.value, {
+        type: 'opaque',
+        opaqueType: 'richTextSegment',
+        value: {
+            insert: { image: 'https://example.com/image.png' },
+            attributes: { alt: 'A chart' },
+        },
+    })
+})
+
 void test('rtfDocument creation with multiple segments', () => {
     const ctx = createTestContext()
 

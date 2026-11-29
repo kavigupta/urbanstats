@@ -13,7 +13,7 @@ import { RemoveOptionals } from '../utils/types'
 // Needed for formula module
 (window as { katex: unknown }).katex = katex
 
-export const defaultAttributes: RemoveOptionals<RichTextSegment>['attributes'] = {
+export const defaultAttributes: Omit<RemoveOptionals<RichTextSegment>['attributes'], 'alt'> = {
     size: 16,
     font: 'Jost',
     color: hexToColor(colorThemes['Light Mode'].textMain),
@@ -173,6 +173,7 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
 
     useEffect(() => {
         quillRef.current?.enable(editable)
+        quillRef.current?.root.setAttribute('tabindex', '0')
     }, [editable, quillRef])
 
     useEffect(() => {
