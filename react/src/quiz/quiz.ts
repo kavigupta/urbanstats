@@ -3,14 +3,14 @@ import { z } from 'zod'
 
 import { LegacyStatName } from '../data/legacy_statistic_columns'
 import { StatPath, StatName } from '../page_template/statistic-tree'
-import { Property } from '../utils/Property'
+import { Property, StoredProperty } from '../utils/Property'
 import { randomID } from '../utils/random'
 import { cancelled, uploadFile } from '../utils/upload'
 
 import { infiniteQuizIsDone, sampleRandomQuestion } from './infinite'
 import { historyConflicts, mergeHistories } from './merge'
 
-export type QuizDescriptor = { kind: 'juxtastat', name: number } | { kind: 'retrostat', name: string } | { kind: 'custom', name: string } | { kind: 'infinite', name: string, seed: string, version: number }
+export type QuizDescriptor = { kind: 'juxtastat', name: number, archive: boolean } | { kind: 'retrostat', name: string, archive: boolean } | { kind: 'custom', name: string } | { kind: 'infinite', name: string, seed: string, version: number }
 
 export type QuizKind = QuizDescriptor['kind']
 export type QuizKindWithStats = 'juxtastat' | 'retrostat' | 'infinite'
@@ -65,6 +65,7 @@ export const quizHistorySchema = z.record(
     z.object({
         choices: z.array(z.union([z.literal('A'), z.literal('B')])),
         correct_pattern: z.array(z.union([z.boolean(), z.literal(0), z.literal(1)])),
+        archive: z.optional(z.literal(true)),
     })
         .strict()
         .refine(quiz => quiz.choices.length === quiz.correct_pattern.length, { message: 'Quiz choices must be the same length as quiz correct_pattern' }),
@@ -90,33 +91,6 @@ const quizPersonaSchema = z.object({
 }).strict()
 
 export type QuizPersona = z.infer<typeof quizPersonaSchema>
-
-export class StoredProperty<T> extends Property<T> {
-    constructor(readonly localStorageKey: string, load: (storageValue: string | null) => T, private readonly store: (value: T) => string | null) {
-        super(load(localStorage.getItem(localStorageKey)))
-        const listener = (event: StorageEvent): void => {
-            if (event.key === localStorageKey) {
-                this.value = load(localStorage.getItem(localStorageKey))
-            }
-        }
-        addEventListener('storage', listener)
-    }
-
-    override get value(): T {
-        return super.value
-    }
-
-    override set value(newValue: T) {
-        const storeValue = this.store(newValue)
-        if (storeValue === null) {
-            localStorage.removeItem(this.localStorageKey)
-        }
-        else {
-            localStorage.setItem(this.localStorageKey, storeValue)
-        }
-        super.value = newValue
-    }
-}
 
 export class QuizModel {
     private constructor() {
