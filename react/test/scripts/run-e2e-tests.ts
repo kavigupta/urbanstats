@@ -59,12 +59,12 @@ const tests = testsFromGlobs(options.test)
 
 if (options.headless) {
     // Start display subsystem to browser can run
-    void execa('Xvfb', [':10', '-ac', '-screen', '0', '2560x1920x24'])
-    process.env.DISPLAY = ':10'
+    // Not a fixed display number, since --network host containers share abstract X sockets
+    const xvfb = execa('Xvfb', ['-displayfd', '1', '-ac', '-screen', '0', '2560x1920x24'])
+    process.env.DISPLAY = await new Promise<string>(resolve => xvfb.stdout.once('data', (data: Buffer) => { resolve(`:${data.toString().trim()}`) }))
     void execa('bash', ['-c', 'fluxbox >/dev/null 2>&1'])
     if (process.env.URBANSTATS_VNC_PASSWORD) {
-        // Retries because Xvfb above may not be listening yet
-        void execa('bash', ['-c', 'until x11vnc -display :10 -rfbport "$URBANSTATS_VNC_PORT" -passwd "$URBANSTATS_VNC_PASSWORD" -localhost -forever -shared -quiet; do sleep 0.2; done'])
+        void execa('bash', ['-c', 'x11vnc -display "$DISPLAY" -rfbport "$URBANSTATS_VNC_PORT" -passwd "$URBANSTATS_VNC_PASSWORD" -localhost -forever -shared -quiet'])
     }
 }
 
