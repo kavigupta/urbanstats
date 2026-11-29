@@ -94,7 +94,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                     <div style={{ display: 'flex' }}>
                         {/* Font Family Picker */}
                         <BetterSelector
-                            iframe
+                            iframeTitle="Font"
                             value={format.font}
                             onChange={(fontFamily) => {
                                 quillRef.current!.format('font', fontFamily, 'user')
@@ -121,7 +121,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                         {/* Font Size Picker */}
                         <BetterDatalist
-                            iframe
+                            iframeTitle="Font size"
                             value={format.size}
                             onChange={(fontSize) => {
                                 quillRef.current!.format('size', `${fontSize}px`, 'user')
@@ -207,14 +207,15 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                     <div style={{ display: 'flex' }}>
                         {([
-                            '',
-                            'center',
-                            'right',
-                            'justify',
-                        ] as const).map((value, buttonIndex, { length }) => {
+                            { value: '', name: 'Align left' },
+                            { value: 'center', name: 'Align center' },
+                            { value: 'right', name: 'Align right' },
+                            { value: 'justify', name: 'Justify' },
+                        ] as const).map(({ value, name }, buttonIndex, { length }) => {
                             return (
                                 <IconButton
                                     key={value}
+                                    aria-label={name}
                                     onClick={() => {
                                         quillRef.current!.format('align', value, 'user')
                                         updateFormat()
@@ -261,6 +262,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                             }}
                             disabled={selection?.index !== i}
                             icon="formula"
+                            aria-label="Insert formula"
                             color={colors.textMain}
                         />
 
@@ -278,6 +280,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                             }}
                             disabled={selection?.index !== i}
                             icon="image"
+                            aria-label="Insert image"
                             color={colors.textMain}
                         />
                     </div>
@@ -287,7 +290,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                         <div style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Border</div>
                         <div style={{ width: '2px' }} />
                         <BetterDatalist
-                            iframe
+                            iframeTitle="Border width"
                             value={label.borderWidth}
                             onChange={(borderWidth) => {
                                 edit.modify({ borderWidth })
