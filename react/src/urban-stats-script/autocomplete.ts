@@ -13,8 +13,10 @@ export function getAutocompleteOptions(typeEnvironment: TypeEnvironment, tokens:
             allIdentifiers.add(t.token.value)
         }
     }
-    for (const [id] of typeEnvironment) {
-        allIdentifiers.add(id)
+    for (const [id, value] of typeEnvironment) {
+        if (!value.documentation?.hidden) {
+            allIdentifiers.add(id)
+        }
     }
     allIdentifiers.delete(currentIdentifer)
 

@@ -4,6 +4,7 @@ import statistic_variables_info from '../data/statistic_variables_info'
 import { defaultTypeEnvironment } from '../mapper/context'
 import { attemptParseAsTopLevel, MapUSS, mapUSSFromString } from '../mapper/settings/map-uss'
 import { universesOf } from '../mapper/settings/utils'
+import { singleSourceSetOf } from '../mapper/single-source-variables'
 import type { PageDescriptor } from '../navigation/PageDescriptor'
 import { StatName } from '../page_template/statistic-tree'
 import { numberColumnValues, orderCells, orderNonNan, Table, tableType } from '../urban-stats-script/constants/table'
@@ -58,11 +59,14 @@ export function mapUSSFromStat(stat: Statistic): MapUSS {
         : parseStatUSS(`customNode(""); condition (true); table(columns=[column(values=${variable(stat.statName).varName})])`, stat.geographies)
 }
 
-export function variable(statname: StatName): typeof statistic_variables_info['variableNames'][number] {
+export function variable(statname: StatName): { varName: string, humanReadableName: string } {
     const index = statistic_name_list.indexOf(statname)
     const result = statistic_variables_info.variableNames.find(v => v.index === index)
     assert(result !== undefined, `No variable name found for statistic ${statname}`)
-    return result
+    const singleSourceSet = singleSourceSetOf.get(result.varName)
+    return singleSourceSet === undefined
+        ? result
+        : { varName: singleSourceSet.name, humanReadableName: singleSourceSet.info.humanReadableName }
 }
 
 /** Descending rank by value, which is the ordinal a statistic cell shows. */

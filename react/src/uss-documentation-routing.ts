@@ -18,7 +18,7 @@ function constantsDocumentationDirect(): {
     }
 
     for (const [name, value] of mapperContext) {
-        if (defaultConstants.has(name)) continue
+        if (defaultConstants.has(name) || value.documentation?.hidden) continue
 
         const category = value.documentation?.category
         assert(category !== undefined, `Constant ${name} does not have a category defined.`)

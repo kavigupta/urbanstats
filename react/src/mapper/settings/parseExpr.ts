@@ -233,6 +233,9 @@ export function possibilities(target: USSType[], env: TypeEnvironment): Selectio
         const variables: Selection[] = []
         const functions: Selection[] = []
         for (const [name, type] of env) {
+            if (type.documentation?.hidden) {
+                continue
+            }
             const t: USSType = type.type
             // if (renderType(t) === renderType(target)) {
             if (renderedTypes.includes(renderType(t))) {

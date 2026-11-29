@@ -14,6 +14,8 @@ import { assert } from '../utils/defensive'
 import { firstNonNan } from '../utils/math'
 import { CoordBox, extendCoordBoxes, mercatorBox, partitionBoxes } from '../utils/partition-boxes'
 
+import { singleSourceSetOf } from './single-source-variables'
+
 export async function mapperContext(stmts: UrbanStatsASTStatement, getVariable: (name: string) => Promise<USSValue | undefined>, effects: Effect[], universes: Universe[]): Promise<Context> {
     const ctx = new Context(
         (eff) => { effects.push(eff) },
@@ -158,6 +160,8 @@ export const defaultTypeEnvironment = (universe: Universe | Universe[] | undefin
 
     for (const variableInfo of statistic_variables_info.variableNames) {
         const order = variableInfo.order
+        // the multi-source variable has the same values; this name only still works for existing scripts
+        const singleSourceSet = singleSourceSetOf.get(variableInfo.varName)
         te.set(variableInfo.varName, {
             type: { type: 'vector', elementType: { type: 'number' } },
             documentation: {
@@ -167,7 +171,8 @@ export const defaultTypeEnvironment = (universe: Universe | Universe[] | undefin
                 longDescription: `Data from ${variableInfo.humanReadableName}`,
                 documentationTable: 'mapper-data-variables',
                 fromStatisticColumn: true,
-                deprecated: (variableInfo as { deprecated: string | null }).deprecated ?? undefined,
+                deprecated: (variableInfo as { deprecated: string | null }).deprecated ?? (singleSourceSet !== undefined ? `Use ${singleSourceSet.name} instead` : undefined),
+                hidden: singleSourceSet !== undefined,
                 unit: statistic_unit_list[variableInfo.index],
             },
         })
@@ -186,7 +191,9 @@ export const defaultTypeEnvironment = (universe: Universe | Universe[] | undefin
                 humanReadableName: info.humanReadableName,
                 priority: minPriority,
                 category: 'mapper',
-                longDescription: `Data from ${info.humanReadableName} (from whatever source is most reliable)`,
+                longDescription: info.individualVariables.length === 1
+                    ? `Data from ${info.humanReadableName}`
+                    : `Data from ${info.humanReadableName} (from whatever source is most reliable)`,
                 documentationTable: 'mapper-data-variables',
                 isDefault: name === 'density_pw_1km',
                 selectorRendering: { kind: 'subtitleLongDescription' },
