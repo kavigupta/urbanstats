@@ -35,6 +35,13 @@ else {
     })
 }
 
+const failureEmojis = {
+    'assertions': '❌',
+    'snapshots': '📸',
+    'a11y': '♿',
+    'a11y+snapshots': '♿📸',
+}
+
 function snapshotsComment(): string | undefined {
     if (env.ARTIFACT_ID !== '') {
         // There is a snapshots artifact, so some snapshots changed
@@ -58,7 +65,7 @@ async function testsComment(): Promise<string | undefined> {
     const lines = await Promise.all(failedExecutions.map(async ({ test, result, retries, github: executionGithub }) => {
         const statusText = result.status === 'timeout'
             ? `⏱️ timeout (limit: ${result.timeLimitSeconds}s)`
-            : `${result.reason === 'snapshots' ? '📸' : '❌'} failure (${result.reason})`
+            : `${failureEmojis[result.reason]} failure (${result.reason})`
         const retriesText = retries === 0 ? '' : ` (${retries} retries)`
 
         const { data } = await gh.octokit.rest.actions.downloadJobLogsForWorkflowRun({

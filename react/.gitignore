@@ -8,3 +8,4 @@ coverage
 test_histories
 HiGHS.log
 totp_wait_time
+a11y_only_failures

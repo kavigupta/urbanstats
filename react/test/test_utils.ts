@@ -13,6 +13,7 @@ import type { TestWindow } from '../src/utils/TestUtils'
 
 import { collapseAnimationMs, editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
+import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
 export const searchField = Selector('input').withAttribute('placeholder', 'Search Urban Stats')
@@ -474,6 +475,15 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
             await throwIfTestFailFromConsole(t)
             await checkA11y('end of test')
             console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+            if (a11yViolations.length > 0) {
+                // @ts-expect-error -- TestCafe private API
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- TestCafe private API
+                const testBodyPassed = (t.testRun.errs as unknown[]).length === 0
+                if (testBodyPassed) {
+                    const test = getCurrentTest(t)
+                    await setA11yOnlyFailures(test, await getA11yOnlyFailures(test) + 1)
+                }
+            }
             await t.expect(a11yViolations.length).eql(0, JSON.stringify(a11yViolations, undefined, 2))
             await afterEach?.(t)
         }).requestHooks(requestHooks)
