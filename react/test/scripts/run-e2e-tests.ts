@@ -17,7 +17,7 @@ import { startProxy } from './ci_proxy'
 import { github } from './github-utils'
 import { runE2eTestsDocker } from './run-e2e-tests-docker'
 import { testCafePorts } from './testcafe-ports'
-import { booleanArgument, changedSnapshots, getTOTPWait, setTOTPWait, testFile, TestHistory, TestResult, testsFromGlobs, updateReferences, writeChangedSnapshotsManifest } from './util'
+import { booleanArgument, changedSnapshots, getA11yOnlyFailures, getTOTPWait, setA11yOnlyFailures, setTOTPWait, testFile, TestHistory, TestResult, testsFromGlobs, updateReferences, writeChangedSnapshotsManifest } from './util'
 
 const options = argumentParser({
     options: z.object({
@@ -202,6 +202,7 @@ async function runTest(test: string): Promise<TestResult> {
 
     // Reset TOTP wait
     await setTOTPWait(test, 0)
+    await setA11yOnlyFailures(test, 0)
 
     await waitForReleasedChromeProfiles()
 
@@ -212,22 +213,29 @@ async function runTest(test: string): Promise<TestResult> {
             selectorTimeout: 5000,
             disableMultipleWindows: true,
         })
-        return { status: 'ran' as const, assertionsPassed: failed === 0, duration: Date.now() - start }
+        return { status: 'ran' as const, failed, duration: Date.now() - start }
     })()
 
     const timeLimitSeconds = options.live ? 1_000_000 : (options.timeLimitSeconds ?? 10_000) * (await testFileDidChange(test) ? 1 : 2)
 
     const result = await withTimeout(runningTests, async () => timeLimitSeconds + await getTOTPWait(test))
 
-    const snapshotsPassed = await maybeCompare(test, result.status === 'ran' && result.assertionsPassed)
+    // The accessibility check runs after the test body, so those tests still produced all their snapshots
+    const a11yOnly = result.status === 'ran' && result.failed > 0 && result.failed === await getA11yOnlyFailures(test)
+
+    const snapshotsPassed = await maybeCompare(test, result.status === 'ran' && (result.failed === 0 || a11yOnly))
 
     if (result.status === 'timeout') {
         return { ...result, timeLimitSeconds }
     }
 
     // A test that fails stops early, so its snapshots aren't comparable
-    if (!result.assertionsPassed) {
+    if (result.failed > 0 && !a11yOnly) {
         return { status: 'failure', duration: result.duration, reason: 'assertions' }
+    }
+
+    if (a11yOnly) {
+        return { status: 'failure', duration: result.duration, reason: snapshotsPassed ? 'a11y' : 'a11y+snapshots' }
     }
 
     if (!snapshotsPassed) {
