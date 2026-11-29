@@ -381,7 +381,7 @@ function DropdownFlag(props: { height: number, universe: string }): ReactNode {
                     margin: 'auto',
                 }}
                 src={universePath(props.universe)}
-                alt={props.universe}
+                alt=""
                 width={`${usableWidth}px`}
                 className="universe-selector-option"
             />

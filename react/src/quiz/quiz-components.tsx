@@ -18,7 +18,7 @@ export function Header({ quiz }: { quiz: { kind: QuizKind, name: string | number
     if ('archive' in quiz && quiz.archive && typeof quiz.name === 'number') {
         text += ` (${dayStart(quiz.name).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })})`
     }
-    return (<div className={useHeaderTextClass()}>{text}</div>)
+    return (<h1 className={useHeaderTextClass()}>{text}</h1>)
 }
 
 export function Footer(props: { length: number, history: QuizHistory[string] }): ReactNode {
