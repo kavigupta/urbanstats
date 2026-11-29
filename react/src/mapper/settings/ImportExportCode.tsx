@@ -55,7 +55,7 @@ const metadataSchema = z.object({
 })
 
 function importMapSettings(fileContent: string): { success: true, mapSettings: MapSettings } | { success: false, error: string } {
-    const parsed = parse(renameOldVariables(fileContent))
+    const parsed = parse(fileContent)
     if (parsed.type === 'error') {
         return {
             success: false,
@@ -102,7 +102,7 @@ function importMapSettings(fileContent: string): { success: true, mapSettings: M
     const newSettings = defaultSettings({
         ...metadata,
         script: {
-            uss: convertToMapUss(parsed),
+            uss: convertToMapUss(renameOldVariables(parsed)),
         },
     })
 

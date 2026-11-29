@@ -1,34 +1,25 @@
 import statistic_variables_info from '../../data/statistic_variables_info'
-import { AnnotatedToken, lex } from '../../urban-stats-script/lexer'
+import { mapStatement, UrbanStatsASTStatement } from '../../urban-stats-script/ast'
+import { unparse } from '../../urban-stats-script/parser'
+import { assert } from '../../utils/defensive'
 
 const renamedVariables = new Map<string, string>(Object.entries(statistic_variables_info.renamedVariables))
 
-function isCustomNodeCode(tokens: AnnotatedToken[], i: number): boolean {
-    if (i < 2) {
-        return false
-    }
-    const [keyword, bracket] = [tokens[i - 2].token, tokens[i - 1].token]
-    return keyword.type === 'keyword' && keyword.value === 'customNode' && bracket.type === 'bracket' && bracket.value === '('
-}
-
 /** Replaces old variable names in a script with their current ones, including in the code of custom nodes. */
-export function renameOldVariables(code: string): string {
-    const tokens = lex({ type: 'single', ident: '' }, code).filter(t => !(t.token.type === 'operator' && t.token.value === 'EOL'))
-    let result = ''
-    let copiedUpTo = 0
-    tokens.forEach(({ token, location }, i) => {
-        let replacement: string | undefined
-        if (token.type === 'identifier') {
-            replacement = renamedVariables.get(token.value)
-        }
-        else if (token.type === 'string' && isCustomNodeCode(tokens, i)) {
-            const renamed = renameOldVariables(token.value)
-            replacement = renamed === token.value ? undefined : JSON.stringify(renamed)
-        }
-        if (replacement !== undefined) {
-            result += code.slice(copiedUpTo, location.start.charIdx) + replacement
-            copiedUpTo = location.end.charIdx
-        }
+export function renameOldVariables(uss: UrbanStatsASTStatement): UrbanStatsASTStatement {
+    return mapStatement(uss, {
+        expression: (mapped, original) => {
+            switch (mapped.type) {
+                case 'identifier':
+                    return { ...mapped, name: { ...mapped.name, node: renamedVariables.get(mapped.name.node) ?? mapped.name.node } }
+                case 'customNode':
+                    // the editor shows originalCode, so it has to be updated too
+                    assert(original.type === 'customNode', 'mapping changed a customNode into another node')
+                    const code = unparse(mapped.expr)
+                    return code === unparse(original.expr) ? mapped : { ...mapped, originalCode: code }
+                default:
+                    return mapped
+            }
+        },
     })
-    return result + code.slice(copiedUpTo)
 }

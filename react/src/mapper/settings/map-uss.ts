@@ -79,11 +79,11 @@ export function convertToMapUss(uss: UrbanStatsASTStatement): MapUSS {
 }
 
 export function mapUSSFromString(rawString: string): MapUSS {
-    const uss = parse(renameOldVariables(rawString))
+    const uss = parse(rawString)
     if (uss.type === 'error') {
         throw new Error(uss.errors.map(error => longMessage({ kind: 'error', ...error }, true)).join(', '))
     }
-    return convertToMapUss(uss)
+    return convertToMapUss(renameOldVariables(uss))
 }
 
 export function makeStatements<const T extends UrbanStatsASTStatement[]>(elements: T, identFallback?: string): UrbanStatsASTStatement & { type: 'statements', result: T } {
