@@ -478,6 +478,7 @@ function PointerHeaderSelectorCell(): ColumnLayoutProps['cells'][number] {
                     value={preferredPointerCell}
                     onChange={(e) => { setPreferredPointerCell(e.target.value as MobileArticlePointers) }}
                     data-test-id="tablePointerSelect"
+                    aria-label="Ranking"
                 >
                     <option value="pointer_in_class">Within Type</option>
                     <option value="pointer_overall">Overall</option>

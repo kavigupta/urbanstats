@@ -58,6 +58,7 @@ export function RenderedPlot({ statDescription, plotProps }: { statDescription: 
                     onChange={(e) => { setMode(e.target.value as PlotMode) }}
                     className="serif"
                     data-test-id="plot_mode"
+                    aria-label="Plot type"
                 >
                     {availableTypes.map(t => <option key={t} value={t}>{plotModeLabels[t] ?? t}</option>)}
                 </select>

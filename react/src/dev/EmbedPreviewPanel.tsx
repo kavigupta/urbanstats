@@ -126,6 +126,7 @@ export function EmbedPreviewPanel({ target, ogPort }: { target: string, ogPort: 
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px', backgroundColor: colors.background, color: colors.textMain }}>
             <input
                 data-test-id="embed-target"
+                aria-label="Page path"
                 value={path}
                 onChange={(e) => { setPath(e.target.value) }}
                 onKeyDown={(e) => {
