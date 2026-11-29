@@ -9,7 +9,7 @@ export const IFrameInput = React.forwardRef(IFrameInputRef)
 
 // A Drop In replacement for a normal input,
 // except allows selection to persist in the parent window by rendering the input in an iframe (which is technically another page)
-function IFrameInputRef(props: React.DetailedHTMLProps<React.InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, ref: React.ForwardedRef<HTMLInputElement>): ReactNode {
+function IFrameInputRef({ title, ...props }: React.DetailedHTMLProps<React.InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, ref: React.ForwardedRef<HTMLInputElement>): ReactNode {
     const frameRef = useRef<HTMLIFrameElement>(null)
     const [frameDoc, setFrameDoc] = useState<Document | undefined>()
 
@@ -63,6 +63,7 @@ function IFrameInputRef(props: React.DetailedHTMLProps<React.InputHTMLAttributes
             <input ref={layoutInputRef} {...props} style={{ ...props.style, visibility: 'hidden' }} />
             <iframe
                 ref={frameRef}
+                title={title}
                 style={{
                     border: 'none',
                     position: 'absolute',

@@ -12,9 +12,9 @@ export function IndexPanel(): ReactNode {
     return (
         <PageTemplate>
             <div>
-                <div>
+                <h1 style={{ margin: 0, font: 'inherit' }}>
                     <img src={colors.bannerURL} alt="Urban Stats Logo" width="100%" />
-                </div>
+                </h1>
 
                 <div className="centered_text" style={{ textAlign: 'left' }}>
                     <p>

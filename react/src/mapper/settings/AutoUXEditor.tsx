@@ -87,6 +87,7 @@ function ArgumentEditor(props: {
                     data-test-name={props.name}
                     data-test-state={!collapsed}
                     isExpanded={!collapsed}
+                    aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${humanReadableName}`}
                     style={{
                         position: 'absolute',
                         width: 16,

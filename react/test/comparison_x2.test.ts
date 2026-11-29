@@ -9,7 +9,7 @@ const japan = 'Japan'
 const indonesia = 'Indonesia'
 const brazil = 'Brazil'
 
-const sortableButton = Selector('[role="button"][aria-roledescription="sortable"]')
+const sortableButton = Selector('[data-test-id="sortable-comparison-heading"]')
 
 urbanstatsFixture('drag and drop basic reordering', comparisonPage([china, usa, japan]))
 

@@ -85,6 +85,7 @@ export function DebugMapTextBoxPanel(props: { undoChunking?: number }): ReactNod
 
     return (
         <PageTemplate>
+            <h1 className="visually-hidden">Map Text Box Editor</h1>
             <CheckboxSettingCustom name="edit" checked={edit} onChange={setEdit} />
             <SelectionContext.Provider value={selectionProperty}>
                 <OverrideTheme theme="Light Mode">
