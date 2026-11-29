@@ -212,3 +212,69 @@ export function toStatement(node: UrbanStatsASTExpression | UrbanStatsASTStateme
             return { type: 'expression', value: node }
     }
 }
+
+export interface ASTMapper {
+    location?: (location: LocInfo) => LocInfo
+    /** Called on each expression after its children are mapped */
+    expression?: (mapped: UrbanStatsASTExpression, original: UrbanStatsASTExpression) => UrbanStatsASTExpression
+}
+
+export function mapExpression(e: UrbanStatsASTExpression, mapper: ASTMapper): UrbanStatsASTExpression {
+    const { location: loc = l => l, expression: onExpression = m => m } = mapper
+    const dec = <T>(d: Decorated<T>): Decorated<T> => ({ ...d, location: loc(d.location) })
+    const expr = (x: UrbanStatsASTExpression): UrbanStatsASTExpression => mapExpression(x, mapper)
+    const stmt = (x: UrbanStatsASTStatement): UrbanStatsASTStatement => mapStatement(x, mapper)
+    const arg = (a: UrbanStatsASTArg): UrbanStatsASTArg => a.type === 'named'
+        ? { ...a, name: dec(a.name), value: expr(a.value) }
+        : { ...a, value: expr(a.value) }
+    const mapped = ((): UrbanStatsASTExpression => {
+        switch (e.type) {
+            case 'identifier':
+                return { ...e, name: dec(e.name) }
+            case 'attribute':
+                return { ...e, expr: expr(e.expr), name: dec(e.name) }
+            case 'constant':
+                return { ...e, value: dec(e.value) }
+            case 'call':
+                return { ...e, fn: expr(e.fn), args: e.args.map(arg), entireLoc: loc(e.entireLoc) }
+            case 'binaryOperator':
+                return { ...e, operator: dec(e.operator), left: expr(e.left), right: expr(e.right) }
+            case 'unaryOperator':
+                return { ...e, operator: dec(e.operator), expr: expr(e.expr) }
+            case 'objectLiteral':
+                return { ...e, properties: e.properties.map(([k, v]) => [k, expr(v)]), entireLoc: loc(e.entireLoc) }
+            case 'vectorLiteral':
+                return { ...e, elements: e.elements.map(expr), entireLoc: loc(e.entireLoc) }
+            case 'if':
+                return { ...e, condition: expr(e.condition), then: stmt(e.then), ...(e.else !== undefined ? { else: stmt(e.else) } : {}), entireLoc: loc(e.entireLoc) }
+            case 'split':
+                return { ...e, value: expr(e.value), body: stmt(e.body), entireLoc: loc(e.entireLoc) }
+            case 'do':
+                return { ...e, statements: e.statements.map(stmt), entireLoc: loc(e.entireLoc) }
+            case 'customNode':
+                return { ...e, expr: stmt(e.expr), entireLoc: loc(e.entireLoc) }
+            case 'autoUXNode':
+                return { ...e, expr: expr(e.expr), entireLoc: loc(e.entireLoc) }
+        }
+    })()
+    return onExpression(mapped, e)
+}
+
+export function mapStatement(s: UrbanStatsASTStatement, mapper: ASTMapper): UrbanStatsASTStatement {
+    const { location: loc = l => l } = mapper
+    const expr = (x: UrbanStatsASTExpression): UrbanStatsASTExpression => mapExpression(x, mapper)
+    switch (s.type) {
+        case 'expression':
+            return { ...s, value: expr(s.value) }
+        case 'assignment':
+            const lhs = expr(s.lhs)
+            assert(lhs.type === 'identifier' || lhs.type === 'attribute', `Assignment target mapped to a ${lhs.type}`)
+            return { ...s, lhs, value: expr(s.value) }
+        case 'statements':
+            return { ...s, result: s.result.map(x => mapStatement(x, mapper)), entireLoc: loc(s.entireLoc) }
+        case 'condition':
+            return { ...s, condition: expr(s.condition), rest: s.rest.map(x => mapStatement(x, mapper)), entireLoc: loc(s.entireLoc) }
+        case 'parseError':
+            return { ...s, errors: s.errors.map(err => ({ ...err, location: loc(err.location) })) }
+    }
+}
