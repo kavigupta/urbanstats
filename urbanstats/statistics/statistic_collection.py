@@ -3,11 +3,7 @@ from abc import ABC, abstractmethod
 import numpy as np
 import pandas as pd
 
-from urbanstats.acs.load import (
-    ACSDataEntityForMultipleLevels,
-    aggregated_acs_data,
-    aggregated_acs_data_us_pr,
-)
+from urbanstats.acs.load import ACSDataEntityForMultipleLevels, aggregated_acs_data
 from urbanstats.geometry.shapefiles.shapefile import EmptyShapefileError
 
 
@@ -237,41 +233,6 @@ class ACSStatisticsColection(USAStatistics):
         result = {}
         for entity in self.acs_entity_dict().values():
             acs_data = aggregated_acs_data(self.year(), entity, shapefile.geometry)
-            for column in acs_data.columns:
-                result[column] = acs_data[column]
-        result = pd.DataFrame(result)
-        self.mutate_acs_results(result)
-        return {name: result[name] for name in self.internal_statistic_names_list()}
-
-    @abstractmethod
-    def mutate_acs_results(self, statistics_table):
-        pass
-
-
-class ACSUSPRStatisticsColection(USAStatistics):
-    def year(self):
-        return 2020
-
-    @abstractmethod
-    def acs_name(self):
-        pass
-
-    @abstractmethod
-    def acs_entities(self):
-        pass
-
-    def acs_entity_dict(self):
-        return {self.acs_name(): self.acs_entities()}
-
-    def compute_statistics_dictionary_usa(
-        self, *, shapefile, existing_statistics, shapefile_table
-    ):
-        result = {}
-        for entities in self.acs_entity_dict().values():
-            entity_us, entity_pr = entities
-            acs_data = aggregated_acs_data_us_pr(
-                self.year(), entity_us, entity_pr, shapefile.geometry
-            )
             for column in acs_data.columns:
                 result[column] = acs_data[column]
         result = pd.DataFrame(result)

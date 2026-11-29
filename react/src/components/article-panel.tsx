@@ -66,7 +66,7 @@ export function ArticlePanel({ article, rows, universe }: { article: Article, ro
             >
                 <div>
                     <div ref={headersRef}>
-                        <div className={headerTextClass}>{article.shortname}</div>
+                        <h1 className={headerTextClass}>{article.shortname}</h1>
                         <div className={subHeaderTextClass}>{article.longname}</div>
                     </div>
                     <div style={{ marginBlockEnd: '16px' }}></div>

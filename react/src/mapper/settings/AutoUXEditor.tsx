@@ -87,6 +87,7 @@ function ArgumentEditor(props: {
                     data-test-name={props.name}
                     data-test-state={!collapsed}
                     isExpanded={!collapsed}
+                    aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${humanReadableName}`}
                     style={{
                         position: 'absolute',
                         width: 16,
@@ -167,6 +168,7 @@ function ArgumentEditor(props: {
                             disabled
                             data-test="computed-value"
                             data-test-name={props.name}
+                            aria-label={humanReadableName}
                             value={Number((computedValue.value as number).toPrecision(6))}
                             style={{ width: '200px', minWidth: '4em', flexShrink: 2, fontSize: '14px', padding: '4px 8px' }}
                         />

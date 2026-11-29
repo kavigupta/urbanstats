@@ -1,4 +1,4 @@
-import React, { CSSProperties, ReactNode, useContext } from 'react'
+import React, { CSSProperties, ReactNode, useContext, useId } from 'react'
 
 import '../style.css'
 import './sidebar.css'
@@ -204,11 +204,13 @@ function SettingsSidebarSection(): ReactNode {
 function ColorThemeSetting(): ReactNode {
     const [theme, setTheme] = useSetting('theme')
     const colors = useColors()
+    const id = useId()
 
     return (
         <div className="theme-setting">
-            <label style={{ verticalAlign: 'middle' }}>{'Theme '}</label>
+            <label htmlFor={id} style={{ verticalAlign: 'middle' }}>{'Theme '}</label>
             <select
+                id={id}
                 className="serif"
                 style={{ backgroundColor: colors.background, color: colors.textMain, verticalAlign: 'middle' }}
                 value={theme}
@@ -226,6 +228,7 @@ function TemperatureSetting(): ReactNode {
     const [temperatureUnit, setTemperatureUnit] = useSetting('temperature_unit')
     const info = useSettingInfo('temperature_unit')
     const colors = useColors()
+    const id = useId()
 
     const divStyle: CSSProperties = {
         ...useHighlightStyle(isStagedChange(info)),
@@ -234,8 +237,9 @@ function TemperatureSetting(): ReactNode {
 
     return (
         <div style={divStyle}>
-            <label style={{ verticalAlign: 'middle', fontSize: useSidebarFontSize() }}>{'Temperatures '}</label>
+            <label htmlFor={id} style={{ verticalAlign: 'middle', fontSize: useSidebarFontSize() }}>{'Temperatures '}</label>
             <select
+                id={id}
                 className="serif"
                 style={{ backgroundColor: colors.background, color: colors.textMain, verticalAlign: 'middle', minWidth: '50px' }}
                 value={temperatureUnit}

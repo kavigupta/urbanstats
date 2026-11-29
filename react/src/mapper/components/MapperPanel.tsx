@@ -9,11 +9,13 @@ import { EditMapperPanel } from '../settings/EditMapperPanel'
 import { MapSettings, universesOf } from '../settings/utils'
 
 export function MapperPanel(props: { mapSettings: MapSettings, view: boolean, counts: CountsByUT }): ReactNode {
-    if (props.view) {
-        return <DisplayMap mapSettings={props.mapSettings} />
-    }
-
-    return <EditMapperPanel {...props} />
+    return (
+        <>
+            {/* The only visible title is the header logo, which mobile hides */}
+            <h1 className="visually-hidden">Urban Stats Mapper</h1>
+            {props.view ? <DisplayMap mapSettings={props.mapSettings} /> : <EditMapperPanel {...props} />}
+        </>
+    )
 }
 
 function DisplayMap({ mapSettings }: { mapSettings: MapSettings }): ReactNode {

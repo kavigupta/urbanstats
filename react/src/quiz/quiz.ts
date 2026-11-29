@@ -10,7 +10,7 @@ import { cancelled, uploadFile } from '../utils/upload'
 import { infiniteQuizIsDone, sampleRandomQuestion } from './infinite'
 import { historyConflicts, mergeHistories } from './merge'
 
-export type QuizDescriptor = { kind: 'juxtastat', name: number } | { kind: 'retrostat', name: string } | { kind: 'custom', name: string } | { kind: 'infinite', name: string, seed: string, version: number }
+export type QuizDescriptor = { kind: 'juxtastat', name: number, archive: boolean } | { kind: 'retrostat', name: string, archive: boolean } | { kind: 'custom', name: string } | { kind: 'infinite', name: string, seed: string, version: number }
 
 export type QuizKind = QuizDescriptor['kind']
 export type QuizKindWithStats = 'juxtastat' | 'retrostat' | 'infinite'
@@ -65,6 +65,7 @@ export const quizHistorySchema = z.record(
     z.object({
         choices: z.array(z.union([z.literal('A'), z.literal('B')])),
         correct_pattern: z.array(z.union([z.boolean(), z.literal(0), z.literal(1)])),
+        archive: z.optional(z.literal(true)),
     })
         .strict()
         .refine(quiz => quiz.choices.length === quiz.correct_pattern.length, { message: 'Quiz choices must be the same length as quiz correct_pattern' }),

@@ -49,7 +49,8 @@ export function statPageTitle(stat: Statistic, settings: UnitSettings): string {
     if (stat.type === 'simple') {
         return stat.statName
     }
-    return tableTitle(stat.uss, stat.geographies, settings) ?? 'Urban Stats: Custom Table'
+    const title = tableTitle(stat.uss, stat.geographies, settings)
+    return title === undefined || title === '' ? 'Urban Stats: Custom Table' : title
 }
 
 export function mapUSSFromStat(stat: Statistic): MapUSS {

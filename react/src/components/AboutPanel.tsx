@@ -11,7 +11,7 @@ export function AboutPanel(): ReactNode {
     return (
         <PageTemplate>
             <div className="serif">
-                <div className={headerTextClass}>About</div>
+                <h1 className={headerTextClass}>About</h1>
 
                 <p>
                     Urban Stats is a database of various statistics, computed largely from Census Data for United States

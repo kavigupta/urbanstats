@@ -1,6 +1,7 @@
 import Color from 'color'
 import Quill, { Delta, Parchment, Range } from 'quill'
-import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import Image from 'quill/formats/image'
+import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 
 import { QuillEditor, defaultAttributes } from '../../components/QuillEditor'
 import { useColors } from '../../page_template/colors'
@@ -30,6 +31,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
     const colors = useColors()
     const controlScale = useMobileControlScale()
+    const id = useId()
 
     const refocus = (): void => {
         if (selection?.index === i) {
@@ -94,7 +96,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                     <div style={{ display: 'flex' }}>
                         {/* Font Family Picker */}
                         <BetterSelector
-                            iframe
+                            iframeTitle="Font"
                             value={format.font}
                             onChange={(fontFamily) => {
                                 quillRef.current!.format('font', fontFamily, 'user')
@@ -121,7 +123,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                         {/* Font Size Picker */}
                         <BetterDatalist
-                            iframe
+                            iframeTitle="Font size"
                             value={format.size}
                             onChange={(fontSize) => {
                                 quillRef.current!.format('size', `${fontSize}px`, 'user')
@@ -191,8 +193,9 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                     {/* Color Picker */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }} data-test="textColor">
-                        <div style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Text</div>
+                        <label htmlFor={`${id}-textColor`} style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Text</label>
                         <input
+                            id={`${id}-textColor`}
                             type="color"
                             value={doRender(format.color)}
                             onChange={(e) => {
@@ -207,14 +210,15 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                     <div style={{ display: 'flex' }}>
                         {([
-                            '',
-                            'center',
-                            'right',
-                            'justify',
-                        ] as const).map((value, buttonIndex, { length }) => {
+                            { value: '', name: 'Align left' },
+                            { value: 'center', name: 'Align center' },
+                            { value: 'right', name: 'Align right' },
+                            { value: 'justify', name: 'Justify' },
+                        ] as const).map(({ value, name }, buttonIndex, { length }) => {
                             return (
                                 <IconButton
                                     key={value}
+                                    aria-label={name}
                                     onClick={() => {
                                         quillRef.current!.format('align', value, 'user')
                                         updateFormat()
@@ -235,8 +239,9 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
                     {/* Background Color Picker */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }} data-test="backgroundColor">
-                        <div style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Background</div>
+                        <label htmlFor={`${id}-backgroundColor`} style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Background</label>
                         <input
+                            id={`${id}-backgroundColor`}
                             type="color"
                             value={doRender(label.backgroundColor)}
                             onChange={(e) => {
@@ -261,6 +266,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                             }}
                             disabled={selection?.index !== i}
                             icon="formula"
+                            aria-label="Insert formula"
                             color={colors.textMain}
                         />
 
@@ -270,24 +276,27 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                                 if (selection?.index === i) {
                                     const image = prompt('Enter image URL')
                                     if (image) {
+                                        const alt = prompt('Enter image alt text (leave blank if decorative)') ?? ''
                                         const quill = quillRef.current!
-                                        quill.updateContents(new Delta().retain(selection.range.index).delete(selection.range.length).insert({ image }, quill.getFormat(selection.range.index)), 'user')
+                                        // getFormat includes the alt of an adjacent image, so always override it
+                                        quill.updateContents(new Delta().retain(selection.range.index).delete(selection.range.length).insert({ image }, { ...quill.getFormat(selection.range.index), alt: alt || undefined }), 'user')
                                         quill.setSelection(selection.range.index + 1, 'user')
                                     }
                                 }
                             }}
                             disabled={selection?.index !== i}
                             icon="image"
+                            aria-label="Insert image"
                             color={colors.textMain}
                         />
                     </div>
 
                     {/* Border */}
                     <div style={{ display: 'flex', alignItems: 'center' }} data-test="borderColor">
-                        <div style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Border</div>
+                        <label htmlFor={`${id}-borderColor`} style={{ color: colors.ordinalTextColor, fontSize: '14px' }}>Border</label>
                         <div style={{ width: '2px' }} />
                         <BetterDatalist
-                            iframe
+                            iframeTitle="Border width"
                             value={label.borderWidth}
                             onChange={(borderWidth) => {
                                 edit.modify({ borderWidth })
@@ -306,6 +315,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                             inputStyle={{ borderRadius: '4px 0 0 4px', height: toolbarHeight }}
                         />
                         <input
+                            id={`${id}-borderColor`}
                             type="color"
                             value={doRender(label.borderColor)}
                             onChange={(e) => {
@@ -370,6 +380,30 @@ Quill.register(fontAttributor, true)
 const sizeAttributor = Quill.import('attributors/style/size') as Parchment.Attributor
 sizeAttributor.whitelist = undefined
 Quill.register(sizeAttributor, true)
+
+// Quill drops empty alt attributes, but images without alt fail accessibility checks
+class ImageWithAlt extends Image {
+    static override create(value: string): Element {
+        const node = super.create(value)
+        node.setAttribute('alt', '')
+        return node
+    }
+
+    static override formats(domNode: Element): Record<string, string | null> {
+        const { alt, ...formats } = super.formats(domNode)
+        return alt ? { ...formats, alt } : formats
+    }
+
+    override format(name: string, value: string): void {
+        if (name === 'alt' && !value) {
+            this.domNode.setAttribute('alt', '')
+        }
+        else {
+            super.format(name, value)
+        }
+    }
+}
+Quill.register('formats/image', ImageWithAlt, true)
 
 // From https://fonts.google.com/icons
 const paths = {
