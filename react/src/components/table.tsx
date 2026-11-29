@@ -212,7 +212,7 @@ export function SuperHeaderHorizontal(props: SuperHeaderHorizontalProps): ReactN
 }
 
 function SortableHeaderCell({ id, width, children }: { id: string, width: number, children: ReactNode }): ReactNode {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
+    const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
     return (
         <div
             ref={setNodeRef}
@@ -226,7 +226,6 @@ function SortableHeaderCell({ id, width, children }: { id: string, width: number
                 touchAction: 'none',
                 cursor: 'grab',
             }}
-            {...attributes}
             {...listeners}
         >
             {children}
@@ -848,7 +847,6 @@ export function ComparisonLongnameCell(props: ComparisonLongnameCellProps & { wi
         <ComparisonColorBar highlightIndex={props.highlightIndex} />
     )
     const {
-        attributes,
         listeners,
         setNodeRef,
         transform,
@@ -857,7 +855,7 @@ export function ComparisonLongnameCell(props: ComparisonLongnameCellProps & { wi
     } = useSortable({ id: props.articleId ?? 'dummy' })
 
     let extraStyle: CSSProperties = {}
-    let extraProps: React.HTMLAttributes<HTMLDivElement> & { ref?: (node: HTMLElement | null) => void } = { }
+    let extraProps: React.HTMLAttributes<HTMLDivElement> & { 'ref'?: (node: HTMLElement | null) => void, 'data-test-id'?: string } = { }
     if (props.draggable && props.articleId) {
         extraStyle = {
             transform: CSS.Transform.toString(transform),
@@ -865,7 +863,7 @@ export function ComparisonLongnameCell(props: ComparisonLongnameCellProps & { wi
             opacity: isDragging ? 0.5 : 1,
             touchAction: 'none',
         }
-        extraProps = { ref: setNodeRef, ...attributes, ...listeners }
+        extraProps = { 'ref': setNodeRef, 'data-test-id': 'sortable-comparison-heading', ...listeners }
     }
 
     return (
