@@ -11,13 +11,13 @@ export interface RenderResult { text: string, node?: (highlighted: boolean) => R
 
 export const cannotParse = Symbol('cannotParse')
 
-export function BetterDatalist<T>({ value, onChange, parse, possibleValues, renderValue, iframe = false, inputStyle, disabled = false, onBlur }: {
+export function BetterDatalist<T>({ value, onChange, parse, possibleValues, renderValue, iframeTitle, inputStyle, disabled = false, onBlur }: {
     value: T
     onChange: (newValue: T) => void
     parse: (string: string) => T | typeof cannotParse
     possibleValues: readonly T[] // Memo this for performance
     renderValue: (v: T) => RenderResult // Memo this for performance
-    iframe?: boolean
+    iframeTitle?: string
     inputStyle?: CSSProperties
     disabled?: boolean
     onBlur?: () => void
@@ -89,12 +89,13 @@ export function BetterDatalist<T>({ value, onChange, parse, possibleValues, rend
     }
 
     // eslint-disable-next-line no-restricted-syntax -- Dynamic tag name
-    const InputElem = iframe ? IFrameInput : 'input'
+    const InputElem = iframeTitle !== undefined ? IFrameInput : 'input'
 
     return (
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '50px' }}>
             <InputElem
                 ref={inputRef}
+                title={iframeTitle}
                 type="text"
                 value={searchValue}
                 onChange={(e) => {

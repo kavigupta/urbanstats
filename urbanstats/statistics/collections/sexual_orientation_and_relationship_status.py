@@ -4,11 +4,13 @@ from urbanstats.games.quiz_question_metadata import (
     QuizQuestionDescriptor,
     QuizQuestionSkip,
 )
-from urbanstats.statistics.statistic_collection import ACSStatisticsColection
+from urbanstats.statistics.national_census import ACSCounts, NationalCensusStatistics
 from urbanstats.statistics.utils import fractionalize
 
 
-class SexualOrientationRelationshipStatusStatistics(ACSStatisticsColection):
+class SexualOrientationRelationshipStatusStatistics(NationalCensusStatistics):
+    version = 1
+
     def name_for_each_statistic(self):
         return {
             "sors_unpartnered_householder": "Not Cohabiting With Partner %",
@@ -49,40 +51,35 @@ class SexualOrientationRelationshipStatusStatistics(ACSStatisticsColection):
             ),
         }
 
-    def mutate_acs_results(self, statistics_table):
+    def mutate_counts(self, counts):
         fractionalize(
-            statistics_table,
+            counts,
             "household_type_by_relationship_other",
             "household_type_by_relationship_child",
             "household_type_by_relationship_householder",
             "household_type_by_relationship_straight",
             "household_type_by_relationship_gay",
         )
-        statistics_table["sors_unpartnered_householder"] = (
-            statistics_table["household_type_by_relationship_householder"]
-            - statistics_table["household_type_by_relationship_straight"]
-            - statistics_table["household_type_by_relationship_gay"]
+        counts["sors_unpartnered_householder"] = (
+            counts["household_type_by_relationship_householder"]
+            - counts["household_type_by_relationship_straight"]
+            - counts["household_type_by_relationship_gay"]
         )
-        del statistics_table["household_type_by_relationship_householder"]
+        del counts["household_type_by_relationship_householder"]
         for coupled in ["straight", "gay"]:
-            statistics_table[f"sors_cohabiting_partnered_{coupled}"] = (
-                statistics_table[f"household_type_by_relationship_{coupled}"] * 2
+            counts[f"sors_cohabiting_partnered_{coupled}"] = (
+                counts[f"household_type_by_relationship_{coupled}"] * 2
             )
-            del statistics_table[f"household_type_by_relationship_{coupled}"]
-        statistics_table["sors_child"] = statistics_table[
-            "household_type_by_relationship_child"
-        ]
-        del statistics_table["household_type_by_relationship_child"]
-        statistics_table["sors_other"] = statistics_table[
-            "household_type_by_relationship_other"
-        ]
-        del statistics_table["household_type_by_relationship_other"]
+            del counts[f"household_type_by_relationship_{coupled}"]
+        counts["sors_child"] = counts["household_type_by_relationship_child"]
+        del counts["household_type_by_relationship_child"]
+        counts["sors_other"] = counts["household_type_by_relationship_other"]
+        del counts["household_type_by_relationship_other"]
 
-    def acs_name(self):
-        raise NotImplementedError
-
-    def acs_entity(self):
-        raise NotImplementedError
+    def country_inputs(self):
+        return {
+            "USA": ACSCounts(self.acs_entity_dict()["household_type_by_relationship"])
+        }
 
     def acs_entity_dict(self):
         return {

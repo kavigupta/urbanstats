@@ -105,11 +105,14 @@ pre.snapshot-text {
 }
 
 .diff-added { color: green; }
-.diff-removed { color: red; }
+.diff-removed { color: #c00; }
 .diff-hunk { color: blue; }
 `}
             </style>
-            <LazyNode node={items.then(loaded => <Entries items={loaded} index={index} source={source} />, errorNode)} />
+            <main>
+                <h1 className="visually-hidden">Snapshot Diff Viewer</h1>
+                <LazyNode node={items.then(loaded => <Entries items={loaded} index={index} source={source} />, errorNode)} />
+            </main>
         </>
     )
 }
@@ -132,8 +135,8 @@ async function artifactItems(artifactId: string, hash: string, tests: string[] |
                 browser,
                 file,
                 referenceUrl: encodeURI(`https://raw.githubusercontent.com/kavigupta/urbanstats/${hash}/reference_test_snapshots/${test}/${browser}/${file}`),
-                changed: showChanged(file, delta !== undefined) ? nodeFromEntry(entry) : undefined,
-                delta: delta === undefined ? undefined : nodeFromEntry(delta),
+                changed: showChanged(file, delta !== undefined) ? nodeFromEntry(entry, 'Changed') : undefined,
+                delta: delta === undefined ? undefined : nodeFromEntry(delta, 'Delta'),
             }
         })
 }
@@ -163,8 +166,8 @@ async function localItems(tests: string[] | undefined): Promise<Item[]> {
                 browser,
                 file,
                 referenceUrl: localUrl('reference', test, path),
-                changed: showChanged(file, hasDelta) ? nodeFromUrl(localUrl('changed', test, path), file) : undefined,
-                delta: hasDelta ? nodeFromUrl(localUrl('delta', test, `${browser}/${deltaName(file)}`), deltaName(file)) : undefined,
+                changed: showChanged(file, hasDelta) ? nodeFromUrl(localUrl('changed', test, path), file, 'Changed') : undefined,
+                delta: hasDelta ? nodeFromUrl(localUrl('delta', test, `${browser}/${deltaName(file)}`), deltaName(file), 'Delta') : undefined,
             }
         })
     }))
@@ -194,7 +197,7 @@ async function gitItems(base: string, head: string | undefined, tests: string[] 
                 browser,
                 file,
                 referenceUrl: baseUrl,
-                changed: status !== 'D' && showChanged(file, status === 'M') ? nodeFromUrl(headUrl, file) : undefined,
+                changed: status !== 'D' && showChanged(file, status === 'M') ? nodeFromUrl(headUrl, file, 'Changed') : undefined,
                 delta: status === 'M' ? delayed(() => computedDelta(baseUrl, headUrl, file)) : undefined,
             }
         })
@@ -215,14 +218,14 @@ async function computedDelta(baseUrl: string, headUrl: string, file: string): Pr
     if (isImage(file)) {
         const delta = imageDelta(await decodePng(ref), await decodePng(act), file)
         if (delta === undefined) {
-            return <h1>Within tolerance</h1>
+            return <h3>Within tolerance</h3>
         }
         // Not a canvas: Chrome caps canvases at 32767px, and some screenshots are taller
         const png = encode({ ...delta, channels: 4, depth: 8 }, { zlib: { level: 1 } })
-        return <img src={URL.createObjectURL(new Blob([png], { type: 'image/png' }))} />
+        return <img src={URL.createObjectURL(new Blob([png], { type: 'image/png' }))} alt={`Delta: ${file}`} />
     }
     const delta = textDelta(await decompress(ref, file), await decompress(act, file))
-    return delta === undefined ? <h1>Same text</h1> : textNode(delta, true)
+    return delta === undefined ? <h3>Same text</h3> : textNode(delta, true)
 }
 
 // Not a canvas, which caps height and premultiplies alpha. fast-png decodes the same pixels as sharp does in CI.
@@ -275,9 +278,9 @@ function Entries({ items, index, source }: { items: Item[], index: number, sourc
     if (items.length === 0) {
         return (
             <div>
-                <h1>
+                <h2>
                     No Entries
-                </h1>
+                </h2>
             </div>
         )
     }
@@ -285,9 +288,9 @@ function Entries({ items, index, source }: { items: Item[], index: number, sourc
     if (index >= items.length || index < 0) {
         return (
             <div>
-                <h1>
+                <h2>
                     Out of Range
-                </h1>
+                </h2>
             </div>
         )
     }
@@ -342,7 +345,7 @@ function Diff({ test, file, referenceUrl, delta, changed, index, total, navigato
                             <>
                                 <div>
                                     {isImage(file)
-                                        ? <img src={referenceUrl} />
+                                        ? <img src={referenceUrl} alt={`Reference: ${file}`} />
                                         : <a href={referenceUrl}>Reference</a>}
                                 </div>
                                 <div>
@@ -353,17 +356,17 @@ function Diff({ test, file, referenceUrl, delta, changed, index, total, navigato
                     : changed
                         ? (
                                 <div>
-                                    <h1>
+                                    <h3>
                                         New File
-                                    </h1>
+                                    </h3>
                                 </div>
                             )
                         : (
                                 <div>
-                                    <h1>
+                                    <h3>
                                         Deleted File
-                                    </h1>
-                                    {isImage(file) ? <img src={referenceUrl} /> : <a href={referenceUrl}>Reference</a>}
+                                    </h3>
+                                    {isImage(file) ? <img src={referenceUrl} alt={`Reference: ${file}`} /> : <a href={referenceUrl}>Reference</a>}
                                 </div>
                             )}
                 {changed
@@ -498,21 +501,21 @@ function errorNode(error: unknown): ReactNode {
     return <pre>{String(error)}</pre>
 }
 
-function nodeFromEntry(entry: FileEntry): Delayed {
+function nodeFromEntry(entry: FileEntry, label: string): Delayed {
     return delayed(async () => {
         if (isImage(entry.filename)) {
             const writer = new Data64URIWriter('image/png')
             await entry.getData(writer)
-            return <img src={await writer.getData()} />
+            return <img src={await writer.getData()} alt={`${label}: ${entry.filename}`} />
         }
         return textNode(await textFromEntry(entry), entry.filename.endsWith('.diff'))
     })
 }
 
-function nodeFromUrl(url: string, file: string): Delayed {
+function nodeFromUrl(url: string, file: string, label: string): Delayed {
     return delayed(async () => {
         if (isImage(file)) {
-            return <img src={url} />
+            return <img src={url} alt={`${label}: ${file}`} />
         }
         const response = await fetch(url)
         return textNode(await decompress(await response.blob(), file), file.endsWith('.diff'))

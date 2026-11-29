@@ -128,10 +128,10 @@ test('diffs gzipped text', async (t) => {
 
 test('shows added and deleted files', async (t) => {
     await t.navigateTo(viewer({ base, head, tests: 'infinite-statval' }))
-    await t.expect(Selector('h1').withExactText('New File').exists).ok()
+    await t.expect(Selector('h3').withExactText('New File').exists).ok()
     await t.navigateTo(viewer({ base, head, tests: 'mapper-ux_x1' }))
     await t.expect(header.textContent).eql('(1 / 1) mapper-ux_x1 / mobile appearance-1.png')
-    await t.expect(Selector('h1').withExactText('Deleted File').exists).ok()
+    await t.expect(Selector('h3').withExactText('Deleted File').exists).ok()
     await t.expect(Selector('.container img').count).eql(1)
 })
 
@@ -167,11 +167,11 @@ test('reads a local run\'s text diff', async (t) => {
 test('reads a local run\'s new files', async (t) => {
     await t.navigateTo(viewer({ tests: 'infinite-statval' }))
     await t.expect(header.textContent).eql('(1 / 2) infinite-statval / an unbounded value below zero keeps its sign-1.png')
-    await t.expect(Selector('h1').withExactText('New File').exists).ok()
+    await t.expect(Selector('h3').withExactText('New File').exists).ok()
     await t.expect(Selector('.container img').count).eql(1)
 })
 
 test('has nothing to show for a test the run didn\'t change', async (t) => {
     await t.navigateTo(viewer({ tests: 'article_x0' }))
-    await t.expect(Selector('h1').withExactText('No Entries').exists).ok()
+    await t.expect(Selector('h2').withExactText('No Entries').exists).ok()
 })

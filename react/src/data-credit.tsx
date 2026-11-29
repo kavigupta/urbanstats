@@ -1125,7 +1125,7 @@ export function DataCreditPanel(props: { tilePath: CreditTile[] | undefined }): 
                         </p>
                     </div>
 
-                    <Footnotes />
+                    <Footnotes Wrapper="section" />
                 </FootnotesProvider>
             </PageTemplate>
         </MathJaxContext>

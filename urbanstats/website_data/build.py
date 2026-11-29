@@ -393,7 +393,7 @@ def html_index(
     description: str = "Urban Stats is a database of statistics related to density, housing, race, transportation, elections, and climate change.",
 ) -> str:
     return f"""<!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="/thumbnail.png" />
