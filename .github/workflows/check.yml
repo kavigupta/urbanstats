@@ -223,6 +223,7 @@ jobs:
           path: react/test/density-db
       - name: Run tests
         run: |
+          # e2e lanes (post-comment.ts finds this step's log by this line)
           # The containers write as root, and later steps write beside what they wrote
           trap 'sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"' EXIT
           env | grep -E '^(GITHUB_|RUNNER_|URBAN|CHECK_RUN_ID=|FORCE_COLOR=)' | grep -v '^GITHUB_PATH=\|^GITHUB_ENV=' > "$RUNNER_TEMP/lane.env"

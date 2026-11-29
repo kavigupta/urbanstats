@@ -148,7 +148,9 @@ if (assignedCount !== knownTests.length) {
     throw new Error(`Solver placed ${assignedCount} of ${knownTests.length} tests into jobs`)
 }
 
+// A job takes as long as its longer lane, so pairing lanes in order of duration wastes the least
 const lanes = Array.from(jobs.values())
+    .sort((a, b) => b.reduce((total, test) => total + testDurations[test], 0) - a.reduce((total, test) => total + testDurations[test], 0))
     .map(jobTests => jobTests.length > 1 ? `{${jobTests.join(',')}}` : jobTests[0])
     .concat(unknownTests)
 
