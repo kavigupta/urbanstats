@@ -88,6 +88,8 @@ class Metadata:
     meta = attr.ib()
     abbreviation = attr.ib()
     data_credit = attr.ib()
+    # Required when several shapefiles share a data_credit, and the same across them
+    data_credit_title = attr.ib()
     include_in_syau = attr.ib()
     wikidata_sourcer = attr.ib()
 
@@ -342,6 +344,7 @@ def make_shapefile(
     data_credit,
     include_in_syau,
     wikidata_sourcer,
+    data_credit_title=None,
     disambiguate_with=None,
     start_date=None,
     start_date_overall=-float("inf"),
@@ -390,6 +393,7 @@ def make_shapefile(
             meta=meta,
             abbreviation=abbreviation,
             data_credit=data_credit,
+            data_credit_title=data_credit_title,
             include_in_syau=include_in_syau,
             wikidata_sourcer=wikidata_sourcer,
         ),
@@ -414,52 +418,37 @@ def multiple_localized_type_names(shapefiles):
     return localized
 
 
-# Kept out of Shapefile.metadata, which is part of the statistics cache key
-DATA_CREDIT_GROUP_TITLES = {
-    "Subnational Region": "World Administrative Divisions",
-    "County": "US Census Cartographic Boundaries",
-    "CSA": "US Census Boundary Files",
-    "AU LGA": "Australian Census",
-    "Congressional District (2010s)": "Historical Congressional Districts",
-    "Judicial District": "Federal Court Jurisdictions",
-    "Hospital Service Area": "Dartmouth Atlas",
-    "1B Person Circle": "Person Circles",
-}
-
-
-def data_credit_group_title(names):
-    titles = [
-        DATA_CREDIT_GROUP_TITLES[n] for n in names if n in DATA_CREDIT_GROUP_TITLES
-    ]
-    if len(names) == 1:
-        assert (
-            not titles
-        ), f"{names[0]} does not share its data credit, so needs no title"
-        return names[0]
+def data_credit_group_title(shapefiles):
+    titles = {sf.metadata.data_credit_title for sf in shapefiles}
+    names = [sf.metadata.meta["type"] for sf in shapefiles]
+    assert len(titles) == 1, f"{names} share a data credit but have titles {titles}"
+    [title] = titles
+    if len(shapefiles) == 1:
+        return names[0] if title is None else title
     assert (
-        len(titles) == 1
-    ), f"{names} share a data credit, so exactly one needs an entry in DATA_CREDIT_GROUP_TITLES"
-    return titles[0]
+        title is not None
+    ), f"{names} share a data credit, so need a data_credit_title"
+    return title
 
 
 def compute_data_credits(ordered_shapefiles):
-    types = []
+    groups = []
     all_credits = []
     for sf in ordered_shapefiles:
-        name = sf.metadata.meta["type"]
         credit = sf.metadata.data_credit
         cs = credit if isinstance(credit, list) else [credit]
         cs = [{"text": None, **u} for u in cs]
         if cs in all_credits:
-            types[all_credits.index(cs)].append(name)
+            groups[all_credits.index(cs)].append(sf)
             continue
-        types.append([name])
+        groups.append([sf])
         all_credits.append(cs)
 
-    all_names = {name for names in types for name in names}
-    assert set(DATA_CREDIT_GROUP_TITLES) <= all_names
-
     return [
-        dict(title=data_credit_group_title(names), names=names, dataCredits=credit)
-        for names, credit in zip(types, all_credits)
+        dict(
+            title=data_credit_group_title(group),
+            names=[sf.metadata.meta["type"] for sf in group],
+            dataCredits=credit,
+        )
+        for group, credit in zip(groups, all_credits)
     ]

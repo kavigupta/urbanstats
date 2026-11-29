@@ -193,6 +193,7 @@ def abs_shapefile(
         universe_provider=australia_domestic_provider(),
         source_countries=InCountry("Australia"),
         abbreviation=abbreviation,
+        data_credit_title="Australian Census",
         data_credit=dict(
             linkText="Australian Bureau of Statistics",
             link="https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/access-and-downloads/digital-boundary-files",  # pylint: disable=line-too-long

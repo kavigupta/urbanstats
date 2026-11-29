@@ -689,6 +689,7 @@ def circle_shapefile_object(country_shapefile, population):
             " resembles them.",
         ),
         abbreviation=named_populations[population],
+        data_credit_title="Person Circles",
         data_credit=dict(
             text="The population circles were defined using the GHS-POP dataset,"
             " using an algorithm hand-coded for the purpose of this website",

@@ -59,6 +59,7 @@ SCHOOL_DISTRICTS = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="SCLD",
+    data_credit_title="US Census Boundary Files",
     data_credit=dict(
         linkText="US Census",
         link="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",

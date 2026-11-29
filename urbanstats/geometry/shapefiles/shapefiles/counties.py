@@ -31,6 +31,7 @@ COUNTIES = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="COU",
+    data_credit_title="US Census Cartographic Boundaries",
     data_credit=dict(
         linkText="US Census",
         link="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html",
