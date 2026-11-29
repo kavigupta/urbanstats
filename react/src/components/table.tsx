@@ -1504,6 +1504,7 @@ function PointerButtonIndex(props: {
             style={buttonStyle}
             onClick={onClick}
             data-test-id={props.direction}
+            aria-label={props.direction === -1 ? 'Previous' : 'Next'}
             ref={buttonRef}
             onMouseEnter={() => {
                 buttonRef.current!.style.backgroundColor = colors.slightlyDifferentBackgroundFocused
