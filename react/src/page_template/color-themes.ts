@@ -1,5 +1,4 @@
 import hueColors from '../data/hueColors'
-import { mixWithBackground, readableOn } from '../utils/color'
 
 export interface HueColors {
     blue: string
@@ -48,7 +47,6 @@ export interface Colors {
 
 export interface JuxtastatColors {
     correct: string
-    correctBehindWhiteText: string
     incorrect: string
     correctEmoji: string
     incorrectEmoji: string
@@ -61,14 +59,14 @@ const defaultHueColors: HueColors = hueColors
 export type Theme = 'Light Mode' | 'Dark Mode'
 
 /* eslint-disable no-restricted-syntax -- Allowing hex colors for themes */
-const baseColorThemes: Record<Theme, Omit<Colors, 'hueTextColors'>> = {
+export const colorThemes: Record<Theme, Omit<Colors, 'hueTextColors'>> = {
     'Light Mode': {
         background: '#fff8f0',
         cleanBackground: '#ffffff',
         slightlyDifferentBackground: '#f7f1e8',
         cleanSlightlyDifferentBackground: '#faf7f2',
         slightlyDifferentBackgroundFocused: '#ffe0e0',
-        highlight: '#d9bde5',
+        highlight: '#d4b5e2',
         textMain: '#000000',
         textMainOpposite: '#ffffff',
         textPointer: '#222222',
@@ -81,7 +79,7 @@ const baseColorThemes: Record<Theme, Omit<Colors, 'hueTextColors'>> = {
         blueLink: '#22f',
         mapInsetBorderColor: '#000000',
         buttonTextWhite: '#ffffff',
-        brandingColor: '#6a6a97',
+        brandingColor: '#8686bf',
         bannerURL: '/banner.png',
         mixPct: 70,
         hueColors: defaultHueColors,
@@ -120,22 +118,3 @@ const baseColorThemes: Record<Theme, Omit<Colors, 'hueTextColors'>> = {
     },
 }
 /* eslint-enable no-restricted-syntax -- Allowing hex colors for themes */
-
-// The backgrounds hue text is drawn on: pages, quiz result rows and representative rows
-function withHueTextColors(theme: Omit<Colors, 'hueTextColors'>, toward: string): Colors {
-    const pages = [theme.background, theme.cleanBackground, theme.slightlyDifferentBackground, theme.cleanSlightlyDifferentBackground]
-    const quizRows = [theme.background, theme.cleanBackground].flatMap(page => [theme.hueColors.green, theme.hueColors.red].map(hue => mixWithBackground(hue, 0.88, page)))
-    const hueTextColors = { ...theme.hueColors }
-    for (const name of Object.keys(hueTextColors) as (keyof HueColors)[]) {
-        const hue = hueTextColors[name]
-        hueTextColors[name] = readableOn(hue, [...pages, ...quizRows, mixWithBackground(hue, 0.8, theme.cleanBackground)], toward)
-    }
-    return { ...theme, hueTextColors }
-}
-
-/* eslint-disable no-restricted-syntax -- Hue text darkens toward black in light mode and lightens toward white in dark mode */
-export const colorThemes: Record<Theme, Colors> = {
-    'Light Mode': withHueTextColors(baseColorThemes['Light Mode'], '#000000'),
-    'Dark Mode': withHueTextColors(baseColorThemes['Dark Mode'], '#ffffff'),
-}
-/* eslint-enable no-restricted-syntax */

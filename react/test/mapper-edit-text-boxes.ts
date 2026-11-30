@@ -137,11 +137,11 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
         // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
         await inputColor(t, '[data-test="textColor"] input[type="color"]', '#00FF00')
 
-        // Insert text before the formula and make it white
+        // Insert text before the formula and make it black
         // TODO It's technically a bug that you have to insert a space before you get different formatting
         await t.pressKey('left').typeText('.ql-editor', ' ').pressKey('left')
         // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
-        await inputColor(t, '[data-test="textColor"] input[type="color"]', '#FFFFFF')
+        await inputColor(t, '[data-test="textColor"] input[type="color"]', '#000000')
 
         await t.typeText('.ql-editor', 'some stuff')
 
@@ -170,7 +170,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
         textBox(
             screenBounds={north: 0.75, east: 0.75, south: 0.25, west: 0.25},
             text=rtfDocument([
-                rtfString("some stuff", size=24, color=rgb(1, 1, 1)),
+                rtfString("some stuff", size=24, color=rgb(0, 0, 0)),
                 rtfString(" ", size=24, color=rgb(0, 1, 0)),
                 rtfFormula("E=mc^2 + AI", size=24, color=rgb(0, 1, 0)),
                 rtfImage(

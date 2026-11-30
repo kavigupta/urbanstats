@@ -20,12 +20,31 @@ export function useCurrentTheme(): Theme {
     return theme
 }
 
+// The backgrounds hue text is drawn on: pages, quiz result rows and representative rows
+function computeHueTextColors(theme: Omit<Colors, 'hueTextColors'>, toward: string): HueColors {
+    const pages = [theme.background, theme.cleanBackground, theme.slightlyDifferentBackground, theme.cleanSlightlyDifferentBackground]
+    const quizRows = [theme.background, theme.cleanBackground].flatMap(page => [theme.hueColors.green, theme.hueColors.red].map(hue => mixWithBackground(hue, 0.88, page)))
+    const hueTextColors = { ...theme.hueColors }
+    for (const name of Object.keys(hueTextColors) as (keyof HueColors)[]) {
+        const hue = hueTextColors[name]
+        hueTextColors[name] = readableOn(hue, [...pages, ...quizRows, mixWithBackground(hue, 0.8, theme.cleanBackground)], toward)
+    }
+    return hueTextColors
+}
+
+const hueTextColors: Record<Theme, HueColors> = {
+    // eslint-disable-next-line no-restricted-syntax -- Light mode text darkens toward black
+    'Light Mode': computeHueTextColors(colorThemes['Light Mode'], '#000000'),
+    // eslint-disable-next-line no-restricted-syntax -- Dark mode text lightens toward white
+    'Dark Mode': computeHueTextColors(colorThemes['Dark Mode'], '#ffffff'),
+}
+
 export function useColors(): Colors {
     const theme = useCurrentTheme()
     const [cleanBackground] = useSetting('clean_background')
 
     return useMemo(() => {
-        const themeDict = { ...colorThemes[theme] }
+        const themeDict = { ...colorThemes[theme], hueTextColors: hueTextColors[theme] }
         if (cleanBackground) {
             themeDict.background = themeDict.cleanBackground
             themeDict.slightlyDifferentBackground = themeDict.cleanSlightlyDifferentBackground
@@ -34,18 +53,12 @@ export function useColors(): Colors {
     }, [theme, cleanBackground])
 }
 
-// Light mode's text hues are dark enough for white text on them, in either theme
-export const whiteTextHues = colorThemes['Light Mode'].hueTextColors
-// eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
-const colorblindCorrectBehindWhiteText = readableOn('#65fe08', ['#ffffff'], '#000000')
-
 export function useJuxtastatColors(): JuxtastatColors {
     const colors = useColors()
     const [colorblindMode] = useSetting('colorblind_mode')
     return {
         // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
         correct: colorblindMode ? '#65fe08' : colors.hueColors.green,
-        correctBehindWhiteText: colorblindMode ? colorblindCorrectBehindWhiteText : whiteTextHues.green,
         // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
         incorrect: colorblindMode ? mixWithBackground(colors.hueColors.red, 0.3, '#000000') : colors.hueColors.red,
         correctEmoji: '🟩',

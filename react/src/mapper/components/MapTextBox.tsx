@@ -4,7 +4,7 @@ import Image from 'quill/formats/image'
 import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 
 import { QuillEditor, defaultAttributes } from '../../components/QuillEditor'
-import { useColors, whiteTextHues } from '../../page_template/colors'
+import { useColors } from '../../page_template/colors'
 import { doRender, hexToColor } from '../../urban-stats-script/constants/color-utils'
 import { richTextAttributesSchema, RichTextDocument, richTextSegmentSchema } from '../../urban-stats-script/constants/rich-text'
 import { TextBox } from '../../urban-stats-script/constants/text-box'
@@ -177,7 +177,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                                         ...style,
                                         width: toolbarHeight,
                                         height: toolbarHeight,
-                                        backgroundColor: format[key] ? whiteTextHues.blue : undefined,
+                                        backgroundColor: format[key] ? colors.hueColors.blue : undefined,
                                         color: format[key] ? colors.buttonTextWhite : undefined,
                                         fontFamily: format.font,
                                         borderRadius: buttonIndex === 0 ? '5px 0 0 5px' : (buttonIndex === length - 1) ? '0 5px 5px 0' : 0,
@@ -226,7 +226,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                                     }}
                                     disabled={selection?.index !== i}
                                     style={{
-                                        backgroundColor: format.align === value ? whiteTextHues.blue : undefined,
+                                        backgroundColor: format.align === value ? colors.hueColors.blue : undefined,
                                         borderRadius: buttonIndex === 0 ? '5px 0 0 5px' : (buttonIndex === length - 1) ? '0 5px 5px 0' : 0,
                                         borderLeftWidth: buttonIndex > 0 ? 0 : undefined,
                                     }}
