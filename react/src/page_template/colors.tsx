@@ -53,12 +53,18 @@ export function useColors(): Colors {
     }, [theme, cleanBackground])
 }
 
+// Light mode's text hues are dark enough for white text on them, in either theme
+export const whiteTextHues = hueTextColors['Light Mode']
+// eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
+const colorblindCorrectBehindWhiteText = readableOn('#65fe08', ['#ffffff'], '#000000')
+
 export function useJuxtastatColors(): JuxtastatColors {
     const colors = useColors()
     const [colorblindMode] = useSetting('colorblind_mode')
     return {
         // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
         correct: colorblindMode ? '#65fe08' : colors.hueColors.green,
+        correctBehindWhiteText: colorblindMode ? colorblindCorrectBehindWhiteText : whiteTextHues.green,
         // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
         incorrect: colorblindMode ? mixWithBackground(colors.hueColors.red, 0.3, '#000000') : colors.hueColors.red,
         correctEmoji: '🟩',
