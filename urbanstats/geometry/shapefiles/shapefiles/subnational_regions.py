@@ -100,6 +100,10 @@ SUBNATIONAL_REGIONS = make_shapefile(
     cross_source_borders=CrossSourceBorders(can_straddle=False),
     abbreviation="SUBN",
     data_credit_title="World Administrative Divisions",
+    data_credit_description=(
+        "We begin with an international subnational shapefile, with states/provinces/territories"
+        " for USA and Canada taken from their respective censuses."
+    ),
     data_credit=[
         dict(
             text="Countries and continents are created by merging subnational regions.",

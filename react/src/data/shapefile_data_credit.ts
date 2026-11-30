@@ -1,6 +1,7 @@
-const value: {title: string, names: string[], dataCredits: {text: string | null, linkText: string, link: string}[]}[] = [
+const value: {title: string, description: string | null, names: string[], dataCredits: {text: string | null, linkText: string, link: string}[]}[] = [
     {
         "title": "World Administrative Divisions",
+        "description": "We begin with an international subnational shapefile, with states/provinces/territories for USA and Canada taken from their respective censuses.",
         "names": [
             "Continent",
             "Country",
@@ -26,6 +27,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "US Census Cartographic Boundaries",
+        "description": null,
         "names": [
             "County",
             "City",
@@ -41,6 +43,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Urban Center",
+        "description": null,
         "names": [
             "Urban Center"
         ],
@@ -54,6 +57,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Metropolitan Cluster",
+        "description": null,
         "names": [
             "Metropolitan Cluster"
         ],
@@ -67,6 +71,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "CA Census Division",
+        "description": null,
         "names": [
             "CA Census Division"
         ],
@@ -80,6 +85,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "CA Population Center",
+        "description": null,
         "names": [
             "CA Population Center"
         ],
@@ -93,6 +99,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Australian Census",
+        "description": null,
         "names": [
             "AU LGA",
             "AU Suburb",
@@ -114,6 +121,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "US Census Boundary Files",
+        "description": null,
         "names": [
             "CSA",
             "MSA",
@@ -134,6 +142,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "CA CMA",
+        "description": null,
         "names": [
             "CA CMA"
         ],
@@ -147,6 +156,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "CA Census Subdivision",
+        "description": null,
         "names": [
             "CA Census Subdivision"
         ],
@@ -160,6 +170,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Neighborhood",
+        "description": null,
         "names": [
             "Neighborhood"
         ],
@@ -173,6 +184,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Historical Congressional Districts",
+        "description": null,
         "names": [
             "Congressional District (1780s)",
             "Congressional District (1790s)",
@@ -209,6 +221,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Congressional District (2020s)",
+        "description": null,
         "names": [
             "Congressional District (2020s)"
         ],
@@ -222,6 +235,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "State House District",
+        "description": null,
         "names": [
             "State House District"
         ],
@@ -280,6 +294,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "State Senate District",
+        "description": null,
         "names": [
             "State Senate District"
         ],
@@ -333,6 +348,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Congressional District",
+        "description": null,
         "names": [
             "Congressional District"
         ],
@@ -416,6 +432,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "County Cross CD",
+        "description": null,
         "names": [
             "County Cross CD"
         ],
@@ -429,6 +446,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "CA Riding",
+        "description": null,
         "names": [
             "CA Riding"
         ],
@@ -442,6 +460,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Federal Court Jurisdictions",
+        "description": null,
         "names": [
             "Judicial Circuit",
             "Judicial District"
@@ -456,6 +475,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Media Market",
+        "description": null,
         "names": [
             "Media Market"
         ],
@@ -469,6 +489,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "USDA County Type",
+        "description": null,
         "names": [
             "USDA County Type"
         ],
@@ -482,6 +503,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Dartmouth Atlas",
+        "description": null,
         "names": [
             "Hospital Referral Region",
             "Hospital Service Area"
@@ -496,6 +518,7 @@ const value: {title: string, names: string[], dataCredits: {text: string | null,
     },
     {
         "title": "Person Circles",
+        "description": null,
         "names": [
             "1B Person Circle",
             "500M Person Circle",

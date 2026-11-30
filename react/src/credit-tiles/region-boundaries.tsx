@@ -25,16 +25,28 @@ function DataFrom(props: { credits: DataCredit[] }): ReactNode {
                     <a href={link}>{linkText}</a>
                 </React.Fragment>
             ))}
+            .
         </p>
     )
 }
 
-function groupTile({ title, names, dataCredits }: (typeof shapefile_data_credit)[number]): CreditTile {
+function groupTile({ title, description, names, dataCredits }: (typeof shapefile_data_credit)[number]): CreditTile {
+    const descriptionLine = description !== null && <p>{description}</p>
     const group: CreditTile = {
         id: creditTileSlug(title),
         title,
-        summary: <DataFrom credits={dataCredits} />,
-        body: <DataCredits credits={dataCredits} />,
+        summary: (
+            <>
+                {descriptionLine}
+                <DataFrom credits={dataCredits} />
+            </>
+        ),
+        body: (
+            <>
+                {descriptionLine}
+                <DataCredits credits={dataCredits} />
+            </>
+        ),
         children: [],
     }
     if (names.length > 1) {
@@ -49,10 +61,17 @@ function groupTile({ title, names, dataCredits }: (typeof shapefile_data_credit)
     return group
 }
 
+const regionBoundariesDescription = (
+    <p>
+        We gather region boundaries from a variety of sources. For most statistics the boundaries effectively define the
+        region, as we aggregate all blocks/points within that region.
+    </p>
+)
+
 export const regionBoundariesCreditTile: CreditTile = {
     id: 'region-boundaries',
     title: 'Region Boundaries',
-    summary: null,
-    body: null,
+    summary: regionBoundariesDescription,
+    body: regionBoundariesDescription,
     children: shapefile_data_credit.map(groupTile),
 }

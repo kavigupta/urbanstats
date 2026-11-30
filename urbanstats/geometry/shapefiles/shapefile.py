@@ -90,6 +90,8 @@ class Metadata:
     data_credit = attr.ib()
     # Shapefiles with the same title share a credits page; defaults to the type name
     data_credit_title = attr.ib()
+    # Shown before the list of sources, and the same across shapefiles with the same title
+    data_credit_description = attr.ib()
     include_in_syau = attr.ib()
     wikidata_sourcer = attr.ib()
 
@@ -345,6 +347,7 @@ def make_shapefile(
     include_in_syau,
     wikidata_sourcer,
     data_credit_title=None,
+    data_credit_description=None,
     disambiguate_with=None,
     start_date=None,
     start_date_overall=-float("inf"),
@@ -394,6 +397,7 @@ def make_shapefile(
             abbreviation=abbreviation,
             data_credit=data_credit,
             data_credit_title=data_credit_title,
+            data_credit_description=data_credit_description,
             include_in_syau=include_in_syau,
             wikidata_sourcer=wikidata_sourcer,
         ),
@@ -428,7 +432,14 @@ def compute_data_credits(ordered_shapefiles):
         credit = sf.metadata.data_credit
         cs = credit if isinstance(credit, list) else [credit]
         cs = [{"text": None, **u} for u in cs]
-        group = groups.setdefault(title, dict(title=title, names=[], dataCredits=cs))
+        description = sf.metadata.data_credit_description
+        group = groups.setdefault(
+            title,
+            dict(title=title, description=description, names=[], dataCredits=cs),
+        )
         assert group["dataCredits"] == cs, f"{title} has differing data credits"
+        assert (
+            group["description"] == description
+        ), f"{title} has differing descriptions"
         group["names"].append(name)
     return list(groups.values())

@@ -186,7 +186,7 @@ def create_react_jsons() -> None:
                 )
             ),
             f,
-            data_type="{title: string, names: string[], dataCredits: {text: string | null, linkText: string, link: string}[]}[]",
+            data_type="{title: string, description: string | null, names: string[], dataCredits: {text: string | null, linkText: string, link: string}[]}[]",
         )
 
 
