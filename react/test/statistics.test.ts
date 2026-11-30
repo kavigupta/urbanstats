@@ -1,3 +1,4 @@
+import Color from 'color'
 import { parse } from 'csv-parse/sync'
 import { ClientFunction, Selector } from 'testcafe'
 
@@ -48,7 +49,7 @@ test('statistics-page', async (t) => {
     await t.expect(getLocation())
         .eql(`${target}/statistic.html?statname=Population&article_type=Hospital+Referral+Region&start=21&amount=20&universe=USA`)
     await screencap(t)
-    const highlights = Object.values(colorThemes).map(({ highlight }) => [1, 3, 5].map(index => parseInt(highlight.slice(index, index + 2), 16)).join(', '))
+    const highlights = Object.values(colorThemes).map(({ highlight }) => Color(highlight).rgb().array().join(', '))
     const count = Selector('div').withAttribute('style', new RegExp(`background-color: rgb\\((${highlights.join('|')})\\);`))
         .withText(/Indianapolis IN HRR, USA/)
     await t.expect(count.count).gte(1, 'Need highlighting')
