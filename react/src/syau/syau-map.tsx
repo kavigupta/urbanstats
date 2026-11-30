@@ -23,6 +23,7 @@ interface SYAUMapProps {
     guessedColor: string
     notGuessedColor: string
     voroniHighlightColor: string
+    label: string
 }
 
 export function SYAUMap(props: SYAUMapProps): ReactNode {
@@ -58,6 +59,7 @@ export function SYAUMap(props: SYAUMapProps): ReactNode {
                 maxClusterRadius={20}
                 clusterRadiusSpacing={150}
                 computeRelativeArea={() => 1}
+                mapLibreProps={{ label: props.label }}
                 doZoom={true}
             >
                 <PolygonFeatureCollection features={readyFeatures} clickable={false} />
