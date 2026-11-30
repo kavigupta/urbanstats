@@ -93,8 +93,17 @@ export class TestUtils {
         return debugBufferEntries()
     }
 
+    /** Software WebGL makes drawing maps costly, so tests draw them at a fraction of their resolution until a test needs their pixels */
+    mapPixelRatio(): number | undefined {
+        return this.isTesting && localStorage.getItem(drawMapsKey) === null ? 0.1 : undefined
+    }
+
     /** A map drawing a fallback tile looks finished but draws coarser outlines than the settled one. */
     async waitForMapsToRender(): Promise<void> {
+        localStorage.setItem(drawMapsKey, 'true')
+        for (const map of this.maps.values()) {
+            map.setPixelRatio(devicePixelRatio)
+        }
         const deadline = Date.now() + mapRenderTimeoutMs
         while (true) {
             // A frame first: right after a commit, `loaded()` can still be true from before the map noticed the new work.
@@ -138,6 +147,8 @@ export interface TestWindow {
 const debugWait = makeDebugLogger('waitForLoading')
 
 const mapRenderTimeoutMs = 30000
+
+const drawMapsKey = 'testDrawMaps'
 
 /**
  * A source drawing a fallback tile is a complete picture that `loaded()` calls done, but its

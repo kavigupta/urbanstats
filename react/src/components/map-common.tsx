@@ -56,6 +56,7 @@ function CommonMaplibreMapImpl(props: CommonMapProps, ref: React.Ref<MapRef>): R
                 preserveDrawingBuffer: true, // Allows screenshots
             }}
             attributionControl={false}
+            pixelRatio={TestUtils.shared.mapPixelRatio()}
             {...props}
             style={{
                 width: '100%',
