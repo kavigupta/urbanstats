@@ -32,16 +32,16 @@ function unitColumn(name: HumanReadableElement[], settings: UnitSettings): React
 }
 
 /** A quantity written in a party's color, set flush right so that a fourth digit overflows left. */
-function InParty({ value, hue }: { value: string, hue: Hue }): ReactNode {
+function InParty({ value, hue, partyColored }: { value: string, hue: Hue, partyColored: boolean }): ReactNode {
     const colors = useColors()
-    const spanStyle: CSSProperties = { color: colors.hueTextColors[hue], display: 'flex', justifyContent: 'flex-end' }
+    const spanStyle: CSSProperties = { color: partyColored ? colors.hueTextColors[hue] : undefined, display: 'flex', justifyContent: 'flex-end' }
     return <span style={spanStyle}>{value}</span>
 }
 
-export function renderQuantity(value: number, stored: StoredUnit, settings: UnitSettings, placement: UnitPlacement): DisplayedQuantity {
+export function renderQuantity(value: number, stored: StoredUnit, settings: UnitSettings, placement: UnitPlacement, partyColored: boolean): DisplayedQuantity {
     const { renderedValue, unitName, hue } = writeQuantity(value, stored, settings, placement)
     return {
-        value: hue === undefined ? <span>{renderedValue}</span> : <InParty value={renderedValue} hue={hue} />,
+        value: hue === undefined ? <span>{renderedValue}</span> : <InParty value={renderedValue} hue={hue} partyColored={partyColored} />,
         unit: unitColumn(unitName, settings),
     }
 }

@@ -33,7 +33,6 @@ export interface Colors {
     blueLink: string
     mapInsetBorderColor: string
     buttonTextWhite: string
-    buttonTextBlack: string
     brandingColor: string
     bannerURL: string
     mixPct: number
@@ -80,7 +79,6 @@ export const colorThemes: Record<Theme, Colors> = {
         blueLink: '#22f',
         mapInsetBorderColor: '#000000',
         buttonTextWhite: '#ffffff',
-        buttonTextBlack: '#000000',
         brandingColor: '#6a6a97',
         bannerURL: '/banner.png',
         mixPct: 70,
@@ -122,7 +120,6 @@ export const colorThemes: Record<Theme, Colors> = {
         blueLink: '#aaaaff',
         mapInsetBorderColor: '#000000',
         buttonTextWhite: '#ffffff',
-        buttonTextBlack: '#000000',
         brandingColor: '#8686bf',
         bannerURL: '/banner-dark.png',
         mixPct: 50,

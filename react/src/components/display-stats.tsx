@@ -7,7 +7,8 @@ import { renderQuantity } from './unit-display'
 
 /** A table's value and its unit, which are drawn in columns of their own. */
 export function Statistic(props: { style?: React.CSSProperties, value: number, isUnit: boolean, unit: StoredUnit }): ReactNode {
-    const { value, unit } = renderQuantity(props.value, props.unit, useUnitSettings(), 'inColumn')
+    // A highlighted cell's tint is too dark behind party colours, so its text stays plain
+    const { value, unit } = renderQuantity(props.value, props.unit, useUnitSettings(), 'inColumn', props.style?.backgroundColor === undefined)
 
     return (
         <span style={props.style}>

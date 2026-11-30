@@ -11,6 +11,7 @@ import { useColors, useJuxtastatColors } from '../page_template/colors'
 import { useSetting } from '../page_template/settings'
 import { PageTemplate } from '../page_template/template'
 import { Universe } from '../universe'
+import { darkenBehindWhiteText } from '../utils/color'
 import { sanitize } from '../utils/paths'
 import { useHeaderTextClass, useMobileLayout, useSubHeaderTextClass } from '../utils/responsive'
 import { pluralize } from '../utils/text'
@@ -211,7 +212,7 @@ function SYAUGame(props: {
                 <div style={{ display: 'inline-block', marginInlineStart: '1em' }} />
                 <div style={{ display: 'inline-block' }}>
                     <button
-                        style={buttonStyle(colors.hueColors.red, colors.buttonTextBlack)}
+                        style={buttonStyle(darkenBehindWhiteText(colors.hueColors.red, 3), colors.buttonTextWhite)}
                         onClick={() => {
                         // check if they are sure
                             if (window.confirm('Are you sure you want to reset your progress?')) {
@@ -272,7 +273,7 @@ function SYAUTable(props: { longnames: string[], populationOrdinals: number[], i
             {props.longnames.map((name, idx) => {
                 const ordinal = props.populationOrdinals[idx]
                 const guessed = props.isGuessed[idx]
-                const color = guessed ? colors.buttonTextBlack : colors.textMain
+                const color = guessed ? colors.buttonTextWhite : colors.textMain
 
                 const linkProps = guessed
                     ? navContext.link({
@@ -286,7 +287,7 @@ function SYAUTable(props: { longnames: string[], populationOrdinals: number[], i
                         key={name}
                         className={guessed ? 'testing-syau-named' : 'testing-syau-not-named'}
                         style={{
-                            backgroundColor: guessed ? jColors.correct : colors.background,
+                            backgroundColor: guessed ? darkenBehindWhiteText(jColors.correct, 4.5) : colors.background,
                             padding: '1em',
                             borderRadius: '5px',
                             boxShadow: guessed ? `0 0 10px ${jColors.correct}` : `0 0 10px ${colors.background}`,

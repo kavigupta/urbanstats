@@ -75,6 +75,18 @@ export function mixWithBackground(color: string, fraction: number, background: s
     return interpolateColor(ramp, fraction)
 }
 
+export function darkenBehindWhiteText(color: string, minContrast: number): string {
+    const black = Color.rgb(0, 0, 0).hex()
+    const white = Color.rgb(255, 255, 255)
+    for (let fraction = 0; fraction < 1; fraction += 0.01) {
+        const darkened = mixWithBackground(color, fraction, black)
+        if (Color(darkened).contrast(white) >= minContrast) {
+            return darkened
+        }
+    }
+    return black
+}
+
 type LABColor = [number, number, number]
 
 export function furthestColor(fromColors: string[]): string {

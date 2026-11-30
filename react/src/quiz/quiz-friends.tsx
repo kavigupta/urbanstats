@@ -5,7 +5,7 @@ import { EditableString } from '../components/editable-field'
 import { Navigator } from '../navigation/Navigator'
 import { urlFromPageDescriptor } from '../navigation/PageDescriptor'
 import { useColors, useJuxtastatColors } from '../page_template/colors'
-import { mixWithBackground } from '../utils/color'
+import { darkenBehindWhiteText, mixWithBackground } from '../utils/color'
 import { assert } from '../utils/defensive'
 import { persistentClient } from '../utils/urbanstats-persistent-client'
 
@@ -290,9 +290,9 @@ function ViewModeButton<T extends string>(props: {
         <button
             onClick={props.onClick}
             style={{
-                backgroundColor: isSelected ? colors.hueColors.blue : colors.slightlyDifferentBackground,
-                color: isSelected ? colors.buttonTextBlack : colors.textMain,
-                border: `1px solid ${isSelected ? colors.hueColors.blue : colors.textMain}`,
+                backgroundColor: isSelected ? darkenBehindWhiteText(colors.hueColors.blue, 4.5) : colors.slightlyDifferentBackground,
+                color: isSelected ? colors.buttonTextWhite : colors.textMain,
+                border: `1px solid ${isSelected ? darkenBehindWhiteText(colors.hueColors.blue, 4.5) : colors.textMain}`,
                 padding: '0.5em 1em',
                 cursor: 'pointer',
             }}
@@ -583,16 +583,16 @@ function FriendScoreCorrects(props: FriendScore & { otherResults: ResultToDispla
         const relevantOtherResults = props.otherResults.filter(
             x => 'forThisSeed' in x,
         )
-        const baseStyle = { width: '50%', border, display: 'flex', justifyContent: 'center', alignItems: 'center', color: colors.buttonTextBlack, fontWeight: 'bold' }
+        const baseStyle = { width: '50%', border, display: 'flex', justifyContent: 'center', alignItems: 'center', color: colors.buttonTextWhite, fontWeight: 'bold' }
         const maxMaxScore = Math.max(...relevantOtherResults.map(x => x.maxScore ?? 0)) === props.result.maxScore
         const maxForThisSeed = Math.max(...relevantOtherResults.map(x => x.forThisSeed ?? 0)) === props.result.forThisSeed
         return (
             <div style={{ display: 'flex', flexDirection: 'row', height: scoreCorrectHeight }}>
-                <div style={{ ...baseStyle, backgroundColor: maxForThisSeed ? colors.hueColors.green : colors.hueColors.blue }}>
+                <div style={{ ...baseStyle, backgroundColor: darkenBehindWhiteText(maxForThisSeed ? colors.hueColors.green : colors.hueColors.blue, 4.5) }}>
                     {props.result.forThisSeed ?? '-'}
                 </div>
                 <a
-                    style={{ ...baseStyle, backgroundColor: maxMaxScore ? colors.hueColors.green : colors.hueColors.blue, textDecoration: 'none' }}
+                    style={{ ...baseStyle, backgroundColor: darkenBehindWhiteText(maxMaxScore ? colors.hueColors.green : colors.hueColors.blue, 4.5), textDecoration: 'none' }}
                     {...link}
                 >
                     {props.result.maxScore ?? '-'}
