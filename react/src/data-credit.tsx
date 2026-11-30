@@ -5,9 +5,8 @@ import { FootnoteRef, Footnotes, FootnotesProvider } from 'react-a11y-footnotes'
 import './style.css'
 import './common.css'
 import { regionBoundariesCreditTile } from './credit-tiles/region-boundaries'
-import { CreditTile, CreditTileIndex, CreditTilePage, creditTileSlug, EmbeddedCreditTile } from './credit-tiles/tile'
+import { CreditTile, CreditTileIndex, CreditTilePage, EmbeddedCreditTile } from './credit-tiles/tile'
 import industry_occupation_table from './data/explanation_industry_occupation_table'
-import { PageDescriptor } from './navigation/PageDescriptor'
 import { useColors } from './page_template/colors'
 import { PageTemplate } from './page_template/template'
 import { useHeaderTextClass } from './utils/responsive'
@@ -63,39 +62,15 @@ function NRef({ children, name, h: Header = 'h2' }: { children: React.ReactNode,
 
 const creditTileIndex = new CreditTileIndex([regionBoundariesCreditTile])
 
-const legacyShapefileHashPrefix = '#shapefile_'
-
-function legacyShapefileTilePath(hash: string): CreditTile[] | undefined {
-    let typeName: string
-    try {
-        typeName = decodeURIComponent(hash.slice(legacyShapefileHashPrefix.length))
-    }
-    catch {
+export function resolveDataCreditTile(tileId: string | undefined): CreditTile[] | undefined {
+    if (tileId === undefined) {
         return undefined
     }
-    return creditTileIndex.path(creditTileSlug(typeName))
-}
-
-export function resolveDataCreditDescriptor(descriptor: Extract<PageDescriptor, { kind: 'dataCredit' }>): {
-    descriptor: Extract<PageDescriptor, { kind: 'dataCredit' }>
-    tilePath: CreditTile[] | undefined
-} {
-    if (descriptor.tile !== undefined) {
-        const tilePath = creditTileIndex.path(descriptor.tile)
-        if (tilePath === undefined) {
-            throw new Error(`Unknown data credit page ${descriptor.tile}`)
-        }
-        return { descriptor, tilePath }
+    const tilePath = creditTileIndex.path(tileId)
+    if (tilePath === undefined) {
+        throw new Error(`Unknown data credit page ${tileId}`)
     }
-    if (descriptor.hash.startsWith(legacyShapefileHashPrefix)) {
-        // Public links from before tiles, so one that doesn't resolve falls back to the main page instead of erroring
-        const tilePath = legacyShapefileTilePath(descriptor.hash)
-        if (tilePath === undefined) {
-            return { descriptor: { kind: 'dataCredit', hash: '' }, tilePath: undefined }
-        }
-        return { descriptor: { kind: 'dataCredit', hash: '', tile: tilePath[tilePath.length - 1].id }, tilePath }
-    }
-    return { descriptor, tilePath: undefined }
+    return tilePath
 }
 
 /*

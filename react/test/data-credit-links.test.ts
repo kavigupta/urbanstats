@@ -17,17 +17,9 @@ test('map attribution links to the type\'s credit page', async (t) => {
 
 urbanstatsFixture('legacy shapefile anchor', `${target}/data-credit.html#shapefile_Urban%20Center`)
 
-test('a legacy shapefile anchor redirects to the type\'s credit page', async (t) => {
-    await t.expect(getLocation()).eql(`${target}/data-credit.html?tile=urban-center`)
+test('a legacy shapefile anchor loads the main credit page', async (t) => {
+    await t.expect(Selector('h2').withExactText('Region Boundaries').exists).ok()
 })
-
-for (const [description, hash] of [['an unknown type', '#shapefile_Not%20A%20Type'], ['a malformed escape', '#shapefile_%E0']]) {
-    urbanstatsFixture(`legacy shapefile anchor with ${description}`, `${target}/data-credit.html${hash}`)
-
-    test(`a legacy shapefile anchor with ${description} falls back to the main credit page`, async (t) => {
-        await t.expect(getLocation()).eql(`${target}/data-credit.html`)
-    })
-}
 
 urbanstatsFixture('shared credit', `${target}/data-credit.html?tile=city`)
 

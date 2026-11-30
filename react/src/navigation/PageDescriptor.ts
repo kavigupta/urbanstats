@@ -681,11 +681,10 @@ export async function loadPageDescriptor(newDescriptor: PageDescriptor, settings
             return { pageData: newDescriptor, newPageDescriptor: newDescriptor, effects: () => undefined }
 
         case 'dataCredit': {
-            const { DataCreditPanel: dataCreditPanel, resolveDataCreditDescriptor } = await import('../data-credit')
-            const { descriptor, tilePath } = resolveDataCreditDescriptor(newDescriptor)
+            const { DataCreditPanel: dataCreditPanel, resolveDataCreditTile } = await import('../data-credit')
             return {
-                pageData: { ...descriptor, tilePath, dataCreditPanel },
-                newPageDescriptor: descriptor,
+                pageData: { ...newDescriptor, tilePath: resolveDataCreditTile(newDescriptor.tile), dataCreditPanel },
+                newPageDescriptor: newDescriptor,
                 effects: () => undefined,
             }
         }
