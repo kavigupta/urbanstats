@@ -10,10 +10,10 @@
  * across an AST.
  */
 
-import { UrbanStatsASTArg, UrbanStatsASTExpression, UrbanStatsASTLHS, UrbanStatsASTStatement } from '../../urban-stats-script/ast'
+import { mapExpression, UrbanStatsASTArg, UrbanStatsASTExpression, UrbanStatsASTStatement } from '../../urban-stats-script/ast'
 import { emptyLocation } from '../../urban-stats-script/lexer'
 import { extendBlockIdKwarg, extendBlockIdObjectProperty, extendBlockIdPositionalArg, extendBlockIdVectorElement, LocInfo } from '../../urban-stats-script/location'
-import { Decorated, ParseError, parseNoErrorAsCustomNode, unparse } from '../../urban-stats-script/parser'
+import { parseNoErrorAsCustomNode, unparse } from '../../urban-stats-script/parser'
 import { argTypeOptions, renderType, TypeEnvironment, USSFunctionArgType, USSFunctionType, USSObjectType, USSType } from '../../urban-stats-script/types-values'
 import { assert } from '../../utils/defensive'
 
@@ -294,13 +294,6 @@ function attemptParseMaskedValue(
 }
 
 export function changeBlockId(expr: UrbanStatsASTExpression, a: string, b: string): UrbanStatsASTExpression {
-    function recD<T>(e: Decorated<T>): Decorated<T> {
-        return {
-            node: e.node,
-            location: recL(e.location),
-        }
-    }
-
     function recL(l: LocInfo): LocInfo {
         switch (l.start.block.type) {
             case 'single':
@@ -333,145 +326,7 @@ export function changeBlockId(expr: UrbanStatsASTExpression, a: string, b: strin
         }
     }
 
-    function recErr(err: ParseError): ParseError {
-        return {
-            ...err,
-            location: recL(err.location),
-        }
-    }
-
-    function recS(s: UrbanStatsASTStatement): UrbanStatsASTStatement {
-        switch (s.type) {
-            case 'expression':
-                return {
-                    type: 'expression',
-                    value: recE(s.value),
-                }
-            case 'assignment':
-                return {
-                    type: 'assignment',
-                    lhs: recE(s.lhs) as UrbanStatsASTLHS,
-                    value: recE(s.value),
-                }
-            case 'statements':
-                return {
-                    type: 'statements',
-                    entireLoc: recL(s.entireLoc),
-                    result: s.result.map(recS),
-                }
-            case 'parseError':
-                return {
-                    type: 'parseError',
-                    originalCode: s.originalCode,
-                    errors: s.errors.map(recErr),
-                }
-            case 'condition':
-                return {
-                    type: 'condition',
-                    condition: recE(s.condition),
-                    entireLoc: recL(s.entireLoc),
-                    rest: s.rest.map(recS),
-                }
-        }
-    }
-
-    function recE(e: UrbanStatsASTExpression): UrbanStatsASTExpression {
-        switch (e.type) {
-            case 'identifier':
-                return { type: 'identifier', name: recD(e.name) }
-            case 'constant':
-                return { type: 'constant', value: recD(e.value) }
-            case 'call':
-                return {
-                    type: 'call',
-                    fn: recE(e.fn),
-                    args: e.args.map((arg) => {
-                        if (arg.type === 'named') {
-                            return {
-                                type: 'named' as const,
-                                name: recD(arg.name),
-                                value: recE(arg.value),
-                            }
-                        }
-                        else {
-                            return {
-                                type: 'unnamed' as const,
-                                value: recE(arg.value),
-                            }
-                        }
-                    }),
-                    entireLoc: recL(e.entireLoc),
-                }
-            case 'vectorLiteral':
-                return {
-                    type: 'vectorLiteral',
-                    entireLoc: recL(e.entireLoc),
-                    elements: e.elements.map(recE),
-                }
-            case 'objectLiteral':
-                return {
-                    type: 'objectLiteral',
-                    entireLoc: recL(e.entireLoc),
-                    properties: e.properties.map(([k, v]) => [k, recE(v)]),
-                }
-            case 'customNode':
-                return {
-                    type: 'customNode',
-                    expr: recS(e.expr),
-                    entireLoc: recL(e.entireLoc),
-                    originalCode: e.originalCode,
-                }
-            case 'autoUXNode':
-                return {
-                    type: 'autoUXNode',
-                    expr: recE(e.expr),
-                    entireLoc: recL(e.entireLoc),
-                    metadata: e.metadata,
-                }
-            case 'attribute':
-                return {
-                    type: 'attribute',
-                    expr: recE(e.expr),
-                    name: recD(e.name),
-                }
-            case 'binaryOperator':
-                return {
-                    type: 'binaryOperator',
-                    operator: recD(e.operator),
-                    left: recE(e.left),
-                    right: recE(e.right),
-                }
-            case 'unaryOperator':
-                return {
-                    type: 'unaryOperator',
-                    operator: recD(e.operator),
-                    expr: recE(e.expr),
-                }
-            case 'if':
-                return {
-                    type: 'if',
-                    condition: recE(e.condition),
-                    then: recS(e.then),
-                    else: e.else ? recS(e.else) : undefined,
-                    entireLoc: recL(e.entireLoc),
-                }
-            case 'split':
-                return {
-                    type: 'split',
-                    value: recE(e.value),
-                    body: recS(e.body),
-                    entireLoc: recL(e.entireLoc),
-                }
-            case 'do':
-                return {
-                    type: 'do',
-                    statements: e.statements.map(recS),
-                    entireLoc: recL(e.entireLoc),
-                }
-        }
-    }
-
-    return recE(expr)
+    return mapExpression(expr, { location: recL })
 }
 
 export function createDefaultExpression(type: USSType, blockIdent: string, typeEnvironment: TypeEnvironment): UrbanStatsASTExpression {

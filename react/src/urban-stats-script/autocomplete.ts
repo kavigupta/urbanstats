@@ -57,6 +57,7 @@ export function createAutocompleteMenu(colors: Colors): HTMLElement {
 
     const result = document.createElement('div')
     result.setAttribute('contenteditable', 'false')
+    result.tabIndex = 0
     result.setAttribute('style', styleToString(style))
 
     return result
