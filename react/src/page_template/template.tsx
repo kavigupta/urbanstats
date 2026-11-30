@@ -224,7 +224,7 @@ function BodyPanel({ hamburgerOpen, mainContent, showFooter, setHamburgerOpen, h
     const fullWidth = useFullWidth()
 
     if (!hideSidebar && hamburgerOpen && (!fullWidth || mobileLayout)) {
-        return <LeftPanel setHamburgerOpen={setHamburgerOpen} />
+        return <main><LeftPanel setHamburgerOpen={setHamburgerOpen} /></main>
     }
     return (
         <div style={{
@@ -234,7 +234,7 @@ function BodyPanel({ hamburgerOpen, mainContent, showFooter, setHamburgerOpen, h
         }}
         >
             {(!hideSidebar && !mobileLayout && (!fullWidth || hamburgerOpen)) ? <LeftPanel setHamburgerOpen={setHamburgerOpen} /> : undefined }
-            <div
+            <main
                 className={mobileLayout ? 'content_panel_mobile' : 'right_panel'}
                 style={mobileLayout
                     ? { width: '100%' }
@@ -252,7 +252,7 @@ function BodyPanel({ hamburgerOpen, mainContent, showFooter, setHamburgerOpen, h
                             </>
                         )
                     : null }
-            </div>
+            </main>
         </div>
     )
 }
@@ -262,7 +262,7 @@ function LeftPanel({ setHamburgerOpen }: { setHamburgerOpen: (open: boolean) => 
     const colors = useColors()
     const fullWidth = useFullWidth()
     const sidebar = (
-        <div
+        <nav
             className="left_panel"
             style={mobileLayout
                 ? {}
@@ -275,7 +275,7 @@ function LeftPanel({ setHamburgerOpen }: { setHamburgerOpen: (open: boolean) => 
                     }}
         >
             <Sidebar onNavigate={() => { setHamburgerOpen(false) }} />
-        </div>
+        </nav>
     )
 
     const hideRef = useRef<HTMLDivElement>(null)

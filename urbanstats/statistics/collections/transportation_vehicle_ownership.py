@@ -13,6 +13,8 @@ from urbanstats.statistics.utils import fractionalize
 
 
 class TransportationVehicleOwnershipStatistics(NationalCensusStatistics):
+    version = 2
+
     def name_for_each_statistic(self):
         return {
             "vehicle_ownership_none": "Households With no Vehicle %",

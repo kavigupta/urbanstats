@@ -123,9 +123,11 @@ export function EmbedPreviewPanel({ target, ogPort }: { target: string, ogPort: 
     const heading = { fontSize: '13px', textTransform: 'uppercase' as const, letterSpacing: '0.08em', color: colors.ordinalTextColor }
 
     return (
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px', backgroundColor: colors.background, color: colors.textMain }}>
+        <main style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px', backgroundColor: colors.background, color: colors.textMain }}>
+            <h1 className="visually-hidden">Embed Preview</h1>
             <input
                 data-test-id="embed-target"
+                aria-label="Page path"
                 value={path}
                 onChange={(e) => { setPath(e.target.value) }}
                 onKeyDown={(e) => {
@@ -155,7 +157,7 @@ export function EmbedPreviewPanel({ target, ogPort }: { target: string, ogPort: 
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     )
 }
 

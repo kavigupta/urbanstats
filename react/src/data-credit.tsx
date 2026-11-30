@@ -1176,7 +1176,7 @@ export function DataCreditPanel(): ReactNode {
                         </p>
                     </div>
 
-                    <Footnotes />
+                    <Footnotes Wrapper="section" />
                 </FootnotesProvider>
             </PageTemplate>
         </MathJaxContext>

@@ -32,6 +32,7 @@ function ExternalLink(props: { meta: ExternalLinkSpec, metaProto: IMetadata }): 
             <img
                 style={{ height: '36px', marginRight: '8px', verticalAlign: 'middle' }}
                 src={imageURLFor(props.meta.site, colors)}
+                alt={props.meta.site}
             />
         </a>
     )

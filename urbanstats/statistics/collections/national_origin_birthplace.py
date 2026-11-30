@@ -13,7 +13,7 @@ US_ONLY = ("birthplace_us_not_state", "birthplace_us_state")
 
 
 class NationalOriginBirthplaceStatistics(NationalCensusStatistics):
-    version = 1
+    version = 2
 
     def legacy_statistic_names(self):
         return {"Born outside US %": "Born outside country %"}

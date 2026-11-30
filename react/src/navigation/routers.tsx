@@ -75,11 +75,11 @@ function NotFoundError({ url, error }: { url: URL, error: unknown }): ReactNode 
                 <br />
                 <code>{url.toString()}</code>
             </p>
-            <p>
+            <div style={{ margin: '1em 0' }}>
                 While trying to understand the URL, Urban Stats encountered the following errors:
                 <br />
                 <FormatNavigationError error={error} />
-            </p>
+            </div>
             <p>
                 Check that the URL is correct.
             </p>
@@ -90,20 +90,24 @@ function NotFoundError({ url, error }: { url: URL, error: unknown }): ReactNode 
 function FormatNavigationError({ error }: { error: unknown }): ReactNode {
     if (error instanceof ZodError) {
         let key = 0
-        return Object.values(error.flatten((issue) => {
-            key++
-            return (
-                <li key={key}>
-                    Parameter
-                    {' '}
-                    <code>{issue.path}</code>
-                    {' '}
-                    is
-                    {' '}
-                    {issue.message}
-                </li>
-            )
-        }).fieldErrors)
+        return (
+            <ul style={{ margin: 0, padding: 0 }}>
+                {Object.values(error.flatten((issue) => {
+                    key++
+                    return (
+                        <li key={key}>
+                            Parameter
+                            {' '}
+                            <code>{issue.path}</code>
+                            {' '}
+                            is
+                            {' '}
+                            {issue.message}
+                        </li>
+                    )
+                }).fieldErrors)}
+            </ul>
+        )
     }
     return (
         <code>
@@ -169,6 +173,8 @@ function PageRouter({ pageData }: { pageData: PageData }): ReactNode {
                     todaysQuiz={pageData.quiz}
                 />
             )
+        case 'quizArchive':
+            return <pageData.archivePanel highlight={pageData.highlight} />
         case 'syau':
             return <pageData.syauPanel typ={pageData.typ} universe={pageData.universe} counts={pageData.counts} syauData={pageData.syauData} />
         case 'mapper':

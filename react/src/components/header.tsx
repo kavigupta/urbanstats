@@ -37,7 +37,7 @@ export function Header(props: {
     const [searchHasText, setSearchHasText] = useState(false)
     const isMobile = useMobileLayout()
     return (
-        <div className="top_panel">
+        <header className="top_panel">
             <TopLeft
                 hamburgerOpen={props.hamburgerOpen}
                 setHamburgerOpen={props.setHamburgerOpen}
@@ -143,7 +143,7 @@ export function Header(props: {
                     </div>
                 </div>
             </div>
-        </div>
+        </header>
     )
 }
 
@@ -381,7 +381,7 @@ function DropdownFlag(props: { height: number, universe: string }): ReactNode {
                     margin: 'auto',
                 }}
                 src={universePath(props.universe)}
-                alt={props.universe}
+                alt=""
                 width={`${usableWidth}px`}
                 className="universe-selector-option"
             />

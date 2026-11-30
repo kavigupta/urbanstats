@@ -69,7 +69,7 @@ class AustralianRelationshipCounts(AustralianCounts):
 
 
 class SexualOrientationRelationshipStatusStatistics(NationalCensusStatistics):
-    version = 1
+    version = 2
 
     def name_for_each_statistic(self):
         return {

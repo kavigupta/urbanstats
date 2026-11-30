@@ -415,7 +415,7 @@ class USCensusVacancy:
 
 
 class CensusVacancy2020(NationalCensusStatistics):
-    version = 1
+    version = 2
 
     def name_for_each_statistic(self):
         return {"vacancy": "Vacancy %"}

@@ -161,10 +161,10 @@ test('statistic-universe availability test', async (t) => {
         .click(Selector('img').withAttribute('class', 'universe-selector'))
     const options = Selector('img').withAttribute('class', 'universe-selector-option')
     await t.expect(options.count).eql(70)
-    // take the first 10 options and get the alt attribute
+    // take the first 10 options and get the flag
     const firstTen: (string | null)[] = []
     for (let i = 0; i < 10; i++) {
-        firstTen.push(await options.nth(i).getAttribute('alt'))
+        firstTen.push(await options.nth(i).getAttribute('src'))
     }
     await t.expect(firstTen).eql([
         'world',
@@ -177,7 +177,7 @@ test('statistic-universe availability test', async (t) => {
         'Arizona, USA',
         'Arkansas, USA',
         'California, USA',
-    ])
+    ].map(universe => `/icons/flags/${encodeURIComponent(universe)}.png`))
 })
 
 urbanstatsFixture('statistic ascending descending', `${target}/statistic.html?statname=Population&article_type=Subnational+Region&start=1&amount=10`)
@@ -903,7 +903,7 @@ test('add columns starting from a statname', async (t) => {
     await toggleCustomScript(t)
     await t.expect(nthEditor(0).textContent).eql(`table(
     columns=[
-        column(values=white_census),
+        column(values=white),
         column(values=binge_drinking),
         column(values=naturalized_citizen),
         column(values=gen_z)
@@ -930,7 +930,7 @@ test('column click on element', async (t) => {
     await t.click(Selector('button[data-test-id="edit"]'))
     await waitForLoading()
     await toggleCustomScript(t)
-    await t.expect(nthEditor(0).textContent).eql('table(columns=[column(values=white_census), column(values=population)])\n')
+    await t.expect(nthEditor(0).textContent).eql('table(columns=[column(values=white), column(values=population)])\n')
 })
 
 const transit = `condition (population > 500k)

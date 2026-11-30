@@ -66,7 +66,7 @@ class AustralianEducationCounts(AustralianCounts):
 
 
 class EducationStatistics(NationalCensusStatistics):
-    version = 1
+    version = 2
 
     def name_for_each_statistic(self):
         return {

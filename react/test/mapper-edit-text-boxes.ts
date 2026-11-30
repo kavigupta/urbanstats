@@ -125,8 +125,9 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
         await t.click('button[icon="formula"]')
 
         // Insert an image
-        await t.setNativeDialogHandler(() => 'https://http.cat/images/301.jpg')
+        await t.setNativeDialogHandler((type, text) => text.includes('alt text') ? 'A cat with a surprised face' : 'https://http.cat/images/301.jpg')
         await t.click('button[icon="image"]')
+        await t.expect(Selector('.ql-editor img').getAttribute('alt')).eql('A cat with a surprised face')
 
         // Change border width
         await changeValue(t, 0, '1', '5')
@@ -175,7 +176,8 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
                 rtfImage(
                     "https://http.cat/images/301.jpg",
                     size=24,
-                    color=rgb(0, 1, 0)
+                    color=rgb(0, 1, 0),
+                    alt="A cat with a surprised face"
                 ),
                 rtfString("\\n")
             ]),
