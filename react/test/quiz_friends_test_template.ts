@@ -2,7 +2,7 @@ import { Selector } from 'testcafe'
 
 import { addFriend, createUser, JuxtastatUserState, makeAliceBobFriends, removeFriend, restoreUser, startingState } from './quiz_friends_test_utils'
 import { quizFixture, clickButtons, quizScreencap, friendsText } from './quiz_test_utils'
-import { safeReload, target } from './test_utils'
+import { safeReload, target, useDarkMode } from './test_utils'
 
 function toBobPattern(alicePattern: string): string {
     return alicePattern.split('').map((c: string) => (c === 'y' ? 'n' : 'y')).join('')
@@ -96,6 +96,12 @@ export function quizFriendsTest(
         await t.expect(friendsText()).eql([`You${bobPattern}Copy Link`, 'Alice2Ask\u00a0Alice2\u00a0to add youRemove'])
         await safeReload(t)
         await t.expect(friendsText()).eql([`You${bobPattern}Copy Link`, 'Alice2Ask\u00a0Alice2\u00a0to add youRemove'])
+    })
+
+    test(`${props.name}-friends-dark-mode`, async (t) => {
+        await aliceBobFriends(t, false)
+        await useDarkMode(t)
+        await quizScreencap(t)
     })
 
     test(`${props.name}-friends-bad-naming-test`, async (t) => {
