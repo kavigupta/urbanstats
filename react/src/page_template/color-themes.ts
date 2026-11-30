@@ -77,7 +77,7 @@ export const colorThemes: Record<Theme, Colors> = {
         blueLink: '#22f',
         mapInsetBorderColor: '#000000',
         buttonTextWhite: '#ffffff',
-        brandingColor: '#8686bf',
+        brandingColor: '#6a6a97',
         bannerURL: '/banner.png',
         mixPct: 70,
         hueColors: defaultHueColors,
