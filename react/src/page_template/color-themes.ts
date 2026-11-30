@@ -1,4 +1,5 @@
 import hueColors from '../data/hueColors'
+import { mixWithBackground, readableOn } from '../utils/color'
 
 export interface HueColors {
     blue: string
@@ -59,7 +60,7 @@ const defaultHueColors: HueColors = hueColors
 export type Theme = 'Light Mode' | 'Dark Mode'
 
 /* eslint-disable no-restricted-syntax -- Allowing hex colors for themes */
-export const colorThemes: Record<Theme, Colors> = {
+const baseColorThemes: Record<Theme, Omit<Colors, 'hueTextColors'>> = {
     'Light Mode': {
         background: '#fff8f0',
         cleanBackground: '#ffffff',
@@ -83,19 +84,6 @@ export const colorThemes: Record<Theme, Colors> = {
         bannerURL: '/banner.png',
         mixPct: 70,
         hueColors: defaultHueColors,
-        hueTextColors: {
-            ...defaultHueColors,
-            blue: '#49659e',
-            orange: '#8a5f24',
-            brown: '#935706',
-            purple: '#824da8',
-            red: '#a94a4a',
-            grey: '#686868',
-            pink: '#954d84',
-            yellow: '#76681e',
-            green: '#4e6f33',
-            cyan: '#05737a',
-        },
         screenshotFooterUrl: 'screenshot_footer.svg',
         pencilIcon: '/pencil-light.png',
         wikidataURL: '/wikidata-light.svg',
@@ -124,14 +112,6 @@ export const colorThemes: Record<Theme, Colors> = {
         bannerURL: '/banner-dark.png',
         mixPct: 50,
         hueColors: defaultHueColors,
-        hueTextColors: {
-            ...defaultHueColors,
-            blue: '#6182c5',
-            brown: '#b6751d',
-            purple: '#a26cca',
-            darkGrey: '#808288',
-            green: '#688b4b',
-        },
         screenshotFooterUrl: 'screenshot_footer_dark.svg',
         pencilIcon: '/pencil-dark.png',
         wikidataURL: '/wikidata-dark.svg',
@@ -139,3 +119,22 @@ export const colorThemes: Record<Theme, Colors> = {
     },
 }
 /* eslint-enable no-restricted-syntax -- Allowing hex colors for themes */
+
+// The backgrounds hue text is drawn on: pages, quiz result rows and representative rows
+function withHueTextColors(theme: Omit<Colors, 'hueTextColors'>, toward: string): Colors {
+    const pages = [theme.background, theme.cleanBackground, theme.slightlyDifferentBackground, theme.cleanSlightlyDifferentBackground]
+    const quizRows = [theme.background, theme.cleanBackground].flatMap(page => [theme.hueColors.green, theme.hueColors.red].map(hue => mixWithBackground(hue, 0.88, page)))
+    const hueTextColors = { ...theme.hueColors }
+    for (const name of Object.keys(hueTextColors) as (keyof HueColors)[]) {
+        const hue = hueTextColors[name]
+        hueTextColors[name] = readableOn(hue, [...pages, ...quizRows, mixWithBackground(hue, 0.8, theme.cleanBackground)], toward)
+    }
+    return { ...theme, hueTextColors }
+}
+
+/* eslint-disable no-restricted-syntax -- Hue text darkens toward black in light mode and lightens toward white in dark mode */
+export const colorThemes: Record<Theme, Colors> = {
+    'Light Mode': withHueTextColors(baseColorThemes['Light Mode'], '#000000'),
+    'Dark Mode': withHueTextColors(baseColorThemes['Dark Mode'], '#ffffff'),
+}
+/* eslint-enable no-restricted-syntax */
