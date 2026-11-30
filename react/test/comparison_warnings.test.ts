@@ -73,6 +73,19 @@ test('comparison-warnings-source-only-hides-statistics-with-another', async (t) 
     await t.expect(await warningRowNames()).eql([])
 })
 
+// Two US states, so the National Census and GHSL are both choosable, and GHSL only has 2020.
+urbanstatsFixture('comparison warnings with a year the enabled source lacks', comparisonPage([
+    'Massachusetts, USA',
+    'California, USA',
+]))
+
+test('comparison-warnings-year-missing-from-enabled-source', async (t) => {
+    // leaves 2010, a year GHSL has no data for, as the only year selected
+    await checkTextboxes(t, ['National Census', 'GHSL', '2020', '2010'])
+    // GHSL is enabled and simply has no data for 2010, so the years are what's missing, not a source
+    await t.expect(warningNamed('Select 2020 to see this statistic.', 'Population').exists).ok()
+})
+
 // Enough regions that the table is narrower transposed.
 urbanstatsFixture('transposed comparison warnings', comparisonPage([
     'Santa Clarita city, California, USA',

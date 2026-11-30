@@ -15,7 +15,8 @@ import type { StatPath } from '../src/page_template/statistic-tree'
 // which take the statistics and settings directly.
 mock.module('../src/navigation/Navigator', { namedExports: { Navigator: {} } })
 
-const { getAvailableGroups, getAvailableYears, groupYearKeys, missingGroups } = await import('../src/page_template/statistic-settings')
+const { getAvailableGroups, getAvailableYears, groupYearKeys, missingGroups, statIsEnabled } = await import('../src/page_template/statistic-settings')
+const { findAmbiguousSourcesAll } = await import('../src/page_template/statistic-tree')
 
 /**
  * The statistics an article page has, as the site would give them: every path the region has data
@@ -23,6 +24,19 @@ const { getAvailableGroups, getAvailableYears, groupYearKeys, missingGroups } = 
  */
 const california: StatPath[] = [
     'population', 'population_2010', 'population_change_2010', 'population_2000', 'population_change_2000',
+    'gpw_population',
+    'generation_silent', 'generation_boomer', 'generation_genx',
+    'generation_millenial', 'generation_genz', 'generation_genalpha',
+    'marriage_never_married', 'marriage_married_not_divorced', 'marriage_divorced',
+    'household_size_pw',
+    'area',
+]
+
+const massachusetts = california
+
+/** A Canadian province: the same statistics, without 2000. */
+const ontario: StatPath[] = [
+    'population', 'population_2010', 'population_change_2010',
     'gpw_population',
     'generation_silent', 'generation_boomer', 'generation_genx',
     'generation_millenial', 'generation_genz', 'generation_genalpha',
@@ -64,7 +78,14 @@ function warnings(statPathsAll: StatPath[][], enabled: EnabledKey[]): string[] {
     })
 }
 
-void test('disabling a source does not hide statistics that only it has', () => {
+void test('a year with only one source still follows the checkbox when its group has other sources', () => {
+    // 2010 population comes only from the National Census, but 2020 population has GHSL too.
+    const settings = settingsWith([...populationGroup, 'show_stat_year_2020', 'show_stat_year_2010', 'show_stat_source_Population_GHSL'])
+    const sources = findAmbiguousSourcesAll([california])
+    assert.deepStrictEqual(california.filter(path => statIsEnabled(path, settings, sources)), ['gpw_population'])
+})
+
+void test('disabling a source does not hide groups that only it has', () => {
     // Generation comes only from the National Census, so there is no other source to choose instead.
     assert.deepStrictEqual(
         warnings([california], [...generationGroups, 'show_stat_year_2020', 'show_stat_source_Population_GHSL']),
@@ -93,7 +114,7 @@ void test('warnings come in statistic tree order, whatever their reasons', () =>
     assert.deepStrictEqual(
         warnings([californiaDensities], [...populationGroup, ...densityGroups, 'show_stat_year_2020']),
         [
-            'Population: Select **2010** or **2000** to see this statistic.',
+            'Population: **National Census** and **GHSL** are disabled. Enable one to see this statistic.',
             'PW Density (r=64km): **National Census** and **GHSL** are disabled. Enable one to see this statistic.',
         ],
     )
@@ -101,8 +122,8 @@ void test('warnings come in statistic tree order, whatever their reasons', () =>
 
 void test('every source disabled says so without singling one out', () => {
     assert.deepStrictEqual(
-        warnings([californiaDensities], ['show_stat_group_ad_64', 'show_stat_year_2020']),
-        ['PW Density (r=64km): **National Census** and **GHSL** are disabled. Enable one to see this statistic.'],
+        warnings([california, ontario], [...populationGroup, 'show_stat_year_2020']),
+        ['Population: **National Census** and **GHSL** are disabled. Enable one to see this statistic.'],
     )
 })
 
@@ -120,8 +141,10 @@ void test('regions each missing a different source name all of them', () => {
 void test('a year the enabled source lacks is about the year, not the source', () => {
     // GHSL is enabled and simply has no data for 2010, so selecting 2020 is what brings it back.
     assert.deepStrictEqual(
-        warnings([californiaDensities], ['show_stat_group_ad_64', 'show_stat_year_2010', 'show_stat_source_Population_GHSL']),
-        ['PW Density (r=64km): Select **2020** to see this statistic.'],
+        warnings([massachusetts, california], [
+            ...populationGroup, 'show_stat_year_2010', 'show_stat_source_Population_GHSL',
+        ]),
+        ['Population: Select **2020** to see this statistic.'],
     )
 })
 
@@ -129,8 +152,8 @@ void test('no year selected and no source enabled asks for both', () => {
     // Issue #2164: neither half of this on its own would bring the statistic back, so naming only
     // one of them (or, as before, warning about nothing at all) leaves the page unexplained.
     assert.deepStrictEqual(
-        warnings([californiaDensities], ['show_stat_group_ad_64']),
-        ['PW Density (r=64km): Select **2020** and enable **National Census** or **GHSL** to see this statistic.'],
+        warnings([california], populationGroup),
+        ['Population: Select **2020**, **2010**, or **2000** and enable **National Census** or **GHSL** to see this statistic.'],
     )
 })
 
