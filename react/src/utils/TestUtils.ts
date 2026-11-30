@@ -6,6 +6,9 @@ import { keptByNoBasemap, urbanStatsLayerPrefix } from '../components/map-common
 import { elementsWithBadKeys } from './bad-keys'
 import { debugBufferEntries, Entry, makeDebugLogger } from './debug-logging'
 
+// Before the class, whose static instance reads it as the module loads
+const drawMapsKey = 'testDrawMaps'
+
 /**
  * Indicates whether we're e2e testing.
  *
@@ -93,16 +96,23 @@ export class TestUtils {
         return debugBufferEntries()
     }
 
-    /** Software WebGL makes drawing maps costly, so tests draw them at a fraction of their resolution until a test needs their pixels */
-    mapPixelRatio(): number | undefined {
-        return this.isTesting && localStorage.getItem(drawMapsKey) === null ? 0.1 : undefined
+    /** Software WebGL makes drawing map content costly, so tests leave it off until they need its pixels */
+    drawMapContent = !this.isTesting || localStorage.getItem(drawMapsKey) !== null
+    private drawMapContentListeners = new Set<() => void>()
+
+    subscribeToDrawMapContent(listener: () => void): () => void {
+        this.drawMapContentListeners.add(listener)
+        return () => { this.drawMapContentListeners.delete(listener) }
     }
 
     /** A map drawing a fallback tile looks finished but draws coarser outlines than the settled one. */
     async waitForMapsToRender(): Promise<void> {
-        localStorage.setItem(drawMapsKey, 'true')
-        for (const map of this.maps.values()) {
-            map.setPixelRatio(devicePixelRatio)
+        if (!this.drawMapContent) {
+            localStorage.setItem(drawMapsKey, 'true')
+            this.drawMapContent = true
+            this.drawMapContentListeners.forEach((listener) => { listener() })
+            // So the content's sources are on the maps before we look for their tiles
+            await this.waitForLoading('drawMapContent')
         }
         const deadline = Date.now() + mapRenderTimeoutMs
         while (true) {
@@ -147,8 +157,6 @@ export interface TestWindow {
 const debugWait = makeDebugLogger('waitForLoading')
 
 const mapRenderTimeoutMs = 30000
-
-const drawMapsKey = 'testDrawMaps'
 
 /**
  * A source drawing a fallback tile is a complete picture that `loaded()` calls done, but its
