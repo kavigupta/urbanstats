@@ -63,15 +63,14 @@ test('comparison-warnings-enable-one-opens-edit-mode', async (t) => {
     await t.expect(sourceCheckbox('Population', 'National Census').checked).eql(false)
 })
 
-test('comparison-warnings-name-the-disabled-source', async (t) => {
-    // Education comes from the National Census only -- naming the Population sources as a whole would
-    // be a lie, since enabling GHSL is what brings the population statistic itself back.
+test('comparison-warnings-source-only-hides-statistics-with-another', async (t) => {
+    // Education comes from the National Census only, so there is no other source to choose instead.
     await withEditMode(t, async () => {
         await uncheckAllCategories(t)
         await t.click(categoryCheckbox('education'))
         await t.click(editCheckbox('National Census'))
     })
-    await t.expect(warningNamed('National Census is disabled. Enable it to see these statistics.', 'Education').exists).ok()
+    await t.expect(await warningRowNames()).eql([])
 })
 
 // Two US states, so the National Census and GHSL are both choosable, and GHSL only has 2020.
