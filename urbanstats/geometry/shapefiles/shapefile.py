@@ -88,7 +88,7 @@ class Metadata:
     meta = attr.ib()
     abbreviation = attr.ib()
     data_credit = attr.ib()
-    # Required when several shapefiles share a data_credit, and the same across them
+    # Shapefiles with the same title share a credits page; defaults to the type name
     data_credit_title = attr.ib()
     include_in_syau = attr.ib()
     wikidata_sourcer = attr.ib()
@@ -418,37 +418,17 @@ def multiple_localized_type_names(shapefiles):
     return localized
 
 
-def data_credit_group_title(shapefiles):
-    titles = {sf.metadata.data_credit_title for sf in shapefiles}
-    names = [sf.metadata.meta["type"] for sf in shapefiles]
-    assert len(titles) == 1, f"{names} share a data credit but have titles {titles}"
-    [title] = titles
-    if len(shapefiles) == 1:
-        return names[0] if title is None else title
-    assert (
-        title is not None
-    ), f"{names} share a data credit, so need a data_credit_title"
-    return title
-
-
 def compute_data_credits(ordered_shapefiles):
-    groups = []
-    all_credits = []
+    groups = {}
     for sf in ordered_shapefiles:
+        name = sf.metadata.meta["type"]
+        title = sf.metadata.data_credit_title
+        if title is None:
+            title = name
         credit = sf.metadata.data_credit
         cs = credit if isinstance(credit, list) else [credit]
         cs = [{"text": None, **u} for u in cs]
-        if cs in all_credits:
-            groups[all_credits.index(cs)].append(sf)
-            continue
-        groups.append([sf])
-        all_credits.append(cs)
-
-    return [
-        dict(
-            title=data_credit_group_title(group),
-            names=[sf.metadata.meta["type"] for sf in group],
-            dataCredits=credit,
-        )
-        for group, credit in zip(groups, all_credits)
-    ]
+        group = groups.setdefault(title, dict(title=title, names=[], dataCredits=cs))
+        assert group["dataCredits"] == cs, f"{title} has differing data credits"
+        group["names"].append(name)
+    return list(groups.values())
