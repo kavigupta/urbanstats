@@ -5,7 +5,7 @@ import { EditableString } from '../components/editable-field'
 import { Navigator } from '../navigation/Navigator'
 import { urlFromPageDescriptor } from '../navigation/PageDescriptor'
 import { useColors, useJuxtastatColors } from '../page_template/colors'
-import { darkenBehindWhiteText, mixWithBackground } from '../utils/color'
+import { mixWithBackground } from '../utils/color'
 import { assert } from '../utils/defensive'
 import { persistentClient } from '../utils/urbanstats-persistent-client'
 
@@ -290,9 +290,9 @@ function ViewModeButton<T extends string>(props: {
         <button
             onClick={props.onClick}
             style={{
-                backgroundColor: isSelected ? darkenBehindWhiteText(colors.hueColors.blue, 4.5) : colors.slightlyDifferentBackground,
+                backgroundColor: isSelected ? colors.hueColors.blue : colors.slightlyDifferentBackground,
                 color: isSelected ? colors.buttonTextWhite : colors.textMain,
-                border: `1px solid ${isSelected ? darkenBehindWhiteText(colors.hueColors.blue, 4.5) : colors.textMain}`,
+                border: `1px solid ${isSelected ? colors.hueColors.blue : colors.textMain}`,
                 padding: '0.5em 1em',
                 cursor: 'pointer',
             }}
@@ -588,11 +588,11 @@ function FriendScoreCorrects(props: FriendScore & { otherResults: ResultToDispla
         const maxForThisSeed = Math.max(...relevantOtherResults.map(x => x.forThisSeed ?? 0)) === props.result.forThisSeed
         return (
             <div style={{ display: 'flex', flexDirection: 'row', height: scoreCorrectHeight }}>
-                <div style={{ ...baseStyle, backgroundColor: darkenBehindWhiteText(maxForThisSeed ? colors.hueColors.green : colors.hueColors.blue, 4.5) }}>
+                <div style={{ ...baseStyle, backgroundColor: maxForThisSeed ? colors.hueColors.green : colors.hueColors.blue }}>
                     {props.result.forThisSeed ?? '-'}
                 </div>
                 <a
-                    style={{ ...baseStyle, backgroundColor: darkenBehindWhiteText(maxMaxScore ? colors.hueColors.green : colors.hueColors.blue, 4.5), textDecoration: 'none' }}
+                    style={{ ...baseStyle, backgroundColor: maxMaxScore ? colors.hueColors.green : colors.hueColors.blue, textDecoration: 'none' }}
                     {...link}
                 >
                     {props.result.maxScore ?? '-'}
