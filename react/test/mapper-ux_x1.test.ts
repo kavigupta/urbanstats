@@ -400,6 +400,8 @@ mapper(() => test)('preamble checkbox stays checked when preamble is cleared', {
     await t.expect(preamble.checked).notOk()
     await t.click(preamble)
     await t.expect(preamble.checked).ok()
+    // Past undo's 1s chunking, so the undo below doesn't take the click with it
+    await t.wait(1100)
 
     // Type some preamble code
     await typeInEditor(t, 0, 'myVar = 42', true)
