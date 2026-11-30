@@ -116,10 +116,30 @@ for (let job = 0; job < maxJobs; job++) {
     }
 }
 
+// Recorded from one run, to see whether pairing by CPU helps before storing it with the durations
+const cpuSeconds = z.record(z.number()).parse(JSON.parse(fs.readFileSync('test/scripts/e2e-cpu-seconds.json', 'utf-8')))
+
+// The two lanes of a job compete for the runner's cores, so spread the CPU-heavy tests across jobs
+const peakCores = model.addVar({ lb: 0 })
+for (let job = 0; job < maxJobs; job++) {
+    const constr: [number, Var][] = []
+    for (let t = 0; t < knownTests.length; t++) {
+        // Tests run before CPU was recorded are assumed to use a typical 1.6 cores
+        const testCpuSeconds = cpuSeconds[knownTests[t]] ?? 1.6 * testDurations[knownTests[t]] / 1000
+        for (let lane = 0; lane < lanesPerJob; lane++) {
+            const variable = testInLane[`${t}_${job}_${lane}`]
+            if (variable !== undefined) {
+                constr.push([testCpuSeconds, variable])
+            }
+        }
+    }
+    model.addConstr(constr, '<=', [[durationLimit / 1000, peakCores]])
+}
+
 // objective
 
-// We want to minimize the number of jobs used
-model.setObjective(Object.values(jobUsed), 'MINIMIZE')
+// We want to minimize the number of jobs used, and then the busiest job's cores
+model.setObjective([...Object.values(jobUsed).map(used => [100, used] as [number, Var]), peakCores], 'MINIMIZE')
 
 fs.writeFileSync('test/scripts/lp.lp', model.toLPFormat())
 

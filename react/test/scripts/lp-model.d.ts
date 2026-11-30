@@ -5,7 +5,7 @@ declare module 'lp-model' {
     class Model {
         constructor()
 
-        addVar(p: { vtype: 'BINARY' }): Var
+        addVar(p: { vtype: 'BINARY' } | { lb: number }): Var
 
         addConstr(c1: Constr, rel: '<=' | '==', c2: Constr)
 
