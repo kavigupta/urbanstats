@@ -48,6 +48,7 @@ export interface Colors {
 
 export interface JuxtastatColors {
     correct: string
+    correctBehindWhiteText: string
     incorrect: string
     correctEmoji: string
     incorrectEmoji: string

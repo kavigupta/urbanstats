@@ -1,7 +1,7 @@
 import React, { CSSProperties, ReactNode } from 'react'
 import { isFirefox, isMobile } from 'react-device-detect'
 
-import { useColors } from '../page_template/colors'
+import { useColors, whiteTextHues } from '../page_template/colors'
 
 export function GenericShareButton(props: {
     buttonRef: React.RefObject<HTMLButtonElement>
@@ -15,7 +15,7 @@ export function GenericShareButton(props: {
     return (
         <button
             className="serif"
-            style={buttonStyle(colors.hueColors.green, colors.buttonTextWhite)}
+            style={buttonStyle(whiteTextHues.green, colors.buttonTextWhite)}
             ref={props.buttonRef}
             onClick={async () => {
                 const [text, url] = await props.produceSummary()
