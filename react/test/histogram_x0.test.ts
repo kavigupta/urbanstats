@@ -1,6 +1,6 @@
 import { Selector } from 'testcafe'
 
-import { target, checkIndividualStat, checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveString, screencap, urbanstatsFixture, waitForLoading } from './test_utils'
+import { target, checkIndividualStat, checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveString, screencap, urbanstatsFixture, useDarkMode, waitForLoading } from './test_utils'
 
 export const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 export const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
@@ -34,6 +34,13 @@ test('histogram-basic-article', async (t) => {
     await t.click(Selector('.expand-toggle'))
     await screencap(t)
     await saveHistogram(t, 'histogram-basic-article')
+})
+
+test('histogram-basic-article-dark', async (t) => {
+    await t.resizeWindow(400, 800)
+    await t.click(Selector('.expand-toggle'))
+    await useDarkMode(t)
+    await screencap(t)
 })
 
 test('histogram-basic-article-multi', async (t) => {

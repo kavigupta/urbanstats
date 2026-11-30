@@ -1,6 +1,6 @@
 import { Selector } from 'testcafe'
 
-import { downloadImage, safeReload, screencap, target, urbanstatsFixture } from './test_utils'
+import { downloadImage, safeReload, screencap, target, urbanstatsFixture, useDarkMode } from './test_utils'
 
 const onlyUSAndCanadaCensus = 'AkWGLJMDBPzz5'
 
@@ -94,4 +94,10 @@ test('comparison all three disclaimers screenshot', async (t) => {
     await t.resizeWindow(1400, 800)
     await t.expect(Selector('.disclaimer-toggle').count).gte(3, 'comparison should have at least 3 disclaimer toggles (heterogenous + election margin + swing)')
     await downloadImage(t)
+})
+
+test('comparison all three disclaimers dark mode', async (t) => {
+    await t.resizeWindow(1400, 800)
+    await useDarkMode(t)
+    await screencap(t)
 })
