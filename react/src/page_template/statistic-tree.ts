@@ -231,6 +231,8 @@ interface StatParent {
     groupYearName: string
     indentedName?: string
     source: DataSource
+    /** The source checkboxes only apply to statistics that have another source */
+    hasAlternateSources: boolean
     kind: Statistic['kind']
     metadataIndex?: number
 }
@@ -246,6 +248,7 @@ const statParentsList: [StatPath, StatParent][] = allGroups
                         groupYearName: stat.name,
                         indentedName: stat.indentedName,
                         source: statBySource.source,
+                        hasAlternateSources: stat.bySource.length > 1,
                         kind: statBySource.kind,
                         metadataIndex: statBySource.kind === 'metadata' ? statBySource.metadataIndex : undefined,
                     }] satisfies [StatPath, StatParent]))))
@@ -267,7 +270,7 @@ export interface DataSourceCheckbox { source: DataSource, forcedOn: boolean }
 export type DataSourceCheckboxes = { category: SourceCategoryIdentifier, checkboxSpecs: DataSourceCheckbox[] }[]
 
 function findAmbiguousSources(paths: StatPath[]): Map<SourceCategoryIdentifier, Set<SourceIdentifier>> {
-    const sources = paths.map(statPath => statParents.get(statPath)!.source)
+    const sources = paths.filter(statPath => statParents.get(statPath)!.hasAlternateSources).map(statPath => statParents.get(statPath)!.source)
     const ambiguousSources = new Map<SourceCategoryIdentifier, Set<SourceIdentifier>>()
     for (const source of sources) {
         const category = source.category

@@ -16,7 +16,8 @@ export function statIsEnabled(statId: StatPath, settings: StatGroupSettings, sou
 }
 
 function statSourceIsEnabled(statId: StatPath, settings: StatGroupSettings, sourcesByCategory: AmbiguousSources): boolean {
-    return sourceApplies(statParents.get(statId)!.source, settings, sourcesByCategory)
+    const { source, hasAlternateSources } = statParents.get(statId)!
+    return !hasAlternateSources || sourceApplies(source, settings, sourcesByCategory)
 }
 
 function sourceApplies(source: DataSource, settings: StatGroupSettings, sourcesByCategory: AmbiguousSources): boolean {

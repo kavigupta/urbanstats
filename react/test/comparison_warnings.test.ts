@@ -63,28 +63,14 @@ test('comparison-warnings-enable-one-opens-edit-mode', async (t) => {
     await t.expect(sourceCheckbox('Population', 'National Census').checked).eql(false)
 })
 
-test('comparison-warnings-name-the-disabled-source', async (t) => {
-    // Education comes from the National Census only -- naming the Population sources as a whole would
-    // be a lie, since enabling GHSL is what brings the population statistic itself back.
+test('comparison-warnings-source-only-hides-statistics-with-another', async (t) => {
+    // Education comes from the National Census only, so there is no other source to choose instead.
     await withEditMode(t, async () => {
         await uncheckAllCategories(t)
         await t.click(categoryCheckbox('education'))
         await t.click(editCheckbox('National Census'))
     })
-    await t.expect(warningNamed('National Census is disabled. Enable it to see these statistics.', 'Education').exists).ok()
-})
-
-// Two US states, so the National Census and GHSL are both choosable, and GHSL only has 2020.
-urbanstatsFixture('comparison warnings with a year the enabled source lacks', comparisonPage([
-    'Massachusetts, USA',
-    'California, USA',
-]))
-
-test('comparison-warnings-year-missing-from-enabled-source', async (t) => {
-    // leaves 2010, a year GHSL has no data for, as the only year selected
-    await checkTextboxes(t, ['National Census', 'GHSL', '2020', '2010'])
-    // GHSL is enabled and simply has no data for 2010, so the years are what's missing, not a source
-    await t.expect(warningNamed('Select 2020 to see this statistic.', 'Population').exists).ok()
+    await t.expect(await warningRowNames()).eql([])
 })
 
 // Enough regions that the table is narrower transposed.

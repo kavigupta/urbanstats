@@ -31,19 +31,6 @@ const california: StatPath[] = [
     'area',
 ]
 
-const massachusetts = california
-
-/** A Canadian province: the same statistics, without 2000. */
-const ontario: StatPath[] = [
-    'population', 'population_2010', 'population_change_2010',
-    'gpw_population',
-    'generation_silent', 'generation_boomer', 'generation_genx',
-    'generation_millenial', 'generation_genz', 'generation_genalpha',
-    'marriage_never_married', 'marriage_married_not_divorced', 'marriage_divorced',
-    'household_size_pw',
-    'area',
-]
-
 type EnabledKey = StatGroupKey | StatYearKey | StatSourceKey
 
 const populationGroup: EnabledKey[] = ['show_stat_group_population']
@@ -77,15 +64,11 @@ function warnings(statPathsAll: StatPath[][], enabled: EnabledKey[]): string[] {
     })
 }
 
-void test('a statistic that only the disabled source has names that source', () => {
-    // Issue #2165: the Population category has other sources, and they are enabled -- enabling them
-    // is what makes the population statistic itself show up -- but they have no generation data.
+void test('disabling a source does not hide statistics that only it has', () => {
+    // Generation comes only from the National Census, so there is no other source to choose instead.
     assert.deepStrictEqual(
-        warnings([california], [
-            ...populationGroup, ...generationGroups, 'show_stat_year_2020',
-            'show_stat_source_Population_GHSL',
-        ]),
-        ['Generation: **National Census** is disabled. Enable it to see these statistics.'],
+        warnings([california], [...generationGroups, 'show_stat_year_2020', 'show_stat_source_Population_GHSL']),
+        [],
     )
 })
 
@@ -94,23 +77,13 @@ const californiaDensities: StatPath[] = [...california, 'ad_0.25', 'ad_64', 'gpw
 
 const densityGroups: EnabledKey[] = ['show_stat_group_ad_0.25', 'show_stat_group_ad_64']
 
-void test('statistics missing for different sources each name their own', () => {
-    assert.deepStrictEqual(
-        warnings([californiaDensities], [...densityGroups, 'show_stat_year_2020']),
-        [
-            'PW Density (r=250m): **National Census** is disabled. Enable it to see this statistic.',
-            'PW Density (r=64km): **National Census** and **GHSL** are disabled. Enable one to see this statistic.',
-        ],
-    )
-})
-
 void test('warns only about the statistics a disabled source takes away', () => {
     // GHSL is enabled, so the 64km density is still in the table.
     assert.deepStrictEqual(
         warnings([californiaDensities], [
             ...densityGroups, 'show_stat_year_2020', 'show_stat_source_Population_GHSL',
         ]),
-        ['PW Density (r=250m): **National Census** is disabled. Enable it to see this statistic.'],
+        [],
     )
 })
 
@@ -120,8 +93,7 @@ void test('warnings come in statistic tree order, whatever their reasons', () =>
     assert.deepStrictEqual(
         warnings([californiaDensities], [...populationGroup, ...densityGroups, 'show_stat_year_2020']),
         [
-            'Population: **National Census** and **GHSL** are disabled. Enable one to see this statistic.',
-            'PW Density (r=250m): **National Census** is disabled. Enable it to see this statistic.',
+            'Population: Select **2010** or **2000** to see this statistic.',
             'PW Density (r=64km): **National Census** and **GHSL** are disabled. Enable one to see this statistic.',
         ],
     )
@@ -129,8 +101,8 @@ void test('warnings come in statistic tree order, whatever their reasons', () =>
 
 void test('every source disabled says so without singling one out', () => {
     assert.deepStrictEqual(
-        warnings([california, ontario], [...populationGroup, 'show_stat_year_2020']),
-        ['Population: **National Census** and **GHSL** are disabled. Enable one to see this statistic.'],
+        warnings([californiaDensities], ['show_stat_group_ad_64', 'show_stat_year_2020']),
+        ['PW Density (r=64km): **National Census** and **GHSL** are disabled. Enable one to see this statistic.'],
     )
 })
 
@@ -138,7 +110,7 @@ void test('regions each missing a different source name all of them', () => {
     // Made up: each region has its population from one source only. The statistics from the other
     // source keep it from being the region's only Population source, which would force it on.
     const censusPopulation: StatPath[] = ['population', 'gpw_pw_density_64', 'area']
-    const ghslPopulation: StatPath[] = ['gpw_population', 'generation_genz', 'area']
+    const ghslPopulation: StatPath[] = ['gpw_population', 'ad_64', 'area']
     assert.deepStrictEqual(
         warnings([censusPopulation, ghslPopulation], [...populationGroup, 'show_stat_year_2020']),
         ['Population: **National Census** and **GHSL** are disabled. Enable them to see this statistic.'],
@@ -148,10 +120,8 @@ void test('regions each missing a different source name all of them', () => {
 void test('a year the enabled source lacks is about the year, not the source', () => {
     // GHSL is enabled and simply has no data for 2010, so selecting 2020 is what brings it back.
     assert.deepStrictEqual(
-        warnings([massachusetts, california], [
-            ...populationGroup, 'show_stat_year_2010', 'show_stat_source_Population_GHSL',
-        ]),
-        ['Population: Select **2020** to see this statistic.'],
+        warnings([californiaDensities], ['show_stat_group_ad_64', 'show_stat_year_2010', 'show_stat_source_Population_GHSL']),
+        ['PW Density (r=64km): Select **2020** to see this statistic.'],
     )
 })
 
@@ -159,8 +129,8 @@ void test('no year selected and no source enabled asks for both', () => {
     // Issue #2164: neither half of this on its own would bring the statistic back, so naming only
     // one of them (or, as before, warning about nothing at all) leaves the page unexplained.
     assert.deepStrictEqual(
-        warnings([california], populationGroup),
-        ['Population: Select **2020**, **2010**, or **2000** and enable **National Census** or **GHSL** to see this statistic.'],
+        warnings([californiaDensities], ['show_stat_group_ad_64']),
+        ['PW Density (r=64km): Select **2020** and enable **National Census** or **GHSL** to see this statistic.'],
     )
 })
 
