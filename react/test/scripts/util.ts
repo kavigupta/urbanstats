@@ -45,6 +45,8 @@ export const testHistorySchema = z.array(z.object({
     retries: z.number(),
     // Of the container, over the last attempt. Null where there's no cgroup to read, as on a Mac.
     cpuSeconds: z.number().nullable(),
+    // anon + shmem, sampled each second, since the cgroup's own peak covers its whole life
+    peakMemoryBytes: z.number().nullable(),
     github: z.optional(z.object({
         jobId: z.number(),
         stepNumber: z.number(),

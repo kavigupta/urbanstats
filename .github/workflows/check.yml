@@ -193,7 +193,7 @@ jobs:
       - build-and-push-e2e-image
       - build-frontend
       - list-e2e-tests
-    # Each matrix entry is two lanes, each run in its own container on the host, so that they don't
+    # Each matrix entry is up to three lanes, each run in its own container on the host, so that they don't
     # share ports, the proxy, /tmp, the downloads folder or the quiz backend.
     strategy:
       fail-fast: false
@@ -247,29 +247,29 @@ jobs:
                 --base-ref=${{ github.base_ref }}"
           }
           read -r -a lanes <<< "${{ matrix.test-file }}"
-          if [ "${#lanes[@]}" -gt 1 ]; then
-            run_lane 1 "${lanes[1]}" > "$RUNNER_TEMP/lane1.log" 2>&1 &
-            lane1=$!
-          fi
-          lane0_status=0
-          run_lane 0 "${lanes[0]}" || lane0_status=$?
-          lane1_status=0
-          if [ "${#lanes[@]}" -gt 1 ]; then
-            wait "$lane1" || lane1_status=$?
-            echo "===== Second lane: ${lanes[1]} ====="
-            cat "$RUNNER_TEMP/lane1.log"
-          fi
-          [ "$lane0_status" -eq 0 ] && [ "$lane1_status" -eq 0 ]
+          pids=()
+          for lane in $(seq 1 $((${#lanes[@]} - 1))); do
+            run_lane "$lane" "${lanes[$lane]}" > "$RUNNER_TEMP/lane$lane.log" 2>&1 &
+            pids+=($!)
+          done
+          status=0
+          run_lane 0 "${lanes[0]}" || status=1
+          for lane in $(seq 1 $((${#lanes[@]} - 1))); do
+            wait "${pids[$((lane - 1))]}" || status=1
+            echo "===== Lane $lane: ${lanes[$lane]} ====="
+            cat "$RUNNER_TEMP/lane$lane.log"
+          done
+          exit "$status"
         env:
           URBAN_STATS_TEST_PASSWORD: ${{ secrets.URBAN_STATS_TEST_PASSWORD }}
           URBAN_STATS_TEST_TOTP: ${{ secrets.URBAN_STATS_TEST_TOTP }}
           CHECK_RUN_ID: ${{ job.check_run_id }}
-      # Printed only once the first lane finishes, so a timeout or cancellation would lose it
+      # Printed only once the first lane finishes, so a timeout or cancellation would lose them
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: second-lane-log-${{ github.run_attempt }}-${{ strategy.job-index }}
-          path: ${{ runner.temp }}/lane1.log
+          name: lane-logs-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/lane*.log
           if-no-files-found: ignore
       - id: artifact-name
         if: "!cancelled()"

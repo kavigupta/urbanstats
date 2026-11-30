@@ -83,6 +83,7 @@ for (const test of tests) {
     let retries = 0
     let result: TestResult
     let cpuSeconds: number | null
+    let peakMemoryBytes: number | null
 
     retry: while (true) {
         if (gh) {
@@ -90,7 +91,16 @@ for (const test of tests) {
         }
         console.warn(chalkTemplate`{cyan ${testFile(test)} attempt ${(retries + 1)} running...}`)
         const cpuBefore = await cgroupCpuSeconds()
+        peakMemoryBytes = await cgroupMemoryBytes()
+        const memorySampler = setInterval(() => {
+            void cgroupMemoryBytes().then((bytes) => {
+                if (bytes !== null && peakMemoryBytes !== null) {
+                    peakMemoryBytes = Math.max(peakMemoryBytes, bytes)
+                }
+            })
+        }, 1000)
         result = await runTest(test)
+        clearInterval(memorySampler)
         const cpuAfter = await cgroupCpuSeconds()
         cpuSeconds = cpuBefore === null || cpuAfter === null ? null : cpuAfter - cpuBefore
         printResult({ test, result, retries })
@@ -121,6 +131,7 @@ for (const test of tests) {
         result,
         retries,
         cpuSeconds,
+        peakMemoryBytes,
         github: gh && {
             jobId: gh.currentJobId(),
             stepNumber: await gh.currentStepNumber(),
@@ -164,6 +175,15 @@ async function cgroupCpuSeconds(): Promise<number | null> {
     const stat = await fs.readFile('/sys/fs/cgroup/cpu.stat', 'utf-8').catch(() => null)
     const usage = stat === null ? undefined : /^usage_usec (\d+)$/m.exec(stat)?.[1]
     return usage === undefined ? null : parseInt(usage) / 1e6
+}
+
+async function cgroupMemoryBytes(): Promise<number | null> {
+    const stat = await fs.readFile('/sys/fs/cgroup/memory.stat', 'utf-8').catch(() => null)
+    if (stat === null) {
+        return null
+    }
+    const field = (name: string): number => parseInt(new RegExp(`^${name} (\\d+)$`, 'm').exec(stat)![1])
+    return field('anon') + field('shmem')
 }
 
 async function testFileDidChange(test: string): Promise<boolean> {

@@ -40,8 +40,8 @@ const knownTests = tests.filter(test => test in testDurations).sort((a, b) => {
 // For tests where we don't know their durations, we'll give them their own jobs at the end
 const unknownTests = tests.filter(test => !(test in testDurations))
 
-// Each job runs two lanes side by side, in containers of their own
-const lanesPerJob = 2
+// Each job runs up to three lanes side by side, in containers of their own
+const lanesPerJob = 3
 
 // Each job must have at least one test
 const maxJobs = Math.ceil(knownTests.length / lanesPerJob)
@@ -135,6 +135,8 @@ for (let job = 0; job < maxJobs; job++) {
     }
     model.addConstr(constr, '<=', [[durationLimit / 1000, peakCores]])
 }
+// Of the runner's 4, leaving some for bursts
+model.addConstr([peakCores], '<=', 3.5)
 
 // objective
 
