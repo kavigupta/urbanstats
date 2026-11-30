@@ -64,7 +64,7 @@ export const colorThemes: Record<Theme, Colors> = {
         slightlyDifferentBackground: '#f7f1e8',
         cleanSlightlyDifferentBackground: '#faf7f2',
         slightlyDifferentBackgroundFocused: '#ffe0e0',
-        highlight: '#d4b5e2',
+        highlight: '#d9bde5',
         textMain: '#000000',
         textMainOpposite: '#ffffff',
         textPointer: '#222222',
