@@ -1,3 +1,4 @@
+import Color from 'color'
 import React, { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { QuantityTogether, renderInequality } from '../../components/unit-display'
@@ -25,9 +26,25 @@ interface EmpiricalRamp {
 export type RampToDisplay = { type: 'ramp', value: EmpiricalRamp } | { type: 'label', value: HumanReadableName }
 
 export function styleFromBasemap(basemap: Basemap, colors: Colors): { backgroundColor: string, color?: string } {
-    return basemap.type === 'none'
-        ? { backgroundColor: basemap.backgroundColor, color: basemap.textColor }
-        : { backgroundColor: colors.background }
+    if (basemap.type !== 'none') {
+        return { backgroundColor: colors.background }
+    }
+    return { backgroundColor: basemap.backgroundColor, color: basemap.textColor ?? blackOrWhiteText(basemap.backgroundColor, colors.background) }
+}
+
+// The default text colour is whichever of black or white contrasts more with the background over the page
+function blackOrWhiteText(background: string, page: string): string {
+    const top = Color(background)
+    const bottom = Color(page)
+    const alpha = top.alpha()
+    const composite = Color.rgb(
+        top.red() * alpha + bottom.red() * (1 - alpha),
+        top.green() * alpha + bottom.green() * (1 - alpha),
+        top.blue() * alpha + bottom.blue() * (1 - alpha),
+    )
+    const white = Color.rgb(255, 255, 255)
+    const black = Color.rgb(0, 0, 0)
+    return composite.contrast(white) > composite.contrast(black) ? white.hex() : black.hex()
 }
 
 export function Colorbar(props: { ramp: RampToDisplay | undefined, basemap: Basemap }): ReactNode {

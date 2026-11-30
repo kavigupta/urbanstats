@@ -1,11 +1,9 @@
-import ColorLib from 'color'
-
 import { LineStyle } from '../../mapper/settings/utils'
 import { Context } from '../context'
 import { parseNoErrorAsExpression } from '../parser'
 import { USSType, USSValue, createConstantExpression, USSRawValue, OriginalFunctionArgs } from '../types-values'
 
-import { Color, toRgb, doRender } from './color-utils'
+import { Color, doRender } from './color-utils'
 import { Outline } from './map'
 
 export const outlineType = {
@@ -81,8 +79,7 @@ export const noBasemap: USSValue = {
     value: (ctx: Context, posArgs: USSRawValue[], namedArgs: Record<string, USSRawValue>, _originalArgs: OriginalFunctionArgs): USSRawValue => {
         const backgroundColor = namedArgs.backgroundColor as { type: 'opaque', value: Color }
         const textColorProvided = namedArgs.textColor as { type: 'opaque', value: Color } | null
-        const textColor = textColorProvided?.value ?? blackOrWhiteText(backgroundColor.value)
-        return { type: 'opaque', opaqueType: 'basemap', value: { type: 'none', backgroundColor: doRender(backgroundColor.value), textColor: doRender(textColor) } }
+        return { type: 'opaque', opaqueType: 'basemap', value: { type: 'none', backgroundColor: doRender(backgroundColor.value), textColor: textColorProvided === null ? null : doRender(textColorProvided.value) } }
     },
     documentation: {
         humanReadableName: 'No Basemap',
@@ -92,13 +89,3 @@ export const noBasemap: USSValue = {
         selectorRendering: { kind: 'subtitleLongDescription' },
     },
 } satisfies USSValue
-
-// A translucent background is judged over white, the default background
-function blackOrWhiteText(background: Color): Color {
-    const { r, g, b, a } = toRgb(background)
-    const over = (channel: number): number => (channel * a + (1 - a)) * 255
-    const composite = ColorLib.rgb(over(r), over(g), over(b))
-    const white = { r: 1, g: 1, b: 1, a: 1 }
-    const black = { r: 0, g: 0, b: 0, a: 1 }
-    return composite.contrast(ColorLib.rgb(255, 255, 255)) > composite.contrast(ColorLib.rgb(0, 0, 0)) ? white : black
-}

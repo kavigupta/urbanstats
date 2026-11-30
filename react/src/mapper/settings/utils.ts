@@ -44,7 +44,7 @@ export type Basemap = {
     type: 'osm'
     noLabels?: boolean
     subnationalOutlines?: LineStyle
-} | { type: 'none', backgroundColor: string, textColor: string }
+} | { type: 'none', backgroundColor: string, textColor: string | null }
 
 export interface FilterSettings {
     enabled: boolean
