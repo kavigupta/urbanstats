@@ -90,7 +90,7 @@ export function CreditTilePage(props: { path: CreditTile[] }): ReactNode {
     const breadcrumbStyle = { color: colors.textMain }
     return (
         <div className="serif">
-            <div className={textHeaderClass}>Credits</div>
+            <div className={textHeaderClass}>{tile.title}</div>
             <nav aria-label="Breadcrumbs" style={{ margin: '8px 0 20px' }}>
                 <a style={breadcrumbStyle} {...nav.link({ kind: 'dataCredit', hash: '' }, { scroll: { kind: 'position', top: 0 } })}>
                     All credits
@@ -102,7 +102,6 @@ export function CreditTilePage(props: { path: CreditTile[] }): ReactNode {
                     </React.Fragment>
                 ))}
             </nav>
-            <h1>{tile.title}</h1>
             {tile.body}
             {tile.children.map(child => <EmbeddedCreditTile key={child.id} tile={child} />)}
         </div>

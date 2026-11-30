@@ -11,7 +11,7 @@ test('map attribution links to the type\'s credit page', async (t) => {
     await t.click(link)
     await waitForLoading()
     await t.expect(getLocation()).eql(`${target}/data-credit.html?tile=urban-center`)
-    await t.expect(Selector('h1').withExactText('Urban Center').exists).ok()
+    await t.expect(Selector('.centered_text').withExactText('Urban Center').exists).ok()
     await screencap(t)
 })
 
@@ -32,7 +32,7 @@ for (const [description, hash] of [['an unknown type', '#shapefile_Not%20A%20Typ
 urbanstatsFixture('shared credit', `${target}/data-credit.html?tile=city`)
 
 test('a type that shares its credits embeds the tile for all of them', async (t) => {
-    await t.expect(Selector('h1').withExactText('City').exists).ok()
+    await t.expect(Selector('.centered_text').withExactText('City').exists).ok()
     const group = Selector('h2').withExactText('US Census Cartographic Boundaries').parent('section')
     await t.click(group.find('a').withExactText('see more...'))
     await t.expect(getLocation()).eql(`${target}/data-credit.html?tile=us-census-cartographic-boundaries`)
