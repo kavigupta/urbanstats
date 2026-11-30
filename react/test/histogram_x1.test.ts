@@ -153,7 +153,7 @@ const tooltipGeometry = ClientFunction((tipGroup: string) => {
 
 // the leader is drawn a frame after the tooltip, so this is also what waits for the tooltip to
 // have settled into its final place before it gets measured
-const tooltipLeader = Selector('.histogram-svg-panel').find('g.plot-pointer-tip > path')
+const tooltipLeader = Selector('.histogram-svg-panel').find('g[aria-label=tip] > path')
 const pinnedTipLeader = Selector('.histogram-svg-panel').find('g.plot-pinned-tip > path')
 
 // A cumulative relative histogram starts at 100%, where Plot would draw a tall tooltip under the
@@ -173,14 +173,14 @@ test('histogram-tooltip-top-of-frame', async (t) => {
     await t.hover(Selector('.histogram-svg-panel'), { offsetX: 150, offsetY: 200 })
     await t.expect(tooltipLeader.exists).ok('a tooltip moved off its point is joined back to it by a leader')
 
-    const { tooltipTop, frameTop, overlapsLegend } = await tooltipGeometry('g.plot-pointer-tip')
+    const { tooltipTop, frameTop, overlapsLegend } = await tooltipGeometry('g[aria-label=tip]')
     await t.expect(tooltipTop).gte(frameTop - 1, 'the tooltip hangs below its point rather than across the top of the frame')
     await t.expect(overlapsLegend).notOk('the tooltip is dropped past the legend rather than drawn onto it')
 
     // fullPage would hover the corner of the page first, which would take the tooltip away with it
     await screencap(t, { fullPage: false, selector: Selector('.histogram-svg-panel') })
     // screencap's preparation has once left the tooltip without its box; fail rather than keep that capture
-    await t.expect(Selector('.histogram-svg-panel').find('g.plot-pointer-tip tspan').withText(/Indonesia: [\d.]+%$/).visible).ok()
+    await t.expect(Selector('.histogram-svg-panel').find('g[aria-label=tip] tspan').withText(/Indonesia: [\d.]+%$/).visible).ok()
 })
 
 // the same, pinned, which outlives the pointer and so can go in a full-page screenshot and the download
@@ -355,7 +355,7 @@ test('histogram-article-multiple-years-tooltip', async (t) => {
     await checkTextboxes(t, ['2010', '2000'])
     await t.click(Selector('.expand-toggle'))
     await t.hover(Selector('.histogram-svg-panel'), { offsetX: 500, offsetY: 200 })
-    const tip = Selector('g.plot-pointer-tip tspan')
+    const tip = Selector('g[aria-label="tip"] tspan')
     await t.expect(tip.withText(/^.?2020 \/ 2010 \/ 2000$/).exists).ok('the tooltip should name the years its stacked values are in')
     await t.expect(tip.withText(/^.?Pasadena CCD: [\d.]+% \/ [\d.]+% \/ [\d.]+%$/).exists).ok('one line per region, one value per year')
 

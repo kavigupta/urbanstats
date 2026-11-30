@@ -77,14 +77,6 @@ function renderMeasuredPlot(container: HTMLElement, config: (leftAxis: LeftAxisL
     return plot
 }
 
-// Plot labels each mark's group with its type, e.g. "line", which says nothing and which axe prohibits on a <g>
-export const withoutTypeLabel: Plot.RenderFunction = (index, scales, values, dimensions, context, next) => {
-    assert(next !== undefined, 'withoutTypeLabel is a render transform, so it is passed a next')
-    const group = next(index, scales, values, dimensions, context)
-    group?.removeAttribute('aria-label')
-    return group
-}
-
 // picks the axis/grid mark constructors for whichever side is currently the visual x-axis
 export function axisAndGrid(transpose: boolean): [typeof Plot.axisX, typeof Plot.gridX] {
     return transpose ? [Plot.axisY, Plot.gridY] : [Plot.axisX, Plot.gridX]
@@ -161,7 +153,6 @@ export function ordinalSeriesMarks(
                     stroke: series.color,
                     strokeWidth: 3,
                     strokeDasharray: dashPatterns.size > 1 ? dashPatterns.get(series.subseriesName)?.pattern : undefined,
-                    render: withoutTypeLabel,
                 },
             ),
         ),
@@ -175,7 +166,6 @@ export function ordinalSeriesMarks(
                     y: transpose ? idxKey : 'value',
                     fill: series.color,
                     r: 3,
-                    render: withoutTypeLabel,
                 },
             ),
         ),
@@ -201,8 +191,8 @@ export function ordinalSeriesBarMarks(
         }))
     })
     return transpose
-        ? Plot.rectX(bars, { y1: 'left', y2: 'right', x: 'value', fill: 'color', render: withoutTypeLabel })
-        : Plot.rectY(bars, { x1: 'left', x2: 'right', y: 'value', fill: 'color', render: withoutTypeLabel })
+        ? Plot.rectX(bars, { y1: 'left', y2: 'right', x: 'value', fill: 'color' })
+        : Plot.rectY(bars, { x1: 'left', x2: 'right', y: 'value', fill: 'color' })
 }
 
 export function seriesTip(
@@ -304,7 +294,6 @@ export function transposeAwareTip<T>(
     const marks: Plot.Markish[] = [
         Plot.tip(rows, (transpose ? Plot.pointerY : Plot.pointerX)({
             ...options,
-            className: 'plot-pointer-tip',
             render: tipRender({ fontSize, legend, leaderColor: colors.textMain }),
         })),
     ]

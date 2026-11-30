@@ -4,7 +4,7 @@ import React, { ReactElement, ReactNode, useMemo } from 'react'
 // imort Observable plot
 
 import { TimeSeriesExtraStat } from './load-article'
-import { bottomLabelOffset, PlotComponent, withoutTypeLabel } from './plots-general'
+import { bottomLabelOffset, PlotComponent } from './plots-general'
 
 export interface TimeSeriesPlotProps {
     stat: TimeSeriesExtraStat
@@ -25,7 +25,7 @@ export function TimeSeriesPlot(props: { stats: TimeSeriesPlotProps[] }): ReactNo
                 const y = stat.stat.timeSeries
                 return Plot.line(
                     x.map((xval, i) => [xval, y[i]]),
-                    { stroke: stat.color, strokeWidth: 2, render: withoutTypeLabel },
+                    { stroke: stat.color, strokeWidth: 2 },
                 )
             })
             marks.push(

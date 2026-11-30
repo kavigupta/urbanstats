@@ -124,8 +124,6 @@ export function tipRender(options: {
         if (tip === null) {
             return null
         }
-        // see withoutTypeLabel
-        tip.removeAttribute('aria-label')
         options.decorate?.(tip)
         if (placed !== undefined && placed.placement.dy !== 0) {
             const { pointer, placement } = placed

@@ -9,7 +9,7 @@ import { IHistogram } from '../utils/protos'
 import { useTranspose } from '../utils/transpose'
 
 import { CheckboxSetting } from './checkbox-setting'
-import { axisAndGrid, bottomLabelOffset, bottomLabelOffsetTranspose, computeDashPatterns, DetailedPlotSpec, groupedTipTitle, paddedYDomain, PinnedTips, SeriesPlot, transposeAwareTip, withoutTypeLabel } from './plots-general'
+import { axisAndGrid, bottomLabelOffset, bottomLabelOffsetTranspose, computeDashPatterns, DetailedPlotSpec, groupedTipTitle, paddedYDomain, PinnedTips, SeriesPlot, transposeAwareTip } from './plots-general'
 import { PlotRect } from './plots-tip-anchor'
 
 const yPad = 0.025
@@ -324,7 +324,6 @@ function createHistogramMarks(
                     x: transpose ? 'y' : 'xidx', y: transpose ? 'xidx' : 'y', stroke: s.color,
                     strokeWidth: strokeDasharray !== undefined ? 2 : 4,
                     strokeDasharray,
-                    render: withoutTypeLabel,
                 })
             }),
         )
@@ -337,14 +336,12 @@ function createHistogramMarks(
                     y2: 'xidxRight',
                     x: 'y',
                     fill: 'color',
-                    render: withoutTypeLabel,
                 })
                 : Plot.rectY(seriesSingle, {
                     x1: 'xidxLeft',
                     x2: 'xidxRight',
                     y: 'y',
                     fill: 'color',
-                    render: withoutTypeLabel,
                 })),
         )
     }
