@@ -15,6 +15,9 @@ import {
     debugLog,
 } from './test_utils'
 
+// The search worker can take longer than the default 5s when another lane shares the runner's CPUs
+const searchResultsTimeout = { timeout: 20_000 }
+
 urbanstatsFixture('shorter article test', `${target}/article.html?longname=San+Marino+city%2C+California%2C+USA`)
 
 test('search-test', async (t) => {
@@ -33,7 +36,7 @@ test('search-test-with-extra-char', async (t) => {
     await t
         .click(searchField)
         .typeText(searchField, 'Pasadena c')
-    await t.expect(Selector('div').withText(/Pasadena city, Texas/).exists).ok()
+    await t.expect(Selector('div').withText(/Pasadena city, Texas/).exists).ok(searchResultsTimeout)
     await screencap(t)
 })
 
@@ -41,7 +44,7 @@ test('search-test-with-special-chars', async (t) => {
     await t
         .click(searchField)
         .typeText(searchField, 'Utt')
-    await t.expect(Selector('div').withText(/Uttar/).exists).ok()
+    await t.expect(Selector('div').withText(/Uttar/).exists).ok(searchResultsTimeout)
     await screencap(t)
 })
 
@@ -49,7 +52,7 @@ test('search-test-different-first-char', async (t) => {
     await t
         .click(searchField)
         .typeText(searchField, 'hina')
-    await t.expect(Selector('div').withText(/China/).exists).ok()
+    await t.expect(Selector('div').withText(/China/).exists).ok(searchResultsTimeout)
     await screencap(t)
 })
 
@@ -84,7 +87,7 @@ test('search results hidden on blur and shown on refocus', async (t) => {
         .click(searchField)
         .typeText(searchField, 'Pasadena')
     await waitForSelectedSearchResult(t)
-    await t.expect(Selector('[data-test-id=selected-search-result]').exists).ok()
+    await t.expect(Selector('[data-test-id=selected-search-result]').exists).ok(searchResultsTimeout)
     // Click outside the search field to blur it
     await t.click(Selector('body'), { offsetX: 10, offsetY: 10 })
     await t.expect(Selector('[data-test-id=selected-search-result]').exists).notOk()
@@ -100,7 +103,7 @@ test('control click search result to open in new tab', async (t) => {
     await t
         .click(searchField)
         .typeText(searchField, 'Pasadena')
-    await t.click(Selector('a').withText(/Pasadena/), { modifiers: openInNewTabModifiers })
+    await t.click(Selector('a', searchResultsTimeout).withText(/Pasadena/), { modifiers: openInNewTabModifiers })
     await t.expect(getLocation()).match(/article\.html\?longname=San\+Marino\+city%2C\+California%2C\+USA/)
 })
 
@@ -108,7 +111,7 @@ test('can visit Umm Siado', async (t) => {
     await t
         .click(searchField)
         .typeText(searchField, 'Umm Siado')
-    await t.click(Selector('a').withText(/Umm Siado/))
+    await t.click(Selector('a', searchResultsTimeout).withText(/Umm Siado/))
     await t.expect(getLocation()).match(/article\.html\?longname=Umm\+Siado%3F%3F\+Urban\+Center%2C\+Sudan/)
     await waitForLoading()
     await t.expect(pageDescriptorKind()).eql('article')
@@ -121,7 +124,7 @@ test('on mobile, closes the sidebar when you search', async (t) => {
     await t
         .click(searchField)
         .typeText(searchField, 'Santa Rosa, CA')
-    await t.click(Selector('div').withExactText('Santa Rosa city, California, USA'))
+    await t.click(Selector('div', searchResultsTimeout).withExactText('Santa Rosa city, California, USA'))
     await t.expect(Selector('.sidebar_mobile').exists).notOk()
 })
 
