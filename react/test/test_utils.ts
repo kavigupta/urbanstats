@@ -67,7 +67,9 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
 
 export async function useDarkMode(t: TestController): Promise<void> {
     await withHamburgerMenu(t, async () => {
-        await t.click(Selector('.theme-setting').find('select')).click(Selector('option').withExactText('Dark Mode'))
+        const themeSelect = Selector('.theme-setting').find('select')
+        await t.click(themeSelect).click(Selector('option').withExactText('Dark Mode'))
+        await t.expect(themeSelect.value).eql('Dark Mode')
     })
 }
 
