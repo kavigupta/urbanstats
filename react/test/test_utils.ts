@@ -239,7 +239,7 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
 }
 
 export async function grabDownload(t: TestController, button: Selector, suffix: string): Promise<void> {
-    // Maps draw at full resolution only once something waits for them
+    // Map content layers are only drawn once something waits for the maps
     await waitForMapsToRender()
     const laterThan = new Date().getTime()
     await t.click(button)
