@@ -82,13 +82,17 @@ for (const test of tests) {
     const numTries = options.tries * (await testFileDidChange(test) ? 1 : 2)
     let retries = 0
     let result: TestResult
+    let cpuSeconds: number | null
 
     retry: while (true) {
         if (gh) {
             console.warn(`::group::${testFile(test)} attempt ${retries + 1}`)
         }
         console.warn(chalkTemplate`{cyan ${testFile(test)} attempt ${(retries + 1)} running...}`)
+        const cpuBefore = await cgroupCpuSeconds()
         result = await runTest(test)
+        const cpuAfter = await cgroupCpuSeconds()
+        cpuSeconds = cpuBefore === null || cpuAfter === null ? null : cpuAfter - cpuBefore
         printResult({ test, result, retries })
         switch (result.status) {
             case 'success':
@@ -116,6 +120,7 @@ for (const test of tests) {
         test,
         result,
         retries,
+        cpuSeconds,
         github: gh && {
             jobId: gh.currentJobId(),
             stepNumber: await gh.currentStepNumber(),
@@ -153,6 +158,12 @@ function printResult({ test, result, retries }: { test: string, result: TestResu
             console.error(chalkTemplate`{red ${testFile(test)} took too long! (allowed duration ${result.timeLimitSeconds}s) (${retries} retries)}`)
             break
     }
+}
+
+async function cgroupCpuSeconds(): Promise<number | null> {
+    const stat = await fs.readFile('/sys/fs/cgroup/cpu.stat', 'utf-8').catch(() => null)
+    const usage = stat === null ? undefined : /^usage_usec (\d+)$/m.exec(stat)?.[1]
+    return usage === undefined ? null : parseInt(usage) / 1e6
 }
 
 async function testFileDidChange(test: string): Promise<boolean> {

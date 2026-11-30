@@ -43,6 +43,8 @@ export const testHistorySchema = z.array(z.object({
         z.object({ status: z.literal('failure'), duration: z.number(), reason: z.enum(['assertions', 'snapshots']) }),
     ]),
     retries: z.number(),
+    // Of the container, over the last attempt. Null where there's no cgroup to read, as on a Mac.
+    cpuSeconds: z.number().nullable(),
     github: z.optional(z.object({
         jobId: z.number(),
         stepNumber: z.number(),
