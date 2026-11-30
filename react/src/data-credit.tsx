@@ -65,24 +65,37 @@ const creditTileIndex = new CreditTileIndex([regionBoundariesCreditTile])
 
 const legacyShapefileHashPrefix = '#shapefile_'
 
+function legacyShapefileTilePath(hash: string): CreditTile[] | undefined {
+    let typeName: string
+    try {
+        typeName = decodeURIComponent(hash.slice(legacyShapefileHashPrefix.length))
+    }
+    catch {
+        return undefined
+    }
+    return creditTileIndex.path(creditTileSlug(typeName))
+}
+
 export function resolveDataCreditDescriptor(descriptor: Extract<PageDescriptor, { kind: 'dataCredit' }>): {
     descriptor: Extract<PageDescriptor, { kind: 'dataCredit' }>
     tilePath: CreditTile[] | undefined
 } {
-    let tileId = descriptor.tile
-    let hash = descriptor.hash
-    if (tileId === undefined && hash.startsWith(legacyShapefileHashPrefix)) {
-        tileId = creditTileSlug(decodeURIComponent(hash.slice(legacyShapefileHashPrefix.length)))
-        hash = ''
+    if (descriptor.tile !== undefined) {
+        const tilePath = creditTileIndex.path(descriptor.tile)
+        if (tilePath === undefined) {
+            throw new Error(`Unknown data credit page ${descriptor.tile}`)
+        }
+        return { descriptor, tilePath }
     }
-    if (tileId === undefined) {
-        return { descriptor, tilePath: undefined }
+    if (descriptor.hash.startsWith(legacyShapefileHashPrefix)) {
+        // Public links from before tiles, so one that doesn't resolve falls back to the main page instead of erroring
+        const tilePath = legacyShapefileTilePath(descriptor.hash)
+        if (tilePath === undefined) {
+            return { descriptor: { kind: 'dataCredit', hash: '' }, tilePath: undefined }
+        }
+        return { descriptor: { kind: 'dataCredit', hash: '', tile: tilePath[tilePath.length - 1].id }, tilePath }
     }
-    const tilePath = creditTileIndex.path(tileId)
-    if (tilePath === undefined) {
-        throw new Error(`Unknown data credit page ${tileId}`)
-    }
-    return { descriptor: { kind: 'dataCredit', hash, tile: tilePath[tilePath.length - 1].id }, tilePath }
+    return { descriptor, tilePath: undefined }
 }
 
 /*

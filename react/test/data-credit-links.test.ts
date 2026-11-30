@@ -4,7 +4,7 @@ import { getLocation, screencap, target, urbanstatsFixture, waitForLoading } fro
 
 urbanstatsFixture('article map attribution', `${target}/article.html?longname=Boston+Urban+Center%2C+USA`)
 
-test('map attribution links to the region boundaries credit page', async (t) => {
+test('map attribution links to the type\'s credit page', async (t) => {
     const link = Selector('a').withExactText('What is an Urban Center?')
     await t.expect(link.getAttribute('href')).eql(`${target}/data-credit.html?tile=urban-center`)
     await t.expect(link.getAttribute('target')).eql('_blank')
@@ -17,9 +17,17 @@ test('map attribution links to the region boundaries credit page', async (t) => 
 
 urbanstatsFixture('legacy shapefile anchor', `${target}/data-credit.html#shapefile_Urban%20Center`)
 
-test('a legacy shapefile anchor redirects to the region boundaries credit page', async (t) => {
+test('a legacy shapefile anchor redirects to the type\'s credit page', async (t) => {
     await t.expect(getLocation()).eql(`${target}/data-credit.html?tile=urban-center`)
 })
+
+for (const [description, hash] of [['an unknown type', '#shapefile_Not%20A%20Type'], ['a malformed escape', '#shapefile_%E0']]) {
+    urbanstatsFixture(`legacy shapefile anchor with ${description}`, `${target}/data-credit.html${hash}`)
+
+    test(`a legacy shapefile anchor with ${description} falls back to the main credit page`, async (t) => {
+        await t.expect(getLocation()).eql(`${target}/data-credit.html`)
+    })
+}
 
 urbanstatsFixture('shared credit', `${target}/data-credit.html?tile=city`)
 
