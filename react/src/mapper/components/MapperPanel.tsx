@@ -9,13 +9,7 @@ import { EditMapperPanel } from '../settings/EditMapperPanel'
 import { MapSettings, universesOf } from '../settings/utils'
 
 export function MapperPanel(props: { mapSettings: MapSettings, view: boolean, counts: CountsByUT }): ReactNode {
-    return (
-        <>
-            {/* The only visible title is the header logo, which mobile hides */}
-            <h1 className="visually-hidden">Urban Stats Mapper</h1>
-            {props.view ? <DisplayMap mapSettings={props.mapSettings} /> : <EditMapperPanel {...props} />}
-        </>
-    )
+    return props.view ? <DisplayMap mapSettings={props.mapSettings} /> : <EditMapperPanel {...props} />
 }
 
 function DisplayMap({ mapSettings }: { mapSettings: MapSettings }): ReactNode {
@@ -23,10 +17,12 @@ function DisplayMap({ mapSettings }: { mapSettings: MapSettings }): ReactNode {
     const mapGenerator = useMapGenerator({ mapSettings, typeEnvironment })
 
     return (
-        <div style={{ position: 'absolute', inset: 0 }}>
+        <main style={{ position: 'absolute', inset: 0 }}>
+            {/* The only visible title is the header logo, which mobile hides */}
+            <h1 className="visually-hidden">Urban Stats Mapper</h1>
             {mapGenerator.ui({ mode: 'view' }).node}
             <EditButton />
-        </div>
+        </main>
     )
 }
 

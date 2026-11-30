@@ -1,6 +1,6 @@
 import { Selector } from 'testcafe'
 
-import { target, checkIndividualStat, checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveString, screencap, urbanstatsFixture, waitForLoading } from './test_utils'
+import { target, checkIndividualStat, checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveString, screencap, urbanstatsFixture, useDarkMode, waitForLoading } from './test_utils'
 
 export const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 export const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
@@ -34,6 +34,13 @@ test('histogram-basic-article', async (t) => {
     await t.click(Selector('.expand-toggle'))
     await screencap(t)
     await saveHistogram(t, 'histogram-basic-article')
+})
+
+test('histogram-basic-article-dark', async (t) => {
+    await t.resizeWindow(400, 800)
+    await t.click(Selector('.expand-toggle'))
+    await useDarkMode(t)
+    await screencap(t)
 })
 
 test('histogram-basic-article-multi', async (t) => {
@@ -103,8 +110,8 @@ test('histogram-monthly-comparison-mismatched-pair-validity', async (t) => {
 test('histogram-monthly-tooltip-stacks-rain-snow', async (t) => {
     await checkTextboxes(t, ['Weather'])
     await t.click(Selector('[aria-label="Expand Rainfall"]'))
-    await t.hover(Selector('g[aria-label="dot"] circle').nth(0))
-    const tip = Selector('g[aria-label="tip"] tspan')
+    await t.hover(Selector('.histogram-svg-panel circle').nth(0))
+    const tip = Selector('g.plot-pointer-tip tspan')
     await t.expect(tip.withText(/^.?Canada: [-\d.]+cm \(Rain\) \/ [-\d.]+cm \(Snow\)$/).exists).ok('Canada should stack Rain / Snow onto one line')
     await t.expect(tip.withText(/^.?Singapore: [-\d.]+cm \(Rain\)$/).exists).ok('Singapore should show a single value, named as Rain')
 })
@@ -163,8 +170,8 @@ test('histogram-monthly-comparison-temperature-pair', async (t) => {
 test('histogram-monthly-tooltip-stacks-high-low', async (t) => {
     await checkTextboxes(t, ['Weather'])
     await t.click(Selector('[aria-label="Expand Mean high temp"]'))
-    await t.hover(Selector('g[aria-label="dot"] circle').nth(0))
-    const tip = Selector('g[aria-label="tip"] tspan')
+    await t.hover(Selector('.histogram-svg-panel circle').nth(0))
+    const tip = Selector('g.plot-pointer-tip tspan')
     await t.expect(tip.withText(/^.?High \/ Low$/).exists).ok('the tooltip should name the subseries the stacked values are in')
     await t.expect(tip.withText(/^.?USA: [-\d.]+°F \/ [-\d.]+°F$/).exists).ok('USA should stack High / Low onto one line')
     await t.expect(tip.withText(/^.?Canada: [-\d.]+°F \/ [-\d.]+°F$/).exists).ok('Canada should stack High / Low onto one line')

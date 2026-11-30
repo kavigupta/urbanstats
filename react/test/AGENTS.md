@@ -23,6 +23,8 @@ That's the whole thing. In particular:
   `origin/main` if it's behind, and waits for the rebuild.
 - `--test` is required. It may be a glob (`'test/mapper-*.test.ts'`); quote it so the
   shell doesn't expand it first. To narrow further, use `test.only` inside the test file.
+  A hook rejects runs over files without `.only` unless the command contains
+  `ALLOW_WHOLE_E2E_FILE=1`, which is for a first run of a file or when the user asks for it.
 - Don't run the whole suite. The runner works through the matched files one at a
   time, whereas CI gives each file its own job — leave it to CI.
 - **A run that finds changed snapshots prints a link to the snapshot diff viewer**, covering only the
