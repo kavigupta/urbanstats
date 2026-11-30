@@ -33,7 +33,7 @@ export function ScreenshotButton(props: { onClick: () => void, loading: boolean 
                 borderRadius: screenshotButtonRadius,
             }}
         >
-            <img src="/screenshot.png" alt="" style={{ height: '100%' }} />
+            <img src={colors.screenshotIconURL} alt="" style={{ height: '100%' }} />
         </button>
     )
     if (props.loading) {

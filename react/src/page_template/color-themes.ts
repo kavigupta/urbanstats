@@ -38,6 +38,8 @@ export interface Colors {
     mixPct: number
     hueColors: HueColors
     screenshotFooterUrl: string
+    csvIconURL: string
+    screenshotIconURL: string
     pencilIcon: string
     wikidataURL: string
     mapperBannerURL: string
@@ -82,6 +84,8 @@ export const colorThemes: Record<Theme, Colors> = {
         mixPct: 70,
         hueColors: defaultHueColors,
         screenshotFooterUrl: 'screenshot_footer.svg',
+        csvIconURL: '/csv.png',
+        screenshotIconURL: '/screenshot.png',
         pencilIcon: '/pencil-light.png',
         wikidataURL: '/wikidata-light.svg',
         mapperBannerURL: '/mapper-banner.png',
@@ -110,6 +114,8 @@ export const colorThemes: Record<Theme, Colors> = {
         mixPct: 50,
         hueColors: defaultHueColors,
         screenshotFooterUrl: 'screenshot_footer_dark.svg',
+        csvIconURL: '/csv_dark.png',
+        screenshotIconURL: '/screenshot_dark.png',
         pencilIcon: '/pencil-dark.png',
         wikidataURL: '/wikidata-dark.svg',
         mapperBannerURL: '/mapper-banner-dark.png',

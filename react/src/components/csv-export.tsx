@@ -4,6 +4,7 @@ import { stringify } from 'csv-stringify/sync'
 import { saveAs } from 'file-saver'
 import React, { ReactNode, useCallback, useContext } from 'react'
 
+import { useColors } from '../page_template/colors'
 import { Settings } from '../page_template/settings'
 import { groupYearKeys, StatGroupSettings } from '../page_template/statistic-settings'
 import { TableCellValue, TableColumnValues } from '../urban-stats-script/constants/table'
@@ -50,6 +51,7 @@ export function exportToCSV(data: string[][], filename: string): void {
 }
 
 export function CSVButton(props: { onClick: () => void }): ReactNode {
+    const colors = useColors()
     return (
         <button
             type="button"
@@ -62,7 +64,7 @@ export function CSVButton(props: { onClick: () => void }): ReactNode {
                 padding: 0,
             }}
         >
-            <img src="/csv.png" alt="" style={{ height: '100%' }} />
+            <img src={colors.csvIconURL} alt="" style={{ height: '100%' }} />
         </button>
     )
 }
