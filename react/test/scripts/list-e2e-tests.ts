@@ -56,8 +56,9 @@ const testInLane: Partial<Record<string, Var>> = {}
 for (let t = 0; t < knownTests.length; t++) {
     for (let job = 0; job < maxJobs; job++) {
         for (let lane = 0; lane < lanesPerJob; lane++) {
-            // Breaks symmetry: with tests sorted longest first, test t never needs a lane past the t-th
-            if (job * lanesPerJob + lane > t) {
+            // Breaks symmetry: with tests sorted longest first, test t never needs a job past the t-th.
+            // Not by lane, since a job's lanes share its cores.
+            if (job > t) {
                 continue
             }
             testInLane[`${t}_${job}_${lane}`] = model.addVar({ vtype: 'BINARY' })
