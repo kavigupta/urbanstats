@@ -1,6 +1,6 @@
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import React, { ReactNode, useContext, useEffect, useId, useMemo } from 'react'
+import React, { ReactNode, useContext, useEffect, useId, useMemo, useSyncExternalStore } from 'react'
 import { Map, MapProps, MapRef, Source, useControl, useMap } from 'react-map-gl/maplibre'
 
 import { boundingBox, extendBoxes } from '../map-partition'
@@ -193,16 +193,21 @@ function polygonsId(id: string, kind: 'source' | 'halo-source' | 'fill' | 'halo'
     return `${urbanStatsLayerPrefix}-polygons-${kind}-${id}`
 }
 
+function useDrawMapContent(): boolean {
+    return useSyncExternalStore(listener => TestUtils.shared.subscribeToDrawMapContent(listener), () => TestUtils.shared.drawMapContent)
+}
+
 export function PolygonFeatureCollection({ features, clickable }: { features: GeoJSON.Feature[], clickable: boolean }): ReactNode {
     const { current: map } = useMap()
     const beforeId = useContentBeforeId(map)
+    const draw = useDrawMapContent()
 
     const collection: GeoJSON.FeatureCollection = useMemo(() => ({
         type: 'FeatureCollection',
         features,
     }), [features])
 
-    const haloCollection = useHaloCollection(map, features)
+    const haloCollection = useHaloCollection(map, draw ? features : [])
 
     const id = useId()
 
@@ -219,6 +224,10 @@ export function PolygonFeatureCollection({ features, clickable }: { features: Ge
     const instanceId = `${id}-${isScreenshotMode ? 'screenshot' : 'interactive'}`
 
     useClickable({ id: polygonsId(instanceId, 'fill'), features, clickable })
+
+    if (!draw) {
+        return null
+    }
 
     return (
         <>
@@ -357,6 +366,10 @@ export function PointFeatureCollection({ features, clickable }: { features: GeoJ
     }), [features])
 
     useClickable({ id: pointsId(id, 'fill'), features, clickable })
+
+    if (!useDrawMapContent()) {
+        return null
+    }
 
     return (
         <>

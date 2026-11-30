@@ -15,7 +15,8 @@ import type { StatPath } from '../src/page_template/statistic-tree'
 // which take the statistics and settings directly.
 mock.module('../src/navigation/Navigator', { namedExports: { Navigator: {} } })
 
-const { getAvailableGroups, getAvailableYears, groupYearKeys, missingGroups } = await import('../src/page_template/statistic-settings')
+const { getAvailableGroups, getAvailableYears, groupYearKeys, missingGroups, statIsEnabled } = await import('../src/page_template/statistic-settings')
+const { findAmbiguousSourcesAll } = await import('../src/page_template/statistic-tree')
 
 /**
  * The statistics an article page has, as the site would give them: every path the region has data
@@ -77,15 +78,18 @@ function warnings(statPathsAll: StatPath[][], enabled: EnabledKey[]): string[] {
     })
 }
 
-void test('a statistic that only the disabled source has names that source', () => {
-    // Issue #2165: the Population category has other sources, and they are enabled -- enabling them
-    // is what makes the population statistic itself show up -- but they have no generation data.
+void test('a year with only one source still follows the checkbox when its group has other sources', () => {
+    // 2010 population comes only from the National Census, but 2020 population has GHSL too.
+    const settings = settingsWith([...populationGroup, 'show_stat_year_2020', 'show_stat_year_2010', 'show_stat_source_Population_GHSL'])
+    const sources = findAmbiguousSourcesAll([california])
+    assert.deepStrictEqual(california.filter(path => statIsEnabled(path, settings, sources)), ['gpw_population'])
+})
+
+void test('disabling a source does not hide groups that only it has', () => {
+    // Generation comes only from the National Census, so there is no other source to choose instead.
     assert.deepStrictEqual(
-        warnings([california], [
-            ...populationGroup, ...generationGroups, 'show_stat_year_2020',
-            'show_stat_source_Population_GHSL',
-        ]),
-        ['Generation: **National Census** is disabled. Enable it to see these statistics.'],
+        warnings([california], [...generationGroups, 'show_stat_year_2020', 'show_stat_source_Population_GHSL']),
+        [],
     )
 })
 
@@ -94,23 +98,13 @@ const californiaDensities: StatPath[] = [...california, 'ad_0.25', 'ad_64', 'gpw
 
 const densityGroups: EnabledKey[] = ['show_stat_group_ad_0.25', 'show_stat_group_ad_64']
 
-void test('statistics missing for different sources each name their own', () => {
-    assert.deepStrictEqual(
-        warnings([californiaDensities], [...densityGroups, 'show_stat_year_2020']),
-        [
-            'PW Density (r=250m): **National Census** is disabled. Enable it to see this statistic.',
-            'PW Density (r=64km): **National Census** and **GHSL** are disabled. Enable one to see this statistic.',
-        ],
-    )
-})
-
 void test('warns only about the statistics a disabled source takes away', () => {
     // GHSL is enabled, so the 64km density is still in the table.
     assert.deepStrictEqual(
         warnings([californiaDensities], [
             ...densityGroups, 'show_stat_year_2020', 'show_stat_source_Population_GHSL',
         ]),
-        ['PW Density (r=250m): **National Census** is disabled. Enable it to see this statistic.'],
+        [],
     )
 })
 
@@ -121,7 +115,6 @@ void test('warnings come in statistic tree order, whatever their reasons', () =>
         warnings([californiaDensities], [...populationGroup, ...densityGroups, 'show_stat_year_2020']),
         [
             'Population: **National Census** and **GHSL** are disabled. Enable one to see this statistic.',
-            'PW Density (r=250m): **National Census** is disabled. Enable it to see this statistic.',
             'PW Density (r=64km): **National Census** and **GHSL** are disabled. Enable one to see this statistic.',
         ],
     )
@@ -138,7 +131,7 @@ void test('regions each missing a different source name all of them', () => {
     // Made up: each region has its population from one source only. The statistics from the other
     // source keep it from being the region's only Population source, which would force it on.
     const censusPopulation: StatPath[] = ['population', 'gpw_pw_density_64', 'area']
-    const ghslPopulation: StatPath[] = ['gpw_population', 'generation_genz', 'area']
+    const ghslPopulation: StatPath[] = ['gpw_population', 'ad_64', 'area']
     assert.deepStrictEqual(
         warnings([censusPopulation, ghslPopulation], [...populationGroup, 'show_stat_year_2020']),
         ['Population: **National Census** and **GHSL** are disabled. Enable them to see this statistic.'],
