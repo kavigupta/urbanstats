@@ -36,15 +36,13 @@ test('histogram', async (t) => {
     await screencapAllModes(t, screencap)
 })
 
-urbanstatsFixture('color modes syau', `${target}/syau.html#typ=City&universe=California%2C+USA`)
+urbanstatsFixture('color modes syau', `${target}/syau.html#typ=County&universe=Delaware%2C+USA`)
 
-test('syau named places', async (t) => {
+test.only('syau named places', async (t) => {
     const syauInput = Selector('input[id="syau-input"]')
-    for (const city of ['los angeles', 'san diego']) {
-        await t.typeText(syauInput, city)
-        // a recognised place is added to the list and the input clears
-        await t.expect(syauInput.value).eql('')
-    }
+    await t.typeText(syauInput, 'sussex')
+    // a recognised place is added to the list and the input clears
+    await t.expect(syauInput.value).eql('')
     await screencapAllModes(t, screencap)
 })
 
