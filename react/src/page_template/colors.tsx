@@ -1,7 +1,5 @@
 import React, { ReactNode, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
 
-import { mixWithBackground } from '../utils/color'
-
 import { Colors, colorThemes, HueColors, Theme } from './color-themes'
 import { useSetting } from './settings'
 
@@ -26,17 +24,7 @@ export function useColors(): Colors {
     const [colorblindMode] = useSetting('colorblind_mode')
 
     return useMemo(() => {
-        const themeDict = { ...colorThemes[theme] }
-        if (colorblindMode) {
-            themeDict.juxtastat = {
-                ...themeDict.juxtastat,
-                // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
-                correct: '#65fe08',
-                // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
-                incorrect: mixWithBackground(themeDict.hueColors.red, 0.3, '#000000'),
-                lifeEmoji: '/life-colorblind.png',
-            }
-        }
+        const themeDict = { ...colorThemes(theme, colorblindMode) }
         if (cleanBackground) {
             themeDict.background = themeDict.cleanBackground
             themeDict.slightlyDifferentBackground = themeDict.cleanSlightlyDifferentBackground
