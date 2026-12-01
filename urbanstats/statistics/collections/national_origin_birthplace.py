@@ -54,11 +54,10 @@ class NationalOriginBirthplaceStatistics(NationalCensusStatistics):
             for name in self.internal_statistic_names_list()
         }
 
+    def columns_some_countries_lack(self):
+        return (*US_ONLY, "birthplace_in_australia")
+
     def mutate_counts(self, counts):
-        # each country only has its own columns, and a shapefile might have just one country
-        for column in [*US_ONLY, "birthplace_in_australia"]:
-            if column not in counts:
-                counts[column] = 0
         total = (
             counts.birthplace_non_us
             + counts.birthplace_us_not_state

@@ -159,10 +159,11 @@ class EducationStatistics(NationalCensusStatistics):
             },
         }
 
-    def mutate_counts(self, counts):
+    def columns_some_countries_lack(self):
         # Australia has no high school count
-        if "education_high_school" not in counts:
-            counts["education_high_school"] = 0
+        return ("education_high_school",)
+
+    def mutate_counts(self, counts):
         education_denominator = (
             counts.education_no
             + counts.education_high_school

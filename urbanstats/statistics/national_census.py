@@ -86,8 +86,12 @@ class NationalCensusStatistics(StatisticCollection):
     def country_inputs(self) -> Dict[str, Any]:
         """
         Country -> an object whose compute(shapefile) gives that country's counts, summed over each
-        of the shapefile's regions. Every country's counts have the same columns.
+        of the shapefile's regions.
         """
+
+    def columns_some_countries_lack(self):
+        """Count columns not every country has. They are 0 where no country computed has them."""
+        return ()
 
     @abstractmethod
     def mutate_counts(self, counts: pd.DataFrame) -> None:
@@ -132,6 +136,9 @@ class NationalCensusStatistics(StatisticCollection):
                 if counts is None
                 else counts.add(country_counts, fill_value=0)
             )
+        for column in self.columns_some_countries_lack():
+            if column not in counts:
+                counts[column] = 0
         counts.loc[~covered] = np.nan
         return counts.copy(), countries
 

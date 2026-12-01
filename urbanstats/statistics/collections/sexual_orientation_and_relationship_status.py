@@ -146,11 +146,14 @@ class SexualOrientationRelationshipStatusStatistics(NationalCensusStatistics):
             ),
         }
 
-    def mutate_counts(self, counts):
+    def columns_some_countries_lack(self):
         # Australia has no split between same-sex and opposite-sex couples
-        for coupled in ["straight", "gay"]:
-            if f"household_type_by_relationship_{coupled}" not in counts:
-                counts[f"household_type_by_relationship_{coupled}"] = 0
+        return (
+            "household_type_by_relationship_straight",
+            "household_type_by_relationship_gay",
+        )
+
+    def mutate_counts(self, counts):
         householder = counts.household_type_by_relationship_householder
         partner = counts.household_type_by_relationship_partner
         total = (

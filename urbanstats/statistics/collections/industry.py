@@ -206,10 +206,10 @@ class IndustryStatistics(NationalCensusStatistics):
             " office administrative services, building cleaning, pest control, gardening services, etc.",
         }
 
+    def columns_some_countries_lack(self):
+        return (*AUSTRALIA_ONLY, *US_CANADA_ONLY)
+
     def mutate_counts(self, counts):
-        for name in self.internal_statistic_names_list():
-            if name not in counts:
-                counts[name] = 0
         fractionalize(counts, *self.internal_statistic_names_list())
 
     def country_inputs(self):

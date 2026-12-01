@@ -3715,7 +3715,6 @@ export default {
         "gen_alpha_census": "gen_alpha",
         "housing_per_adult_census": "housing_per_adult",
         "housing_per_person_census": "housing_per_person",
-        "vacancy_rate_census": "vacancy_rate",
         "household_size_pw_census": "household_size_pw",
         "renter_census": "renter",
         "commute_car_census": "commute_car",
