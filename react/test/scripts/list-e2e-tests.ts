@@ -129,7 +129,7 @@ for (let job = 0; job < maxJobs; job++) {
 }
 
 // The two lanes of a job compete for the runner's cores, so spread the CPU-heavy tests across jobs
-const peakCores = model.addVar({ lb: 0 })
+const peakCores = model.addVar({ vtype: 'CONTINUOUS' })
 for (let job = 0; job < maxJobs; job++) {
     const constr: [number, Var][] = []
     for (let t = 0; t < knownTests.length; t++) {
