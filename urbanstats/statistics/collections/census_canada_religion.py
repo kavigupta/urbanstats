@@ -11,16 +11,13 @@ from urbanstats.statistics.statistic_collection import (
 
 
 class CensusCanadaReligion(CanadaStatistics):
-    version = 4
+    version = 5
 
     def census_tables(self) -> CensusTables:
         religion_table = "Total - Religion for the population in private households - 25% sample data (161)"
         return CensusTables(
             [religion_table],
             {
-                "religion_total_canada": [
-                    "Total - Religion for the population in private households - 25% sample data (161)"
-                ],
                 "religion_christian_canada": ["  Christian"],
                 "religion_catholic_canada": ["    Catholic"],
                 "religion_hindu_canada": ["  Hindu"],
@@ -31,7 +28,12 @@ class CensusCanadaReligion(CanadaStatistics):
                 "religion_no_religion_canada": [
                     "  No religion and secular perspectives"
                 ],
+                "religion_other_canada": [
+                    "  Traditional (North American Indigenous) spirituality",
+                    "  Other religions and spiritual traditions",
+                ],
                 None: [
+                    "Total - Religion for the population in private households - 25% sample data (161)",
                     "    Christian, n.o.s. (162)",
                     "    Anabaptist",
                     "    Anglican",
@@ -46,8 +48,6 @@ class CensusCanadaReligion(CanadaStatistics):
                     "    Reformed",
                     "    United Church",
                     "    Other Christian and Christian-related traditions",
-                    "  Traditional (North American Indigenous) spirituality",
-                    "  Other religions and spiritual traditions",
                 ],
             },
             "population",
@@ -113,16 +113,10 @@ class CensusCanadaReligion(CanadaStatistics):
     ):
         del existing_statistics, shapefile_table
         table = self.census_tables().compute(2021, shapefile)
+        # The published parts don't sum to the published total, and a difference of them can be negative.
         table["religion_protestant_canada"] = (
-            table["religion_christian_canada"] - table["religion_catholic_canada"]
+            table.pop("religion_christian_canada") - table["religion_catholic_canada"]
         )
-        del table["religion_christian_canada"]
-        total = table["religion_total_canada"]
-        del table["religion_total_canada"]
-        assert {"religion_other_canada", *table.columns} == set(
-            self.internal_statistic_names_list()
-        )
-        for col in table.columns:
-            table[col] = table[col] / total
-        table["religion_other_canada"] = 1 - table.sum(axis=1)
-        return table
+        names = self.internal_statistic_names_list()
+        table = table[names].clip(lower=0)
+        return table.div(table.sum(axis=1), axis=0)

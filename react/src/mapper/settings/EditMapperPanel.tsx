@@ -210,6 +210,8 @@ function USSMapEditor({ mapSettings, setMapSettings, counts, typeEnvironment, se
             <mapSettingsContext.Provider value={{ mapSettings, typeEnvironment, setMapEditorMode }}>
                 <transformContext.Provider value={{ selfDetermineHeight: useMobileLayout() }}>
                     <PageTemplate fullWidth csvExportCallback={mapGenerator.exportCSV} screencap={exportPng} showFooter={false}>
+                        {/* The only visible title is the header logo, which mobile hides */}
+                        <h1 className="visually-hidden">Urban Stats Mapper</h1>
                         <MaybeSplitLayout
                             error={mapGenerator.errors.some(e => e.kind === 'error')}
                             left={(
@@ -339,6 +341,7 @@ function InsetsMapEditor({ mapSettings, setMapSettings, typeEnvironment, setMapE
 
     return (
         <PageTemplate fullWidth topPanel={!isMobile} csvExportCallback={mapGenerator.exportCSV} showFooter={false}>
+            <h1 className="visually-hidden">Urban Stats Mapper</h1>
             <MaybeSplitLayout
                 left={undefined}
                 error={false}
@@ -585,6 +588,7 @@ function TextBoxesMapEditor({ mapSettings, setMapSettings, typeEnvironment, setM
 
     return (
         <PageTemplate fullWidth topPanel={!isMobile} csvExportCallback={mapGenerator.exportCSV} showFooter={false}>
+            <h1 className="visually-hidden">Urban Stats Mapper</h1>
             <TextBoxesSelectionContext.Provider value={selectionProperty}>
                 <MaybeSplitLayout
                     left={undefined}

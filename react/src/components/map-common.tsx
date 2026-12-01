@@ -34,7 +34,7 @@ export const insetBorderWidth = 2
 
 void maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true)
 
-export type CommonMapProps = MapProps & { testId?: string }
+export type CommonMapProps = MapProps & { testId?: string, label: string }
 
 function CommonMaplibreMapImpl(props: CommonMapProps, ref: React.Ref<MapRef>): ReactNode {
     const colors = useColors()
@@ -69,6 +69,7 @@ function CommonMaplibreMapImpl(props: CommonMapProps, ref: React.Ref<MapRef>): R
         >
             {props.children}
             <ExposeMapForTesting id={testId} />
+            <LabelCanvas label={props.label} />
             <SynchronizeMapWithScreenshots />
             <DisableRotation />
         </Map>
@@ -105,6 +106,15 @@ function ExposeMapForTesting({ id }: { id: string }): ReactNode {
             TestUtils.shared.maps.delete(id)
         }
     }, [map, id])
+    return null
+}
+
+// maplibre labels every canvas "Map", which makes the landmarks of pages with several maps indistinguishable
+function LabelCanvas({ label }: { label: string }): ReactNode {
+    const map = useMap().current!.getMap()
+    useEffect(() => {
+        map.getCanvas().setAttribute('aria-label', label)
+    }, [map, label])
     return null
 }
 
