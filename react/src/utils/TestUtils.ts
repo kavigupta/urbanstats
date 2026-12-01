@@ -2,6 +2,7 @@ import type maplibregl from 'maplibre-gl'
 import type { ReactElement } from 'react'
 
 import { keptByNoBasemap, urbanStatsLayerPrefix } from '../components/map-common-utils'
+import type { Settings } from '../page_template/settings'
 
 import { elementsWithBadKeys } from './bad-keys'
 import { debugBufferEntries, Entry, makeDebugLogger } from './debug-logging'
@@ -130,6 +131,8 @@ export class TestUtils {
 
 export interface TestWindow {
     'testUtils': TestUtils
+    // e2e tests check contrast in colorblind mode
+    'testSettings': Settings
     '%hammerhead%': unknown
 }
 

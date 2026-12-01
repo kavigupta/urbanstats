@@ -721,14 +721,34 @@ export async function wheel(t: TestController, selector: string, deltaY: number,
 
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf-8')
 
-const runAxe = ClientFunction(() => {
+// color-contrast only has to pass in colorblind mode, so it runs separately with that mode switched on
+const runAxe = ClientFunction((contrast: boolean) => {
     if (!('axe' in window)) {
         (0, eval)(axeSource)
     }
-    // color-contrast reads the colours mid-fade otherwise. Spinners never finish, so skip infinite ones.
-    const finiteAnimations = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
-    return Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)))
-        .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run({ resultTypes: ['violations'] }))
+    const settings = (window as unknown as TestWindow).testSettings
+    const colorblindMode = settings.get('colorblind_mode')
+    if (contrast) {
+        settings.setSetting('colorblind_mode', true, false)
+    }
+    const nextFrame = (): Promise<void> => new Promise((resolve) => {
+        requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) })
+    })
+    return nextFrame()
+        .then(() => {
+            // color-contrast reads the colours mid-fade otherwise. Spinners never finish, so skip infinite ones.
+            const finiteAnimations = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
+            return Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)))
+        })
+        .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run(contrast
+            ? { runOnly: ['color-contrast'], resultTypes: ['violations'] }
+            : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] }))
+        .finally(() => {
+            if (contrast) {
+                settings.setSetting('colorblind_mode', colorblindMode, false)
+            }
+            return nextFrame()
+        })
         .then(results => results.violations.map(violation => ({
             id: violation.id,
             help: violation.help,
@@ -745,7 +765,7 @@ async function checkA11y(state: string): Promise<void> {
         return
     }
     const start = Date.now()
-    const violations = await runAxe()
+    const violations = [...await runAxe(false), ...await runAxe(true)]
     a11yCheckMs += Date.now() - start
     if (violations.length > 0) {
         a11yViolations.push({ state, violations })
