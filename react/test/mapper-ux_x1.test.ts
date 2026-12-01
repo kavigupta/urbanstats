@@ -2,7 +2,7 @@ import { ClientFunction, Selector } from 'testcafe'
 
 import { nthEditor, typeInEditor } from './editor_test_utils'
 import { checkSelector, getInput, replaceInput, toggleCustomScript } from './mapper-utils'
-import { checkTextboxesDirect, downloadImage, getLocation, mapper, screencap, target, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './test_utils'
+import { checkTextboxesDirect, downloadImage, getLocation, mapper, screencap, target, urbanstatsFixture, useColorblindMode, waitForLoading, withHamburgerMenu } from './test_utils'
 
 urbanstatsFixture('mapper default', `${target}/mapper.html`)
 
@@ -35,6 +35,11 @@ test('change theme setting in sidebar menu', async (t) => {
         await t.click(themeSelect).click(Selector('option').withExactText('Dark Mode'))
         await t.expect(themeSelect.value).eql('Dark Mode')
     })
+    await screencap(t, { removeEntireMap: false })
+})
+
+test('change colorblind mode setting in sidebar menu', async (t) => {
+    await useColorblindMode(t)
     await screencap(t, { removeEntireMap: false })
 })
 

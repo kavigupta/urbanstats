@@ -6,7 +6,7 @@ import { gzipSync } from 'zlib'
 import { ClientFunction, Selector } from 'testcafe'
 
 import { clickButton, clickButtons, quizFixture, quizScreencap, tempfileName, withMockedClipboard } from './quiz_test_utils'
-import { target, safeReload, screencap, safeClearLocalStorage, useDarkMode, waitForDownload, withInterceptedRequests } from './test_utils'
+import { target, safeReload, screencap, safeClearLocalStorage, useColorblindMode, useDarkMode, waitForDownload, withInterceptedRequests } from './test_utils'
 
 export async function runQuery(t: TestController, query: string): Promise<string> {
     // dump given query to a string
@@ -407,6 +407,19 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
 
     test('quiz-results-dark-test', async (t) => {
         await safeReload(t)
+        await useDarkMode(t)
+        await quizScreencap(t)
+    })
+
+    test('quiz-results-colorblind-test', async (t) => {
+        await safeReload(t)
+        await useColorblindMode(t)
+        await quizScreencap(t)
+    })
+
+    test('quiz-results-colorblind-dark-test', async (t) => {
+        await safeReload(t)
+        await useColorblindMode(t)
         await useDarkMode(t)
         await quizScreencap(t)
     })

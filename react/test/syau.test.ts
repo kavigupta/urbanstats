@@ -1,7 +1,7 @@
 import { Selector } from 'testcafe'
 
 import { withMockedClipboard } from './quiz_test_utils'
-import { downloadImage, safeReload, screencap, urbanstatsFixture, useDarkMode } from './test_utils'
+import { downloadImage, safeReload, screencap, urbanstatsFixture, useColorblindMode, useDarkMode } from './test_utils'
 
 const syauInput = Selector('input[id="syau-input"]')
 
@@ -114,6 +114,13 @@ test('named places dark mode', async (t) => {
     await addInputText(t, 'los angeles', '')
     await addInputText(t, 'san diego', '')
     await useDarkMode(t)
+    await screencap(t)
+})
+
+test('named places colorblind mode', async (t) => {
+    await addInputText(t, 'los angeles', '')
+    await addInputText(t, 'san diego', '')
+    await useColorblindMode(t)
     await screencap(t)
 })
 

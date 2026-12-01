@@ -3,7 +3,7 @@ import { ClientFunction, Selector } from 'testcafe'
 
 import { getSelectionAnchor, getSelectionFocus, nthEditor, selectionIsNthEditor, typeInEditor, typeTextWithKeys } from './editor_test_utils'
 import { getCodeFromMainField, getErrors, getInput, replaceInput, toggleCustomScript } from './mapper-utils'
-import { target, getLocation, screencap, urbanstatsFixture, clickUniverseFlag, saveString, waitForLoading, dataValues, checkTextboxesDirect, downloadCSV, downloadImage, resizeForPlatform, searchField, waitForSelectedSearchResult, goBack, goForward, hamburgerMenu } from './test_utils'
+import { target, getLocation, screencap, urbanstatsFixture, clickUniverseFlag, saveString, waitForLoading, dataValues, checkTextboxesDirect, downloadCSV, downloadImage, resizeForPlatform, searchField, waitForSelectedSearchResult, goBack, goForward, hamburgerMenu, useColorblindMode } from './test_utils'
 
 // eslint-disable-next-line no-restricted-syntax -- Reading the title the router set, not setting one.
 const documentTitle = ClientFunction(() => document.title)
@@ -53,6 +53,13 @@ test('statistics-page', async (t) => {
         .click(Selector('a').withText(/^What is Population \[National Census\]\?$/))
     await t.expect(getLocation())
         .eql(`${target}/data-credit.html#explanation_population`)
+})
+
+test('statistics-page-colorblind-mode', async (t) => {
+    await t.resizeWindow(1400, 800)
+    await t.click(Selector('a').withText(/^Population$/))
+    await useColorblindMode(t)
+    await screencap(t)
 })
 
 urbanstatsFixture('statistics-navigation', `${target}/statistic.html?statname=Population&article_type=Hospital+Referral+Region&start=21&amount=20`)

@@ -73,6 +73,11 @@ export async function useDarkMode(t: TestController): Promise<void> {
     })
 }
 
+export async function useColorblindMode(t: TestController): Promise<void> {
+    // colorblind mode starts off, so toggling it checks it
+    await checkSidebarTextboxes(t, ['Colorblind Mode'])
+}
+
 export function warningNamed(message: string, name: string): Selector {
     return Selector('.for-testing-table-row')
         .withText(message)
