@@ -8,7 +8,7 @@ import { QuantityTogether } from '../components/unit-display'
 import { LegacyStatName } from '../data/legacy_statistic_columns'
 import { Navigator } from '../navigation/Navigator'
 import { JuxtastatColors } from '../page_template/color-themes'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 import { Settings, useSetting } from '../page_template/settings'
 import { getVector, VectorSettingsDictionary } from '../page_template/settings-vector'
 import { allGroups, allYears, statParents, StatPath, StatName } from '../page_template/statistic-tree'
@@ -262,7 +262,7 @@ function ShareButton(props: ShareButtonProps): ReactNode {
 }
 
 function ActualShareButton({ buttonRef, todayName, correctPattern, quizKind, medal, compactRepr }: (ShareButtonProps & { compactRepr: boolean })): ReactNode {
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = useColors().juxtastat
     const produceSummary = (): Promise<[string, string]> => worldeStyleSummary(juxtaColors, todayName, correctPattern, quizKind, medal, compactRepr)
     return <GenericShareButton buttonRef={buttonRef} produceSummary={produceSummary} />
 }
@@ -412,7 +412,7 @@ function summaryTexts(correctPattern: CorrectPattern, quizKind: QuizKind): [stri
 
 function Summary(props: { correctPattern: CorrectPattern, quizKind: QuizKind }): ReactNode {
     const [compactRepr] = useSetting('juxtastatCompactEmoji')
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = useColors().juxtastat
     const [prefix, summaryText] = summaryTexts(props.correctPattern, props.quizKind)
     const show = `${prefix} ${summaryText}`
     return (
@@ -496,7 +496,7 @@ interface GenericQuizResultRowProps extends QuizResultRowProps {
 
 function GenericQuizResultRow(props: GenericQuizResultRowProps): ReactNode {
     const colors = useColors()
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = colors.juxtastat
     const comparison = aCorrect(props.question) ? '>' : '<'
     const result = props.correct ? juxtaColors.correct : juxtaColors.incorrect
     const rowStyle = { backgroundColor: mixWithBackground(result, 0.88, colors.background) }

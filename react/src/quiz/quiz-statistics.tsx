@@ -1,7 +1,7 @@
 import React, { ReactNode, useContext } from 'react'
 
 import { Navigator } from '../navigation/Navigator'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 
 import { getDailyOffsetNumber, getRetrostatOffsetNumber } from './dates'
 import { QuizDescriptor, QuizDescriptorWithTime, QuizHistory } from './quiz'
@@ -164,7 +164,7 @@ function QuizStatisticsForTimedStatistics(
     )
 }
 export function AudienceStatistics({ total, perQuestion }: { total: number, perQuestion: number[] }): ReactNode {
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = useColors().juxtastat
     // two flexboxes of the scores for each
     return (
         <div id="quiz-audience-statistics">

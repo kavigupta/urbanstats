@@ -21,8 +21,8 @@ export interface TextBox {
 }
 
 export const defaults = {
-    backgroundColor: hexToColor(colorThemes['Light Mode'].background),
-    borderColor: hexToColor(colorThemes['Light Mode'].borderShadow),
+    backgroundColor: hexToColor(colorThemes('Light Mode', false).background),
+    borderColor: hexToColor(colorThemes('Light Mode', false).borderShadow),
     borderWidth: 1,
 }
 
