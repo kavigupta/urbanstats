@@ -743,11 +743,11 @@ const runAxe = ClientFunction((contrast: boolean) => {
         .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run(contrast
             ? { runOnly: ['color-contrast'], resultTypes: ['violations'] }
             : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] }))
-        .finally(() => {
+        .then((results) => {
             if (contrast) {
                 settings.setSetting('colorblind_mode', colorblindMode, false)
             }
-            return nextFrame()
+            return nextFrame().then(() => results)
         })
         .then(results => results.violations.map(violation => ({
             id: violation.id,
