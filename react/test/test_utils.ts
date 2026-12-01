@@ -65,17 +65,45 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     }
 }
 
-export async function useDarkMode(t: TestController): Promise<void> {
+const colorModes = [
+    { suffix: 'light', theme: 'Light Mode', colorblind: false },
+    { suffix: 'dark', theme: 'Dark Mode', colorblind: false },
+    { suffix: 'colorblind', theme: 'Light Mode', colorblind: true },
+    { suffix: 'colorblind-dark', theme: 'Dark Mode', colorblind: true },
+]
+
+const themeSelect = Selector('.theme-setting').find('select')
+const colorblindCheckbox = Selector('div.checkbox-setting:not([inert] *)')
+    .filter(node => node.querySelector('label')!.innerText === 'Colorblind Mode')
+    .find('input')
+
+async function setColorMode(t: TestController, theme: string, colorblind: boolean): Promise<void> {
     await withHamburgerMenu(t, async () => {
-        const themeSelect = Selector('.theme-setting').find('select')
-        await t.click(themeSelect).click(Selector('option').withExactText('Dark Mode'))
-        await t.expect(themeSelect.value).eql('Dark Mode')
+        await t.click(themeSelect).click(themeSelect.find('option').withExactText(theme))
+        await t.expect(themeSelect.value).eql(theme)
+        if (await colorblindCheckbox.checked !== colorblind) {
+            // a click that lands while the panel is still moving misses
+            await flaky(t, async () => {
+                await t.click(colorblindCheckbox)
+                await t.expect(colorblindCheckbox.checked).eql(colorblind)
+            })
+        }
     })
 }
 
-export async function useColorblindMode(t: TestController): Promise<void> {
-    // colorblind mode starts off, so toggling it checks it
-    await checkSidebarTextboxes(t, ['Colorblind Mode'])
+/** Screenshots the current page in light, dark, colorblind and colorblind dark mode, then restores the settings. */
+export async function screencapAllModes(t: TestController, take: (t: TestController, options: { suffix: string }) => Promise<void>): Promise<void> {
+    let originalTheme = ''
+    let originalColorblind = false
+    await withHamburgerMenu(t, async () => {
+        originalTheme = await themeSelect.value ?? ''
+        originalColorblind = await colorblindCheckbox.checked === true
+    })
+    for (const { suffix, theme, colorblind } of colorModes) {
+        await setColorMode(t, theme, colorblind)
+        await take(t, { suffix })
+    }
+    await setColorMode(t, originalTheme, originalColorblind)
 }
 
 export function warningNamed(message: string, name: string): Selector {
@@ -221,15 +249,15 @@ async function prepForImage(t: TestController, options: { hover: boolean, remove
 
 let screenshotNumber = 0
 
-function screenshotPath(t: TestController): string {
+function screenshotPath(t: TestController, suffix: string): string {
     screenshotNumber++
-    return `${t.browser.name}/${t.test.name}-${screenshotNumber}.png`
+    return `${t.browser.name}/${t.test.name}${suffix === '' ? '' : `-${suffix}`}-${screenshotNumber}.png`
 }
 
 /** Scrolling panes start each screenshot at the top. `scrollPaneTo` scrolls a lower subject into view. */
-type ScreencapOptions = { wait?: boolean, fullPage?: boolean, removeEntireMap?: boolean, scrollPaneTo?: Selector } & ({ selector?: undefined } | ({ selector?: Selector } & TakeElementScreenshotOptions))
+export type ScreencapOptions = { suffix?: string, wait?: boolean, fullPage?: boolean, removeEntireMap?: boolean, scrollPaneTo?: Selector } & ({ selector?: undefined } | ({ selector?: Selector } & TakeElementScreenshotOptions))
 
-export async function screencap(t: TestController, { fullPage = true, wait = true, selector, removeEntireMap = true, scrollPaneTo, ...options }: ScreencapOptions = {}): Promise<void> {
+export async function screencap(t: TestController, { fullPage = true, wait = true, selector, removeEntireMap = true, scrollPaneTo, suffix = '', ...options }: ScreencapOptions = {}): Promise<void> {
     if (wait) {
         await waitForLoading()
     }
@@ -241,11 +269,11 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
         await t.scrollIntoView(scrollPaneTo)
     }
     if (selector !== undefined) {
-        await t.takeElementScreenshot(selector, screenshotPath(t), options)
+        await t.takeElementScreenshot(selector, screenshotPath(t, suffix), options)
     }
     else {
         await t.takeScreenshot({
-            path: screenshotPath(t),
+            path: screenshotPath(t, suffix),
             fullPage,
         })
     }
@@ -317,7 +345,7 @@ function saveSnapshot(t: TestController, relativePath: string, contents: Buffer 
 }
 
 export function saveImage(t: TestController, image: Buffer): void {
-    saveSnapshot(t, screenshotPath(t), image)
+    saveSnapshot(t, screenshotPath(t, ''), image)
 }
 
 async function copyMostRecentFile(t: TestController, laterThan: number, suffix: string): Promise<void> {
