@@ -1225,6 +1225,9 @@ export default [
         "USA"
     ],
     [
+        "USA"
+    ],
+    [
         "USA",
         "Canada"
     ],

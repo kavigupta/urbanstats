@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 from urbanstats.acs.load import ACSDataEntity
 from urbanstats.games.quiz_question_metadata import (
     SORS,
@@ -5,15 +7,26 @@ from urbanstats.games.quiz_question_metadata import (
     QuizQuestionSkip,
 )
 from urbanstats.statistics.national_census import ACSCounts, NationalCensusStatistics
-from urbanstats.statistics.utils import fractionalize
+
+
+@dataclass(frozen=True)
+class USRelationshipCounts(ACSCounts):
+    def compute(self, shapefile):
+        counts = super().compute(shapefile)
+        counts["household_type_by_relationship_partner"] = (
+            counts["household_type_by_relationship_straight"]
+            + counts["household_type_by_relationship_gay"]
+        )
+        return counts
 
 
 class SexualOrientationRelationshipStatusStatistics(NationalCensusStatistics):
-    version = 1
+    version = 2
 
     def name_for_each_statistic(self):
         return {
             "sors_unpartnered_householder": "Not Cohabiting With Partner %",
+            "sors_cohabiting_partnered": "Cohabiting With Partner %",
             "sors_cohabiting_partnered_gay": "Cohabiting With Partner (Gay) %",
             "sors_cohabiting_partnered_straight": "Cohabiting With Partner (Straight) %",
             "sors_child": "Living With Parents %",
@@ -26,6 +39,7 @@ class SexualOrientationRelationshipStatusStatistics(NationalCensusStatistics):
     def varname_for_each_statistic(self):
         return {
             "sors_unpartnered_householder": "single_householder",
+            "sors_cohabiting_partnered": "cohabiting",
             "sors_cohabiting_partnered_gay": "cohabiting_gay",
             "sors_cohabiting_partnered_straight": "cohabiting_straight",
             "sors_child": "living_with_parents",
@@ -45,41 +59,37 @@ class SexualOrientationRelationshipStatusStatistics(NationalCensusStatistics):
             ),
             **QuizQuestionSkip.several(
                 "sors_unpartnered_householder",
+                "sors_cohabiting_partnered",
                 "sors_cohabiting_partnered_straight",
                 "sors_child",
                 "sors_other",
             ),
         }
 
-    def mutate_counts(self, counts):
-        fractionalize(
-            counts,
-            "household_type_by_relationship_other",
-            "household_type_by_relationship_child",
-            "household_type_by_relationship_householder",
-            "household_type_by_relationship_straight",
-            "household_type_by_relationship_gay",
-        )
-        counts["sors_unpartnered_householder"] = (
-            counts["household_type_by_relationship_householder"]
-            - counts["household_type_by_relationship_straight"]
-            - counts["household_type_by_relationship_gay"]
-        )
-        del counts["household_type_by_relationship_householder"]
-        for coupled in ["straight", "gay"]:
-            counts[f"sors_cohabiting_partnered_{coupled}"] = (
-                counts[f"household_type_by_relationship_{coupled}"] * 2
-            )
-            del counts[f"household_type_by_relationship_{coupled}"]
-        counts["sors_child"] = counts["household_type_by_relationship_child"]
-        del counts["household_type_by_relationship_child"]
-        counts["sors_other"] = counts["household_type_by_relationship_other"]
-        del counts["household_type_by_relationship_other"]
-
     def country_inputs(self):
         return {
-            "USA": ACSCounts(self.acs_entity_dict()["household_type_by_relationship"])
+            "USA": USRelationshipCounts(
+                self.acs_entity_dict()["household_type_by_relationship"]
+            )
         }
+
+    def mutate_counts(self, counts):
+        householder = counts.household_type_by_relationship_householder
+        partner = counts.household_type_by_relationship_partner
+        total = (
+            counts.household_type_by_relationship_other
+            + counts.household_type_by_relationship_child
+            + householder
+            + partner
+        )
+        counts["sors_unpartnered_householder"] = (householder - partner) / total
+        counts["sors_cohabiting_partnered"] = partner * 2 / total
+        for coupled in ["straight", "gay"]:
+            counts[f"sors_cohabiting_partnered_{coupled}"] = (
+                counts[f"household_type_by_relationship_{coupled}"] * 2 / total
+            )
+        counts["sors_child"] = counts.household_type_by_relationship_child / total
+        counts["sors_other"] = counts.household_type_by_relationship_other / total
 
     def acs_entity_dict(self):
         return {
