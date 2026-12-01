@@ -7,7 +7,7 @@ import { CheckboxSetting } from '../components/checkbox-setting'
 import { CountsByUT } from '../components/countsByArticleType'
 import { createScreenshot } from '../components/screenshot'
 import { Navigator } from '../navigation/Navigator'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 import { useSetting } from '../page_template/settings'
 import { PageTemplate } from '../page_template/template'
 import { Universe } from '../universe'
@@ -115,7 +115,7 @@ function SYAUGame(props: {
     mapCaptureRef: React.RefObject<HTMLDivElement | null>
 }): ReactNode {
     const colors = useColors()
-    const jColors = useJuxtastatColors()
+    const jColors = colors.juxtastat
     const [history, setHistory] = SYAULocalStorage.shared.useHistory(props.typ, props.universe)
     const totalPopulation = props.syauData.populations.reduce((a, b) => a + b, 0)
     // history can hold names that are no longer in the game, e.g. ones renamed without a symlink
@@ -261,7 +261,7 @@ function renderPct(frac: number): string {
 
 function SYAUTable(props: { longnames: string[], populationOrdinals: number[], isGuessed: boolean[] }): ReactNode {
     const colors = useColors()
-    const jColors = useJuxtastatColors()
+    const jColors = colors.juxtastat
     const isMobile = useMobileLayout()
     const navContext = useContext(Navigator.Context)
 

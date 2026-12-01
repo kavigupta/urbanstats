@@ -6,7 +6,7 @@ import test from 'node:test'
 import Color from 'color'
 
 import { Theme } from '../src/page_template/color-themes'
-import { colorblindCorrect, colorblindIncorrect, colorblindThemes } from '../src/page_template/colors'
+import { colorblindThemes } from '../src/page_template/colors'
 
 // Machado, Oliveira and Fernandes (2009), severity 1, applied to linear RGB
 const deficiencies = {
@@ -41,9 +41,9 @@ const minDeltaE = 20
 for (const theme of ['Light Mode', 'Dark Mode'] satisfies Theme[]) {
     const colors = colorblindThemes[theme]
     const pairs = {
-        'quiz correct vs incorrect': [colorblindCorrect, colorblindIncorrect],
-        'quiz correct vs unanswered': [colorblindCorrect, colors.unselectedButton],
-        'quiz incorrect vs unanswered': [colorblindIncorrect, colors.unselectedButton],
+        'quiz correct vs incorrect': [colors.juxtastat.correct, colors.juxtastat.incorrect],
+        'quiz correct vs unanswered': [colors.juxtastat.correct, colors.unselectedButton],
+        'quiz incorrect vs unanswered': [colors.juxtastat.incorrect, colors.unselectedButton],
         'democratic vs republican': [colors.hueColors.blue, colors.hueColors.red],
     }
     for (const [pairName, [first, second]] of Object.entries(pairs)) {

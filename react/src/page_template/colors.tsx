@@ -3,7 +3,7 @@ import React, { ReactNode, useCallback, useContext, useEffect, useMemo, useRef }
 
 import { mixWithBackground, readableOn } from '../utils/color'
 
-import { Colors, colorThemes, HueColors, JuxtastatColors, Theme } from './color-themes'
+import { Colors, colorThemes, HueColors, Theme } from './color-themes'
 import { useSetting } from './settings'
 
 type ThemeSelection = 'userSettings' | 'Light Mode' | 'Dark Mode' | 'System Theme'
@@ -21,15 +21,20 @@ export function useCurrentTheme(): Theme {
     return theme
 }
 
-/* eslint-disable no-restricted-syntax -- Allowing hex colors for themes */
-export const colorblindCorrect = '#5be507'
-export const colorblindIncorrect = '#f96d6d'
-/* eslint-enable no-restricted-syntax */
-
 // Colorblind mode is also the mode where all text passes WCAG AA contrast
 function colorblind(theme: Colors, toward: string): Colors {
     const pages = [theme.background, theme.cleanBackground, theme.slightlyDifferentBackground, theme.cleanSlightlyDifferentBackground]
-    const quizRows = [colorblindCorrect, colorblindIncorrect].map(result => mixWithBackground(result, 0.88, theme.background))
+    const juxtastat = {
+        ...theme.juxtastat,
+        /* eslint-disable no-restricted-syntax -- Allowing hex colors for themes */
+        correct: '#5be507',
+        incorrect: '#f96d6d',
+        // Colorblind correct is light in both themes
+        correctText: '#000000',
+        /* eslint-enable no-restricted-syntax */
+        lifeEmoji: '/life-colorblind.png',
+    }
+    const quizRows = [juxtastat.correct, juxtastat.incorrect].map(result => mixWithBackground(result, 0.88, theme.background))
     const hueColors = { ...theme.hueColors }
     for (const name of Object.keys(hueColors) as (keyof HueColors)[]) {
         // Representative rows are tinted with the hue itself, so repeat until the tint stops changing
@@ -55,6 +60,7 @@ function colorblind(theme: Colors, toward: string): Colors {
         brandingColor: readableOn(theme.brandingColor, pages, toward, 4.5),
         // Hues are lightened in dark mode, so text on them goes black
         buttonTextWhite: theme.textMainOpposite,
+        juxtastat,
     }
 }
 
@@ -80,21 +86,6 @@ export function useColors(): Colors {
     }, [theme, cleanBackground, colorblindMode])
 }
 
-export function useJuxtastatColors(): JuxtastatColors {
-    const colors = useColors()
-    const [colorblindMode] = useSetting('colorblind_mode')
-    return {
-        correct: colorblindMode ? colorblindCorrect : colors.hueColors.green,
-        incorrect: colorblindMode ? colorblindIncorrect : colors.hueColors.red,
-        // eslint-disable-next-line no-restricted-syntax -- Colorblind correct is light in both themes
-        correctText: colorblindMode ? '#000000' : colors.buttonTextWhite,
-        correctEmoji: '🟩',
-        incorrectEmoji: '🟥',
-        lifeEmoji: colorblindMode ? '/life-colorblind.png' : '/life.png',
-        lifeLostEmoji: '/life-lost.png',
-    }
-}
-
 export function colorFromCycle(colors: HueColors, i: number): string {
     const colorCycle = [
         colors.blue,
@@ -111,13 +102,12 @@ export function colorFromCycle(colors: HueColors, i: number): string {
 
 export function useStyleElement(): (elem: HTMLElement) => void {
     const colors = useColors()
-    const juxtaColors = useJuxtastatColors()
 
     return useCallback((elem: HTMLElement) => {
         elem.style.setProperty('--quiz-plain-bg', colors.unselectedButton)
         elem.style.setProperty('--quiz-selected-bg', colors.selectedButton)
-        elem.style.setProperty('--quiz-correct', juxtaColors.correct)
-        elem.style.setProperty('--quiz-incorrect', juxtaColors.incorrect)
+        elem.style.setProperty('--quiz-correct', colors.juxtastat.correct)
+        elem.style.setProperty('--quiz-incorrect', colors.juxtastat.incorrect)
         elem.style.setProperty('--slightly-different-background', colors.slightlyDifferentBackground)
         elem.style.setProperty('--slightly-different-background-focused', colors.slightlyDifferentBackgroundFocused)
         elem.style.setProperty('--blue-link', colors.blueLink)
@@ -127,7 +117,7 @@ export function useStyleElement(): (elem: HTMLElement) => void {
         elem.style.setProperty('--background', colors.background)
         elem.style.setProperty('--highlight', colors.highlight)
         elem.style.setProperty('--border-non-shadow', colors.borderNonShadow)
-    }, [colors, juxtaColors])
+    }, [colors])
 }
 
 export function OverrideTheme({ theme, children }: { theme: ThemeSelection, children: ReactNode }): ReactNode {

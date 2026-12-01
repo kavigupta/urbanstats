@@ -41,6 +41,7 @@ export interface Colors {
     pencilIcon: string
     wikidataURL: string
     mapperBannerURL: string
+    juxtastat: JuxtastatColors
 }
 
 export interface JuxtastatColors {
@@ -86,6 +87,15 @@ export const colorThemes: Record<Theme, Colors> = {
         pencilIcon: '/pencil-light.png',
         wikidataURL: '/wikidata-light.svg',
         mapperBannerURL: '/mapper-banner.png',
+        juxtastat: {
+            correct: defaultHueColors.green,
+            incorrect: defaultHueColors.red,
+            correctText: '#ffffff',
+            correctEmoji: '🟩',
+            incorrectEmoji: '🟥',
+            lifeEmoji: '/life.png',
+            lifeLostEmoji: '/life-lost.png',
+        },
     },
     'Dark Mode': {
         background: '#00060f',
@@ -114,6 +124,15 @@ export const colorThemes: Record<Theme, Colors> = {
         pencilIcon: '/pencil-dark.png',
         wikidataURL: '/wikidata-dark.svg',
         mapperBannerURL: '/mapper-banner-dark.png',
+        juxtastat: {
+            correct: defaultHueColors.green,
+            incorrect: defaultHueColors.red,
+            correctText: '#ffffff',
+            correctEmoji: '🟩',
+            incorrectEmoji: '🟥',
+            lifeEmoji: '/life.png',
+            lifeLostEmoji: '/life-lost.png',
+        },
     },
 }
 /* eslint-enable no-restricted-syntax -- Allowing hex colors for themes */
