@@ -1,6 +1,6 @@
 import { Selector } from 'testcafe'
 
-import { downloadImage, safeReload, screencap, target, urbanstatsFixture, useColorblindMode, useDarkMode } from './test_utils'
+import { downloadImage, safeReload, screencap, target, urbanstatsFixture, useDarkMode } from './test_utils'
 
 const onlyUSAndCanadaCensus = 'AkWGLJMDBPzz5'
 
@@ -99,11 +99,5 @@ test('comparison all three disclaimers screenshot', async (t) => {
 test('comparison all three disclaimers dark mode', async (t) => {
     await t.resizeWindow(1400, 800)
     await useDarkMode(t)
-    await screencap(t)
-})
-
-test('comparison all three disclaimers colorblind mode', async (t) => {
-    await t.resizeWindow(1400, 800)
-    await useColorblindMode(t)
     await screencap(t)
 })

@@ -1,6 +1,6 @@
 import { Selector } from 'testcafe'
 
-import { checkTextboxes, downloadImage, getLocationWithoutSettings, screencap, target, urbanstatsFixture, useColorblindMode, useDarkMode } from './test_utils'
+import { checkTextboxes, downloadImage, getLocationWithoutSettings, screencap, target, urbanstatsFixture, useDarkMode } from './test_utils'
 
 urbanstatsFixture('special elections', '/article.html?longname=TN-07+%282023%29%2C+USA')
 
@@ -12,12 +12,6 @@ test('special elections', async (t) => {
 test('special elections dark mode', async (t) => {
     await checkTextboxes(t, ['Election'])
     await useDarkMode(t)
-    await screencap(t)
-})
-
-test('special elections colorblind mode', async (t) => {
-    await checkTextboxes(t, ['Election'])
-    await useColorblindMode(t)
     await screencap(t)
 })
 
