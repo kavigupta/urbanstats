@@ -44,7 +44,7 @@ function Map({ longname, color, attribution }: MapProps): ReactNode {
     return (
         <div style={{ position: 'relative' }}>
             <RelativeLoader loading={firstFeatureWaiting} />
-            <CommonMaplibreMap ref={setMapRef}>
+            <CommonMaplibreMap ref={setMapRef} label={`Map of ${longname}`}>
                 <PolygonFeatureCollection features={readyFeatures} clickable={false} />
                 <FullscreenControl position="top-left" />
                 { attribution && <CustomAttributionControlComponent startShowingAttribution={false} /> }

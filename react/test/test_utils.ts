@@ -66,6 +66,14 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     }
 }
 
+export async function useDarkMode(t: TestController): Promise<void> {
+    await withHamburgerMenu(t, async () => {
+        const themeSelect = Selector('.theme-setting').find('select')
+        await t.click(themeSelect).click(Selector('option').withExactText('Dark Mode'))
+        await t.expect(themeSelect.value).eql('Dark Mode')
+    })
+}
+
 export function warningNamed(message: string, name: string): Selector {
     return Selector('.for-testing-table-row')
         .withText(message)

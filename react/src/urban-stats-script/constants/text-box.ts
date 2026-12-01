@@ -90,6 +90,8 @@ function deconstructRichTextAttributes(attributes: RichTextSegment['attributes']
                     return pair[1].toString()
                 case 'font':
                     return `"${pair[1]}"`
+                case 'alt':
+                    return JSON.stringify(pair[1])
             }
         })()
 

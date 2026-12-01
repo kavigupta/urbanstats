@@ -17,17 +17,17 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "population_2010_census",
-            "humanReadableName": "Population (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "population_2010",
+            "humanReadableName": "Population (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 2,
             "index": 352,
             "deprecated": null
         },
         {
-            "varName": "population_change_2010_2020_census",
-            "humanReadableName": "Population Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "population_change_2010_2020",
+            "humanReadableName": "Population Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 3,
             "index": 354,
             "deprecated": null
@@ -65,25 +65,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_1km_2010_census",
-            "humanReadableName": "PW Density (r=1km) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_1km_2010",
+            "humanReadableName": "PW Density (r=1km) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 8,
             "index": 112,
             "deprecated": null
         },
         {
-            "varName": "density_pw_1km_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=1km) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_1km_change_2010_2020",
+            "humanReadableName": "PW Density (r=1km) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 9,
             "index": 116,
             "deprecated": null
         },
         {
-            "varName": "density_pw_1km_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=1km) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_1km_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=1km) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 10,
             "index": 114,
             "deprecated": null
@@ -129,9 +129,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_aw_2010_census",
-            "humanReadableName": "AW Density (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_aw_2010",
+            "humanReadableName": "AW Density (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 16,
             "index": 381,
             "deprecated": null
@@ -193,9 +193,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "white_census",
-            "humanReadableName": "White % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "white",
+            "humanReadableName": "White %",
+            "comesFromMultiSourceSet": false,
             "order": 24,
             "index": 422,
             "deprecated": null
@@ -217,9 +217,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "hispanic_census",
-            "humanReadableName": "Hispanic % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "hispanic",
+            "humanReadableName": "Hispanic %",
+            "comesFromMultiSourceSet": false,
             "order": 27,
             "index": 215,
             "deprecated": null
@@ -241,9 +241,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "black_census",
-            "humanReadableName": "Black % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "black",
+            "humanReadableName": "Black %",
+            "comesFromMultiSourceSet": false,
             "order": 30,
             "index": 159,
             "deprecated": null
@@ -265,9 +265,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "asian_census",
-            "humanReadableName": "Asian % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "asian",
+            "humanReadableName": "Asian %",
+            "comesFromMultiSourceSet": false,
             "order": 33,
             "index": 153,
             "deprecated": null
@@ -289,9 +289,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "native_census",
-            "humanReadableName": "Native % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "native",
+            "humanReadableName": "Native %",
+            "comesFromMultiSourceSet": false,
             "order": 36,
             "index": 306,
             "deprecated": null
@@ -313,9 +313,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "hawaiian_pi_census",
-            "humanReadableName": "Hawaiian / PI % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "hawaiian_pi",
+            "humanReadableName": "Hawaiian / PI %",
+            "comesFromMultiSourceSet": false,
             "order": 39,
             "index": 206,
             "deprecated": null
@@ -337,9 +337,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "other_mixed_census",
-            "humanReadableName": "Other / Mixed % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "other_mixed",
+            "humanReadableName": "Other / Mixed %",
+            "comesFromMultiSourceSet": false,
             "order": 42,
             "index": 344,
             "deprecated": null
@@ -481,25 +481,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "citizen_by_birth_census",
-            "humanReadableName": "Citizen by Birth % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "citizen_by_birth",
+            "humanReadableName": "Citizen by Birth %",
+            "comesFromMultiSourceSet": false,
             "order": 60,
             "index": 162,
             "deprecated": null
         },
         {
-            "varName": "naturalized_citizen_census",
-            "humanReadableName": "Citizen by Naturalization % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "naturalized_citizen",
+            "humanReadableName": "Citizen by Naturalization %",
+            "comesFromMultiSourceSet": false,
             "order": 61,
             "index": 163,
             "deprecated": null
         },
         {
-            "varName": "non_citizen_census",
-            "humanReadableName": "Non-citizen % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "non_citizen",
+            "humanReadableName": "Non-citizen %",
+            "comesFromMultiSourceSet": false,
             "order": 62,
             "index": 164,
             "deprecated": null
@@ -529,17 +529,17 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "english_only_census",
-            "humanReadableName": "Only English at Home % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "english_only",
+            "humanReadableName": "Only English at Home %",
+            "comesFromMultiSourceSet": false,
             "order": 66,
             "index": 267,
             "deprecated": null
         },
         {
-            "varName": "spanish_census",
-            "humanReadableName": "Spanish at Home % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "spanish",
+            "humanReadableName": "Spanish at Home %",
+            "comesFromMultiSourceSet": false,
             "order": 67,
             "index": 271,
             "deprecated": null
@@ -569,97 +569,97 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "religion_no_census",
-            "humanReadableName": "No religion % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_no",
+            "humanReadableName": "No religion %",
+            "comesFromMultiSourceSet": false,
             "order": 71,
             "index": 364,
             "deprecated": null
         },
         {
-            "varName": "religion_catholic_census",
-            "humanReadableName": "Catholic % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_catholic",
+            "humanReadableName": "Catholic %",
+            "comesFromMultiSourceSet": false,
             "order": 72,
             "index": 360,
             "deprecated": null
         },
         {
-            "varName": "religion_protestant_census",
-            "humanReadableName": "Protestant (non-Catholic Christian) % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_protestant",
+            "humanReadableName": "Protestant (non-Catholic Christian) %",
+            "comesFromMultiSourceSet": false,
             "order": 73,
             "index": 366,
             "deprecated": null
         },
         {
-            "varName": "religion_hindu_census",
-            "humanReadableName": "Hindu % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_hindu",
+            "humanReadableName": "Hindu %",
+            "comesFromMultiSourceSet": false,
             "order": 74,
             "index": 361,
             "deprecated": null
         },
         {
-            "varName": "religion_jewish_census",
-            "humanReadableName": "Jewish % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_jewish",
+            "humanReadableName": "Jewish %",
+            "comesFromMultiSourceSet": false,
             "order": 75,
             "index": 362,
             "deprecated": null
         },
         {
-            "varName": "religion_muslim_census",
-            "humanReadableName": "Muslim % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_muslim",
+            "humanReadableName": "Muslim %",
+            "comesFromMultiSourceSet": false,
             "order": 76,
             "index": 363,
             "deprecated": null
         },
         {
-            "varName": "religion_sikh_census",
-            "humanReadableName": "Sikh % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_sikh",
+            "humanReadableName": "Sikh %",
+            "comesFromMultiSourceSet": false,
             "order": 77,
             "index": 367,
             "deprecated": null
         },
         {
-            "varName": "religion_buddhist_census",
-            "humanReadableName": "Buddhist % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_buddhist",
+            "humanReadableName": "Buddhist %",
+            "comesFromMultiSourceSet": false,
             "order": 78,
             "index": 359,
             "deprecated": null
         },
         {
-            "varName": "religion_other_census",
-            "humanReadableName": "Other religion % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "religion_other",
+            "humanReadableName": "Other religion %",
+            "comesFromMultiSourceSet": false,
             "order": 79,
             "index": 365,
             "deprecated": null
         },
         {
-            "varName": "high_school_census",
-            "humanReadableName": "High School % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "high_school",
+            "humanReadableName": "High School %",
+            "comesFromMultiSourceSet": false,
             "order": 80,
             "index": 180,
             "deprecated": null
         },
         {
-            "varName": "undergrad_census",
-            "humanReadableName": "Undergrad % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "undergrad",
+            "humanReadableName": "Undergrad %",
+            "comesFromMultiSourceSet": false,
             "order": 81,
             "index": 182,
             "deprecated": null
         },
         {
-            "varName": "graduate_census",
-            "humanReadableName": "Grad % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "graduate",
+            "humanReadableName": "Grad %",
+            "comesFromMultiSourceSet": false,
             "order": 82,
             "index": 178,
             "deprecated": null
@@ -689,25 +689,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "stem_degree_census",
-            "humanReadableName": "Undergrad STEM % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "stem_degree",
+            "humanReadableName": "Undergrad STEM %",
+            "comesFromMultiSourceSet": false,
             "order": 86,
             "index": 176,
             "deprecated": null
         },
         {
-            "varName": "humanities_degree_census",
-            "humanReadableName": "Undergrad Humanities % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "humanities_degree",
+            "humanReadableName": "Undergrad Humanities %",
+            "comesFromMultiSourceSet": false,
             "order": 87,
             "index": 174,
             "deprecated": null
         },
         {
-            "varName": "business_degree_census",
-            "humanReadableName": "Undergrad Business % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "business_degree",
+            "humanReadableName": "Undergrad Business %",
+            "comesFromMultiSourceSet": false,
             "order": 88,
             "index": 172,
             "deprecated": null
@@ -761,49 +761,49 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "silent_census",
-            "humanReadableName": "Silent % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "silent",
+            "humanReadableName": "Silent %",
+            "comesFromMultiSourceSet": false,
             "order": 95,
             "index": 192,
             "deprecated": null
         },
         {
-            "varName": "boomer_census",
-            "humanReadableName": "Boomer % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "boomer",
+            "humanReadableName": "Boomer %",
+            "comesFromMultiSourceSet": false,
             "order": 96,
             "index": 187,
             "deprecated": null
         },
         {
-            "varName": "gen_x_census",
-            "humanReadableName": "Gen X % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "gen_x",
+            "humanReadableName": "Gen X %",
+            "comesFromMultiSourceSet": false,
             "order": 97,
             "index": 189,
             "deprecated": null
         },
         {
-            "varName": "millennial_census",
-            "humanReadableName": "Millennial % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "millennial",
+            "humanReadableName": "Millennial %",
+            "comesFromMultiSourceSet": false,
             "order": 98,
             "index": 191,
             "deprecated": null
         },
         {
-            "varName": "gen_z_census",
-            "humanReadableName": "Gen Z % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "gen_z",
+            "humanReadableName": "Gen Z %",
+            "comesFromMultiSourceSet": false,
             "order": 99,
             "index": 190,
             "deprecated": null
         },
         {
-            "varName": "gen_alpha_census",
-            "humanReadableName": "Gen Alpha % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "gen_alpha",
+            "humanReadableName": "Gen Alpha %",
+            "comesFromMultiSourceSet": false,
             "order": 100,
             "index": 188,
             "deprecated": null
@@ -937,9 +937,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "housing_per_adult_census",
-            "humanReadableName": "Housing Units per Adult [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "housing_per_adult",
+            "humanReadableName": "Housing Units per Adult",
+            "comesFromMultiSourceSet": false,
             "order": 117,
             "index": 234,
             "deprecated": null
@@ -961,9 +961,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "housing_per_person_census",
-            "humanReadableName": "Housing Units per Person [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "housing_per_person",
+            "humanReadableName": "Housing Units per Person",
+            "comesFromMultiSourceSet": false,
             "order": 120,
             "index": 231,
             "deprecated": null
@@ -1129,17 +1129,17 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "household_size_pw_census",
-            "humanReadableName": "PW Household Size [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "household_size_pw",
+            "humanReadableName": "PW Household Size",
+            "comesFromMultiSourceSet": false,
             "order": 141,
             "index": 230,
             "deprecated": null
         },
         {
-            "varName": "renter_census",
-            "humanReadableName": "Renter % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "renter",
+            "humanReadableName": "Renter %",
+            "comesFromMultiSourceSet": false,
             "order": 142,
             "index": 378,
             "deprecated": null
@@ -1153,73 +1153,73 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "commute_car_census",
-            "humanReadableName": "Commute Car % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_car",
+            "humanReadableName": "Commute Car %",
+            "comesFromMultiSourceSet": false,
             "order": 144,
             "index": 410,
             "deprecated": null
         },
         {
-            "varName": "commute_bike_census",
-            "humanReadableName": "Commute Bike % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_bike",
+            "humanReadableName": "Commute Bike %",
+            "comesFromMultiSourceSet": false,
             "order": 145,
             "index": 408,
             "deprecated": null
         },
         {
-            "varName": "commute_walk_census",
-            "humanReadableName": "Commute Walk % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_walk",
+            "humanReadableName": "Commute Walk %",
+            "comesFromMultiSourceSet": false,
             "order": 146,
             "index": 414,
             "deprecated": null
         },
         {
-            "varName": "commute_transit_census",
-            "humanReadableName": "Commute Transit % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_transit",
+            "humanReadableName": "Commute Transit %",
+            "comesFromMultiSourceSet": false,
             "order": 147,
             "index": 412,
             "deprecated": null
         },
         {
-            "varName": "commute_time_median_census",
-            "humanReadableName": "Median Commute Time (min) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_time_median",
+            "humanReadableName": "Median Commute Time (min)",
+            "comesFromMultiSourceSet": false,
             "order": 148,
             "index": 404,
             "deprecated": null
         },
         {
-            "varName": "commute_time_under_15_census",
-            "humanReadableName": "Commute Time < 15 min % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_time_under_15",
+            "humanReadableName": "Commute Time < 15 min %",
+            "comesFromMultiSourceSet": false,
             "order": 149,
             "index": 406,
             "deprecated": null
         },
         {
-            "varName": "commute_time_15_to_29_census",
-            "humanReadableName": "Commute Time 15 - 29 min % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_time_15_to_29",
+            "humanReadableName": "Commute Time 15 - 29 min %",
+            "comesFromMultiSourceSet": false,
             "order": 150,
             "index": 402,
             "deprecated": null
         },
         {
-            "varName": "commute_time_30_to_59_census",
-            "humanReadableName": "Commute Time 30 - 59 min % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_time_30_to_59",
+            "humanReadableName": "Commute Time 30 - 59 min %",
+            "comesFromMultiSourceSet": false,
             "order": 151,
             "index": 403,
             "deprecated": null
         },
         {
-            "varName": "commute_time_over_60_census",
-            "humanReadableName": "Commute Time > 60 min % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "commute_time_over_60",
+            "humanReadableName": "Commute Time > 60 min %",
+            "comesFromMultiSourceSet": false,
             "order": 152,
             "index": 405,
             "deprecated": null
@@ -1561,161 +1561,161 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "industry_agriculture_forestry_fishing_census",
-            "humanReadableName": "Employed in Agriculture, forestry, fishing and hunting % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_agriculture_forestry_fishing",
+            "humanReadableName": "Employed in Agriculture, forestry, fishing and hunting %",
+            "comesFromMultiSourceSet": false,
             "order": 195,
             "index": 245,
             "deprecated": null
         },
         {
-            "varName": "industry_mining_oil_gas_census",
-            "humanReadableName": "Employed in Mining, quarrying, and oil and gas extraction % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_mining_oil_gas",
+            "humanReadableName": "Employed in Mining, quarrying, and oil and gas extraction %",
+            "comesFromMultiSourceSet": false,
             "order": 196,
             "index": 254,
             "deprecated": null
         },
         {
-            "varName": "industry_accommodation_food_census",
-            "humanReadableName": "Employed in Accommodation and food services % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_accommodation_food",
+            "humanReadableName": "Employed in Accommodation and food services %",
+            "comesFromMultiSourceSet": false,
             "order": 197,
             "index": 243,
             "deprecated": null
         },
         {
-            "varName": "industry_arts_entertainment_census",
-            "humanReadableName": "Employed in Arts, entertainment, and recreation % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_arts_entertainment",
+            "humanReadableName": "Employed in Arts, entertainment, and recreation %",
+            "comesFromMultiSourceSet": false,
             "order": 198,
             "index": 246,
             "deprecated": null
         },
         {
-            "varName": "industry_construction_census",
-            "humanReadableName": "Employed in Construction % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_construction",
+            "humanReadableName": "Employed in Construction %",
+            "comesFromMultiSourceSet": false,
             "order": 199,
             "index": 247,
             "deprecated": null
         },
         {
-            "varName": "industry_education_census",
-            "humanReadableName": "Employed in Educational services % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_education",
+            "humanReadableName": "Employed in Educational services %",
+            "comesFromMultiSourceSet": false,
             "order": 200,
             "index": 248,
             "deprecated": null
         },
         {
-            "varName": "industry_healthcare_social_census",
-            "humanReadableName": "Employed in Health care and social assistance % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_healthcare_social",
+            "humanReadableName": "Employed in Health care and social assistance %",
+            "comesFromMultiSourceSet": false,
             "order": 201,
             "index": 250,
             "deprecated": null
         },
         {
-            "varName": "industry_finance_insurance_census",
-            "humanReadableName": "Employed in Finance and insurance % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_finance_insurance",
+            "humanReadableName": "Employed in Finance and insurance %",
+            "comesFromMultiSourceSet": false,
             "order": 202,
             "index": 249,
             "deprecated": null
         },
         {
-            "varName": "industry_real_estate_rental_census",
-            "humanReadableName": "Employed in Real estate and rental and leasing % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_real_estate_rental",
+            "humanReadableName": "Employed in Real estate and rental and leasing %",
+            "comesFromMultiSourceSet": false,
             "order": 203,
             "index": 258,
             "deprecated": null
         },
         {
-            "varName": "industry_information_census",
-            "humanReadableName": "Employed in Information % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_information",
+            "humanReadableName": "Employed in Information %",
+            "comesFromMultiSourceSet": false,
             "order": 204,
             "index": 251,
             "deprecated": null
         },
         {
-            "varName": "industry_manufacturing_census",
-            "humanReadableName": "Employed in Manufacturing % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_manufacturing",
+            "humanReadableName": "Employed in Manufacturing %",
+            "comesFromMultiSourceSet": false,
             "order": 205,
             "index": 253,
             "deprecated": null
         },
         {
-            "varName": "industry_other_services_census",
-            "humanReadableName": "Employed in Other services, except public administration % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_other_services",
+            "humanReadableName": "Employed in Other services, except public administration %",
+            "comesFromMultiSourceSet": false,
             "order": 206,
             "index": 255,
             "deprecated": null
         },
         {
-            "varName": "industry_admin_support_waste_mgmt_census",
-            "humanReadableName": "Employed in Administrative and support and waste management services % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_admin_support_waste_mgmt",
+            "humanReadableName": "Employed in Administrative and support and waste management services %",
+            "comesFromMultiSourceSet": false,
             "order": 207,
             "index": 244,
             "deprecated": null
         },
         {
-            "varName": "industry_management_census",
-            "humanReadableName": "Employed in Management of companies and enterprises % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_management",
+            "humanReadableName": "Employed in Management of companies and enterprises %",
+            "comesFromMultiSourceSet": false,
             "order": 208,
             "index": 252,
             "deprecated": null
         },
         {
-            "varName": "industry_professional_scientific_technical_census",
-            "humanReadableName": "Employed in Professional, scientific, and technical services % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_professional_scientific_technical",
+            "humanReadableName": "Employed in Professional, scientific, and technical services %",
+            "comesFromMultiSourceSet": false,
             "order": 209,
             "index": 256,
             "deprecated": null
         },
         {
-            "varName": "industry_public_admin_census",
-            "humanReadableName": "Employed in Public administration % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_public_admin",
+            "humanReadableName": "Employed in Public administration %",
+            "comesFromMultiSourceSet": false,
             "order": 210,
             "index": 257,
             "deprecated": null
         },
         {
-            "varName": "industry_retail_trade_census",
-            "humanReadableName": "Employed in Retail trade % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_retail_trade",
+            "humanReadableName": "Employed in Retail trade %",
+            "comesFromMultiSourceSet": false,
             "order": 211,
             "index": 259,
             "deprecated": null
         },
         {
-            "varName": "industry_transportation_warehousing_census",
-            "humanReadableName": "Employed in Transportation and warehousing % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_transportation_warehousing",
+            "humanReadableName": "Employed in Transportation and warehousing %",
+            "comesFromMultiSourceSet": false,
             "order": 212,
             "index": 260,
             "deprecated": null
         },
         {
-            "varName": "industry_utilities_census",
-            "humanReadableName": "Employed in Utilities % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_utilities",
+            "humanReadableName": "Employed in Utilities %",
+            "comesFromMultiSourceSet": false,
             "order": 213,
             "index": 261,
             "deprecated": null
         },
         {
-            "varName": "industry_wholesale_trade_census",
-            "humanReadableName": "Employed in Wholesale trade % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "industry_wholesale_trade",
+            "humanReadableName": "Employed in Wholesale trade %",
+            "comesFromMultiSourceSet": false,
             "order": 214,
             "index": 262,
             "deprecated": null
@@ -2041,25 +2041,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "never_married_census",
-            "humanReadableName": "Never Married % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "never_married",
+            "humanReadableName": "Never Married %",
+            "comesFromMultiSourceSet": false,
             "order": 255,
             "index": 281,
             "deprecated": null
         },
         {
-            "varName": "married_census",
-            "humanReadableName": "Married (not divorced) % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "married",
+            "humanReadableName": "Married (not divorced) %",
+            "comesFromMultiSourceSet": false,
             "order": 256,
             "index": 280,
             "deprecated": null
         },
         {
-            "varName": "divorced_census",
-            "humanReadableName": "Divorced % [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "divorced",
+            "humanReadableName": "Divorced %",
+            "comesFromMultiSourceSet": false,
             "order": 257,
             "index": 279,
             "deprecated": null
@@ -2825,33 +2825,33 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_250m_census",
-            "humanReadableName": "PW Density (r=250m) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_250m",
+            "humanReadableName": "PW Density (r=250m)",
+            "comesFromMultiSourceSet": false,
             "order": 353,
             "index": 82,
             "deprecated": null
         },
         {
-            "varName": "density_pw_250m_2010_census",
-            "humanReadableName": "PW Density (r=250m) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_250m_2010",
+            "humanReadableName": "PW Density (r=250m) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 354,
             "index": 84,
             "deprecated": null
         },
         {
-            "varName": "density_pw_250m_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=250m) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_250m_change_2010_2020",
+            "humanReadableName": "PW Density (r=250m) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 355,
             "index": 88,
             "deprecated": null
         },
         {
-            "varName": "density_pw_250m_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=250m) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_250m_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=250m) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 356,
             "index": 86,
             "deprecated": null
@@ -2881,33 +2881,33 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_500m_census",
-            "humanReadableName": "PW Density (r=500m) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_500m",
+            "humanReadableName": "PW Density (r=500m)",
+            "comesFromMultiSourceSet": false,
             "order": 360,
             "index": 89,
             "deprecated": null
         },
         {
-            "varName": "density_pw_500m_2010_census",
-            "humanReadableName": "PW Density (r=500m) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_500m_2010",
+            "humanReadableName": "PW Density (r=500m) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 361,
             "index": 91,
             "deprecated": null
         },
         {
-            "varName": "density_pw_500m_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=500m) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_500m_change_2010_2020",
+            "humanReadableName": "PW Density (r=500m) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 362,
             "index": 95,
             "deprecated": null
         },
         {
-            "varName": "density_pw_500m_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=500m) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_500m_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=500m) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 363,
             "index": 93,
             "deprecated": null
@@ -2953,25 +2953,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_1mi_2010_census",
-            "humanReadableName": "PW Density (r=1mi) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_1mi_2010",
+            "humanReadableName": "PW Density (r=1mi) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 369,
             "index": 99,
             "deprecated": null
         },
         {
-            "varName": "density_pw_1mi_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=1mi) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_1mi_change_2010_2020",
+            "humanReadableName": "PW Density (r=1mi) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 370,
             "index": 103,
             "deprecated": null
         },
         {
-            "varName": "density_pw_1mi_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=1mi) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_1mi_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=1mi) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 371,
             "index": 101,
             "deprecated": null
@@ -3017,25 +3017,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_2km_2010_census",
-            "humanReadableName": "PW Density (r=2km) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_2km_2010",
+            "humanReadableName": "PW Density (r=2km) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 377,
             "index": 119,
             "deprecated": null
         },
         {
-            "varName": "density_pw_2km_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=2km) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_2km_change_2010_2020",
+            "humanReadableName": "PW Density (r=2km) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 378,
             "index": 123,
             "deprecated": null
         },
         {
-            "varName": "density_pw_2km_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=2km) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_2km_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=2km) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 379,
             "index": 121,
             "deprecated": null
@@ -3081,25 +3081,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_4km_2010_census",
-            "humanReadableName": "PW Density (r=4km) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_4km_2010",
+            "humanReadableName": "PW Density (r=4km) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 385,
             "index": 133,
             "deprecated": null
         },
         {
-            "varName": "density_pw_4km_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=4km) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_4km_change_2010_2020",
+            "humanReadableName": "PW Density (r=4km) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 386,
             "index": 137,
             "deprecated": null
         },
         {
-            "varName": "density_pw_4km_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=4km) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_4km_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=4km) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 387,
             "index": 135,
             "deprecated": null
@@ -3145,25 +3145,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_8km_2010_census",
-            "humanReadableName": "PW Density (r=8km) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_8km_2010",
+            "humanReadableName": "PW Density (r=8km) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 393,
             "index": 147,
             "deprecated": null
         },
         {
-            "varName": "density_pw_8km_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=8km) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_8km_change_2010_2020",
+            "humanReadableName": "PW Density (r=8km) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 394,
             "index": 151,
             "deprecated": null
         },
         {
-            "varName": "density_pw_8km_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=8km) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_8km_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=8km) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 395,
             "index": 149,
             "deprecated": null
@@ -3209,25 +3209,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_16km_2010_census",
-            "humanReadableName": "PW Density (r=16km) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_16km_2010",
+            "humanReadableName": "PW Density (r=16km) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 401,
             "index": 106,
             "deprecated": null
         },
         {
-            "varName": "density_pw_16km_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=16km) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_16km_change_2010_2020",
+            "humanReadableName": "PW Density (r=16km) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 402,
             "index": 110,
             "deprecated": null
         },
         {
-            "varName": "density_pw_16km_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=16km) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_16km_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=16km) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 403,
             "index": 108,
             "deprecated": null
@@ -3273,25 +3273,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_32km_2010_census",
-            "humanReadableName": "PW Density (r=32km) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_32km_2010",
+            "humanReadableName": "PW Density (r=32km) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 409,
             "index": 126,
             "deprecated": null
         },
         {
-            "varName": "density_pw_32km_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=32km) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_32km_change_2010_2020",
+            "humanReadableName": "PW Density (r=32km) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 410,
             "index": 130,
             "deprecated": null
         },
         {
-            "varName": "density_pw_32km_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=32km) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_32km_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=32km) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 411,
             "index": 128,
             "deprecated": null
@@ -3337,25 +3337,25 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_64km_2010_census",
-            "humanReadableName": "PW Density (r=64km) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_64km_2010",
+            "humanReadableName": "PW Density (r=64km) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 417,
             "index": 140,
             "deprecated": null
         },
         {
-            "varName": "density_pw_64km_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=64km) Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_64km_change_2010_2020",
+            "humanReadableName": "PW Density (r=64km) Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 418,
             "index": 144,
             "deprecated": null
         },
         {
-            "varName": "density_pw_64km_abs_change_2010_2020_census",
-            "humanReadableName": "PW Density (r=64km) Absolute Change (2010-2020) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_64km_abs_change_2010_2020",
+            "humanReadableName": "PW Density (r=64km) Absolute Change (2010-2020)",
+            "comesFromMultiSourceSet": false,
             "order": 419,
             "index": 142,
             "deprecated": null
@@ -3401,9 +3401,9 @@ export default {
             "deprecated": null
         },
         {
-            "varName": "density_pw_median_1km_2010_census",
-            "humanReadableName": "PW Median Density (r=1km) (2010) [National Census]",
-            "comesFromMultiSourceSet": true,
+            "varName": "density_pw_median_1km_2010",
+            "humanReadableName": "PW Median Density (r=1km) (2010)",
+            "comesFromMultiSourceSet": false,
             "order": 425,
             "index": 284,
             "deprecated": null
@@ -3501,24 +3501,6 @@ export default {
             }
         ],
         [
-            "population_2010",
-            {
-                "individualVariables": [
-                    "population_2010_census"
-                ],
-                "humanReadableName": "Population (2010)"
-            }
-        ],
-        [
-            "population_change_2010_2020",
-            {
-                "individualVariables": [
-                    "population_change_2010_2020_census"
-                ],
-                "humanReadableName": "Population Change (2010-2020)"
-            }
-        ],
-        [
             "density_pw_1km",
             {
                 "individualVariables": [
@@ -3526,33 +3508,6 @@ export default {
                     "density_pw_1km_ghsl"
                 ],
                 "humanReadableName": "PW Density (r=1km)"
-            }
-        ],
-        [
-            "density_pw_1km_2010",
-            {
-                "individualVariables": [
-                    "density_pw_1km_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=1km) (2010)"
-            }
-        ],
-        [
-            "density_pw_1km_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_1km_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=1km) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_1km_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_1km_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=1km) Absolute Change (2010-2020)"
             }
         ],
         [
@@ -3566,708 +3521,6 @@ export default {
             }
         ],
         [
-            "density_aw_2010",
-            {
-                "individualVariables": [
-                    "density_aw_2010_census"
-                ],
-                "humanReadableName": "AW Density (2010)"
-            }
-        ],
-        [
-            "white",
-            {
-                "individualVariables": [
-                    "white_census"
-                ],
-                "humanReadableName": "White %"
-            }
-        ],
-        [
-            "hispanic",
-            {
-                "individualVariables": [
-                    "hispanic_census"
-                ],
-                "humanReadableName": "Hispanic %"
-            }
-        ],
-        [
-            "black",
-            {
-                "individualVariables": [
-                    "black_census"
-                ],
-                "humanReadableName": "Black %"
-            }
-        ],
-        [
-            "asian",
-            {
-                "individualVariables": [
-                    "asian_census"
-                ],
-                "humanReadableName": "Asian %"
-            }
-        ],
-        [
-            "native",
-            {
-                "individualVariables": [
-                    "native_census"
-                ],
-                "humanReadableName": "Native %"
-            }
-        ],
-        [
-            "hawaiian_pi",
-            {
-                "individualVariables": [
-                    "hawaiian_pi_census"
-                ],
-                "humanReadableName": "Hawaiian / PI %"
-            }
-        ],
-        [
-            "other_mixed",
-            {
-                "individualVariables": [
-                    "other_mixed_census"
-                ],
-                "humanReadableName": "Other / Mixed %"
-            }
-        ],
-        [
-            "citizen_by_birth",
-            {
-                "individualVariables": [
-                    "citizen_by_birth_census"
-                ],
-                "humanReadableName": "Citizen by Birth %"
-            }
-        ],
-        [
-            "naturalized_citizen",
-            {
-                "individualVariables": [
-                    "naturalized_citizen_census"
-                ],
-                "humanReadableName": "Citizen by Naturalization %"
-            }
-        ],
-        [
-            "non_citizen",
-            {
-                "individualVariables": [
-                    "non_citizen_census"
-                ],
-                "humanReadableName": "Non-citizen %"
-            }
-        ],
-        [
-            "english_only",
-            {
-                "individualVariables": [
-                    "english_only_census"
-                ],
-                "humanReadableName": "Only English at Home %"
-            }
-        ],
-        [
-            "spanish",
-            {
-                "individualVariables": [
-                    "spanish_census"
-                ],
-                "humanReadableName": "Spanish at Home %"
-            }
-        ],
-        [
-            "religion_no",
-            {
-                "individualVariables": [
-                    "religion_no_census"
-                ],
-                "humanReadableName": "No religion %"
-            }
-        ],
-        [
-            "religion_catholic",
-            {
-                "individualVariables": [
-                    "religion_catholic_census"
-                ],
-                "humanReadableName": "Catholic %"
-            }
-        ],
-        [
-            "religion_protestant",
-            {
-                "individualVariables": [
-                    "religion_protestant_census"
-                ],
-                "humanReadableName": "Protestant (non-Catholic Christian) %"
-            }
-        ],
-        [
-            "religion_hindu",
-            {
-                "individualVariables": [
-                    "religion_hindu_census"
-                ],
-                "humanReadableName": "Hindu %"
-            }
-        ],
-        [
-            "religion_jewish",
-            {
-                "individualVariables": [
-                    "religion_jewish_census"
-                ],
-                "humanReadableName": "Jewish %"
-            }
-        ],
-        [
-            "religion_muslim",
-            {
-                "individualVariables": [
-                    "religion_muslim_census"
-                ],
-                "humanReadableName": "Muslim %"
-            }
-        ],
-        [
-            "religion_sikh",
-            {
-                "individualVariables": [
-                    "religion_sikh_census"
-                ],
-                "humanReadableName": "Sikh %"
-            }
-        ],
-        [
-            "religion_buddhist",
-            {
-                "individualVariables": [
-                    "religion_buddhist_census"
-                ],
-                "humanReadableName": "Buddhist %"
-            }
-        ],
-        [
-            "religion_other",
-            {
-                "individualVariables": [
-                    "religion_other_census"
-                ],
-                "humanReadableName": "Other religion %"
-            }
-        ],
-        [
-            "high_school",
-            {
-                "individualVariables": [
-                    "high_school_census"
-                ],
-                "humanReadableName": "High School %"
-            }
-        ],
-        [
-            "undergrad",
-            {
-                "individualVariables": [
-                    "undergrad_census"
-                ],
-                "humanReadableName": "Undergrad %"
-            }
-        ],
-        [
-            "graduate",
-            {
-                "individualVariables": [
-                    "graduate_census"
-                ],
-                "humanReadableName": "Grad %"
-            }
-        ],
-        [
-            "stem_degree",
-            {
-                "individualVariables": [
-                    "stem_degree_census"
-                ],
-                "humanReadableName": "Undergrad STEM %"
-            }
-        ],
-        [
-            "humanities_degree",
-            {
-                "individualVariables": [
-                    "humanities_degree_census"
-                ],
-                "humanReadableName": "Undergrad Humanities %"
-            }
-        ],
-        [
-            "business_degree",
-            {
-                "individualVariables": [
-                    "business_degree_census"
-                ],
-                "humanReadableName": "Undergrad Business %"
-            }
-        ],
-        [
-            "silent",
-            {
-                "individualVariables": [
-                    "silent_census"
-                ],
-                "humanReadableName": "Silent %"
-            }
-        ],
-        [
-            "boomer",
-            {
-                "individualVariables": [
-                    "boomer_census"
-                ],
-                "humanReadableName": "Boomer %"
-            }
-        ],
-        [
-            "gen_x",
-            {
-                "individualVariables": [
-                    "gen_x_census"
-                ],
-                "humanReadableName": "Gen X %"
-            }
-        ],
-        [
-            "millennial",
-            {
-                "individualVariables": [
-                    "millennial_census"
-                ],
-                "humanReadableName": "Millennial %"
-            }
-        ],
-        [
-            "gen_z",
-            {
-                "individualVariables": [
-                    "gen_z_census"
-                ],
-                "humanReadableName": "Gen Z %"
-            }
-        ],
-        [
-            "gen_alpha",
-            {
-                "individualVariables": [
-                    "gen_alpha_census"
-                ],
-                "humanReadableName": "Gen Alpha %"
-            }
-        ],
-        [
-            "housing_per_adult",
-            {
-                "individualVariables": [
-                    "housing_per_adult_census"
-                ],
-                "humanReadableName": "Housing Units per Adult"
-            }
-        ],
-        [
-            "housing_per_person",
-            {
-                "individualVariables": [
-                    "housing_per_person_census"
-                ],
-                "humanReadableName": "Housing Units per Person"
-            }
-        ],
-        [
-            "household_size_pw",
-            {
-                "individualVariables": [
-                    "household_size_pw_census"
-                ],
-                "humanReadableName": "PW Household Size"
-            }
-        ],
-        [
-            "renter",
-            {
-                "individualVariables": [
-                    "renter_census"
-                ],
-                "humanReadableName": "Renter %"
-            }
-        ],
-        [
-            "commute_car",
-            {
-                "individualVariables": [
-                    "commute_car_census"
-                ],
-                "humanReadableName": "Commute Car %"
-            }
-        ],
-        [
-            "commute_bike",
-            {
-                "individualVariables": [
-                    "commute_bike_census"
-                ],
-                "humanReadableName": "Commute Bike %"
-            }
-        ],
-        [
-            "commute_walk",
-            {
-                "individualVariables": [
-                    "commute_walk_census"
-                ],
-                "humanReadableName": "Commute Walk %"
-            }
-        ],
-        [
-            "commute_transit",
-            {
-                "individualVariables": [
-                    "commute_transit_census"
-                ],
-                "humanReadableName": "Commute Transit %"
-            }
-        ],
-        [
-            "commute_time_median",
-            {
-                "individualVariables": [
-                    "commute_time_median_census"
-                ],
-                "humanReadableName": "Median Commute Time (min)"
-            }
-        ],
-        [
-            "commute_time_under_15",
-            {
-                "individualVariables": [
-                    "commute_time_under_15_census"
-                ],
-                "humanReadableName": "Commute Time < 15 min %"
-            }
-        ],
-        [
-            "commute_time_15_to_29",
-            {
-                "individualVariables": [
-                    "commute_time_15_to_29_census"
-                ],
-                "humanReadableName": "Commute Time 15 - 29 min %"
-            }
-        ],
-        [
-            "commute_time_30_to_59",
-            {
-                "individualVariables": [
-                    "commute_time_30_to_59_census"
-                ],
-                "humanReadableName": "Commute Time 30 - 59 min %"
-            }
-        ],
-        [
-            "commute_time_over_60",
-            {
-                "individualVariables": [
-                    "commute_time_over_60_census"
-                ],
-                "humanReadableName": "Commute Time > 60 min %"
-            }
-        ],
-        [
-            "industry_agriculture_forestry_fishing",
-            {
-                "individualVariables": [
-                    "industry_agriculture_forestry_fishing_census"
-                ],
-                "humanReadableName": "Employed in Agriculture, forestry, fishing and hunting %"
-            }
-        ],
-        [
-            "industry_mining_oil_gas",
-            {
-                "individualVariables": [
-                    "industry_mining_oil_gas_census"
-                ],
-                "humanReadableName": "Employed in Mining, quarrying, and oil and gas extraction %"
-            }
-        ],
-        [
-            "industry_accommodation_food",
-            {
-                "individualVariables": [
-                    "industry_accommodation_food_census"
-                ],
-                "humanReadableName": "Employed in Accommodation and food services %"
-            }
-        ],
-        [
-            "industry_arts_entertainment",
-            {
-                "individualVariables": [
-                    "industry_arts_entertainment_census"
-                ],
-                "humanReadableName": "Employed in Arts, entertainment, and recreation %"
-            }
-        ],
-        [
-            "industry_construction",
-            {
-                "individualVariables": [
-                    "industry_construction_census"
-                ],
-                "humanReadableName": "Employed in Construction %"
-            }
-        ],
-        [
-            "industry_education",
-            {
-                "individualVariables": [
-                    "industry_education_census"
-                ],
-                "humanReadableName": "Employed in Educational services %"
-            }
-        ],
-        [
-            "industry_healthcare_social",
-            {
-                "individualVariables": [
-                    "industry_healthcare_social_census"
-                ],
-                "humanReadableName": "Employed in Health care and social assistance %"
-            }
-        ],
-        [
-            "industry_finance_insurance",
-            {
-                "individualVariables": [
-                    "industry_finance_insurance_census"
-                ],
-                "humanReadableName": "Employed in Finance and insurance %"
-            }
-        ],
-        [
-            "industry_real_estate_rental",
-            {
-                "individualVariables": [
-                    "industry_real_estate_rental_census"
-                ],
-                "humanReadableName": "Employed in Real estate and rental and leasing %"
-            }
-        ],
-        [
-            "industry_information",
-            {
-                "individualVariables": [
-                    "industry_information_census"
-                ],
-                "humanReadableName": "Employed in Information %"
-            }
-        ],
-        [
-            "industry_manufacturing",
-            {
-                "individualVariables": [
-                    "industry_manufacturing_census"
-                ],
-                "humanReadableName": "Employed in Manufacturing %"
-            }
-        ],
-        [
-            "industry_other_services",
-            {
-                "individualVariables": [
-                    "industry_other_services_census"
-                ],
-                "humanReadableName": "Employed in Other services, except public administration %"
-            }
-        ],
-        [
-            "industry_admin_support_waste_mgmt",
-            {
-                "individualVariables": [
-                    "industry_admin_support_waste_mgmt_census"
-                ],
-                "humanReadableName": "Employed in Administrative and support and waste management services %"
-            }
-        ],
-        [
-            "industry_management",
-            {
-                "individualVariables": [
-                    "industry_management_census"
-                ],
-                "humanReadableName": "Employed in Management of companies and enterprises %"
-            }
-        ],
-        [
-            "industry_professional_scientific_technical",
-            {
-                "individualVariables": [
-                    "industry_professional_scientific_technical_census"
-                ],
-                "humanReadableName": "Employed in Professional, scientific, and technical services %"
-            }
-        ],
-        [
-            "industry_public_admin",
-            {
-                "individualVariables": [
-                    "industry_public_admin_census"
-                ],
-                "humanReadableName": "Employed in Public administration %"
-            }
-        ],
-        [
-            "industry_retail_trade",
-            {
-                "individualVariables": [
-                    "industry_retail_trade_census"
-                ],
-                "humanReadableName": "Employed in Retail trade %"
-            }
-        ],
-        [
-            "industry_transportation_warehousing",
-            {
-                "individualVariables": [
-                    "industry_transportation_warehousing_census"
-                ],
-                "humanReadableName": "Employed in Transportation and warehousing %"
-            }
-        ],
-        [
-            "industry_utilities",
-            {
-                "individualVariables": [
-                    "industry_utilities_census"
-                ],
-                "humanReadableName": "Employed in Utilities %"
-            }
-        ],
-        [
-            "industry_wholesale_trade",
-            {
-                "individualVariables": [
-                    "industry_wholesale_trade_census"
-                ],
-                "humanReadableName": "Employed in Wholesale trade %"
-            }
-        ],
-        [
-            "never_married",
-            {
-                "individualVariables": [
-                    "never_married_census"
-                ],
-                "humanReadableName": "Never Married %"
-            }
-        ],
-        [
-            "married",
-            {
-                "individualVariables": [
-                    "married_census"
-                ],
-                "humanReadableName": "Married (not divorced) %"
-            }
-        ],
-        [
-            "divorced",
-            {
-                "individualVariables": [
-                    "divorced_census"
-                ],
-                "humanReadableName": "Divorced %"
-            }
-        ],
-        [
-            "density_pw_250m",
-            {
-                "individualVariables": [
-                    "density_pw_250m_census"
-                ],
-                "humanReadableName": "PW Density (r=250m)"
-            }
-        ],
-        [
-            "density_pw_250m_2010",
-            {
-                "individualVariables": [
-                    "density_pw_250m_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=250m) (2010)"
-            }
-        ],
-        [
-            "density_pw_250m_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_250m_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=250m) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_250m_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_250m_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=250m) Absolute Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_500m",
-            {
-                "individualVariables": [
-                    "density_pw_500m_census"
-                ],
-                "humanReadableName": "PW Density (r=500m)"
-            }
-        ],
-        [
-            "density_pw_500m_2010",
-            {
-                "individualVariables": [
-                    "density_pw_500m_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=500m) (2010)"
-            }
-        ],
-        [
-            "density_pw_500m_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_500m_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=500m) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_500m_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_500m_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=500m) Absolute Change (2010-2020)"
-            }
-        ],
-        [
             "density_pw_1mi",
             {
                 "individualVariables": [
@@ -4275,33 +3528,6 @@ export default {
                     "density_pw_1mi_ghsl"
                 ],
                 "humanReadableName": "PW Density (r=1mi)"
-            }
-        ],
-        [
-            "density_pw_1mi_2010",
-            {
-                "individualVariables": [
-                    "density_pw_1mi_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=1mi) (2010)"
-            }
-        ],
-        [
-            "density_pw_1mi_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_1mi_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=1mi) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_1mi_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_1mi_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=1mi) Absolute Change (2010-2020)"
             }
         ],
         [
@@ -4315,33 +3541,6 @@ export default {
             }
         ],
         [
-            "density_pw_2km_2010",
-            {
-                "individualVariables": [
-                    "density_pw_2km_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=2km) (2010)"
-            }
-        ],
-        [
-            "density_pw_2km_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_2km_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=2km) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_2km_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_2km_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=2km) Absolute Change (2010-2020)"
-            }
-        ],
-        [
             "density_pw_4km",
             {
                 "individualVariables": [
@@ -4349,33 +3548,6 @@ export default {
                     "density_pw_4km_ghsl"
                 ],
                 "humanReadableName": "PW Density (r=4km)"
-            }
-        ],
-        [
-            "density_pw_4km_2010",
-            {
-                "individualVariables": [
-                    "density_pw_4km_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=4km) (2010)"
-            }
-        ],
-        [
-            "density_pw_4km_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_4km_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=4km) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_4km_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_4km_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=4km) Absolute Change (2010-2020)"
             }
         ],
         [
@@ -4389,33 +3561,6 @@ export default {
             }
         ],
         [
-            "density_pw_8km_2010",
-            {
-                "individualVariables": [
-                    "density_pw_8km_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=8km) (2010)"
-            }
-        ],
-        [
-            "density_pw_8km_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_8km_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=8km) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_8km_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_8km_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=8km) Absolute Change (2010-2020)"
-            }
-        ],
-        [
             "density_pw_16km",
             {
                 "individualVariables": [
@@ -4423,33 +3568,6 @@ export default {
                     "density_pw_16km_ghsl"
                 ],
                 "humanReadableName": "PW Density (r=16km)"
-            }
-        ],
-        [
-            "density_pw_16km_2010",
-            {
-                "individualVariables": [
-                    "density_pw_16km_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=16km) (2010)"
-            }
-        ],
-        [
-            "density_pw_16km_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_16km_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=16km) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_16km_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_16km_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=16km) Absolute Change (2010-2020)"
             }
         ],
         [
@@ -4463,33 +3581,6 @@ export default {
             }
         ],
         [
-            "density_pw_32km_2010",
-            {
-                "individualVariables": [
-                    "density_pw_32km_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=32km) (2010)"
-            }
-        ],
-        [
-            "density_pw_32km_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_32km_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=32km) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_32km_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_32km_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=32km) Absolute Change (2010-2020)"
-            }
-        ],
-        [
             "density_pw_64km",
             {
                 "individualVariables": [
@@ -4497,33 +3588,6 @@ export default {
                     "density_pw_64km_ghsl"
                 ],
                 "humanReadableName": "PW Density (r=64km)"
-            }
-        ],
-        [
-            "density_pw_64km_2010",
-            {
-                "individualVariables": [
-                    "density_pw_64km_2010_census"
-                ],
-                "humanReadableName": "PW Density (r=64km) (2010)"
-            }
-        ],
-        [
-            "density_pw_64km_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_64km_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=64km) Change (2010-2020)"
-            }
-        ],
-        [
-            "density_pw_64km_abs_change_2010_2020",
-            {
-                "individualVariables": [
-                    "density_pw_64km_abs_change_2010_2020_census"
-                ],
-                "humanReadableName": "PW Density (r=64km) Absolute Change (2010-2020)"
             }
         ],
         [
@@ -4535,15 +3599,113 @@ export default {
                 ],
                 "humanReadableName": "PW Median Density (r=1km)"
             }
-        ],
-        [
-            "density_pw_median_1km_2010",
-            {
-                "individualVariables": [
-                    "density_pw_median_1km_2010_census"
-                ],
-                "humanReadableName": "PW Median Density (r=1km) (2010)"
-            }
         ]
-    ]
+    ],
+    "renamedVariables": {
+        "population_2010_census": "population_2010",
+        "population_change_2010_2020_census": "population_change_2010_2020",
+        "density_pw_1km_2010_census": "density_pw_1km_2010",
+        "density_pw_1km_change_2010_2020_census": "density_pw_1km_change_2010_2020",
+        "density_pw_1km_abs_change_2010_2020_census": "density_pw_1km_abs_change_2010_2020",
+        "density_aw_2010_census": "density_aw_2010",
+        "white_census": "white",
+        "hispanic_census": "hispanic",
+        "black_census": "black",
+        "asian_census": "asian",
+        "native_census": "native",
+        "hawaiian_pi_census": "hawaiian_pi",
+        "other_mixed_census": "other_mixed",
+        "citizen_by_birth_census": "citizen_by_birth",
+        "naturalized_citizen_census": "naturalized_citizen",
+        "non_citizen_census": "non_citizen",
+        "english_only_census": "english_only",
+        "spanish_census": "spanish",
+        "religion_no_census": "religion_no",
+        "religion_catholic_census": "religion_catholic",
+        "religion_protestant_census": "religion_protestant",
+        "religion_hindu_census": "religion_hindu",
+        "religion_jewish_census": "religion_jewish",
+        "religion_muslim_census": "religion_muslim",
+        "religion_sikh_census": "religion_sikh",
+        "religion_buddhist_census": "religion_buddhist",
+        "religion_other_census": "religion_other",
+        "high_school_census": "high_school",
+        "undergrad_census": "undergrad",
+        "graduate_census": "graduate",
+        "stem_degree_census": "stem_degree",
+        "humanities_degree_census": "humanities_degree",
+        "business_degree_census": "business_degree",
+        "silent_census": "silent",
+        "boomer_census": "boomer",
+        "gen_x_census": "gen_x",
+        "millennial_census": "millennial",
+        "gen_z_census": "gen_z",
+        "gen_alpha_census": "gen_alpha",
+        "housing_per_adult_census": "housing_per_adult",
+        "housing_per_person_census": "housing_per_person",
+        "household_size_pw_census": "household_size_pw",
+        "renter_census": "renter",
+        "commute_car_census": "commute_car",
+        "commute_bike_census": "commute_bike",
+        "commute_walk_census": "commute_walk",
+        "commute_transit_census": "commute_transit",
+        "commute_time_median_census": "commute_time_median",
+        "commute_time_under_15_census": "commute_time_under_15",
+        "commute_time_15_to_29_census": "commute_time_15_to_29",
+        "commute_time_30_to_59_census": "commute_time_30_to_59",
+        "commute_time_over_60_census": "commute_time_over_60",
+        "industry_agriculture_forestry_fishing_census": "industry_agriculture_forestry_fishing",
+        "industry_mining_oil_gas_census": "industry_mining_oil_gas",
+        "industry_accommodation_food_census": "industry_accommodation_food",
+        "industry_arts_entertainment_census": "industry_arts_entertainment",
+        "industry_construction_census": "industry_construction",
+        "industry_education_census": "industry_education",
+        "industry_healthcare_social_census": "industry_healthcare_social",
+        "industry_finance_insurance_census": "industry_finance_insurance",
+        "industry_real_estate_rental_census": "industry_real_estate_rental",
+        "industry_information_census": "industry_information",
+        "industry_manufacturing_census": "industry_manufacturing",
+        "industry_other_services_census": "industry_other_services",
+        "industry_admin_support_waste_mgmt_census": "industry_admin_support_waste_mgmt",
+        "industry_management_census": "industry_management",
+        "industry_professional_scientific_technical_census": "industry_professional_scientific_technical",
+        "industry_public_admin_census": "industry_public_admin",
+        "industry_retail_trade_census": "industry_retail_trade",
+        "industry_transportation_warehousing_census": "industry_transportation_warehousing",
+        "industry_utilities_census": "industry_utilities",
+        "industry_wholesale_trade_census": "industry_wholesale_trade",
+        "never_married_census": "never_married",
+        "married_census": "married",
+        "divorced_census": "divorced",
+        "density_pw_250m_census": "density_pw_250m",
+        "density_pw_250m_2010_census": "density_pw_250m_2010",
+        "density_pw_250m_change_2010_2020_census": "density_pw_250m_change_2010_2020",
+        "density_pw_250m_abs_change_2010_2020_census": "density_pw_250m_abs_change_2010_2020",
+        "density_pw_500m_census": "density_pw_500m",
+        "density_pw_500m_2010_census": "density_pw_500m_2010",
+        "density_pw_500m_change_2010_2020_census": "density_pw_500m_change_2010_2020",
+        "density_pw_500m_abs_change_2010_2020_census": "density_pw_500m_abs_change_2010_2020",
+        "density_pw_1mi_2010_census": "density_pw_1mi_2010",
+        "density_pw_1mi_change_2010_2020_census": "density_pw_1mi_change_2010_2020",
+        "density_pw_1mi_abs_change_2010_2020_census": "density_pw_1mi_abs_change_2010_2020",
+        "density_pw_2km_2010_census": "density_pw_2km_2010",
+        "density_pw_2km_change_2010_2020_census": "density_pw_2km_change_2010_2020",
+        "density_pw_2km_abs_change_2010_2020_census": "density_pw_2km_abs_change_2010_2020",
+        "density_pw_4km_2010_census": "density_pw_4km_2010",
+        "density_pw_4km_change_2010_2020_census": "density_pw_4km_change_2010_2020",
+        "density_pw_4km_abs_change_2010_2020_census": "density_pw_4km_abs_change_2010_2020",
+        "density_pw_8km_2010_census": "density_pw_8km_2010",
+        "density_pw_8km_change_2010_2020_census": "density_pw_8km_change_2010_2020",
+        "density_pw_8km_abs_change_2010_2020_census": "density_pw_8km_abs_change_2010_2020",
+        "density_pw_16km_2010_census": "density_pw_16km_2010",
+        "density_pw_16km_change_2010_2020_census": "density_pw_16km_change_2010_2020",
+        "density_pw_16km_abs_change_2010_2020_census": "density_pw_16km_abs_change_2010_2020",
+        "density_pw_32km_2010_census": "density_pw_32km_2010",
+        "density_pw_32km_change_2010_2020_census": "density_pw_32km_change_2010_2020",
+        "density_pw_32km_abs_change_2010_2020_census": "density_pw_32km_abs_change_2010_2020",
+        "density_pw_64km_2010_census": "density_pw_64km_2010",
+        "density_pw_64km_change_2010_2020_census": "density_pw_64km_change_2010_2020",
+        "density_pw_64km_abs_change_2010_2020_census": "density_pw_64km_abs_change_2010_2020",
+        "density_pw_median_1km_2010_census": "density_pw_median_1km_2010"
+    }
 } as const
