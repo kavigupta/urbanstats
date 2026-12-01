@@ -6,7 +6,6 @@ import stat_path_list from '../data/statistic_path_list'
 import { dataSources } from '../data/statistics_tree'
 import article_types_other from '../data/type_to_type_category'
 import { DefaultMap } from '../utils/DefaultMap'
-import type { TestWindow } from '../utils/TestUtils'
 import type { UnitSettings } from '../utils/quantity'
 import { useObserverSets } from '../utils/useObserverSets'
 
@@ -286,8 +285,6 @@ export class Settings {
     }
     /* eslint-enable react-hooks/rules-of-hooks */
 }
-
-(window as unknown as TestWindow).testSettings = Settings.shared
 
 export function useSetting<K extends keyof SettingsDictionary>(key: K): [SettingsDictionary[K], (newValue: SettingsDictionary[K]) => void] {
     const settings = useContext(Settings.Context)
