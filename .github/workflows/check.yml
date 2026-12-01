@@ -193,7 +193,7 @@ jobs:
       - build-and-push-e2e-image
       - build-frontend
       - list-e2e-tests
-    # Each matrix entry is up to three lanes, each run in its own container on the host, so that they don't
+    # Each matrix entry is a few lanes (see list-e2e-tests.ts), each run in its own container on the host, so that they don't
     # share ports, the proxy, /tmp, the downloads folder or the quiz backend.
     strategy:
       fail-fast: false
