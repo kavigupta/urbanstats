@@ -8,6 +8,8 @@ import { argumentParser } from 'zodcli'
 
 import { DefaultMap } from '../../src/utils/DefaultMap'
 
+import { testRecordsSchema } from './util'
+
 /**
  * Urban Stats contains a large number of end-to-end (e2e) tests with varying execution times, which are run in parallel within the CI pipeline.
  * Each test incurs a significant startup overhead, and available CI resources (e.g., GitHub free tier) are limited.
@@ -30,7 +32,8 @@ const options = argumentParser({
 const tests = globSync('test/**/*.test.ts').map(testFile => /([^/]+)\.test\.ts$/.exec(testFile)![1])
 
 // Durations might be empty (running on a fork), so we should handle that and assume it's empty
-const testDurations = z.record(z.number()).parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
+const testRecords = testRecordsSchema.parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
+const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, typeof record === 'number' ? record : record.duration]))
 
 // sort from largest to smallest
 const knownTests = tests.filter(test => test in testDurations).sort((a, b) => {
