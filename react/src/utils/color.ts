@@ -76,10 +76,10 @@ export function mixWithBackground(color: string, fraction: number, background: s
 }
 
 // Moves color toward `toward` until it reaches 4.5:1 on every background
-export function readableOn(color: string, backgrounds: string[], toward: string): string {
+export function readableOn(color: string, backgrounds: string[], toward: string, minContrast: number): string {
     for (let step = 0; step <= 100; step++) {
         const candidate = mixWithBackground(color, step / 100, toward)
-        if (backgrounds.every(background => Color(candidate).contrast(Color(background)) >= 4.5)) {
+        if (backgrounds.every(background => Color(candidate).contrast(Color(background)) >= minContrast)) {
             return candidate
         }
     }

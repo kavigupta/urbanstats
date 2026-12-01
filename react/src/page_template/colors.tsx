@@ -27,7 +27,7 @@ function computeHueTextColors(theme: Omit<Colors, 'hueTextColors'>, toward: stri
     const hueTextColors = { ...theme.hueColors }
     for (const name of Object.keys(hueTextColors) as (keyof HueColors)[]) {
         const hue = hueTextColors[name]
-        hueTextColors[name] = readableOn(hue, [...pages, ...quizRows, mixWithBackground(hue, 0.8, theme.cleanBackground)], toward)
+        hueTextColors[name] = readableOn(hue, [...pages, ...quizRows, mixWithBackground(hue, 0.8, theme.cleanBackground)], toward, 4.5)
     }
     return hueTextColors
 }
@@ -55,8 +55,15 @@ export function useColors(): Colors {
 
 // Light mode's text hues are dark enough for white text on them, in either theme
 export const whiteTextHues = hueTextColors['Light Mode']
+// Large (2em) button text only needs 3:1
+export const largeWhiteTextHues = {
+    // eslint-disable-next-line no-restricted-syntax -- Darkening toward black behind white text
+    green: readableOn(colorThemes['Light Mode'].hueColors.green, ['#ffffff'], '#000000', 3),
+    // eslint-disable-next-line no-restricted-syntax -- Darkening toward black behind white text
+    red: readableOn(colorThemes['Light Mode'].hueColors.red, ['#ffffff'], '#000000', 3),
+}
 // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
-const colorblindCorrectBehindWhiteText = readableOn('#65fe08', ['#ffffff'], '#000000')
+const colorblindCorrectBehindWhiteText = readableOn('#65fe08', ['#ffffff'], '#000000', 4.5)
 
 export function useJuxtastatColors(): JuxtastatColors {
     const colors = useColors()

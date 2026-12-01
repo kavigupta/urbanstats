@@ -7,7 +7,7 @@ import { CheckboxSetting } from '../components/checkbox-setting'
 import { CountsByUT } from '../components/countsByArticleType'
 import { createScreenshot } from '../components/screenshot'
 import { Navigator } from '../navigation/Navigator'
-import { useColors, useJuxtastatColors, whiteTextHues } from '../page_template/colors'
+import { largeWhiteTextHues, useColors, useJuxtastatColors } from '../page_template/colors'
 import { useSetting } from '../page_template/settings'
 import { PageTemplate } from '../page_template/template'
 import { Universe } from '../universe'
@@ -212,7 +212,7 @@ function SYAUGame(props: {
                 <div style={{ display: 'inline-block', marginInlineStart: '1em' }} />
                 <div style={{ display: 'inline-block' }}>
                     <button
-                        style={buttonStyle(whiteTextHues.red, colors.buttonTextWhite)}
+                        style={buttonStyle(largeWhiteTextHues.red, colors.buttonTextWhite)}
                         onClick={() => {
                         // check if they are sure
                             if (window.confirm('Are you sure you want to reset your progress?')) {
