@@ -191,7 +191,7 @@ fs.readFileSync('test/scripts/solution', 'utf-8')
     .split('\n')
     .filter(line => line.startsWith('Var'))
     .map(line => line.split(' '))
-    .forEach(([name, value]) => model.variables.get(name)!.value = parseInt(value))
+    .forEach(([name, value]) => model.variables.get(name)!.value = parseFloat(value))
 
 // Here we assemble the assigned tests into their jobs' lanes
 const jobs = new DefaultMap<number, string[][]>(() => Array.from({ length: lanesPerJob }, () => []))
@@ -199,7 +199,8 @@ const jobs = new DefaultMap<number, string[][]>(() => Array.from({ length: lanes
 for (let t = 0; t < knownTests.length; t++) {
     for (let job = 0; job < maxJobs; job++) {
         for (let lane = 0; lane < lanesPerJob; lane++) {
-            if (testInLane[`${t}_${job}_${lane}`]?.value === 1) {
+            // Binaries can come back a hair off 1, within HiGHS's integrality tolerance
+            if (Math.round(testInLane[`${t}_${job}_${lane}`]?.value ?? 0) === 1) {
                 jobs.get(job)[lane].push(knownTests[t])
             }
         }
