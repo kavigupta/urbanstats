@@ -91,16 +91,18 @@ for (const test of tests) {
         }
         console.warn(chalkTemplate`{cyan ${testFile(test)} attempt ${(retries + 1)} running...}`)
         const cpuBefore = await cgroupCpuSeconds()
-        peakMemoryBytes = await cgroupMemoryBytes()
+        // Per attempt, so a read still in flight from a failed attempt can't land in the next one's
+        let attemptPeakMemoryBytes = await cgroupMemoryBytes()
         const memorySampler = setInterval(() => {
             void cgroupMemoryBytes().then((bytes) => {
-                if (bytes !== null && peakMemoryBytes !== null) {
-                    peakMemoryBytes = Math.max(peakMemoryBytes, bytes)
+                if (bytes !== null && attemptPeakMemoryBytes !== null) {
+                    attemptPeakMemoryBytes = Math.max(attemptPeakMemoryBytes, bytes)
                 }
             })
         }, 1000)
         result = await runTest(test)
         clearInterval(memorySampler)
+        peakMemoryBytes = attemptPeakMemoryBytes
         const cpuAfter = await cgroupCpuSeconds()
         cpuSeconds = cpuBefore === null || cpuAfter === null ? null : cpuAfter - cpuBefore
         printResult({ test, result, retries })
