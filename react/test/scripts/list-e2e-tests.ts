@@ -34,15 +34,10 @@ const tests = globSync('test/**/*.test.ts').map(testFile => /([^/]+)\.test\.ts$/
 // Durations might be empty (running on a fork), so we should handle that and assume it's empty
 const testRecords = testRecordsSchema.parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
 const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, typeof record === 'number' ? record : record.duration]))
-// Main records CPU and memory once this lands. Until then, they come from one run's recording.
-const recordedResources = z.record(z.object({ cpuSeconds: z.number(), peakMemoryBytes: z.number() })).parse(JSON.parse(fs.readFileSync('test/scripts/e2e-resources.json', 'utf-8')))
 function resources(test: string): { cpuSeconds: number, peakMemoryGB: number } {
     const record = testRecords[test]
     if (typeof record !== 'number' && record.cpuSeconds !== null && record.peakMemoryBytes !== null) {
         return { cpuSeconds: record.cpuSeconds, peakMemoryGB: record.peakMemoryBytes / 1e9 }
-    }
-    if (test in recordedResources) {
-        return { cpuSeconds: recordedResources[test].cpuSeconds, peakMemoryGB: recordedResources[test].peakMemoryBytes / 1e9 }
     }
     // A typical test
     return { cpuSeconds: 1.6 * testDurations[test] / 1000, peakMemoryGB: 2 }
@@ -148,8 +143,8 @@ for (let job = 0; job < maxJobs; job++) {
     model.addConstr(constr, '<=', [[durationLimit / 1000, peakCores]])
 }
 
-// A few tests peak at 6-7GB, and two of them would crowd the runner's 16GB. Only those few matter, and
-// keeping them apart solves much faster than tracking each lane's peak.
+// Keeps two memory-heavy tests from crowding the runner's 16GB. Pairing them off solves much faster than
+// tracking each lane's peak.
 const memoryBudgetGB = 12
 for (let first = 0; first < knownTests.length; first++) {
     for (let second = first + 1; second < knownTests.length; second++) {
