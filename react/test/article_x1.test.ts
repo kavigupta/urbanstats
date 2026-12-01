@@ -13,6 +13,7 @@ import {
     downloadCSV,
     withInterceptedRequests,
     clickUniverseFlag,
+    waitForMapsToRender,
 } from './test_utils'
 
 function articleUrl(longname: string): string {
@@ -155,6 +156,8 @@ urbanstatsFixture('washington no relateds', '/article.html?longname=China&s=PnVF
 test('region on map is not clickable', async (t) => {
     const historyLength = ClientFunction(() => history.length)
     const initialHistoryLength = await historyLength()
+    // So the click lands on the region's fill layer
+    await waitForMapsToRender()
     await t.click('.maplibregl-map') // Click China
     await t.expect(historyLength()).eql(initialHistoryLength)
 })
