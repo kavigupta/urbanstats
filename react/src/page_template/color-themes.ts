@@ -137,17 +137,14 @@ const themes: Record<Theme, Colors> = {
 }
 
 // Colorblind mode is also the mode where text passes WCAG AA contrast; unit/colorblind.test.ts checks this
-const colorblindJuxtastat: JuxtastatColors = {
+const colorblindJuxtastat: Partial<JuxtastatColors> = {
     correct: '#5be507',
     incorrect: '#f96d6d',
     correctText: '#000000',
-    correctEmoji: '🟩',
-    incorrectEmoji: '🟥',
     lifeEmoji: '/life-colorblind.png',
-    lifeLostEmoji: '/life-lost.png',
 }
 
-type ColorblindOverrides = Pick<Colors, 'hueColors' | 'mixPct' | 'highlight' | 'brandingColor' | 'buttonTextWhite' | 'juxtastat'>
+type ColorblindOverrides = Partial<Omit<Colors, 'hueColors' | 'juxtastat'>> & { hueColors: Partial<HueColors>, juxtastat: Partial<JuxtastatColors> }
 
 const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
     'Light Mode': {
@@ -158,7 +155,6 @@ const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
             purple: '#7f4ca4',
             red: '#9f4646',
             grey: '#636363',
-            darkGrey: '#4e525a',
             pink: '#8f4a7f',
             yellow: '#70631d',
             green: '#4c6b32',
@@ -167,26 +163,17 @@ const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
         mixPct: 85,
         highlight: '#eeddea',
         brandingColor: '#6a6a97',
-        buttonTextWhite: '#ffffff',
         juxtastat: colorblindJuxtastat,
     },
     'Dark Mode': {
         hueColors: {
             blue: '#6284c6',
-            orange: '#f7aa41',
             brown: '#b77620',
             purple: '#a36eca',
-            red: '#f96d6d',
-            grey: '#8e8e8e',
             darkGrey: '#81848a',
-            pink: '#c767b0',
-            yellow: '#b8a32f',
-            green: '#8ac35a',
-            cyan: '#07a5af',
         },
         mixPct: 87,
         highlight: '#231432',
-        brandingColor: '#8686bf',
         // Hues are lightened in dark mode, so text on them goes black
         buttonTextWhite: '#000000',
         juxtastat: colorblindJuxtastat,
@@ -194,6 +181,15 @@ const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
 }
 
 export function colorThemes(theme: Theme, colorblind: boolean): Colors {
-    return colorblind ? { ...themes[theme], ...colorblindOverrides[theme] } : themes[theme]
+    if (!colorblind) {
+        return themes[theme]
+    }
+    const overrides = colorblindOverrides[theme]
+    return {
+        ...themes[theme],
+        ...overrides,
+        hueColors: { ...themes[theme].hueColors, ...overrides.hueColors },
+        juxtastat: { ...themes[theme].juxtastat, ...overrides.juxtastat },
+    }
 }
 /* eslint-enable no-restricted-syntax -- Allowing hex colors for themes */
