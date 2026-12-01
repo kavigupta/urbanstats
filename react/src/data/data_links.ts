@@ -4,12 +4,12 @@ const value: Record<string, number[]> = {
         105,
         105,
         105,
-        16
+        17
     ],
     "20M Person Circle": [
         205,
         205,
-        26
+        27
     ],
     "5M Person Circle": [
         54,
@@ -20,12 +20,12 @@ const value: Record<string, number[]> = {
         54,
         54,
         54,
-        4
+        5
     ],
     "AU LGA": [
         153,
         153,
-        130
+        131
     ],
     "AU Postcode": [
         32,
@@ -41,7 +41,7 @@ const value: Record<string, number[]> = {
         32,
         32,
         32,
-        20
+        21
     ],
     "AU SA2": [
         35,
@@ -56,12 +56,12 @@ const value: Record<string, number[]> = {
         35,
         35,
         35,
-        16
+        17
     ],
     "AU State Lower House District": [
         201,
         201,
-        34
+        35
     ],
     "AU Suburb": [
         6,
@@ -136,7 +136,7 @@ const value: Record<string, number[]> = {
         6,
         6,
         6,
-        4
+        5
     ],
     "AU UCL": [
         47,
@@ -148,11 +148,11 @@ const value: Record<string, number[]> = {
         47,
         47,
         47,
-        13
+        14
     ],
     "CA Census Division": [
         285,
-        151
+        152
     ],
     "CA Census Subdivision": [
         18,
@@ -179,7 +179,7 @@ const value: Record<string, number[]> = {
         18,
         18,
         18,
-        4
+        5
     ],
     "CA Population Center": [
         82,
@@ -187,11 +187,11 @@ const value: Record<string, number[]> = {
         82,
         82,
         82,
-        26
+        27
     ],
     "CA Riding": [
         247,
-        189
+        190
     ],
     "CCD": [
         3,
@@ -339,7 +339,7 @@ const value: Record<string, number[]> = {
         3,
         3,
         3,
-        1
+        2
     ],
     "City": [
         3,
@@ -487,87 +487,87 @@ const value: Record<string, number[]> = {
         3,
         3,
         3,
-        1
+        2
     ],
     "Congressional District": [
         192,
         192,
-        52
+        53
     ],
     "Congressional District (1800s)": [
         433,
-        3
+        4
     ],
     "Congressional District (1810s)": [
         328,
-        108
+        109
     ],
     "Congressional District (1820s)": [
         344,
-        92
+        93
     ],
     "Congressional District (1830s)": [
         288,
-        148
+        149
     ],
     "Congressional District (1840s)": [
         230,
-        206
+        207
     ],
     "Congressional District (1850s)": [
         241,
-        195
+        196
     ],
     "Congressional District (1860s)": [
         295,
-        141
+        142
     ],
     "Congressional District (1870s)": [
         153,
         153,
-        130
+        131
     ],
     "Congressional District (1880s)": [
         140,
         140,
         140,
-        16
+        17
     ],
     "Congressional District (1890s)": [
         169,
         169,
-        98
+        99
     ],
     "Congressional District (1900s)": [
         168,
         168,
-        100
+        101
     ],
     "Congressional District (1910s)": [
         124,
         124,
         124,
-        64
+        65
     ],
     "Congressional District (1920s)": [
         169,
         169,
-        98
+        99
     ],
     "Congressional District (1930s)": [
         168,
         168,
-        100
+        101
     ],
     "Congressional District (1940s)": [
         149,
         149,
-        138
+        139
     ],
     "Congressional District (1950s)": [
         162,
         162,
-        112
+        113
     ],
     "Congressional District (1960s)": [
         82,
@@ -575,42 +575,42 @@ const value: Record<string, number[]> = {
         82,
         82,
         82,
-        26
+        27
     ],
     "Congressional District (1970s)": [
         152,
         152,
-        132
+        133
     ],
     "Congressional District (1980s)": [
         139,
         139,
         139,
-        19
+        20
     ],
     "Congressional District (1990s)": [
         122,
         122,
         122,
-        70
+        71
     ],
     "Congressional District (2000s)": [
         154,
         154,
-        128
+        129
     ],
     "Congressional District (2010s)": [
         161,
         161,
-        114
+        115
     ],
     "Congressional District (2020s)": [
         407,
-        29
+        30
     ],
     "Country": [
         418,
-        18
+        19
     ],
     "County": [
         26,
@@ -629,7 +629,7 @@ const value: Record<string, number[]> = {
         26,
         26,
         26,
-        20
+        21
     ],
     "County Cross CD": [
         23,
@@ -650,11 +650,11 @@ const value: Record<string, number[]> = {
         23,
         23,
         23,
-        22
+        23
     ],
     "Hospital Referral Region": [
         263,
-        173
+        174
     ],
     "Hospital Service Area": [
         25,
@@ -674,18 +674,18 @@ const value: Record<string, number[]> = {
         25,
         25,
         25,
-        11
+        12
     ],
     "MSA": [
         88,
         88,
         88,
         88,
-        84
+        85
     ],
     "Media Market": [
         379,
-        57
+        58
     ],
     "Metropolitan Cluster": [
         3,
@@ -833,20 +833,20 @@ const value: Record<string, number[]> = {
         3,
         3,
         3,
-        1
+        2
     ],
     "Native Area": [
         223,
-        213
+        214
     ],
     "Native Statistical Area": [
         290,
-        146
+        147
     ],
     "Native Subdivision": [
         181,
         181,
-        74
+        75
     ],
     "Neighborhood": [
         6,
@@ -921,7 +921,7 @@ const value: Record<string, number[]> = {
         6,
         6,
         6,
-        4
+        5
     ],
     "School District": [
         7,
@@ -986,7 +986,7 @@ const value: Record<string, number[]> = {
         7,
         7,
         7,
-        2
+        3
     ],
     "State House District": [
         18,
@@ -1013,7 +1013,7 @@ const value: Record<string, number[]> = {
         18,
         18,
         18,
-        4
+        5
     ],
     "State Senate District": [
         43,
@@ -1026,7 +1026,7 @@ const value: Record<string, number[]> = {
         43,
         43,
         43,
-        6
+        7
     ],
     "Subnational Region": [
         25,
@@ -1046,7 +1046,7 @@ const value: Record<string, number[]> = {
         25,
         25,
         25,
-        11
+        12
     ],
     "Urban Area": [
         32,
@@ -1062,7 +1062,7 @@ const value: Record<string, number[]> = {
         32,
         32,
         32,
-        20
+        21
     ],
     "Urban Center": [
         9,
@@ -1113,7 +1113,7 @@ const value: Record<string, number[]> = {
         9,
         9,
         9,
-        4
+        5
     ],
     "ZIP": [
         3,
@@ -1261,7 +1261,7 @@ const value: Record<string, number[]> = {
         3,
         3,
         3,
-        1
+        2
     ]
 }
 export default value
