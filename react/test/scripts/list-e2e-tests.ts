@@ -16,9 +16,8 @@ import { testRecordsSchema } from './util'
  * We record the last successful pipeline run on main to get estimates for the duration of each e2e test.
  * To optimize resource usage, shorter tests can be grouped to run sequentially on the same runner, as the overall pipeline duration is determined by the longest-running jobs.
  * This scenario is an instance of the bin packing problem.
- * While a simple heuristic using nested loops can provide a near-optimal solution, a provably optimal solution can be obtained using linear programming (LP).
- * Due to the scale of the problem (approximately 2000 variables), the HiGHS LP solver is required for efficient computation.
- * This approach packs the 87 test files into 27 jobs.
+ * Each job runs its tests in two lanes side by side, so the packing also spreads CPU-heavy tests across jobs.
+ * A simple heuristic using nested loops gets close, and the HiGHS solver does better within its time limit.
  */
 
 // This is a command line tool, we take in the test durations via JSON passed to a CLI flag
@@ -101,8 +100,9 @@ for (let t = 0; t < knownTests.length; t++) {
 }
 
 /*
- * Jobs past the account's shared 40-slot concurrency ceiling queue. Replaying 60 real runs, 26 costs
- * ~2 minutes on a free pool and saves 2-5 on a busy one.
+ * Kept at the 26 that #2238 chose for jobs, so each lane runs about as long as a job did before lanes.
+ * #2238 weighed queueing past the account's 40-slot concurrency ceiling, and at about 14 jobs that
+ * replay no longer applies; it hasn't been redone for lanes.
  */
 const laneBudget = 26
 
