@@ -273,7 +273,7 @@ function SYAUTable(props: { longnames: string[], populationOrdinals: number[], i
             {props.longnames.map((name, idx) => {
                 const ordinal = props.populationOrdinals[idx]
                 const guessed = props.isGuessed[idx]
-                const color = guessed ? colors.buttonTextWhite : colors.textMain
+                const color = guessed ? jColors.correctText : colors.textMain
 
                 const linkProps = guessed
                     ? navContext.link({

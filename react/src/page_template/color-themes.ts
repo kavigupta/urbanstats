@@ -46,6 +46,7 @@ export interface Colors {
 export interface JuxtastatColors {
     correct: string
     incorrect: string
+    correctText: string
     correctEmoji: string
     incorrectEmoji: string
     lifeEmoji: string

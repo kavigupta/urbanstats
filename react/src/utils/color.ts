@@ -75,6 +75,17 @@ export function mixWithBackground(color: string, fraction: number, background: s
     return interpolateColor(ramp, fraction)
 }
 
+// Moves color toward `toward` until it reaches minContrast on every background
+export function readableOn(color: string, backgrounds: string[], toward: string, minContrast: number): string {
+    for (let step = 0; step <= 100; step++) {
+        const candidate = mixWithBackground(color, step / 100, toward)
+        if (backgrounds.every(background => Color(candidate).contrast(Color(background)) >= minContrast)) {
+            return candidate
+        }
+    }
+    return toward
+}
+
 type LABColor = [number, number, number]
 
 export function furthestColor(fromColors: string[]): string {

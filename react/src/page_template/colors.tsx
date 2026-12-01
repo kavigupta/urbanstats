@@ -1,6 +1,7 @@
+import Color from 'color'
 import React, { ReactNode, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
 
-import { mixWithBackground } from '../utils/color'
+import { mixWithBackground, readableOn } from '../utils/color'
 
 import { Colors, colorThemes, HueColors, JuxtastatColors, Theme } from './color-themes'
 import { useSetting } from './settings'
@@ -20,28 +21,73 @@ export function useCurrentTheme(): Theme {
     return theme
 }
 
+/* eslint-disable no-restricted-syntax -- Allowing hex colors for themes */
+export const colorblindCorrect = '#5be507'
+export const colorblindIncorrect = '#f96d6d'
+/* eslint-enable no-restricted-syntax */
+
+// Colorblind mode is also the mode where all text passes WCAG AA contrast
+function colorblind(theme: Colors, toward: string): Colors {
+    const pages = [theme.background, theme.cleanBackground, theme.slightlyDifferentBackground, theme.cleanSlightlyDifferentBackground]
+    const quizRows = [colorblindCorrect, colorblindIncorrect].map(result => mixWithBackground(result, 0.88, theme.background))
+    const hueColors = { ...theme.hueColors }
+    for (const name of Object.keys(hueColors) as (keyof HueColors)[]) {
+        // Representative rows are tinted with the hue itself, so repeat until the tint stops changing
+        let previous
+        while (previous !== hueColors[name]) {
+            previous = hueColors[name]
+            const tint = mixWithBackground(previous, 0.8, theme.cleanBackground)
+            hueColors[name] = readableOn(theme.hueColors[name], [...pages, ...quizRows, tint], toward, 4.5)
+        }
+    }
+    // Comparison rows are highlighted with a tint of any hue, and hue text sits on them
+    let mixPct = theme.mixPct
+    const texts = [...Object.values(hueColors), theme.textMain]
+    const highlights = (): string[] => [theme.background, theme.cleanBackground].flatMap(page => Object.values(hueColors).map(hue => mixWithBackground(hue, mixPct / 100, page)))
+    while (highlights().some(highlight => texts.some(text => Color(text).contrast(Color(highlight)) < 4.5))) {
+        mixPct++
+    }
+    return {
+        ...theme,
+        hueColors,
+        mixPct,
+        highlight: readableOn(theme.highlight, [theme.blueLink], theme.background, 4.5),
+        brandingColor: readableOn(theme.brandingColor, pages, toward, 4.5),
+        // Hues are lightened in dark mode, so text on them goes black
+        buttonTextWhite: theme.textMainOpposite,
+    }
+}
+
+export const colorblindThemes: Record<Theme, Colors> = {
+    // eslint-disable-next-line no-restricted-syntax -- Light mode text darkens toward black
+    'Light Mode': colorblind(colorThemes['Light Mode'], '#000000'),
+    // eslint-disable-next-line no-restricted-syntax -- Dark mode text lightens toward white
+    'Dark Mode': colorblind(colorThemes['Dark Mode'], '#ffffff'),
+}
+
 export function useColors(): Colors {
     const theme = useCurrentTheme()
     const [cleanBackground] = useSetting('clean_background')
+    const [colorblindMode] = useSetting('colorblind_mode')
 
     return useMemo(() => {
-        const themeDict = { ...colorThemes[theme] }
+        const themeDict = { ...(colorblindMode ? colorblindThemes : colorThemes)[theme] }
         if (cleanBackground) {
             themeDict.background = themeDict.cleanBackground
             themeDict.slightlyDifferentBackground = themeDict.cleanSlightlyDifferentBackground
         }
         return themeDict
-    }, [theme, cleanBackground])
+    }, [theme, cleanBackground, colorblindMode])
 }
 
 export function useJuxtastatColors(): JuxtastatColors {
     const colors = useColors()
     const [colorblindMode] = useSetting('colorblind_mode')
     return {
-        // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
-        correct: colorblindMode ? '#65fe08' : colors.hueColors.green,
-        // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
-        incorrect: colorblindMode ? mixWithBackground(colors.hueColors.red, 0.3, '#000000') : colors.hueColors.red,
+        correct: colorblindMode ? colorblindCorrect : colors.hueColors.green,
+        incorrect: colorblindMode ? colorblindIncorrect : colors.hueColors.red,
+        // eslint-disable-next-line no-restricted-syntax -- Colorblind correct is light in both themes
+        correctText: colorblindMode ? '#000000' : colors.buttonTextWhite,
         correctEmoji: '🟩',
         incorrectEmoji: '🟥',
         lifeEmoji: colorblindMode ? '/life-colorblind.png' : '/life.png',
