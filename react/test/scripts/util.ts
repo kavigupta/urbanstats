@@ -35,6 +35,12 @@ export const repoInfo = {
     repo: 'urbanstats',
 }
 
+// Plain numbers are durations recorded before CPU and memory were
+export const testRecordsSchema = z.record(z.union([
+    z.number(),
+    z.object({ duration: z.number(), cpuSeconds: z.number().nullable(), peakMemoryBytes: z.number().nullable() }),
+]))
+
 export const testHistorySchema = z.array(z.object({
     test: z.string(),
     result: z.discriminatedUnion('status', [

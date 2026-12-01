@@ -1,0 +1,446 @@
+{
+ "mapper_x2": {
+  "cpuSeconds": 600,
+  "peakMemoryBytes": 2362327040
+ },
+ "random": {
+  "cpuSeconds": 473,
+  "peakMemoryBytes": 1712631808
+ },
+ "mapper-regression": {
+  "cpuSeconds": 273.3,
+  "peakMemoryBytes": 2112045056
+ },
+ "comparison_x0": {
+  "cpuSeconds": 435.4,
+  "peakMemoryBytes": 1946169344
+ },
+ "mapper-edit-insets-mobile_x0": {
+  "cpuSeconds": 417,
+  "peakMemoryBytes": 1915207680
+ },
+ "quiz_x3_exim_mobile": {
+  "cpuSeconds": 262.3,
+  "peakMemoryBytes": 1404616704
+ },
+ "sitemap_x1": {
+  "cpuSeconds": 332.9,
+  "peakMemoryBytes": 2900258816
+ },
+ "cross_source_border_disclaimer": {
+  "cpuSeconds": 71.7,
+  "peakMemoryBytes": 1550848000
+ },
+ "embed_worker_resources": {
+  "cpuSeconds": 46.5,
+  "peakMemoryBytes": 2913808384
+ },
+ "mapper-ux_x1": {
+  "cpuSeconds": 900.3,
+  "peakMemoryBytes": 1917046784
+ },
+ "quiz_friends_mean_stats": {
+  "cpuSeconds": 129.7,
+  "peakMemoryBytes": 1431212032
+ },
+ "edit_mode_staging_expansion": {
+  "cpuSeconds": 72.1,
+  "peakMemoryBytes": 1728262144
+ },
+ "mapper_x0": {
+  "cpuSeconds": 757.6,
+  "peakMemoryBytes": 2414063616
+ },
+ "comparison_warnings": {
+  "cpuSeconds": 142.7,
+  "peakMemoryBytes": 1892065280
+ },
+ "related-filter": {
+  "cpuSeconds": 73.6,
+  "peakMemoryBytes": 1607258112
+ },
+ "mapper-edit-insets-desktop_x0": {
+  "cpuSeconds": 587.6,
+  "peakMemoryBytes": 2073124864
+ },
+ "search": {
+  "cpuSeconds": 447.1,
+  "peakMemoryBytes": 2072498176
+ },
+ "mapper-edit-insets-mobile_x1": {
+  "cpuSeconds": 465,
+  "peakMemoryBytes": 1835802624
+ },
+ "quiz_x2_exim_desktop": {
+  "cpuSeconds": 246.7,
+  "peakMemoryBytes": 1616596992
+ },
+ "mapper-edit-text-boxes-desktop": {
+  "cpuSeconds": 282.8,
+  "peakMemoryBytes": 2009325568
+ },
+ "article-representatives": {
+  "cpuSeconds": 479.4,
+  "peakMemoryBytes": 1988014080
+ },
+ "mapper-multi-geography": {
+  "cpuSeconds": 304.7,
+  "peakMemoryBytes": 2306592768
+ },
+ "mapper-inferred-units": {
+  "cpuSeconds": 72.4,
+  "peakMemoryBytes": 1770770432
+ },
+ "uss-documentation": {
+  "cpuSeconds": 214.8,
+  "peakMemoryBytes": 2035036160
+ },
+ "uss-documentation-link": {
+  "cpuSeconds": 37.2,
+  "peakMemoryBytes": 1539309568
+ },
+ "mapper-view-edit-button": {
+  "cpuSeconds": 35.7,
+  "peakMemoryBytes": 1569009664
+ },
+ "article_edit_tree_desktop": {
+  "cpuSeconds": 558.6,
+  "peakMemoryBytes": 1919766528
+ },
+ "idle_cpu": {
+  "cpuSeconds": 158.4,
+  "peakMemoryBytes": 1627594752
+ },
+ "quiz_infinite_x0": {
+  "cpuSeconds": 140.3,
+  "peakMemoryBytes": 1749192704
+ },
+ "quiz_infinite_regression_x2": {
+  "cpuSeconds": 559.6,
+  "peakMemoryBytes": 1813938176
+ },
+ "syau": {
+  "cpuSeconds": 421.2,
+  "peakMemoryBytes": 2002866176
+ },
+ "mapper-tall-map": {
+  "cpuSeconds": 22.4,
+  "peakMemoryBytes": 1613627392
+ },
+ "quiz_infinite_x2": {
+  "cpuSeconds": 292.9,
+  "peakMemoryBytes": 1706418176
+ },
+ "quiz_friends_x0_juxta_desktop": {
+  "cpuSeconds": 403.1,
+  "peakMemoryBytes": 1641746432
+ },
+ "sitemap_x2": {
+  "cpuSeconds": 258.7,
+  "peakMemoryBytes": 3011137536
+ },
+ "symlink": {
+  "cpuSeconds": 91,
+  "peakMemoryBytes": 2115313664
+ },
+ "article_edit_tree_mobile": {
+  "cpuSeconds": 482.5,
+  "peakMemoryBytes": 1799995392
+ },
+ "comparison_edit_mode": {
+  "cpuSeconds": 370.9,
+  "peakMemoryBytes": 2118758400
+ },
+ "article_x1": {
+  "cpuSeconds": 439.6,
+  "peakMemoryBytes": 1908514816
+ },
+ "quiz_friends_renaming_deletion": {
+  "cpuSeconds": 410.1,
+  "peakMemoryBytes": 1637781504
+ },
+ "quiz_other_quiz_buttons": {
+  "cpuSeconds": 71.2,
+  "peakMemoryBytes": 1620688896
+ },
+ "comparison_full_width": {
+  "cpuSeconds": 71,
+  "peakMemoryBytes": 1640308736
+ },
+ "search_cache": {
+  "cpuSeconds": 27.7,
+  "peakMemoryBytes": 1689063424
+ },
+ "quiz_friends_x1_juxta_mobile": {
+  "cpuSeconds": 333.5,
+  "peakMemoryBytes": 1561522176
+ },
+ "comparison_link_settings": {
+  "cpuSeconds": 223.2,
+  "peakMemoryBytes": 1663381504
+ },
+ "statistic-column-delete": {
+  "cpuSeconds": 32.9,
+  "peakMemoryBytes": 1340067840
+ },
+ "mapper-condition": {
+  "cpuSeconds": 483.3,
+  "peakMemoryBytes": 1659416576
+ },
+ "mapper-missing-data": {
+  "cpuSeconds": 109.3,
+  "peakMemoryBytes": 1536790528
+ },
+ "mobile_article_link_share": {
+  "cpuSeconds": 41.9,
+  "peakMemoryBytes": 1399746560
+ },
+ "histogram_x0": {
+  "cpuSeconds": 362.9,
+  "peakMemoryBytes": 2110627840
+ },
+ "quiz_x1_mobile": {
+  "cpuSeconds": 359,
+  "peakMemoryBytes": 1439784960
+ },
+ "memory_search": {
+  "cpuSeconds": 13.3,
+  "peakMemoryBytes": 1595166720
+ },
+ "sitemap": {
+  "cpuSeconds": 15.3,
+  "peakMemoryBytes": 2682007552
+ },
+ "quiz_auth_x1": {
+  "cpuSeconds": 362.1,
+  "peakMemoryBytes": 1636552704
+ },
+ "article_edit_mode": {
+  "cpuSeconds": 148.7,
+  "peakMemoryBytes": 2007695360
+ },
+ "quiz_archive": {
+  "cpuSeconds": 40.9,
+  "peakMemoryBytes": 1560346624
+ },
+ "data_sanity_check": {
+  "cpuSeconds": 27.7,
+  "peakMemoryBytes": 1721905152
+ },
+ "quiz_auth_x0": {
+  "cpuSeconds": 453.1,
+  "peakMemoryBytes": 1595256832
+ },
+ "article_link_settings": {
+  "cpuSeconds": 444.3,
+  "peakMemoryBytes": 2080010240
+ },
+ "debug_log": {
+  "cpuSeconds": 17,
+  "peakMemoryBytes": 1646338048
+ },
+ "comparison_x1": {
+  "cpuSeconds": 528.4,
+  "peakMemoryBytes": 1914753024
+ },
+ "disclaimers": {
+  "cpuSeconds": 140.6,
+  "peakMemoryBytes": 1519169536
+ },
+ "mapper-expand-collapse": {
+  "cpuSeconds": 432.6,
+  "peakMemoryBytes": 1820950528
+ },
+ "article_all_stats_text": {
+  "cpuSeconds": 105.8,
+  "peakMemoryBytes": 1814786048
+ },
+ "edit_staging_screenshots_mobile": {
+  "cpuSeconds": 124.6,
+  "peakMemoryBytes": 1610604544
+ },
+ "mapper-ux_x0": {
+  "cpuSeconds": 631.7,
+  "peakMemoryBytes": 2139852800
+ },
+ "comparison_x2": {
+  "cpuSeconds": 78.6,
+  "peakMemoryBytes": 1744646144
+ },
+ "settings": {
+  "cpuSeconds": 133,
+  "peakMemoryBytes": 1905766400
+ },
+ "related-expand-collapse": {
+  "cpuSeconds": 60.9,
+  "peakMemoryBytes": 1647493120
+ },
+ "article_x0": {
+  "cpuSeconds": 485.9,
+  "peakMemoryBytes": 2001760256
+ },
+ "quiz_infinite_friends": {
+  "cpuSeconds": 122.9,
+  "peakMemoryBytes": 1609383936
+ },
+ "embed_worker": {
+  "cpuSeconds": 38.9,
+  "peakMemoryBytes": 2685702144
+ },
+ "memory_mapper_leak": {
+  "cpuSeconds": 48,
+  "peakMemoryBytes": 2933358592
+ },
+ "memory_article": {
+  "cpuSeconds": 12.1,
+  "peakMemoryBytes": 2377207808
+ },
+ "error_boundary": {
+  "cpuSeconds": 9.9,
+  "peakMemoryBytes": 2333212672
+ },
+ "stale_bundle": {
+  "cpuSeconds": 10.2,
+  "peakMemoryBytes": 2316361728
+ },
+ "quiz_friends_renaming": {
+  "cpuSeconds": 728.4,
+  "peakMemoryBytes": 1431388160
+ },
+ "snapshot-diff-viewer": {
+  "cpuSeconds": 94.2,
+  "peakMemoryBytes": 7243923456
+ },
+ "network_usage": {
+  "cpuSeconds": 20.7,
+  "peakMemoryBytes": 7355457536
+ },
+ "memory_search_article": {
+  "cpuSeconds": 13.5,
+  "peakMemoryBytes": 6795374592
+ },
+ "data-credit-links": {
+  "cpuSeconds": 12.6,
+  "peakMemoryBytes": 6382227456
+ },
+ "memory_home": {
+  "cpuSeconds": 6.1,
+  "peakMemoryBytes": 6146568192
+ },
+ "quiz_friends_x0_retro_desktop": {
+  "cpuSeconds": 387.5,
+  "peakMemoryBytes": 1687621632
+ },
+ "navigation": {
+  "cpuSeconds": 139.3,
+  "peakMemoryBytes": 2167189504
+ },
+ "metadata": {
+  "cpuSeconds": 74.9,
+  "peakMemoryBytes": 1757351936
+ },
+ "memory_mapper": {
+  "cpuSeconds": 30.4,
+  "peakMemoryBytes": 1700577280
+ },
+ "statistic-link-hover": {
+  "cpuSeconds": 10.5,
+  "peakMemoryBytes": 1378250752
+ },
+ "quiz_infinite_regression_x0": {
+  "cpuSeconds": 735.4,
+  "peakMemoryBytes": 1753559040
+ },
+ "editor": {
+  "cpuSeconds": 97.8,
+  "peakMemoryBytes": 1571745792
+ },
+ "quiz_infinite_x1": {
+  "cpuSeconds": 461.2,
+  "peakMemoryBytes": 1707749376
+ },
+ "histogram_x1": {
+  "cpuSeconds": 395.9,
+  "peakMemoryBytes": 2200801280
+ },
+ "statistic-multi-geography": {
+  "cpuSeconds": 62.5,
+  "peakMemoryBytes": 1836941312
+ },
+ "statistic-column-reorder": {
+  "cpuSeconds": 49.4,
+  "peakMemoryBytes": 1483173888
+ },
+ "mapper-edit-text-boxes-mobile": {
+  "cpuSeconds": 244.9,
+  "peakMemoryBytes": 1922207744
+ },
+ "edit_staging_screenshots_desktop": {
+  "cpuSeconds": 77.5,
+  "peakMemoryBytes": 1699889152
+ },
+ "mapper-edit-insets-desktop_x1": {
+  "cpuSeconds": 507.1,
+  "peakMemoryBytes": 1804795904
+ },
+ "embed_preview": {
+  "cpuSeconds": 115.8,
+  "peakMemoryBytes": 2412666880
+ },
+ "checkbox_bug": {
+  "cpuSeconds": 47.5,
+  "peakMemoryBytes": 2577833984
+ },
+ "quiz_x0_desktop": {
+  "cpuSeconds": 427,
+  "peakMemoryBytes": 1630912512
+ },
+ "quiz_friends_x1_retro_mobile": {
+  "cpuSeconds": 371.1,
+  "peakMemoryBytes": 1731248128
+ },
+ "statistic-inferred-units": {
+  "cpuSeconds": 85,
+  "peakMemoryBytes": 1275949056
+ },
+ "mapper-ux_x2": {
+  "cpuSeconds": 399,
+  "peakMemoryBytes": 1939906560
+ },
+ "sitemap_x0": {
+  "cpuSeconds": 274.7,
+  "peakMemoryBytes": 2923888640
+ },
+ "statistics": {
+  "cpuSeconds": 431.7,
+  "peakMemoryBytes": 2095329280
+ },
+ "article-universe": {
+  "cpuSeconds": 150.6,
+  "peakMemoryBytes": 2045018112
+ },
+ "warning_screenshots": {
+  "cpuSeconds": 69.8,
+  "peakMemoryBytes": 1998282752
+ },
+ "infinite-statval": {
+  "cpuSeconds": 15.6,
+  "peakMemoryBytes": 1314918400
+ },
+ "mapper_x1": {
+  "cpuSeconds": 829,
+  "peakMemoryBytes": 2207305728
+ },
+ "test_utils": {
+  "cpuSeconds": 6.9,
+  "peakMemoryBytes": 945684480
+ },
+ "quiz_infinite_regression_x1": {
+  "cpuSeconds": 745.5,
+  "peakMemoryBytes": 1857355776
+ },
+ "key-checking": {
+  "cpuSeconds": 6.1,
+  "peakMemoryBytes": 1140617216
+ }
+}

@@ -8,6 +8,8 @@ import { argumentParser } from 'zodcli'
 
 import { DefaultMap } from '../../src/utils/DefaultMap'
 
+import { testRecordsSchema } from './util'
+
 /**
  * Urban Stats contains a large number of end-to-end (e2e) tests with varying execution times, which are run in parallel within the CI pipeline.
  * Each test incurs a significant startup overhead, and available CI resources (e.g., GitHub free tier) are limited.
@@ -30,7 +32,21 @@ const options = argumentParser({
 const tests = globSync('test/**/*.test.ts').map(testFile => /([^/]+)\.test\.ts$/.exec(testFile)![1])
 
 // Durations might be empty (running on a fork), so we should handle that and assume it's empty
-const testDurations = z.record(z.number()).parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
+const testRecords = testRecordsSchema.parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
+const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, typeof record === 'number' ? record : record.duration]))
+// Main records CPU and memory once this lands. Until then, they come from one run's recording.
+const recordedResources = z.record(z.object({ cpuSeconds: z.number(), peakMemoryBytes: z.number() })).parse(JSON.parse(fs.readFileSync('test/scripts/e2e-resources.json', 'utf-8')))
+function resources(test: string): { cpuSeconds: number, peakMemoryGB: number } {
+    const record = testRecords[test]
+    if (typeof record !== 'number' && record.cpuSeconds !== null && record.peakMemoryBytes !== null) {
+        return { cpuSeconds: record.cpuSeconds, peakMemoryGB: record.peakMemoryBytes / 1e9 }
+    }
+    if (test in recordedResources) {
+        return { cpuSeconds: recordedResources[test].cpuSeconds, peakMemoryGB: recordedResources[test].peakMemoryBytes / 1e9 }
+    }
+    // A typical test
+    return { cpuSeconds: 1.6 * testDurations[test] / 1000, peakMemoryGB: 2 }
+}
 
 // sort from largest to smallest
 const knownTests = tests.filter(test => test in testDurations).sort((a, b) => {
@@ -40,8 +56,8 @@ const knownTests = tests.filter(test => test in testDurations).sort((a, b) => {
 // For tests where we don't know their durations, we'll give them their own jobs at the end
 const unknownTests = tests.filter(test => !(test in testDurations))
 
-// Each job runs up to three lanes side by side, in containers of their own
-const lanesPerJob = 3
+// Each job runs two lanes side by side, in containers of their own. A third added contention for little saving.
+const lanesPerJob = 2
 
 // Each job must have at least one test
 const maxJobs = Math.ceil(knownTests.length / lanesPerJob)
@@ -117,27 +133,43 @@ for (let job = 0; job < maxJobs; job++) {
     }
 }
 
-// Recorded from one run, to see whether pairing by CPU helps before storing it with the durations
-const cpuSeconds = z.record(z.number()).parse(JSON.parse(fs.readFileSync('test/scripts/e2e-cpu-seconds.json', 'utf-8')))
-
 // The two lanes of a job compete for the runner's cores, so spread the CPU-heavy tests across jobs
 const peakCores = model.addVar({ lb: 0 })
 for (let job = 0; job < maxJobs; job++) {
     const constr: [number, Var][] = []
     for (let t = 0; t < knownTests.length; t++) {
-        // Tests run before CPU was recorded are assumed to use a typical 1.6 cores
-        const testCpuSeconds = cpuSeconds[knownTests[t]] ?? 1.6 * testDurations[knownTests[t]] / 1000
         for (let lane = 0; lane < lanesPerJob; lane++) {
             const variable = testInLane[`${t}_${job}_${lane}`]
             if (variable !== undefined) {
-                constr.push([testCpuSeconds, variable])
+                constr.push([resources(knownTests[t]).cpuSeconds, variable])
             }
         }
     }
     model.addConstr(constr, '<=', [[durationLimit / 1000, peakCores]])
 }
-// Of the runner's 4, leaving some for bursts
-model.addConstr([peakCores], '<=', 3.5)
+
+// A few tests peak at 6-7GB, and two of them would crowd the runner's 16GB. Only those few matter, and
+// keeping them apart solves much faster than tracking each lane's peak.
+const memoryBudgetGB = 12
+for (let first = 0; first < knownTests.length; first++) {
+    for (let second = first + 1; second < knownTests.length; second++) {
+        if (resources(knownTests[first]).peakMemoryGB + resources(knownTests[second]).peakMemoryGB <= memoryBudgetGB) {
+            continue
+        }
+        for (let job = 0; job < maxJobs; job++) {
+            const constr: Var[] = []
+            for (const t of [first, second]) {
+                for (let lane = 0; lane < lanesPerJob; lane++) {
+                    const variable = testInLane[`${t}_${job}_${lane}`]
+                    if (variable !== undefined) {
+                        constr.push(variable)
+                    }
+                }
+            }
+            model.addConstr(constr, '<=', 1)
+        }
+    }
+}
 
 // objective
 
@@ -153,9 +185,9 @@ await execa(
     [
         'test/scripts/lp.lp',
         '--solution_file', 'test/scripts/solution',
-        // Stopping early only costs a few extra jobs. The solver would otherwise spend the whole limit
-        // failing to prove the last one, on the critical path.
-        '--time_limit', '10',
+        // The solver never proves its answer, so it always spends the limit. 30s still finishes before
+        // build-frontend, and spreading CPU across jobs keeps improving until about then.
+        '--time_limit', '30',
     ],
     { stderr: process.stderr, stdout: process.stderr },
 )
