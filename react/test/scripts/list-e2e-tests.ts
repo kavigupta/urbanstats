@@ -100,13 +100,12 @@ for (let t = 0; t < knownTests.length; t++) {
 }
 
 /*
- * Kept at the 26 that #2238 chose for jobs, so each lane runs about as long as a job did before lanes.
- * #2238 weighed queueing past the account's 40-slot concurrency ceiling, and at about 14 jobs that
- * replay no longer applies; it hasn't been redone for lanes.
+ * Each job adds about a minute of setup, but shorter lanes also balance better, so going from 26 lanes
+ * to 32 cost under 1% more runner time and cut the longest job by 12%. Past 32 the longest file binds.
  */
-const laneBudget = 26
+const laneBudget = 32
 
-/* The longest file sets a floor on the phase, though currently the budget binds instead. */
+/* The longest file sets a floor on the phase. */
 const durationLimit = knownTests.length === 0
     ? 0
     : Math.max(
