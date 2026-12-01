@@ -13,10 +13,8 @@ import {
     withInterceptedRequests,
     cdpSessionWithSessionId,
     debugLog,
+    searchResultsTimeout,
 } from './test_utils'
-
-// The search worker can take longer than the default 5s when another lane shares the runner's CPUs
-const searchResultsTimeout = { timeout: 20_000 }
 
 urbanstatsFixture('shorter article test', `${target}/article.html?longname=San+Marino+city%2C+California%2C+USA`)
 
@@ -87,7 +85,7 @@ test('search results hidden on blur and shown on refocus', async (t) => {
         .click(searchField)
         .typeText(searchField, 'Pasadena')
     await waitForSelectedSearchResult(t)
-    await t.expect(Selector('[data-test-id=selected-search-result]').exists).ok(searchResultsTimeout)
+    await t.expect(Selector('[data-test-id=selected-search-result]').exists).ok()
     // Click outside the search field to blur it
     await t.click(Selector('body'), { offsetX: 10, offsetY: 10 })
     await t.expect(Selector('[data-test-id=selected-search-result]').exists).notOk()
