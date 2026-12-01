@@ -6,9 +6,6 @@ import { keptByNoBasemap, urbanStatsLayerPrefix } from '../components/map-common
 import { elementsWithBadKeys } from './bad-keys'
 import { debugBufferEntries, Entry, makeDebugLogger } from './debug-logging'
 
-// Before the class, whose static instance reads it as the module loads
-const drawMapsKey = 'testDrawMaps'
-
 /**
  * Indicates whether we're e2e testing.
  *
@@ -97,7 +94,7 @@ export class TestUtils {
     }
 
     /** Software WebGL makes drawing map content costly, so tests leave it off until they need its pixels */
-    drawMapContent = !this.isTesting || localStorage.getItem(drawMapsKey) !== null
+    drawMapContent = !this.isTesting
     private drawMapContentListeners = new Set<() => void>()
 
     subscribeToDrawMapContent(listener: () => void): () => void {
@@ -108,7 +105,6 @@ export class TestUtils {
     /** A map drawing a fallback tile looks finished but draws coarser outlines than the settled one. */
     async waitForMapsToRender(): Promise<void> {
         if (!this.drawMapContent) {
-            localStorage.setItem(drawMapsKey, 'true')
             this.drawMapContent = true
             this.drawMapContentListeners.forEach((listener) => { listener() })
             // So the content's sources are on the maps before we look for their tiles
