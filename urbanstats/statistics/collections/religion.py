@@ -4,14 +4,14 @@ from urbanstats.games.quiz_question_metadata import (
     QuizQuestionDescriptor,
     QuizQuestionSkip,
 )
-from urbanstats.statistics.statistic_collection import (
-    CanadaStatistics,
-    statcan_legacy_names,
+from urbanstats.statistics.national_census import (
+    NationalCensusStatistics,
+    StatCanCounts,
 )
 
 
-class CensusCanadaReligion(CanadaStatistics):
-    version = 5
+class ReligionStatistics(NationalCensusStatistics):
+    version = 6
 
     def census_tables(self) -> CensusTables:
         religion_table = "Total - Religion for the population in private households - 25% sample data (161)"
@@ -52,9 +52,6 @@ class CensusCanadaReligion(CanadaStatistics):
             },
             "population",
         )
-
-    def legacy_statistic_names(self):
-        return statcan_legacy_names(self)
 
     def name_for_each_statistic(self):
         return {
@@ -108,15 +105,19 @@ class CensusCanadaReligion(CanadaStatistics):
             ),
         }
 
-    def compute_statistics_dictionary_canada(
-        self, *, shapefile, existing_statistics, shapefile_table
-    ):
-        del existing_statistics, shapefile_table
-        table = self.census_tables().compute(2021, shapefile)
+    def country_inputs(self):
+        return {
+            "Canada": StatCanCounts(self.census_tables()),
+        }
+
+    def mutate_counts(self, counts):
         # The published parts don't sum to the published total, and a difference of them can be negative.
-        table["religion_protestant_canada"] = (
-            table.pop("religion_christian_canada") - table["religion_catholic_canada"]
+        counts["religion_protestant_canada"] = (
+            counts.pop("religion_christian_canada") - counts["religion_catholic_canada"]
         )
         names = self.internal_statistic_names_list()
-        table = table[names].clip(lower=0)
-        return table.div(table.sum(axis=1), axis=0)
+        for col in names:
+            counts[col] = counts[col].clip(lower=0)
+        total = sum(counts[col] for col in names)
+        for col in names:
+            counts[col] = counts[col] / total
