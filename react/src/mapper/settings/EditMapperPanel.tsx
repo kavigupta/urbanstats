@@ -21,6 +21,7 @@ import { assert } from '../../utils/defensive'
 import { mapperToTable } from '../../utils/page-conversion'
 import { useMobileLayout } from '../../utils/responsive'
 import { saveAsFile } from '../../utils/saveAsFile'
+import { testUndoChunking } from '../../utils/undo-chunking'
 import { base64Gzip } from '../../utils/urlParamShort'
 import { useUndoRedo } from '../../utils/useUndoRedo'
 import { zIndex } from '../../utils/zIndex'
@@ -63,7 +64,7 @@ export function EditMapperPanel(props: { mapSettings: MapSettings, counts: Count
             selectionContext.value = selection
         },
         {
-            undoChunking: TestUtils.shared.isTesting ? 2000 : 1000,
+            undoChunking: TestUtils.shared.isTesting ? testUndoChunking : 1000,
             // Prevent keyboard shortcusts when in insets editing mode, since insets has its own undo stack
             onlyElement: mapEditorMode !== 'uss' ? { current: null } : undefined,
         },
