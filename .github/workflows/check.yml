@@ -255,7 +255,7 @@ jobs:
           URBAN_STATS_TEST_PASSWORD: ${{ secrets.URBAN_STATS_TEST_PASSWORD }}
           URBAN_STATS_TEST_TOTP: ${{ secrets.URBAN_STATS_TEST_TOTP }}
           CHECK_RUN_ID: ${{ job.check_run_id }}
-      # Printed only once the first lane finishes, so a timeout or cancellation would lose them
+      # The other lanes' logs reach the job log only after lane 0 finishes, so a timeout or cancellation would lose them
       - uses: actions/upload-artifact@v4
         if: always()
         with:
