@@ -38,7 +38,7 @@ test('histogram', async (t) => {
 
 urbanstatsFixture('color modes syau', `${target}/syau.html#typ=County&universe=Delaware%2C+USA`)
 
-test.only('syau named places', async (t) => {
+test('syau named places', async (t) => {
     const syauInput = Selector('input[id="syau-input"]')
     await t.typeText(syauInput, 'sussex')
     // a recognised place is added to the list and the input clears
