@@ -5,8 +5,8 @@ import test from 'node:test'
 
 import Color from 'color'
 
-import { Theme } from '../src/page_template/color-themes'
-import { colorblindThemes } from '../src/page_template/colors'
+import { Theme, colorThemes } from '../src/page_template/color-themes'
+import { mixWithBackground } from '../src/utils/color'
 
 // Machado, Oliveira and Fernandes (2009), severity 1, applied to linear RGB
 const deficiencies = {
@@ -39,7 +39,7 @@ function deltaE([l1, a1, b1]: number[], [l2, a2, b2]: number[]): number {
 const minDeltaE = 20
 
 for (const theme of ['Light Mode', 'Dark Mode'] satisfies Theme[]) {
-    const colors = colorblindThemes[theme]
+    const colors = colorThemes(theme, true)
     const pairs = {
         'quiz correct vs incorrect': [colors.juxtastat.correct, colors.juxtastat.incorrect],
         'quiz correct vs unanswered': [colors.juxtastat.correct, colors.unselectedButton],
@@ -54,4 +54,60 @@ for (const theme of ['Light Mode', 'Dark Mode'] satisfies Theme[]) {
             })
         }
     }
+}
+
+const minContrast = 4.5
+
+function assertContrast(what: string, text: string, background: string): void {
+    const ratio = Color(text).contrast(Color(background))
+    assert(ratio >= minContrast, `${what}: ${text} on ${background} is ${ratio.toFixed(2)}:1, needs ${minContrast}:1`)
+}
+
+for (const theme of ['Light Mode', 'Dark Mode'] satisfies Theme[]) {
+    const colors = colorThemes(theme, true)
+    const pages = [colors.background, colors.cleanBackground, colors.slightlyDifferentBackground, colors.cleanSlightlyDifferentBackground]
+    const hues = Object.entries<string>({ ...colors.hueColors })
+
+    void test(`${theme}: hue text on pages, quiz rows and its own tint`, () => {
+        const quizRows = [colors.juxtastat.correct, colors.juxtastat.incorrect].map(result => mixWithBackground(result, 0.88, colors.background))
+        for (const [name, hue] of hues) {
+            for (const background of [...pages, ...quizRows, mixWithBackground(hue, 0.8, colors.cleanBackground)]) {
+                assertContrast(`hue ${name}`, hue, background)
+            }
+        }
+    })
+
+    void test(`${theme}: text on the highlighted table row`, () => {
+        for (const [name, text] of [['textMain', colors.textMain], ['blueLink', colors.blueLink], ...hues.map(([hueName, hue]): [string, string] => [`hue ${hueName}`, hue])]) {
+            assertContrast(name, text, colors.highlight)
+        }
+    })
+
+    void test(`${theme}: branding on pages`, () => {
+        for (const page of pages) {
+            assertContrast('brandingColor', colors.brandingColor, page)
+        }
+    })
+
+    void test(`${theme}: text on comparison highlights (mixPct ${colors.mixPct})`, () => {
+        const texts: [string, string][] = [['textMain', colors.textMain], ...hues.map(([name, hue]): [string, string] => [`hue ${name}`, hue])]
+        for (const page of [colors.background, colors.cleanBackground]) {
+            for (const [highlightName, hue] of hues) {
+                const highlight = mixWithBackground(hue, colors.mixPct / 100, page)
+                for (const [name, text] of texts) {
+                    assertContrast(`${name} on ${highlightName} highlight`, text, highlight)
+                }
+            }
+        }
+    })
+
+    void test(`${theme}: quiz correct text`, () => {
+        assertContrast('juxtastat.correctText', colors.juxtastat.correctText, colors.juxtastat.correct)
+    })
+
+    void test(`${theme}: button text on hues`, () => {
+        for (const [name, hue] of hues) {
+            assertContrast(`buttonTextWhite on hue ${name}`, colors.buttonTextWhite, hue)
+        }
+    })
 }

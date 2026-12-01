@@ -17,7 +17,7 @@ switch (loadedSettings.theme) {
         theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'Dark Mode' : 'Light Mode'
 }
 
-const themeDict = { ...colorThemes[theme] }
+const themeDict = { ...colorThemes(theme, false) }
 if (loadedSettings.clean_background) {
     themeDict.background = themeDict.cleanBackground
     themeDict.slightlyDifferentBackground = themeDict.cleanSlightlyDifferentBackground
