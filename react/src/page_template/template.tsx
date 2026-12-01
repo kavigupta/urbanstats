@@ -191,7 +191,7 @@ export function Version(): ReactNode {
 function LastUpdated(): ReactNode {
     return (
         <span id="last-updated">
-            {TestUtils.shared.isTesting ? '<LAST UPDATED>' : '2026-11-27'}
+            {TestUtils.shared.isTesting ? '<LAST UPDATED>' : '2026-11-30'}
         </span>
     )
 }

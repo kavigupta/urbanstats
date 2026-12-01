@@ -35,6 +35,7 @@ test('change theme setting in sidebar menu', async (t) => {
         await t.click(themeSelect).click(Selector('option').withExactText('Dark Mode'))
         await t.expect(themeSelect.value).eql('Dark Mode')
     })
+    await screencap(t, { removeEntireMap: false })
 })
 
 for (const { constant, docSubpage } of [{ constant: 'linearScale', docSubpage: 'scale' }, { constant: 'rampUridis', docSubpage: 'ramp' }] as const) {
