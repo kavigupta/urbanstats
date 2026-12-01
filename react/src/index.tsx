@@ -7,9 +7,9 @@ import './common.css'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Router } from './navigation/routers'
 import { Settings } from './page_template/settings'
-import type { TestWindow } from './utils/TestUtils'
 
-(window as unknown as TestWindow).testSettings = Settings.shared
+// e2e tests switch colorblind mode on to check contrast
+(window as unknown as { testSettings: Settings }).testSettings = Settings.shared
 
 function loadPage(): void {
     const root = ReactDOM.createRoot(document.getElementById('root')!)

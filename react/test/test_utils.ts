@@ -726,7 +726,7 @@ const runAxe = ClientFunction((contrast: boolean) => {
     if (!('axe' in window)) {
         (0, eval)(axeSource)
     }
-    const settings = (window as unknown as TestWindow).testSettings
+    const settings = (window as unknown as { testSettings: { get: (key: 'colorblind_mode') => boolean, setSetting: (key: 'colorblind_mode', value: boolean, save: boolean) => void } }).testSettings
     const colorblindMode = settings.get('colorblind_mode')
     if (contrast) {
         settings.setSetting('colorblind_mode', true, false)
