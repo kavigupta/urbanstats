@@ -3,7 +3,7 @@ import React, { ReactNode, useContext, useEffect, useRef } from 'react'
 
 import { Navigator } from '../navigation/Navigator'
 import { PageDescriptor } from '../navigation/PageDescriptor'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 import { PageTemplate } from '../page_template/template'
 import '../common.css'
 import '../components/quiz.css'
@@ -106,7 +106,7 @@ export function ArchivePanel({ highlight }: { highlight: string | undefined }): 
 
 function ArchiveCell({ historyKey, pattern, label, name, wide, highlighted, descriptor }: { historyKey: string | number, pattern: boolean[], label: string, name: string, wide: boolean, highlighted: boolean, descriptor: PageDescriptor }): ReactNode {
     const colors = useColors()
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = colors.juxtastat
     const navContext = useContext(Navigator.Context)
     const ref = useRef<HTMLAnchorElement>(null)
 

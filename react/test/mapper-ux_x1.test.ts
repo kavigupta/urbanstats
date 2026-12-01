@@ -1,5 +1,7 @@
 import { ClientFunction, Selector } from 'testcafe'
 
+import { testUndoChunking } from '../src/utils/undo-chunking'
+
 import { nthEditor, typeInEditor } from './editor_test_utils'
 import { checkSelector, getInput, replaceInput, toggleCustomScript } from './mapper-utils'
 import { checkTextboxesDirect, downloadImage, getLocation, mapper, screencap, target, urbanstatsFixture, useColorblindMode, waitForLoading, withHamburgerMenu } from './test_utils'
@@ -150,6 +152,8 @@ mapper(() => test)('preamble checkbox stays checked when preamble is cleared', {
     await t.expect(preamble.checked).notOk()
     await t.click(preamble)
     await t.expect(preamble.checked).ok()
+    // Past undo's chunking, so the undo below doesn't take the click with it
+    await t.wait(testUndoChunking + 100)
 
     // Type some preamble code
     await typeInEditor(t, 0, 'myVar = 42', true)

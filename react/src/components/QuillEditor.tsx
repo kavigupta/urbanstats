@@ -16,7 +16,7 @@ import { RemoveOptionals } from '../utils/types'
 export const defaultAttributes: Omit<RemoveOptionals<RichTextSegment>['attributes'], 'alt'> = {
     size: 16,
     font: 'Jost',
-    color: hexToColor(colorThemes['Light Mode'].textMain),
+    color: hexToColor(colorThemes('Light Mode', false).textMain),
     bold: false,
     italic: false,
     underline: false,
