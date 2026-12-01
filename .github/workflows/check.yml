@@ -207,16 +207,7 @@ jobs:
       - run: git fetch origin ${{ github.base_ref }} --depth=1 # needed so test runner can diff tests against base ref
         if: ${{ github.base_ref != '' }}
       - run: docker pull "$IMAGE"
-      # Not the node_modules action, whose npm ci would run on the host's Node
-      - id: hash-lock
-        run: echo "cache_key=node_modules_$(shasum -a 256 react/package-lock.json | cut -d ' ' -f 1)" >> $GITHUB_OUTPUT
-      - id: cache-node_modules
-        uses: actions/cache@v4
-        with:
-          path: react/node_modules
-          key: ${{ steps.hash-lock.outputs.cache_key }}
-      - if: steps.cache-node_modules.outputs.cache-hit != 'true'
-        run: docker run --user "$(id -u):$(id -g)" -e HOME=/tmp --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE/react" "$IMAGE" "npm ci"
+      - uses: ./.github/actions/node_modules
       - uses: actions/download-artifact@v4
         with:
           name: frontend-build
