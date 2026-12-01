@@ -106,6 +106,7 @@ HISTORICAL_CONGRESSIONALs = {
         universe_provider=us_domestic_provider(),
         source_countries=InCountry("USA"),
         special_data_sources=["congressional_representatives"],
+        data_credit_title="Historical Congressional Districts",
         data_credit=dict(
             text="We adapt Jeffrey B. Lewis, Brandon DeVine, and Lincoln Pritcher with Kenneth C. Martis"
             " to unclip the coastlines.",

@@ -6,6 +6,7 @@ import type { ComparisonPanel } from '../components/comparison-panel'
 import { CountsByUT, getCountsByArticleType } from '../components/countsByArticleType'
 import { ArticleRow, loadArticles } from '../components/load-article'
 import type { QuizPanel } from '../components/quiz-panel'
+import type { CreditTile } from '../credit-tiles/tile'
 import { LegacyStatName, whatOldQuizzesMeantBy } from '../data/legacy_statistic_columns'
 import valid_geographies from '../data/mapper/used_geographies'
 import statnames from '../data/statistic_name_list'
@@ -254,7 +255,7 @@ export const pageDescriptorSchema = z.union([
     z.object({ kind: z.literal('random') }).and(randomSchema),
     z.object({ kind: z.literal('index') }),
     z.object({ kind: z.literal('about') }),
-    z.object({ kind: z.literal('dataCredit'), hash: z.string() }),
+    z.object({ kind: z.literal('dataCredit'), hash: z.string(), tile: z.optional(z.string()) }),
     z.object({ kind: z.literal('ussDocumentation') }).and(ussDocumentationSchema),
     z.object({ kind: z.literal('quiz') }).and(quizSchema),
     z.object({ kind: z.literal('syau') }).and(syauSchema),
@@ -285,7 +286,7 @@ export type PageData =
     | { kind: 'statistic', settings: StatSettings, title: string, statisticPanel: typeof StatisticPanel, counts: CountsByUT }
     | { kind: 'index' }
     | { kind: 'about' }
-    | { kind: 'dataCredit', dataCreditPanel: typeof DataCreditPanel }
+    | { kind: 'dataCredit', tilePath: CreditTile[] | undefined, dataCreditPanel: typeof DataCreditPanel }
     | { kind: 'ussDocumentation', ussDocumentationPanel: typeof USSDocumentationPanel, doc?: ConstantCategory, hash?: string }
     | { kind: 'quiz', quizDescriptor: QuizDescriptor, quiz: QuizQuestionsModel, parameters: string, todayName?: string, quizPanel: typeof QuizPanel }
     | { kind: 'quizArchive', archivePanel: typeof ArchivePanel, highlight: string | undefined }
@@ -331,7 +332,7 @@ export function pageDescriptorFromURL(url: URL): PageDescriptor {
         case '/about.html':
             return { kind: 'about' }
         case '/data-credit.html':
-            return { kind: 'dataCredit', hash: url.hash }
+            return { kind: 'dataCredit', hash: url.hash, tile: params.tile }
         case '/uss-documentation.html':
             return {
                 kind: 'ussDocumentation',
@@ -413,7 +414,7 @@ export function urlFromPageDescriptor(pageDescriptor: ExceptionalPageDescriptor)
             break
         case 'dataCredit':
             pathname = '/data-credit.html'
-            searchParams = {}
+            searchParams = { tile: pageDescriptor.tile }
             hash = pageDescriptor.hash
             break
         case 'ussDocumentation':
@@ -679,15 +680,14 @@ export async function loadPageDescriptor(newDescriptor: PageDescriptor, settings
         case 'about':
             return { pageData: newDescriptor, newPageDescriptor: newDescriptor, effects: () => undefined }
 
-        case 'dataCredit':
+        case 'dataCredit': {
+            const { DataCreditPanel: dataCreditPanel, resolveDataCreditTile } = await import('../data-credit')
             return {
-                pageData: {
-                    ...newDescriptor,
-                    dataCreditPanel: (await import('../data-credit')).DataCreditPanel,
-                },
+                pageData: { ...newDescriptor, tilePath: resolveDataCreditTile(newDescriptor.tile), dataCreditPanel },
                 newPageDescriptor: newDescriptor,
                 effects: () => undefined,
             }
+        }
 
         case 'ussDocumentation':
             return {
@@ -910,7 +910,7 @@ export function pageTitle(pageData: PageData): string {
         case 'about':
             return 'About Urban Stats'
         case 'dataCredit':
-            return 'Urban Stats Credits'
+            return pageData.tilePath === undefined ? 'Urban Stats Credits' : `${pageData.tilePath[pageData.tilePath.length - 1].title} - Urban Stats Credits`
         case 'ussDocumentation':
             return 'USS Documentation'
         case 'mapper':

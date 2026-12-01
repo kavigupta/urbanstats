@@ -24,6 +24,7 @@ def csa_or_msa(geometry_key, typ, census_name, wikidata_sourcer, path):
         universe_provider=us_domestic_provider(),
         source_countries=InCountry("USA"),
         abbreviation=typ,
+        data_credit_title="US Census Boundary Files",
         data_credit=dict(
             linkText="US Census",
             link="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",

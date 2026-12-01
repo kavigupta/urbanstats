@@ -37,6 +37,8 @@ COUNTRIES = make_shapefile(
     ),
     cross_source_borders=CrossSourceBorders(can_straddle=False),
     abbreviation="CTRY",
+    data_credit_title=SUBNATIONAL_REGIONS.metadata.data_credit_title,
+    data_credit_description=SUBNATIONAL_REGIONS.metadata.data_credit_description,
     data_credit=SUBNATIONAL_REGIONS.metadata.data_credit,
     include_in_syau=True,
     wikidata_sourcer=SimpleWikidataSourcer("wdt:P297", "iso"),

@@ -1,41 +1,50 @@
-import { ClientFunction, Selector } from 'testcafe'
-
-import { colorThemes } from '../src/page_template/color-themes'
+import { Selector } from 'testcafe'
 
 import { getLocation, screencap, target, urbanstatsFixture, waitForLoading } from './test_utils'
 
-// A space in the type name is what exercises the percent-encoding round trip between href and element id
-const typeWithSpace = 'Urban Center'
-
-const highlight = colorThemes['Light Mode'].highlight
-
-const shapefileRow = ClientFunction((name: string) => {
-    const row = document.getElementById(`shapefile_${name}`)?.parentElement
-    if (row === null || row === undefined) {
-        return null
-    }
-    const [r, g, b] = getComputedStyle(row).backgroundColor.match(/\d+/g)!.map(Number)
-    return {
-        viewportTop: Math.round(row.getBoundingClientRect().top),
-        background: `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`,
-    }
-})
-
 urbanstatsFixture('article map attribution', `${target}/article.html?longname=Boston+Urban+Center%2C+USA`)
 
-test('map attribution links to the shapefile row', async (t) => {
-    const link = Selector('a').withExactText(`What is an ${typeWithSpace}?`)
-    await t.expect(link.getAttribute('href')).eql(`${target}/data-credit.html#shapefile_Urban%20Center`)
+test('map attribution links to the type\'s credit page', async (t) => {
+    const link = Selector('a').withExactText('What is an Urban Center?')
+    await t.expect(link.getAttribute('href')).eql(`${target}/data-credit.html?tile=urban-center`)
     await t.expect(link.getAttribute('target')).eql('_blank')
     await t.click(link)
     await waitForLoading()
-    await t.expect(getLocation()).eql(`${target}/data-credit.html#shapefile_Urban%20Center`)
-    await t.expect(shapefileRow(typeWithSpace)).eql({ viewportTop: 0, background: highlight })
-    await screencap(t, { fullPage: false })
+    await t.expect(getLocation()).eql(`${target}/data-credit.html?tile=urban-center`)
+    await t.expect(Selector('.centered_text').withExactText('Urban Center').exists).ok()
+    await screencap(t)
 })
 
-urbanstatsFixture('shapefile anchor', `${target}/data-credit.html`)
+urbanstatsFixture('legacy shapefile anchor', `${target}/data-credit.html#shapefile_Urban%20Center`)
 
-test('an unanchored shapefile row is not highlighted', async (t) => {
-    await t.expect((await shapefileRow(typeWithSpace))!.background).notEql(highlight)
+test('a legacy shapefile anchor loads the main credit page', async (t) => {
+    await t.expect(Selector('h2').withExactText('Region Boundaries').exists).ok()
+})
+
+urbanstatsFixture('shared credit', `${target}/data-credit.html?tile=city`)
+
+test('a type that shares its credits embeds the tile for all of them', async (t) => {
+    await t.expect(Selector('.centered_text').withExactText('City').exists).ok()
+    const group = Selector('h2').withExactText('US Census Cartographic Boundaries').parent('section')
+    await t.click(group.find('a').withExactText('see more...'))
+    await t.expect(getLocation()).eql(`${target}/data-credit.html?tile=us-census-cartographic-boundaries`)
+    await t.expect(Selector('h2').withExactText('CCD').exists).ok()
+})
+
+urbanstatsFixture('credit tiles', `${target}/data-credit.html`)
+
+test('the main credit page embeds the region boundaries tile', async (t) => {
+    const regionBoundaries = Selector('h2').withExactText('Region Boundaries').parent('section')
+    await t.expect(regionBoundaries.find('a').withExactText('see more...').getAttribute('href')).eql('/data-credit.html?tile=region-boundaries')
+    await t.expect(regionBoundaries.find('a').withExactText('Urban Center').exists).notOk()
+})
+
+urbanstatsFixture('credit tile page', `${target}/data-credit.html?tile=urban-center`)
+
+test('credit tile pages link back through breadcrumbs', async (t) => {
+    await t.click(Selector('nav a').withExactText('Region Boundaries'))
+    await t.expect(getLocation()).eql(`${target}/data-credit.html?tile=region-boundaries`)
+    await screencap(t)
+    await t.click(Selector('nav a').withExactText('All credits'))
+    await t.expect(getLocation()).eql(`${target}/data-credit.html`)
 })

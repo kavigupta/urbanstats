@@ -45,6 +45,8 @@ CONTINENTS = make_shapefile(
         [ConstantUniverseProvider(["world"]), SelfUniverseProvider()]
     ),
     abbreviation="CONT",
+    data_credit_title=COUNTRIES.metadata.data_credit_title,
+    data_credit_description=COUNTRIES.metadata.data_credit_description,
     data_credit=COUNTRIES.metadata.data_credit,
     include_in_syau=True,
     wikidata_sourcer=ContinentsWikidataSourcer(),
