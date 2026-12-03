@@ -9,6 +9,7 @@ import { ClientFunction, Selector } from 'testcafe'
 import xmlFormat from 'xml-formatter'
 
 import { port } from '../port'
+import type { Settings } from '../src/page_template/settings'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { collapseAnimationMs, editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
@@ -492,8 +493,8 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
                     await setA11yOnlyFailures(test, await getA11yOnlyFailures(test) + 1)
                 }
             }
-            await t.expect(a11yViolations.length).eql(0, JSON.stringify(a11yViolations, undefined, 2))
             await afterEach?.(t)
+            await t.expect(a11yViolations.length).eql(0, JSON.stringify(a11yViolations, undefined, 2))
         }).requestHooks(requestHooks)
 }
 
@@ -734,7 +735,7 @@ const runAxe = ClientFunction((contrast: boolean) => {
     if (!('axe' in window)) {
         (0, eval)(axeSource)
     }
-    const settings = (window as unknown as { testSettings: { get: (key: 'colorblind_mode') => boolean, setSetting: (key: 'colorblind_mode', value: boolean, save: boolean) => void } }).testSettings
+    const settings = (window as unknown as { testSettings: Settings }).testSettings
     const colorblindMode = settings.get('colorblind_mode')
     if (contrast) {
         settings.setSetting('colorblind_mode', true, false)
@@ -742,12 +743,12 @@ const runAxe = ClientFunction((contrast: boolean) => {
     const nextFrame = (): Promise<void> => new Promise((resolve) => {
         requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) })
     })
-    return nextFrame()
-        .then(() => {
-            // color-contrast reads the colours mid-fade otherwise. Spinners never finish, so skip infinite ones.
-            const finiteAnimations = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
-            return Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)))
-        })
+    // color-contrast and screenshots read the colours mid-fade otherwise. Spinners never finish, so skip infinite ones.
+    const settle = (): Promise<unknown> => nextFrame().then(() => {
+        const finiteAnimations = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
+        return Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)))
+    })
+    return settle()
         .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run(contrast
             ? { runOnly: ['color-contrast'], resultTypes: ['violations'] }
             : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] }))
@@ -755,7 +756,7 @@ const runAxe = ClientFunction((contrast: boolean) => {
             if (contrast) {
                 settings.setSetting('colorblind_mode', colorblindMode, false)
             }
-            return nextFrame().then(() => results)
+            return settle().then(() => results)
         })
         .then(results => results.violations.map(violation => ({
             id: violation.id,
