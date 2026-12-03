@@ -27,6 +27,18 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
         }
     })
 
+    test(`typing is not scrambled when selection reports lag behind keystrokes`, async (t) => {
+        await ClientFunction(() => {
+            (window as { testSelectionReportDelay?: number }).testSelectionReportDelay = 50
+        })()
+        await t.click(editTextBoxesButton)
+        await t.click('[data-test="add"]')
+        await t.typeText('.ql-editor', 'Hello, World!')
+        await t.click(Selector('button:not(:disabled)').withExactText('Accept'))
+
+        await t.expect(Selector('p').withExactText('Hello,\u00a0World!').exists).ok()
+    })
+
     async function changeValue(t: TestController, i: number, from: string, to: string): Promise<void> {
         await t.click(Selector(`input[value="${from}"] + iframe`).nth(i))
         await t.click(Selector('div').withExactText(to))

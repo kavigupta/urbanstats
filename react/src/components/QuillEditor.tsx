@@ -163,7 +163,7 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
                             setTimeout(() => {
                                 syncedSelectionRef.current = range
                                 onSelectionChangeRef.current(range)
-                            }) // Quill sends selection events before text events, this setTimeout ensures they don't clobber the selection state in the undo stack
+                            }, (window as { testSelectionReportDelay?: number }).testSelectionReportDelay) // Quill sends selection events before text events, this setTimeout ensures they don't clobber the selection state in the undo stack
                         }
                     }
                     break
