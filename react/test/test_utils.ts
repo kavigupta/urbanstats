@@ -9,7 +9,6 @@ import { ClientFunction, Selector } from 'testcafe'
 import xmlFormat from 'xml-formatter'
 
 import { port } from '../port'
-import type { Settings } from '../src/page_template/settings'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { collapseAnimationMs, editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
@@ -773,7 +772,8 @@ const runAxe = ClientFunction((contrast: boolean) => {
     if (!('axe' in window)) {
         (0, eval)(axeSource)
     }
-    const settings = (window as unknown as { testSettings: Settings }).testSettings
+    // Importing the real Settings type makes TestCafe's compiler type-check much of src/ under its own options, which fails
+    const settings = (window as unknown as { testSettings: { get: (key: 'colorblind_mode') => boolean, setSetting: (key: 'colorblind_mode', value: boolean, save: boolean) => void } }).testSettings
     const colorblindMode = settings.get('colorblind_mode')
     if (contrast) {
         settings.setSetting('colorblind_mode', true, false)
