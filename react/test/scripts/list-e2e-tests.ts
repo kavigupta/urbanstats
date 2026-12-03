@@ -32,10 +32,10 @@ const tests = globSync('test/**/*.test.ts').map(testFile => /([^/]+)\.test\.ts$/
 
 // Durations might be empty (running on a fork), so we should handle that and assume it's empty
 const testRecords = testRecordsSchema.parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
-const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, typeof record === 'number' ? record : record.duration]))
+const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, record.duration]))
 function resources(test: string): { cpuSeconds: number, peakMemoryGB: number } {
     const record = testRecords[test]
-    if (typeof record !== 'number' && record.cpuSeconds !== null && record.peakMemoryBytes !== null) {
+    if (record.cpuSeconds !== null && record.peakMemoryBytes !== null) {
         return { cpuSeconds: record.cpuSeconds, peakMemoryGB: record.peakMemoryBytes / 1e9 }
     }
     // A typical test

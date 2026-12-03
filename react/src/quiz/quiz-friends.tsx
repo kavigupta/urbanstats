@@ -4,7 +4,7 @@ import { GridLoader, MoonLoader } from 'react-spinners'
 import { EditableString } from '../components/editable-field'
 import { Navigator } from '../navigation/Navigator'
 import { urlFromPageDescriptor } from '../navigation/PageDescriptor'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 import { mixWithBackground } from '../utils/color'
 import { assert } from '../utils/defensive'
 import { persistentClient } from '../utils/urbanstats-persistent-client'
@@ -550,7 +550,7 @@ function FriendScoreRow(props: {
 
 function FriendScoreCorrects(props: FriendScore & { otherResults: ResultToDisplayForFriends[] }): ReactNode {
     const colors = useColors()
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = colors.juxtastat
     const navContext = useContext(Navigator.Context)
     const border = `1px solid ${colors.background}`
     const greyedOut = {

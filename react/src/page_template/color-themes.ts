@@ -41,6 +41,7 @@ export interface Colors {
     pencilIcon: string
     wikidataURL: string
     mapperBannerURL: string
+    juxtastat: JuxtastatColors
 }
 
 export interface JuxtastatColors {
@@ -57,7 +58,7 @@ const defaultHueColors: HueColors = hueColors
 export type Theme = 'Light Mode' | 'Dark Mode'
 
 /* eslint-disable no-restricted-syntax -- Allowing hex colors for themes */
-export const colorThemes: Record<Theme, Colors> = {
+const themes: Record<Theme, Colors> = {
     'Light Mode': {
         background: '#fff8f0',
         cleanBackground: '#ffffff',
@@ -85,6 +86,14 @@ export const colorThemes: Record<Theme, Colors> = {
         pencilIcon: '/pencil-light.png',
         wikidataURL: '/wikidata-light.svg',
         mapperBannerURL: '/mapper-banner.png',
+        juxtastat: {
+            correct: defaultHueColors.green,
+            incorrect: defaultHueColors.red,
+            correctEmoji: '🟩',
+            incorrectEmoji: '🟥',
+            lifeEmoji: '/life.png',
+            lifeLostEmoji: '/life-lost.png',
+        },
     },
     'Dark Mode': {
         background: '#00060f',
@@ -113,6 +122,30 @@ export const colorThemes: Record<Theme, Colors> = {
         pencilIcon: '/pencil-dark.png',
         wikidataURL: '/wikidata-dark.svg',
         mapperBannerURL: '/mapper-banner-dark.png',
+        juxtastat: {
+            correct: defaultHueColors.green,
+            incorrect: defaultHueColors.red,
+            correctEmoji: '🟩',
+            incorrectEmoji: '🟥',
+            lifeEmoji: '/life.png',
+            lifeLostEmoji: '/life-lost.png',
+        },
     },
+}
+
+export function colorThemes(theme: Theme, colorblind: boolean): Colors {
+    const colors = themes[theme]
+    if (!colorblind) {
+        return colors
+    }
+    return {
+        ...colors,
+        juxtastat: {
+            ...colors.juxtastat,
+            correct: '#65fe08',
+            incorrect: '#ae4c4c',
+            lifeEmoji: '/life-colorblind.png',
+        },
+    }
 }
 /* eslint-enable no-restricted-syntax -- Allowing hex colors for themes */

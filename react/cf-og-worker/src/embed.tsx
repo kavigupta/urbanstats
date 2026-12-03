@@ -64,7 +64,7 @@ function installHooks(): void {
 }
 
 // The card is a fixed image, so it can't follow the viewer's theme.
-const theme = colorThemes['Light Mode']
+const theme = colorThemes('Light Mode', false)
 
 /* eslint-disable no-restricted-syntax -- Only the ones the site has no colour for. */
 const colors = {
