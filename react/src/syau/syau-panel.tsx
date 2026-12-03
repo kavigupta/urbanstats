@@ -212,7 +212,7 @@ function SYAUGame(props: {
                 <div style={{ display: 'inline-block', marginInlineStart: '1em' }} />
                 <div style={{ display: 'inline-block' }}>
                     <button
-                        style={buttonStyle(colors.hueColors.red, colors.buttonTextWhite)}
+                        style={buttonStyle(colors.hueColors.red, colors.textOnHue)}
                         onClick={() => {
                         // check if they are sure
                             if (window.confirm('Are you sure you want to reset your progress?')) {

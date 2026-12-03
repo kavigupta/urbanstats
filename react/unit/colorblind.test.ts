@@ -107,7 +107,7 @@ for (const theme of ['Light Mode', 'Dark Mode'] satisfies Theme[]) {
 
     void test(`${theme}: button text on hues`, () => {
         for (const [name, hue] of hues) {
-            assertContrast(`buttonTextWhite on hue ${name}`, colors.buttonTextWhite, hue)
+            assertContrast(`textOnHue on hue ${name}`, colors.textOnHue, hue)
         }
     })
 }

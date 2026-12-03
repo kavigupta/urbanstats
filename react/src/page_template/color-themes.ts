@@ -32,7 +32,7 @@ export interface Colors {
     selectedButtonText: string
     blueLink: string
     mapInsetBorderColor: string
-    buttonTextWhite: string
+    textOnHue: string
     brandingColor: string
     bannerURL: string
     mixPct: number
@@ -78,7 +78,7 @@ const themes: Record<Theme, Colors> = {
         selectedButtonText: '#ffffff',
         blueLink: '#22f',
         mapInsetBorderColor: '#000000',
-        buttonTextWhite: '#ffffff',
+        textOnHue: '#ffffff',
         brandingColor: '#8686bf',
         bannerURL: '/banner.png',
         mixPct: 70,
@@ -115,7 +115,7 @@ const themes: Record<Theme, Colors> = {
         selectedButtonText: '#000000',
         blueLink: '#aaaaff',
         mapInsetBorderColor: '#000000',
-        buttonTextWhite: '#ffffff',
+        textOnHue: '#ffffff',
         brandingColor: '#8686bf',
         bannerURL: '/banner-dark.png',
         mixPct: 50,
@@ -175,7 +175,7 @@ const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
         mixPct: 87,
         highlight: '#231432',
         // Hues are lightened in dark mode, so text on them goes black
-        buttonTextWhite: '#000000',
+        textOnHue: '#000000',
         juxtastat: colorblindJuxtastat,
     },
 }

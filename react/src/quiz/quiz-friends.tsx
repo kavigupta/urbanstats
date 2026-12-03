@@ -291,7 +291,7 @@ function ViewModeButton<T extends string>(props: {
             onClick={props.onClick}
             style={{
                 backgroundColor: isSelected ? colors.hueColors.blue : colors.slightlyDifferentBackground,
-                color: isSelected ? colors.buttonTextWhite : colors.textMain,
+                color: isSelected ? colors.textOnHue : colors.textMain,
                 border: `1px solid ${isSelected ? colors.hueColors.blue : colors.textMain}`,
                 padding: '0.5em 1em',
                 cursor: 'pointer',
@@ -583,7 +583,7 @@ function FriendScoreCorrects(props: FriendScore & { otherResults: ResultToDispla
         const relevantOtherResults = props.otherResults.filter(
             x => 'forThisSeed' in x,
         )
-        const baseStyle = { width: '50%', border, display: 'flex', justifyContent: 'center', alignItems: 'center', color: colors.buttonTextWhite, fontWeight: 'bold' }
+        const baseStyle = { width: '50%', border, display: 'flex', justifyContent: 'center', alignItems: 'center', color: colors.textOnHue, fontWeight: 'bold' }
         const maxMaxScore = Math.max(...relevantOtherResults.map(x => x.maxScore ?? 0)) === props.result.maxScore
         const maxForThisSeed = Math.max(...relevantOtherResults.map(x => x.forThisSeed ?? 0)) === props.result.forThisSeed
         return (
