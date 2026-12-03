@@ -160,7 +160,6 @@ const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
             green: '#4c6b32',
             cyan: '#056d74',
         },
-        mixPct: 85,
         highlight: '#eeddea',
         brandingColor: '#6a6a97',
         juxtastat: colorblindJuxtastat,
@@ -172,7 +171,6 @@ const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
             purple: '#a36eca',
             darkGrey: '#81848a',
         },
-        mixPct: 87,
         highlight: '#231432',
         // Hues are lightened in dark mode, so text on them goes black
         textOnHue: '#000000',

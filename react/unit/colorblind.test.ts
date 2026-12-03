@@ -89,14 +89,11 @@ for (const theme of ['Light Mode', 'Dark Mode'] satisfies Theme[]) {
         }
     })
 
+    // Comparison highlights and related buttons only hold textMain
     void test(`${theme}: text on comparison highlights (mixPct ${colors.mixPct})`, () => {
-        const texts: [string, string][] = [['textMain', colors.textMain], ...hues.map(([name, hue]): [string, string] => [`hue ${name}`, hue])]
         for (const page of [colors.background, colors.cleanBackground]) {
             for (const [highlightName, hue] of hues) {
-                const highlight = mixWithBackground(hue, colors.mixPct / 100, page)
-                for (const [name, text] of texts) {
-                    assertContrast(`${name} on ${highlightName} highlight`, text, highlight)
-                }
+                assertContrast(`textMain on ${highlightName} highlight`, colors.textMain, mixWithBackground(hue, colors.mixPct / 100, page))
             }
         }
     })
