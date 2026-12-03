@@ -33,14 +33,6 @@ const tests = globSync('test/**/*.test.ts').map(testFile => /([^/]+)\.test\.ts$/
 // Durations might be empty (running on a fork), so we should handle that and assume it's empty
 const testRecords = testRecordsSchema.parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
 const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, record.duration]))
-function resources(test: string): { cpuSeconds: number, peakMemoryGB: number } {
-    const record = testRecords[test]
-    if (record.cpuSeconds !== null && record.peakMemoryBytes !== null) {
-        return { cpuSeconds: record.cpuSeconds, peakMemoryGB: record.peakMemoryBytes / 1e9 }
-    }
-    // A typical test
-    return { cpuSeconds: 1.6 * testDurations[test] / 1000, peakMemoryGB: 2 }
-}
 
 // sort from largest to smallest
 const knownTests = tests.filter(test => test in testDurations).sort((a, b) => {
@@ -135,7 +127,7 @@ for (let job = 0; job < maxJobs; job++) {
         for (let lane = 0; lane < lanesPerJob; lane++) {
             const variable = testInLane[`${t}_${job}_${lane}`]
             if (variable !== undefined) {
-                constr.push([resources(knownTests[t]).cpuSeconds, variable])
+                constr.push([testRecords[knownTests[t]].cpuSeconds, variable])
             }
         }
     }
@@ -144,10 +136,10 @@ for (let job = 0; job < maxJobs; job++) {
 
 // Keeps two memory-heavy tests from crowding the runner's 16GB. Pairing them off solves much faster than
 // tracking each lane's peak.
-const memoryBudgetGB = 12
+const memoryBudgetBytes = 12e9
 for (let first = 0; first < knownTests.length; first++) {
     for (let second = first + 1; second < knownTests.length; second++) {
-        if (resources(knownTests[first]).peakMemoryGB + resources(knownTests[second]).peakMemoryGB <= memoryBudgetGB) {
+        if (testRecords[knownTests[first]].peakMemoryBytes + testRecords[knownTests[second]].peakMemoryBytes <= memoryBudgetBytes) {
             continue
         }
         for (let job = 0; job < maxJobs; job++) {
