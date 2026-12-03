@@ -35,7 +35,7 @@ export const repoInfo = {
     repo: 'urbanstats',
 }
 
-export const testRecordsSchema = z.record(z.object({ duration: z.number(), cpuSeconds: z.number().nullable(), peakMemoryBytes: z.number().nullable() }))
+export const testRecordsSchema = z.record(z.object({ duration: z.number(), cpuSeconds: z.number(), peakMemoryBytes: z.number() }))
 
 export const testHistorySchema = z.array(z.object({
     test: z.string(),

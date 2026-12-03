@@ -9,6 +9,7 @@ const durations: z.infer<typeof testRecordsSchema> = {}
 
 for (const result of await loadAndMergeTestHistories()) {
     assert(result.result.status === 'success', 'Cannot save durations if a test is unsuccessful')
+    assert(result.cpuSeconds !== null && result.peakMemoryBytes !== null, 'Cannot save durations without CPU and memory usage')
     durations[result.test] = { duration: result.result.duration, cpuSeconds: result.cpuSeconds, peakMemoryBytes: result.peakMemoryBytes }
 }
 
