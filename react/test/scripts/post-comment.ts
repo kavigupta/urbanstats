@@ -76,7 +76,7 @@ async function testsComment(): Promise<string | undefined> {
 
         const logs = z.string().parse(data).split('\n')
 
-        const stepStartIdx = logs.findIndex(line => line.includes('##[group]Run npm run test:e2e'))
+        const stepStartIdx = logs.findIndex(line => line.includes('##[group]Run # e2e lanes'))
 
         if (stepStartIdx === -1) {
             throw new Error('Could not find the start of the test step in the logs')

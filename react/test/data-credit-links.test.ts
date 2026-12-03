@@ -7,7 +7,7 @@ import { getLocation, screencap, target, urbanstatsFixture, waitForLoading } fro
 // A space in the type name is what exercises the percent-encoding round trip between href and element id
 const typeWithSpace = 'Urban Center'
 
-const highlight = colorThemes['Light Mode'].highlight
+const highlight = colorThemes('Light Mode', false).highlight
 
 const shapefileRow = ClientFunction((name: string) => {
     const row = document.getElementById(`shapefile_${name}`)?.parentElement

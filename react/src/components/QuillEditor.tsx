@@ -16,7 +16,7 @@ import { RemoveOptionals } from '../utils/types'
 export const defaultAttributes: Omit<RemoveOptionals<RichTextSegment>['attributes'], 'alt'> = {
     size: 16,
     font: 'Jost',
-    color: hexToColor(colorThemes['Light Mode'].textMain),
+    color: hexToColor(colorThemes('Light Mode', false).textMain),
     bold: false,
     italic: false,
     underline: false,
@@ -61,6 +61,9 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
     const containerRef = useRef<HTMLDivElement>(null)
     const onTextChangeRef = useRef(onTextChange)
     const onSelectionChangeRef = useRef(onSelectionChange)
+    // onSelectionChange calls are deferred, so the `selection` prop can lag Quill's caret.
+    // Pushing it into Quill only when it differs from what was last reported or set keeps that lag from moving the caret back.
+    const syncedSelectionRef = useRef<Range | null>(null)
 
     useLayoutEffect(() => {
         onTextChangeRef.current = onTextChange
@@ -158,8 +161,9 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
                         const [range, , source] = args as [Range | null, Range | null, EmitterSource]
                         if (source !== 'api') {
                             setTimeout(() => {
+                                syncedSelectionRef.current = range
                                 onSelectionChangeRef.current(range)
-                            }) // Quill sends selection events before text events, this setTimeout ensures they don't clobber the selection state in the undo stack
+                            }, (window as { testSelectionReportDelay?: number }).testSelectionReportDelay) // Quill sends selection events before text events, this setTimeout ensures they don't clobber the selection state in the undo stack
                         }
                     }
                     break
@@ -183,7 +187,9 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
     useEffect(() => {
         const quill = quillRef.current
         if (quill === undefined) return
-        if (quill.getSelection()?.index !== selection?.index || quill.getSelection()?.length !== selection?.length) {
+        const synced = syncedSelectionRef.current
+        if (synced?.index !== selection?.index || synced?.length !== selection?.length) {
+            syncedSelectionRef.current = selection
             quill.setSelection(selection, 'api')
         }
     }, [selection, quillRef])

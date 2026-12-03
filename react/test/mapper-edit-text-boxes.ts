@@ -27,6 +27,18 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
         }
     })
 
+    test(`typing is not scrambled when selection reports lag behind keystrokes`, async (t) => {
+        await ClientFunction(() => {
+            (window as { testSelectionReportDelay?: number }).testSelectionReportDelay = 50
+        })()
+        await t.click(editTextBoxesButton)
+        await t.click('[data-test="add"]')
+        await t.typeText('.ql-editor', 'Hello, World!')
+        await t.click(Selector('button:not(:disabled)').withExactText('Accept'))
+
+        await t.expect(Selector('p').withExactText('Hello,\u00a0World!').exists).ok()
+    })
+
     async function changeValue(t: TestController, i: number, from: string, to: string): Promise<void> {
         await t.click(Selector(`input[value="${from}"] + iframe`).nth(i))
         await t.click(Selector('div').withExactText(to))
@@ -114,7 +126,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
 
         // Change background color
         // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
-        await t.typeText(Selector('[data-test="backgroundColor"] input[type="color"]'), '#0000FF', { replace: true })
+        await t.typeText(Selector('[data-test="backgroundColor"] input[type="color"]'), '#6666FF', { replace: true })
 
         // Change border color
         // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
@@ -181,7 +193,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
                 ),
                 rtfString("\\n")
             ]),
-            backgroundColor=rgb(0, 0, 1),
+            backgroundColor=rgb(0.4, 0.4, 1),
             borderColor=rgb(1, 0, 0),
             borderWidth=5
         )
