@@ -296,6 +296,54 @@ jobs:
           path: react/test_histories
           overwrite: true
 
+  e2e-playwright-trial:
+    runs-on: ubuntu-22.04
+    needs:
+      - build-and-push-e2e-image
+      - build-frontend
+    timeout-minutes: 75
+    env:
+      IMAGE: ${{ needs.build-and-push-e2e-image.outputs.image }}
+    steps:
+      - *checkout
+      - run: docker pull "$IMAGE"
+      - uses: ./.github/actions/node_modules
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: react/test/density-db
+      - name: Time comparison_x1 in TestCafe and Playwright
+        run: |
+          trap 'sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"' EXIT
+          env | grep -E '^(GITHUB_|RUNNER_|URBAN|FORCE_COLOR=)' | grep -v '^GITHUB_PATH=\|^GITHUB_ENV=' > "$RUNNER_TEMP/lane.env"
+          in_container() {
+            docker run --rm --env-file "$RUNNER_TEMP/lane.env" -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE/react" "$IMAGE" \
+              "git config --global --add safe.directory '*' && $1" 2>&1 | tee -a "$RUNNER_TEMP/timing.log"
+          }
+          testcafe() {
+            sudo rm -rf react/test_histories
+            in_container "npm run test:e2e -- --proxy=true --browser=chromium --test=test/comparison_x1.test.ts --headless=true --compare=true; echo \"TIMING testcafe \$(cat test_histories/*.json)\""
+          }
+          testcafe
+          in_container "npx tsx test-pw/run.ts comparison_x1 headed"
+          in_container "npx tsx test-pw/run.ts comparison_x1 headless"
+          testcafe
+          in_container "npx tsx test-pw/run.ts comparison_x1 headless"
+          # Last, so the uploaded deltas are Playwright's
+          in_container "npx tsx test-pw/run.ts comparison_x1 headed"
+          echo "===== Summary ====="
+          grep '^TIMING' "$RUNNER_TEMP/timing.log"
+        env:
+          URBAN_STATS_TEST_PASSWORD: ${{ secrets.URBAN_STATS_TEST_PASSWORD }}
+          URBAN_STATS_TEST_TOTP: ${{ secrets.URBAN_STATS_TEST_TOTP }}
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled()"
+        with:
+          name: playwright-trial-snapshots
+          path: |
+            react/delta/comparison_x1
+            react/changed_snapshots/comparison_x1
+
   merge-snapshots:
     runs-on: ubuntu-22.04
     needs: [e2e]
