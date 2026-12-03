@@ -33,7 +33,7 @@ const tests = globSync('test/**/*.test.ts').map(testFile => /([^/]+)\.test\.ts$/
 
 // Durations might be empty (running on a fork), so we should handle that and assume it's empty
 const testRecords = testRecordsSchema.parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
-const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, typeof record === 'number' ? record : record.duration]))
+const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, record.duration]))
 
 // sort from largest to smallest
 const knownTests = tests.filter(test => test in testDurations).sort((a, b) => {
