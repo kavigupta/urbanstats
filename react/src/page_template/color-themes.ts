@@ -32,7 +32,7 @@ export interface Colors {
     selectedButtonText: string
     blueLink: string
     mapInsetBorderColor: string
-    buttonTextWhite: string
+    textOnHue: string
     brandingColor: string
     bannerURL: string
     mixPct: number
@@ -47,6 +47,7 @@ export interface Colors {
 export interface JuxtastatColors {
     correct: string
     incorrect: string
+    correctText: string
     correctEmoji: string
     incorrectEmoji: string
     lifeEmoji: string
@@ -77,7 +78,7 @@ const themes: Record<Theme, Colors> = {
         selectedButtonText: '#ffffff',
         blueLink: '#22f',
         mapInsetBorderColor: '#000000',
-        buttonTextWhite: '#ffffff',
+        textOnHue: '#ffffff',
         brandingColor: '#8686bf',
         bannerURL: '/banner.png',
         mixPct: 70,
@@ -89,6 +90,7 @@ const themes: Record<Theme, Colors> = {
         juxtastat: {
             correct: defaultHueColors.green,
             incorrect: defaultHueColors.red,
+            correctText: '#ffffff',
             correctEmoji: '🟩',
             incorrectEmoji: '🟥',
             lifeEmoji: '/life.png',
@@ -113,7 +115,7 @@ const themes: Record<Theme, Colors> = {
         selectedButtonText: '#000000',
         blueLink: '#aaaaff',
         mapInsetBorderColor: '#000000',
-        buttonTextWhite: '#ffffff',
+        textOnHue: '#ffffff',
         brandingColor: '#8686bf',
         bannerURL: '/banner-dark.png',
         mixPct: 50,
@@ -125,6 +127,7 @@ const themes: Record<Theme, Colors> = {
         juxtastat: {
             correct: defaultHueColors.green,
             incorrect: defaultHueColors.red,
+            correctText: '#ffffff',
             correctEmoji: '🟩',
             incorrectEmoji: '🟥',
             lifeEmoji: '/life.png',
@@ -133,19 +136,58 @@ const themes: Record<Theme, Colors> = {
     },
 }
 
-export function colorThemes(theme: Theme, colorblind: boolean): Colors {
-    const colors = themes[theme]
-    if (!colorblind) {
-        return colors
-    }
-    return {
-        ...colors,
-        juxtastat: {
-            ...colors.juxtastat,
-            correct: '#65fe08',
-            incorrect: '#ae4c4c',
-            lifeEmoji: '/life-colorblind.png',
+// Colorblind mode is also the mode where text passes WCAG AA contrast; unit/colorblind.test.ts checks this
+const colorblindJuxtastat: Partial<JuxtastatColors> = {
+    correct: '#5be507',
+    incorrect: '#f96d6d',
+    correctText: '#000000',
+    lifeEmoji: '/life-colorblind.png',
+}
+
+type ColorblindOverrides = Partial<Omit<Colors, 'hueColors' | 'juxtastat'>> & { hueColors: Partial<HueColors>, juxtastat: Partial<JuxtastatColors> }
+
+const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
+    'Light Mode': {
+        hueColors: {
+            blue: '#47639a',
+            orange: '#835a22',
+            brown: '#905406',
+            purple: '#7f4ca4',
+            red: '#9f4646',
+            grey: '#636363',
+            pink: '#8f4a7f',
+            yellow: '#70631d',
+            green: '#4c6b32',
+            cyan: '#056d74',
         },
+        highlight: '#eeddea',
+        brandingColor: '#6a6a97',
+        juxtastat: colorblindJuxtastat,
+    },
+    'Dark Mode': {
+        hueColors: {
+            blue: '#6284c6',
+            brown: '#b77620',
+            purple: '#a36eca',
+            darkGrey: '#81848a',
+        },
+        highlight: '#231432',
+        // Hues are lightened in dark mode, so text on them goes black
+        textOnHue: '#000000',
+        juxtastat: colorblindJuxtastat,
+    },
+}
+
+export function colorThemes(theme: Theme, colorblind: boolean): Colors {
+    if (!colorblind) {
+        return themes[theme]
+    }
+    const overrides = colorblindOverrides[theme]
+    return {
+        ...themes[theme],
+        ...overrides,
+        hueColors: { ...themes[theme].hueColors, ...overrides.hueColors },
+        juxtastat: { ...themes[theme].juxtastat, ...overrides.juxtastat },
     }
 }
 /* eslint-enable no-restricted-syntax -- Allowing hex colors for themes */

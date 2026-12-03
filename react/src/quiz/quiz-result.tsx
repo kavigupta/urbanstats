@@ -290,7 +290,7 @@ function TimeToNextQuiz({ quiz }: { quiz: QuizDescriptorWithTime }): ReactNode {
         padding: '0.25em 0.25em',
         borderRadius: '0.25em',
         border: 'none',
-        color: colors.buttonTextWhite,
+        color: colors.textOnHue,
     }
 
     const navigator = useContext(Navigator.Context)

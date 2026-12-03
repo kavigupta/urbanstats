@@ -126,7 +126,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
 
         // Change background color
         // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
-        await t.typeText(Selector('[data-test="backgroundColor"] input[type="color"]'), '#0000FF', { replace: true })
+        await t.typeText(Selector('[data-test="backgroundColor"] input[type="color"]'), '#6666FF', { replace: true })
 
         // Change border color
         // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
@@ -193,7 +193,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
                 ),
                 rtfString("\\n")
             ]),
-            backgroundColor=rgb(0, 0, 1),
+            backgroundColor=rgb(0.4, 0.4, 1),
             borderColor=rgb(1, 0, 0),
             borderWidth=5
         )
