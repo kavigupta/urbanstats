@@ -3,7 +3,7 @@ import { ClientFunction, Selector } from 'testcafe'
 import { TestWindow } from '../src/utils/TestUtils'
 
 import { drag, editInsetsButton, handle, map, numMaps, toggleCustomScript, urlFromCode } from './mapper-utils'
-import { screencap, urbanstatsFixture, wheel } from './test_utils'
+import { screencap, urbanstatsFixture, waitForLoading, wheel } from './test_utils'
 
 export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 1): void {
     urbanstatsFixture(`default map`, '/mapper.html', async (t) => {
@@ -313,6 +313,8 @@ cMap(data=density_pw_1km + density_aw, scale=linearScale(), ramp=rampUridis)
 
     test('insets page with population condition', async (t) => {
         await toggleCustomScript(t)
+        // The scale grows once the map computes, shifting the pencil mid-click
+        await waitForLoading()
         await t.click(editInsetsButton)
         await screencap(t, { removeEntireMap: false })
     })
