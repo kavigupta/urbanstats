@@ -748,16 +748,20 @@ const runAxe = ClientFunction((contrast: boolean) => {
         const finiteAnimations = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
         return Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)))
     })
+    const restore = (): Promise<unknown> => {
+        if (contrast) {
+            settings.setSetting('colorblind_mode', colorblindMode, false)
+        }
+        return settle()
+    }
     return settle()
         .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run(contrast
             ? { runOnly: ['color-contrast'], resultTypes: ['violations'] }
             : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] }))
-        .then((results) => {
-            if (contrast) {
-                settings.setSetting('colorblind_mode', colorblindMode, false)
-            }
-            return settle().then(() => results)
-        })
+        .then(
+            results => restore().then(() => results),
+            (error: unknown) => restore().then(() => { throw error }),
+        )
         .then(results => results.violations.map(violation => ({
             id: violation.id,
             help: violation.help,
