@@ -31,6 +31,26 @@ mapper(() => test)('build a comparison', { code: base }, async (t) => {
     await t.expect(getCodeFromMainField()).contains('condition (population <= 1000000)')
 })
 
+const optionIsVisible = ClientFunction((inputValue: string, optionIndex: number) => {
+    const input = document.querySelector(`input[value="${inputValue}"]`)!
+    const menu = Array.from(input.parentElement!.children).find(child => getComputedStyle(child).overflowY === 'auto')!
+    const menuRect = menu.getBoundingClientRect()
+    const optionRect = menu.children[optionIndex].getBoundingClientRect()
+    return optionRect.top >= menuRect.top && optionRect.bottom <= menuRect.bottom
+})
+
+mapper(() => test)('arrow keys scroll the highlighted option into view', { code: base }, async (t) => {
+    await toggleCustomScript(t)
+    await checkTextboxesDirect(t, ['Filter?'])
+    await t.click(getInput('PW Density (r=1km)'))
+    const optionIndex = 20
+    await t.expect(optionIsVisible('PW Density (r=1km)', optionIndex)).notOk()
+    for (let i = 0; i < optionIndex; i++) {
+        await t.pressKey('down')
+    }
+    await t.expect(optionIsVisible('PW Density (r=1km)', optionIndex)).ok()
+})
+
 mapper(() => test)('a comparison against another statistic', { code: base }, async (t) => {
     await toggleCustomScript(t)
     await checkTextboxesDirect(t, ['Filter?'])
