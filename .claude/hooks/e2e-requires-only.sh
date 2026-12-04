@@ -6,6 +6,13 @@ input=$(cat)
 cmd=$(jq -r '.tool_input.command // ""' <<<"$input")
 cwd=$(jq -r '.cwd // ""' <<<"$input")
 
+# Follow `cd`s before the e2e run, since agents in worktrees cd there in the same command as the run.
+while read -r dir; do
+  dir=${dir/#\~/$HOME}
+  [[ $dir == /* ]] || dir="$cwd/$dir"
+  cwd=$dir
+done < <(perl -0777 -pe 's/(test:e2e|run-e2e-tests).*//s' <<<"$cmd" | perl -nle 'print $2 while /(^|[;&|(])\s*cd\s+["\x27]?([^;&|)"\x27\s]+)/g')
+
 case "$cmd" in
   *ALLOW_WHOLE_E2E_FILE=1*) exit 0 ;;
   *test:e2e*|*run-e2e-tests*) ;;
@@ -28,7 +35,7 @@ while read -r pattern; do
     done
     if (( found )); then break; fi
   done
-done < <(tr -d "'\"" <<<"$cmd" | grep -oE -- '--test=[^[:space:]]+' | sed 's/^--test=//')
+done < <(tr -d "'\"" <<<"$cmd" | grep -oE -- '--test=[^[:space:];&|)<>]+' | sed 's/^--test=//')
 
 if (( ${#whole_files[@]} )); then
   jq -nc --arg files "${whole_files[*]}" '{
