@@ -1,10 +1,9 @@
-import Color from 'color'
 import React, { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { QuantityTogether, renderInequality, usePartyColored } from '../../components/unit-display'
 import { Colors } from '../../page_template/color-themes'
 import { useColors } from '../../page_template/colors'
-import { useSetting, useUnitSettings } from '../../page_template/settings'
+import { useUnitSettings } from '../../page_template/settings'
 import { ScaleInstance } from '../../urban-stats-script/constants/scale'
 import { HumanReadableName } from '../../utils/human-readable-element'
 import { reifyReact } from '../../utils/human-readable-name'
@@ -34,21 +33,11 @@ export function styleFromBasemap(basemap: Basemap, colors: Colors): { background
 export function Colorbar(props: { ramp: RampToDisplay | undefined, basemap: Basemap }): ReactNode {
     const colors = useColors()
     const unitSettings = useUnitSettings()
-    const [colorblindMode] = useSetting('colorblind_mode')
-    const style = styleFromBasemap(props.basemap, colors)
-
-    if (colorblindMode && style.color !== undefined) {
-        // The user's text color falls back to the theme's when it fails AA on the background, which may be translucent
-        const background = Color(style.backgroundColor)
-        const page = Color(colors.background).rgb().array()
-        const shown = Color.rgb(background.rgb().array().map((channel, index) => channel * background.alpha() + page[index] * (1 - background.alpha())))
-        style.color = [style.color, colors.textMain, colors.textMainOpposite].find(candidate => shown.contrast(Color(candidate)) >= 4.5) ?? style.color
-    }
 
     return (
         <div style={{
             width: '100%',
-            ...style,
+            ...styleFromBasemap(props.basemap, colors),
             padding: '10px',
         }}
         >
