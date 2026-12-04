@@ -27,7 +27,7 @@ test('undo is scoped by editor', async (t) => {
         await t.expect(selectionNotPoint()).eql(true)
     }
     catch (error) {
-        console.log('Selection after ctrl+a:', await describeSelection())
+        console.error('Selection after ctrl+a:', await describeSelection())
         throw error
     }
     await t.pressKey('backspace')
