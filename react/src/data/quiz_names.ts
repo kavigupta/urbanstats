@@ -393,6 +393,7 @@ export default [
     null,
     "higher snowfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
     null,
+    null,
     "higher % of people who are gay and cohabiting with a partner/spouse",
     null,
     null,
