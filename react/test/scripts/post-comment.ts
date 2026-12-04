@@ -12,6 +12,13 @@ const env = z.object({
 
 const gh = await github()
 
+const failureEmojis = {
+    'assertions': '❌',
+    'snapshots': '📸',
+    'a11y': '♿',
+    'a11y+snapshots': '♿📸',
+}
+
 const body = [await testsComment(), snapshotsComment()].filter(s => s !== undefined).join('\n\n')
 
 if (body === '') {
@@ -33,13 +40,6 @@ else {
         commit_sha: gh.context.sha,
         body,
     })
-}
-
-const failureEmojis = {
-    'assertions': '❌',
-    'snapshots': '📸',
-    'a11y': '♿',
-    'a11y+snapshots': '♿📸',
 }
 
 function snapshotsComment(): string | undefined {
