@@ -1,0 +1,154 @@
+import fs from 'fs'
+import path from 'path'
+
+import { test as base, expect, Page, TestInfo } from '@playwright/test'
+import chalkTemplate from 'chalk-template'
+
+import { port } from '../port'
+import type { TestWindow } from '../src/utils/TestUtils'
+
+// The same as test_utils.ts's, which imports TestCafe
+export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
+
+export function comparisonPage(locations: string[]): string {
+    const params = new URLSearchParams()
+    params.set('longnames', JSON.stringify(locations))
+    return `${target}/comparison.html?${params.toString()}`
+}
+
+let screenshotNumber = 0
+
+export const test = base.extend({
+    page: async ({ page }, runTest, testInfo) => {
+        screenshotNumber = 0
+        const failTestConsoleMessages: string[] = []
+        const pageErrors: Error[] = []
+
+        page.on('console', (message) => {
+            if (message.text().includes('[failtest]')) {
+                failTestConsoleMessages.push(message.text())
+            }
+            let text: string
+            switch (message.type()) {
+                case 'error':
+                    text = chalkTemplate`{red ${message.text()}}`
+                    break
+                case 'warning':
+                    text = chalkTemplate`{yellow ${message.text()}}`
+                    break
+                default:
+                    text = message.text()
+            }
+            console.warn(chalkTemplate`{gray ${new Date().toISOString()} From Browser:} ${text}`)
+        })
+        page.on('pageerror', (error) => {
+            if (!page.url().includes('google.com')) {
+                pageErrors.push(error)
+            }
+        })
+        page.on('requestfailed', (request) => {
+            const errorText = request.failure()?.errorText
+            if (errorText !== 'net::ERR_ABORTED') {
+                console.error(chalkTemplate`{red Request failed} ${request.method()} ${request.url()}: ${errorText}`)
+            }
+        })
+        await page.addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
+
+        await runTest(page)
+
+        if (testInfo.status !== testInfo.expectedStatus) {
+            await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
+        }
+        expect(pageErrors).toEqual([])
+        expect(failTestConsoleMessages).toEqual([])
+    },
+})
+
+/** A group of tests that each start on `url`, with local storage cleared. */
+export function urbanstatsFixture(name: string, url: string, body: () => void, beforeEach?: (page: Page) => Promise<void>): void {
+    test.describe(name, () => {
+        test.beforeEach(async ({ page }) => {
+            await page.goto(url)
+            await page.evaluate(() => { (window as unknown as TestWindow).testUtils.safeClearLocalStorage() })
+            await beforeEach?.(page)
+        })
+        body()
+    })
+}
+
+// `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
+function snapshotsFolder(testInfo: TestInfo): string {
+    return path.join('test_snapshots', path.basename(testInfo.file, '.spec.ts'), 'Chrome')
+}
+
+function screenshotPath(testInfo: TestInfo): string {
+    screenshotNumber++
+    return path.join(snapshotsFolder(testInfo), `${testInfo.title}-${screenshotNumber}.png`)
+}
+
+/** Puts a file the browser never wrote in front of the snapshot comparison. */
+export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buffer | string): void {
+    const dest = path.join(snapshotsFolder(testInfo), fileName)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.writeFileSync(dest, contents)
+}
+
+async function waitForLoading(page: Page): Promise<void> {
+    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
+}
+
+export async function screencap(page: Page, testInfo: TestInfo): Promise<void> {
+    await waitForLoading(page)
+    // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
+    await page.mouse.move(0, 0)
+    await page.evaluate(() => {
+        // disable the map, so that we're not testing the tiles
+        for (const container of document.getElementsByClassName('maplibregl-canvas-container')) {
+            if (container instanceof HTMLElement) {
+                container.style.visibility = 'hidden'
+            }
+        }
+
+        for (const userId of document.getElementsByClassName('juxtastat-user-id')) {
+            userId.innerHTML = '&lt;USER ID&gt;'
+        }
+
+        // remove the flashing text caret
+        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style')} caret-color: transparent;`) })
+
+        // stop all animations (intended for moving spinners)
+        document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
+
+        // hide corners on some elements where having corners causes screenshot comparison flakes
+        document.querySelectorAll('[data-test-hide-corners]').forEach((element) => { (element as HTMLElement).style.borderRadius = '0px' })
+
+        // A pane with its own scrollbar would otherwise photograph wherever the last click left it
+        document.querySelectorAll('[data-test=split-left]').forEach((pane) => { (pane as HTMLElement).scrollTop = 0 })
+    })
+    await page.screenshot({ path: screenshotPath(testInfo), fullPage: true })
+}
+
+async function download(page: Page, buttonLabel: string): Promise<string> {
+    // Drawing a large comparison's image can take longer than actionTimeout on a busy machine
+    const downloading = page.waitForEvent('download', { timeout: 0 })
+    await page.locator(`button[aria-label="${buttonLabel}"]`).click()
+    return await (await downloading).path()
+}
+
+export async function downloadImage(page: Page, testInfo: TestInfo): Promise<void> {
+    // Map content layers are only drawn once something waits for the maps
+    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
+    const dest = screenshotPath(testInfo)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.copyFileSync(await download(page, 'Take screenshot'), dest)
+}
+
+export async function downloadCSV(page: Page): Promise<string> {
+    return fs.readFileSync(await download(page, 'Export as CSV'), 'utf-8')
+}
+
+export async function waitForSelectedSearchResult(page: Page): Promise<void> {
+    await waitForLoading(page)
+    // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
+    await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
+}
