@@ -11,7 +11,8 @@ esac
 
 filters='\|[[:space:]&]*(sudo[[:space:]]+)?([^[:space:]|]*/)?(grep|egrep|fgrep|rg|ag|ack|head|tail|sed|awk)\b'
 
-if printf '%s' "$cmd" | grep -Eq "$filters"; then
+# Only a pipe in the e2e run's own pipeline counts, not one in a later `;`/`&&`/`||` command.
+if printf '%s' "$cmd" | perl -pe 's/&&|\|\||;/\n/g' | grep -E 'test:e2e|run-e2e-tests' | grep -Eq "$filters"; then
   jq -nc '{
     hookSpecificOutput: {
       hookEventName: "PreToolUse",

@@ -19,7 +19,12 @@ while read -r pattern; do
     for file in "$base"/$pattern; do
       [[ -f "$file" ]] || continue
       found=1
-      grep -Eq '\.only\b' "$file" || whole_files+=("${file#"$base"/}")
+      # Wrappers like mapper-edit-text-boxes-mobile.test.ts keep their tests in a module they import.
+      sources=("$file")
+      while read -r module; do
+        [[ -f "$(dirname "$file")/$module.ts" ]] && sources+=("$(dirname "$file")/$module.ts")
+      done < <(grep -oE "from '\./[^']+'" "$file" | sed -E "s/^from '(.*)'$/\1/")
+      grep -Eq '\.only\b' "${sources[@]}" || whole_files+=("${file#"$base"/}")
     done
     if (( found )); then break; fi
   done
@@ -30,7 +35,7 @@ if (( ${#whole_files[@]} )); then
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
-      permissionDecisionReason: ("Blocked: this runs every test in files with no `test.only`: " + $files + ". E2e runs take minutes; add `test.only` to the tests you care about (e.g. the ones that failed last time) and rerun. If you genuinely need the whole file, such as a first run of a new file or because the user asked, prefix the command with `ALLOW_WHOLE_E2E_FILE=1`.")
+      permissionDecisionReason: ("Blocked: this runs every test in files with no `test.only`: " + $files + ". E2e runs take minutes; add `test.only` to the tests you care about (e.g. the ones that failed last time) and rerun. This hook reads the files before your command runs, so add `test.only` in a separate command from the e2e run. If you genuinely need the whole file, such as a first run of a new file or because the user asked, prefix the command with `ALLOW_WHOLE_E2E_FILE=1`.")
     }
   }'
 fi
