@@ -231,7 +231,7 @@ jobs:
               "git config --global --add safe.directory '*' && npm run test:e2e -- \
                 --proxy=true \
                 --browser=chromium \
-                --test=test/$2.test.ts \
+                --test='test/$2.{test,spec}.ts' \
                 --headless=true \
                 --compare=true \
                 --time-limit-seconds=500 \

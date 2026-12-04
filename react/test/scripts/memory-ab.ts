@@ -12,7 +12,7 @@ import express from 'express'
 import { z } from 'zod'
 import { argumentParser } from 'zodcli'
 
-import { booleanArgument } from './util'
+import { booleanArgument, testFile } from './util'
 
 const options = argumentParser({
     options: z.object({
@@ -74,7 +74,7 @@ async function measure(out: string): Promise<number> {
                 'npm',
                 [
                     'run', 'test:e2e', '--',
-                    `--test=test/${options.test}.test.ts`,
+                    `--test=${testFile(options.test)}`,
                     // An arm64 container reports numbers that don't track the amd64 ones CI asserts against
                     '--docker=ci',
                     '--browser=chromium',
