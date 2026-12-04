@@ -193,7 +193,7 @@ export function JuxtastatInfiniteButton(): ReactNode {
     return (
         <a
             style={{
-                ...buttonStyle(colors.hueColors.blue, colors.buttonTextWhite),
+                ...buttonStyle(colors.hueColors.blue, colors.textOnHue),
                 width: '30%',
                 textDecoration: 'none',
             }}
@@ -211,7 +211,7 @@ export function ArchiveButton({ quizName }: { quizName: QuizDescriptor['name'] }
     return (
         <a
             style={{
-                ...buttonStyle(colors.hueColors.blue, colors.buttonTextWhite),
+                ...buttonStyle(colors.hueColors.blue, colors.textOnHue),
                 width: '30%',
                 textDecoration: 'none',
             }}
@@ -235,7 +235,7 @@ export function AdjacentQuizButton({ quiz, offset, label }: { quiz: QuizDescript
     return (
         <a
             style={{
-                ...buttonStyle(colors.hueColors.blue, colors.buttonTextWhite),
+                ...buttonStyle(colors.hueColors.blue, colors.textOnHue),
                 width: '30%',
                 textDecoration: 'none',
             }}
@@ -295,7 +295,7 @@ export function OtherQuizzesButtons(): ReactNode {
     }, [otherQuizPages])
 
     const otherQuizButtonStyle: CSSProperties = {
-        ...buttonStyle(colors.hueColors.blue, colors.buttonTextWhite),
+        ...buttonStyle(colors.hueColors.blue, colors.textOnHue),
         width: '30%',
         textDecoration: 'none',
     }

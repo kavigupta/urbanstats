@@ -7,7 +7,7 @@ import { CheckboxSetting } from '../components/checkbox-setting'
 import { CountsByUT } from '../components/countsByArticleType'
 import { createScreenshot } from '../components/screenshot'
 import { Navigator } from '../navigation/Navigator'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 import { useSetting } from '../page_template/settings'
 import { PageTemplate } from '../page_template/template'
 import { Universe } from '../universe'
@@ -115,7 +115,7 @@ function SYAUGame(props: {
     mapCaptureRef: React.RefObject<HTMLDivElement | null>
 }): ReactNode {
     const colors = useColors()
-    const jColors = useJuxtastatColors()
+    const jColors = colors.juxtastat
     const [history, setHistory] = SYAULocalStorage.shared.useHistory(props.typ, props.universe)
     const totalPopulation = props.syauData.populations.reduce((a, b) => a + b, 0)
     // history can hold names that are no longer in the game, e.g. ones renamed without a symlink
@@ -212,7 +212,7 @@ function SYAUGame(props: {
                 <div style={{ display: 'inline-block', marginInlineStart: '1em' }} />
                 <div style={{ display: 'inline-block' }}>
                     <button
-                        style={buttonStyle(colors.hueColors.red, colors.buttonTextWhite)}
+                        style={buttonStyle(colors.hueColors.red, colors.textOnHue)}
                         onClick={() => {
                         // check if they are sure
                             if (window.confirm('Are you sure you want to reset your progress?')) {
@@ -261,7 +261,7 @@ function renderPct(frac: number): string {
 
 function SYAUTable(props: { longnames: string[], populationOrdinals: number[], isGuessed: boolean[] }): ReactNode {
     const colors = useColors()
-    const jColors = useJuxtastatColors()
+    const jColors = colors.juxtastat
     const isMobile = useMobileLayout()
     const navContext = useContext(Navigator.Context)
 
@@ -273,7 +273,7 @@ function SYAUTable(props: { longnames: string[], populationOrdinals: number[], i
             {props.longnames.map((name, idx) => {
                 const ordinal = props.populationOrdinals[idx]
                 const guessed = props.isGuessed[idx]
-                const color = guessed ? colors.buttonTextWhite : colors.textMain
+                const color = guessed ? jColors.correctText : colors.textMain
 
                 const linkProps = guessed
                     ? navContext.link({

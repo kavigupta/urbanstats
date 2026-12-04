@@ -193,17 +193,20 @@ jobs:
       - build-and-push-e2e-image
       - build-frontend
       - list-e2e-tests
-    container:
-      image: ${{ needs.build-and-push-e2e-image.outputs.image }}
+    # Each matrix entry is a few lanes (see list-e2e-tests.ts), each run in its own container on the host, so that they don't
+    # share ports, the proxy, /tmp, the downloads folder or the quiz backend.
     strategy:
       fail-fast: false
       matrix:
         test-file: ${{ fromJson(needs.list-e2e-tests.outputs.matrix) }}
     timeout-minutes: 30
+    env:
+      IMAGE: ${{ needs.build-and-push-e2e-image.outputs.image }}
     steps:
       - *checkout
       - run: git fetch origin ${{ github.base_ref }} --depth=1 # needed so test runner can diff tests against base ref
         if: ${{ github.base_ref != '' }}
+      - run: docker pull "$IMAGE"
       - uses: ./.github/actions/node_modules
       - uses: actions/download-artifact@v4
         with:
@@ -211,19 +214,54 @@ jobs:
           path: react/test/density-db
       - name: Run tests
         run: |
-          npm run test:e2e -- \
-            --proxy=true \
-            --browser=chromium \
-            --test=test/${{ matrix.test-file }}.test.ts \
-            --headless=true \
-            --compare=true \
-            --time-limit-seconds=500 \
-            --base-ref=${{ github.base_ref }}
-        working-directory: react
+          # e2e lanes (post-comment.ts finds this step's log by this line)
+          # The containers write as root, and later steps write beside what they wrote
+          trap 'sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"' EXIT
+          env | grep -E '^(GITHUB_|RUNNER_|URBAN|CHECK_RUN_ID=|FORCE_COLOR=)' | grep -v '^GITHUB_PATH=\|^GITHUB_ENV=' > "$RUNNER_TEMP/lane.env"
+          # The quiz tests reseed the backend's database and venv in place, so each lane needs its own
+          run_lane() {
+            cp -r "$GITHUB_WORKSPACE/urbanstats-persistent-data" "/tmp/persistent-data-$1"
+            docker run --rm \
+              --env-file "$RUNNER_TEMP/lane.env" \
+              -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+              -v "/tmp/persistent-data-$1:$GITHUB_WORKSPACE/urbanstats-persistent-data" \
+              -v "$RUNNER_TEMP:$RUNNER_TEMP:ro" \
+              -w "$GITHUB_WORKSPACE/react" \
+              "$IMAGE" \
+              "git config --global --add safe.directory '*' && npm run test:e2e -- \
+                --proxy=true \
+                --browser=chromium \
+                --test=test/$2.test.ts \
+                --headless=true \
+                --compare=true \
+                --time-limit-seconds=500 \
+                --base-ref=${{ github.base_ref }}"
+          }
+          read -r -a lanes <<< "${{ matrix.test-file }}"
+          pids=()
+          for lane in $(seq 1 $((${#lanes[@]} - 1))); do
+            run_lane "$lane" "${lanes[$lane]}" > "$RUNNER_TEMP/lane$lane.log" 2>&1 &
+            pids+=($!)
+          done
+          status=0
+          run_lane 0 "${lanes[0]}" || status=1
+          for lane in $(seq 1 $((${#lanes[@]} - 1))); do
+            wait "${pids[$((lane - 1))]}" || status=1
+            echo "===== Lane $lane: ${lanes[$lane]} ====="
+            cat "$RUNNER_TEMP/lane$lane.log"
+          done
+          exit "$status"
         env:
           URBAN_STATS_TEST_PASSWORD: ${{ secrets.URBAN_STATS_TEST_PASSWORD }}
           URBAN_STATS_TEST_TOTP: ${{ secrets.URBAN_STATS_TEST_TOTP }}
           CHECK_RUN_ID: ${{ job.check_run_id }}
+      # The other lanes' logs reach the job log only after lane 0 finishes, so a timeout or cancellation would lose them
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lane-logs-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/lane*.log
+          if-no-files-found: ignore
       - id: artifact-name
         if: "!cancelled()"
         shell: bash

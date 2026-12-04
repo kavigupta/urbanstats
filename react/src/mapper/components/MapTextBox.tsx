@@ -178,7 +178,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                                         width: toolbarHeight,
                                         height: toolbarHeight,
                                         backgroundColor: format[key] ? colors.hueColors.blue : undefined,
-                                        color: format[key] ? colors.buttonTextWhite : undefined,
+                                        color: format[key] ? colors.textOnHue : undefined,
                                         fontFamily: format.font,
                                         borderRadius: buttonIndex === 0 ? '5px 0 0 5px' : (buttonIndex === length - 1) ? '0 5px 5px 0' : 0,
                                         borderLeftWidth: buttonIndex > 0 ? 0 : undefined,
@@ -231,7 +231,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                                         borderLeftWidth: buttonIndex > 0 ? 0 : undefined,
                                     }}
                                     icon={value}
-                                    color={format.align === value ? colors.buttonTextWhite : colors.textMain}
+                                    color={format.align === value ? colors.textOnHue : colors.textMain}
                                 />
                             )
                         })}

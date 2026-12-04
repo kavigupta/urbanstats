@@ -8,15 +8,16 @@ import { argumentParser } from 'zodcli'
 
 import { DefaultMap } from '../../src/utils/DefaultMap'
 
+import { testRecordsSchema } from './util'
+
 /**
  * Urban Stats contains a large number of end-to-end (e2e) tests with varying execution times, which are run in parallel within the CI pipeline.
  * Each test incurs a significant startup overhead, and available CI resources (e.g., GitHub free tier) are limited.
  * We record the last successful pipeline run on main to get estimates for the duration of each e2e test.
  * To optimize resource usage, shorter tests can be grouped to run sequentially on the same runner, as the overall pipeline duration is determined by the longest-running jobs.
  * This scenario is an instance of the bin packing problem.
- * While a simple heuristic using nested loops can provide a near-optimal solution, a provably optimal solution can be obtained using linear programming (LP).
- * Due to the scale of the problem (approximately 2000 variables), the HiGHS LP solver is required for efficient computation.
- * This approach packs the 87 test files into 27 jobs.
+ * Each job runs its tests in two lanes side by side, so the packing also spreads CPU-heavy tests across jobs.
+ * A simple heuristic using nested loops gets close, and the HiGHS solver does better within its time limit.
  */
 
 // This is a command line tool, we take in the test durations via JSON passed to a CLI flag
@@ -30,7 +31,8 @@ const options = argumentParser({
 const tests = globSync('test/**/*.test.ts').map(testFile => /([^/]+)\.test\.ts$/.exec(testFile)![1])
 
 // Durations might be empty (running on a fork), so we should handle that and assume it's empty
-const testDurations = z.record(z.number()).parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
+const testRecords = testRecordsSchema.parse(JSON.parse(options.testDurations === '' ? '{}' : options.testDurations))
+const testDurations = Object.fromEntries(Object.entries(testRecords).map(([test, record]) => [test, record.duration]))
 
 // sort from largest to smallest
 const knownTests = tests.filter(test => test in testDurations).sort((a, b) => {
@@ -40,73 +42,125 @@ const knownTests = tests.filter(test => test in testDurations).sort((a, b) => {
 // For tests where we don't know their durations, we'll give them their own jobs at the end
 const unknownTests = tests.filter(test => !(test in testDurations))
 
+// Each job runs two lanes side by side, in containers of their own. A third added contention for little saving.
+const lanesPerJob = 2
+
+// Each job must have at least one test
+const maxJobs = Math.ceil(knownTests.length / lanesPerJob)
+
 const model = new Model()
 
 // variables
 
-// Represents whether a test is in a job
-// There can be up to ||tests|| jobs, since each job must have at least one test
-const testInJob: Record<string, Var> = {}
+// Represents whether a test is in a job's lane
+const testInLane: Partial<Record<string, Var>> = {}
 
 for (let t = 0; t < knownTests.length; t++) {
-    for (let job = 0; job < knownTests.length; job++) {
-        testInJob[`${t}_${job}`] = model.addVar({ vtype: 'BINARY' })
+    for (let job = 0; job < maxJobs; job++) {
+        for (let lane = 0; lane < lanesPerJob; lane++) {
+            // Breaks symmetry: with tests sorted longest first, test t never needs a job past the t-th.
+            // Not by lane, since a job's lanes share its cores.
+            if (job > t) {
+                continue
+            }
+            testInLane[`${t}_${job}_${lane}`] = model.addVar({ vtype: 'BINARY' })
+        }
     }
 }
 
 // Represents wheter a job is used
 const jobUsed: Record<number, Var> = {}
 
-for (let job = 0; job < knownTests.length; job++) {
+for (let job = 0; job < maxJobs; job++) {
     jobUsed[job] = model.addVar({ vtype: 'BINARY' })
 }
 
 // constraints
 
-// Each test must be in exactly one job
-// equivalent to:  `for t in tests, sum(x[t, job] for job in jobs) == 1`
+// Each test must be in exactly one lane
 for (let t = 0; t < knownTests.length; t++) {
     const constr: Var[] = []
-    for (let job = 0; job < knownTests.length; job++) {
-        constr.push(testInJob[`${t}_${job}`])
+    for (let job = 0; job < maxJobs; job++) {
+        for (let lane = 0; lane < lanesPerJob; lane++) {
+            const variable = testInLane[`${t}_${job}_${lane}`]
+            if (variable !== undefined) {
+                constr.push(variable)
+            }
+        }
     }
     model.addConstr(constr, '==', 1)
 }
 
 /*
- * Jobs past the account's shared 40-slot concurrency ceiling queue. Replaying 60 real runs, 26 costs
- * ~2 minutes on a free pool and saves 2-5 on a busy one.
+ * Each job adds about a minute of setup, but shorter lanes also balance better, so going from 26 lanes
+ * to 32 cost under 1% more runner time and cut the longest job by 12%. Past 32 the longest file binds.
  */
-const jobBudget = 26
+const laneBudget = 32
 
-/* The longest file sets a floor on the phase, though currently the budget binds instead. */
+/* The longest file sets a floor on the phase. */
 const durationLimit = knownTests.length === 0
     ? 0
     : Math.max(
-        Math.ceil(knownTests.reduce((total, test) => total + testDurations[test], 0) / jobBudget),
+        Math.ceil(knownTests.reduce((total, test) => total + testDurations[test], 0) / laneBudget),
         ...knownTests.map(test => testDurations[test]),
     )
 
-// If a test is in a job, that job must be used
-// Also, the tests in a job should not exceed how long we want jobs to be
-// equivalent to: `for job in jobs, sum(x[t, job] * duration[t] for t in tests) <= duration_limit * job_used[job]`
-for (let job = 0; job < knownTests.length; job++) {
+// No lane of an unused job has tests, and no lane runs longer than the limit
+for (let job = 0; job < maxJobs; job++) {
+    for (let lane = 0; lane < lanesPerJob; lane++) {
+        const constr: [number, Var][] = []
+        for (let t = 0; t < knownTests.length; t++) {
+            const variable = testInLane[`${t}_${job}_${lane}`]
+            if (variable !== undefined) {
+                constr.push([testDurations[knownTests[t]], variable])
+            }
+        }
+        model.addConstr(constr, '<=', [[durationLimit, jobUsed[job]]])
+    }
+}
+
+// The two lanes of a job compete for the runner's cores, so spread the CPU-heavy tests across jobs
+const peakCores = model.addVar({ vtype: 'CONTINUOUS' })
+for (let job = 0; job < maxJobs; job++) {
     const constr: [number, Var][] = []
     for (let t = 0; t < knownTests.length; t++) {
-        constr.push([testDurations[knownTests[t]], testInJob[`${t}_${job}`]])
+        for (let lane = 0; lane < lanesPerJob; lane++) {
+            const variable = testInLane[`${t}_${job}_${lane}`]
+            if (variable !== undefined) {
+                constr.push([testRecords[knownTests[t]].cpuSeconds, variable])
+            }
+        }
     }
-    model.addConstr(constr, '<=', [[durationLimit, jobUsed[job]]])
+    model.addConstr(constr, '<=', [[durationLimit / 1000, peakCores]])
+}
+
+// Keeps two memory-heavy tests from crowding the runner's 16GB. Pairing them off solves much faster than
+// tracking each lane's peak.
+const memoryBudgetBytes = 12e9
+for (let first = 0; first < knownTests.length; first++) {
+    for (let second = first + 1; second < knownTests.length; second++) {
+        if (testRecords[knownTests[first]].peakMemoryBytes + testRecords[knownTests[second]].peakMemoryBytes <= memoryBudgetBytes) {
+            continue
+        }
+        for (let job = 0; job < maxJobs; job++) {
+            const constr: Var[] = []
+            for (const t of [first, second]) {
+                for (let lane = 0; lane < lanesPerJob; lane++) {
+                    const variable = testInLane[`${t}_${job}_${lane}`]
+                    if (variable !== undefined) {
+                        constr.push(variable)
+                    }
+                }
+            }
+            model.addConstr(constr, '<=', 1)
+        }
+    }
 }
 
 // objective
 
-// We want to minimize the number of jobs used
-// min(sum(job_used[job] for job in jobs))
-const obj = []
-for (let job = 0; job < knownTests.length; job++) {
-    obj.push(jobUsed[job])
-}
-model.setObjective(obj, 'MINIMIZE')
+// We want to minimize the number of jobs used, and then the busiest job's cores
+model.setObjective([...Object.values(jobUsed).map(used => [100, used] as [number, Var]), peakCores], 'MINIMIZE')
 
 fs.writeFileSync('test/scripts/lp.lp', model.toLPFormat())
 
@@ -117,9 +171,9 @@ await execa(
     [
         'test/scripts/lp.lp',
         '--solution_file', 'test/scripts/solution',
-        // Stopping early only costs a few extra jobs. The solver would otherwise spend the whole limit
-        // failing to prove the last one, on the critical path.
-        '--time_limit', '10',
+        // The solver never proves its answer, so it always spends the limit. 30s still finishes before
+        // build-frontend, and spreading CPU across jobs keeps improving until about then.
+        '--time_limit', '30',
     ],
     { stderr: process.stderr, stdout: process.stderr },
 )
@@ -128,26 +182,38 @@ fs.readFileSync('test/scripts/solution', 'utf-8')
     .split('\n')
     .filter(line => line.startsWith('Var'))
     .map(line => line.split(' '))
-    .forEach(([name, value]) => model.variables.get(name)!.value = parseInt(value))
+    .forEach(([name, value]) => model.variables.get(name)!.value = parseFloat(value))
 
-// Here we aassemble the assigned tests into their jobs
-const jobs = new DefaultMap<number, string[]>(() => [])
+// Here we assemble the assigned tests into their jobs' lanes
+const jobs = new DefaultMap<number, string[][]>(() => Array.from({ length: lanesPerJob }, () => []))
 
 for (let t = 0; t < knownTests.length; t++) {
-    for (let job = 0; job < knownTests.length; job++) {
-        if (testInJob[`${t}_${job}`].value === 1) {
-            jobs.get(job).push(knownTests[t])
+    for (let job = 0; job < maxJobs; job++) {
+        for (let lane = 0; lane < lanesPerJob; lane++) {
+            // Binaries can come back a hair off 1, within HiGHS's integrality tolerance
+            if (Math.round(testInLane[`${t}_${job}_${lane}`]?.value ?? 0) === 1) {
+                jobs.get(job)[lane].push(knownTests[t])
+            }
         }
     }
 }
 
 // If the solver gives up without an incumbent, every variable stays unset and the tests
 // silently drop out of the pipeline instead of failing here.
-const assignedCount = Array.from(jobs.values()).reduce((total, jobTests) => total + jobTests.length, 0)
+const assignedCount = Array.from(jobs.values()).flat().reduce((total, laneTests) => total + laneTests.length, 0)
 if (assignedCount !== knownTests.length) {
     throw new Error(`Solver placed ${assignedCount} of ${knownTests.length} tests into jobs`)
 }
 
-process.stdout.write(JSON.stringify(Array.from(jobs.values())
-    .map(jobTests => jobTests.length > 1 ? `{${jobTests.join(',')}}` : jobTests[0])
-    .concat(unknownTests)))
+// Tests we don't know the durations of get a lane each
+const unknownJobs: string[][][] = []
+for (let i = 0; i < unknownTests.length; i += lanesPerJob) {
+    unknownJobs.push(unknownTests.slice(i, i + lanesPerJob).map(test => [test]))
+}
+
+// Each job is its lanes' globs, separated by spaces
+process.stdout.write(JSON.stringify(Array.from(jobs.values()).concat(unknownJobs)
+    .map(lanes => lanes
+        .filter(laneTests => laneTests.length > 0)
+        .map(laneTests => laneTests.length > 1 ? `{${laneTests.join(',')}}` : laneTests[0])
+        .join(' '))))

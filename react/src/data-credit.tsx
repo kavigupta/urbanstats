@@ -626,8 +626,7 @@ export function DataCreditPanel(): ReactNode {
                                     people in relationships are couples; this is not a perfect assumption, but it is
                                     the best we can do). We correspondingly double the number of people who are not
                                     a householder but are cohabiting with a partner to get the number of people
-                                    who are cohabiting with a partner, which is split into same-sex (gay) and opposite-sex
-                                    (straight) couples. Finally, all non-householders who are not
+                                    who are cohabiting with a partner. Finally, all non-householders who are not
                                     cohabiting with a partner are divided into children (including foster children,
                                     stepchildren, and grandchildren) and a catch-all other category.
                                 </p>

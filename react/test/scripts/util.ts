@@ -35,6 +35,8 @@ export const repoInfo = {
     repo: 'urbanstats',
 }
 
+export const testRecordsSchema = z.record(z.object({ duration: z.number(), cpuSeconds: z.number(), peakMemoryBytes: z.number() }))
+
 export const testHistorySchema = z.array(z.object({
     test: z.string(),
     result: z.discriminatedUnion('status', [
@@ -43,6 +45,10 @@ export const testHistorySchema = z.array(z.object({
         z.object({ status: z.literal('failure'), duration: z.number(), reason: z.enum(['assertions', 'snapshots']) }),
     ]),
     retries: z.number(),
+    // Of the container, over the last attempt. Null where there's no cgroup to read, as on a Mac.
+    cpuSeconds: z.number().nullable(),
+    // anon + shmem, sampled each second, since the cgroup's own peak covers its whole life
+    peakMemoryBytes: z.number().nullable(),
     github: z.optional(z.object({
         jobId: z.number(),
         stepNumber: z.number(),

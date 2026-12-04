@@ -3,13 +3,14 @@ import assert from 'assert'
 import { z } from 'zod'
 
 import { github } from './github-utils'
-import { loadAndMergeTestHistories, repoInfo } from './util'
+import { loadAndMergeTestHistories, repoInfo, testRecordsSchema } from './util'
 
-const durations: Record<string, number> = {}
+const durations: z.infer<typeof testRecordsSchema> = {}
 
 for (const result of await loadAndMergeTestHistories()) {
     assert(result.result.status === 'success', 'Cannot save durations if a test is unsuccessful')
-    durations[result.test] = result.result.duration
+    assert(result.cpuSeconds !== null && result.peakMemoryBytes !== null, 'Cannot save durations without CPU and memory usage')
+    durations[result.test] = { duration: result.result.duration, cpuSeconds: result.cpuSeconds, peakMemoryBytes: result.peakMemoryBytes }
 }
 
 const { octokit } = await github(z.string().parse(process.env.FINE_GRAINED_TOKEN_FOR_VARIABLES))
