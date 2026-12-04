@@ -132,6 +132,10 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
                 setIsOpen(false)
                 setHighlightedIndex(0)
                 break
+            case 'Tab':
+                // The menu is focusable for axe, but Tab should leave the selector rather than land on it
+                setIsOpen(false)
+                break
         }
     }
 
@@ -198,6 +202,7 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
                         boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                     }}
                     ref={menuRef}
+                    tabIndex={0}
                 >
                     {sortedOptions.map((option, index) => (
                         <div
