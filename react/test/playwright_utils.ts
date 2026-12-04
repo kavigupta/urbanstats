@@ -56,7 +56,7 @@ export const test = base.extend({
 
         await runTest(page)
 
-        if (testInfo.status !== testInfo.expectedStatus) {
+        if (testInfo.status !== testInfo.expectedStatus || pageErrors.length > 0 || failTestConsoleMessages.length > 0) {
             await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
         }
         expect(pageErrors).toEqual([])
