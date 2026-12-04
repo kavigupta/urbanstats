@@ -1,7 +1,7 @@
 import React, { CSSProperties, ReactNode } from 'react'
 
 import { useColors } from '../page_template/colors'
-import { useUnitSettings } from '../page_template/settings'
+import { useSetting, useUnitSettings } from '../page_template/settings'
 import { HumanReadableElement } from '../utils/human-readable-element'
 import { reifyReact } from '../utils/human-readable-name'
 import { Hue, signLabel, StoredUnit, Unit, UnitPlacement, UnitSettings, writeQuantity } from '../utils/quantity'
@@ -31,6 +31,12 @@ function unitColumn(name: HumanReadableElement[], settings: UnitSettings): React
     return <span>{name.length === 0 ? <>&nbsp;</> : reifyReact(name, settings)}</span>
 }
 
+// Party colors are picked against the page background, so colorblind mode leaves them off tinted ones
+export function usePartyColored(onTint: boolean): boolean {
+    const [colorblindMode] = useSetting('colorblind_mode')
+    return !(onTint && colorblindMode)
+}
+
 /** A quantity written in a party's color, set flush right so that a fourth digit overflows left. */
 function InParty({ value, hue }: { value: string, hue: Hue }): ReactNode {
     const colors = useColors()
@@ -38,10 +44,10 @@ function InParty({ value, hue }: { value: string, hue: Hue }): ReactNode {
     return <span style={spanStyle}>{value}</span>
 }
 
-export function renderQuantity(value: number, stored: StoredUnit, settings: UnitSettings, placement: UnitPlacement): DisplayedQuantity {
+export function renderQuantity(value: number, stored: StoredUnit, settings: UnitSettings, placement: UnitPlacement, partyColored: boolean): DisplayedQuantity {
     const { renderedValue, unitName, hue } = writeQuantity(value, stored, settings, placement)
     return {
-        value: hue === undefined ? <span>{renderedValue}</span> : <InParty value={renderedValue} hue={hue} />,
+        value: hue === undefined || !partyColored ? <span>{renderedValue}</span> : <InParty value={renderedValue} hue={hue} />,
         unit: unitColumn(unitName, settings),
     }
 }
@@ -51,12 +57,12 @@ export function renderQuantity(value: number, stored: StoredUnit, settings: Unit
  * rasterized apart, and where the line sits on a half pixel each rounds its own way, leaving the
  * unit a pixel off the number. The zero width space is where the line may still break.
  */
-export function QuantityTogether({ value, stored }: { value: number, stored: StoredUnit }): ReactNode {
+export function QuantityTogether({ value, stored, partyColored }: { value: number, stored: StoredUnit, partyColored: boolean }): ReactNode {
     const settings = useUnitSettings()
     const { renderedValue, unitName, hue } = writeQuantity(value, stored, settings, 'afterNumber')
     const colors = useColors()
     return (
-        <span style={hue === undefined ? undefined : { color: colors.hueColors[hue] }}>
+        <span style={hue === undefined || !partyColored ? undefined : { color: colors.hueColors[hue] }}>
             {renderedValue}
             {unitName.length === 0 ? '' : '\u200b'}
             {reifyReact(unitName, settings)}
