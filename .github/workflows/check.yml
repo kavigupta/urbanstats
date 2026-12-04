@@ -315,7 +315,7 @@ jobs:
       - name: Time comparison_x1 in TestCafe and Playwright
         run: |
           trap 'sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"' EXIT
-          env | grep -E '^(GITHUB_|RUNNER_|URBAN|FORCE_COLOR=)' | grep -v '^GITHUB_PATH=\|^GITHUB_ENV=' > "$RUNNER_TEMP/lane.env"
+          env | grep -E '^(GITHUB_|RUNNER_|URBAN|CHECK_RUN_ID=|FORCE_COLOR=)' | grep -v '^GITHUB_PATH=\|^GITHUB_ENV=' > "$RUNNER_TEMP/lane.env"
           in_container() {
             docker run --rm --env-file "$RUNNER_TEMP/lane.env" -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE/react" "$IMAGE" \
               "git config --global --add safe.directory '*' && $1" 2>&1 | tee -a "$RUNNER_TEMP/timing.log"
@@ -336,6 +336,8 @@ jobs:
         env:
           URBAN_STATS_TEST_PASSWORD: ${{ secrets.URBAN_STATS_TEST_PASSWORD }}
           URBAN_STATS_TEST_TOTP: ${{ secrets.URBAN_STATS_TEST_TOTP }}
+          # The TestCafe runner needs it to write the test history that holds its CPU seconds
+          CHECK_RUN_ID: ${{ job.check_run_id }}
       - uses: actions/upload-artifact@v4
         if: "!cancelled()"
         with:
