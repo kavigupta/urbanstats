@@ -70,6 +70,19 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
     const inputRef = useRef<HTMLInputElement>(null)
 
     const menuRef = useRef<HTMLDivElement>(null)
+    const containerRef = useRef<HTMLDivElement>(null)
+
+    const closeIfFocusLeft = (): void => {
+        // Deferred because the input may be in an iframe, where blur's relatedTarget is null
+        setTimeout(() => {
+            if (containerRef.current?.contains(document.activeElement)) {
+                return
+            }
+            setIsOpen(false)
+            setHighlightedIndex(0)
+            onBlur?.()
+        })
+    }
 
     // Needed if this component is reused in a different context
     useEffect(() => {
@@ -139,7 +152,7 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
     const InputElem = iframeTitle !== undefined ? IFrameInput : 'input'
 
     return (
-        <div style={{ position: 'relative', flex: '1 1 auto', minWidth: '3em', display: 'flex', alignItems: 'center' }}>
+        <div ref={containerRef} style={{ position: 'relative', flex: '1 1 auto', minWidth: '3em', display: 'flex', alignItems: 'center' }}>
             <InputElem
                 ref={inputRef}
                 title={iframeTitle}
@@ -161,14 +174,7 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
                     setIsOpen(true)
                     setHighlightedIndex(0)
                 }}
-                onBlur={() => {
-                    // Delay closing to allow clicking on options
-                    setTimeout(() => {
-                        setIsOpen(false)
-                        setHighlightedIndex(0)
-                        onBlur?.()
-                    }, 150)
-                }}
+                onBlur={closeIfFocusLeft}
                 placeholder="Search options..."
                 style={{
                     flex: 1,
@@ -198,6 +204,9 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
                         boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
                     }}
                     ref={menuRef}
+                    tabIndex={0}
+                    onKeyDown={handleKeyDown}
+                    onBlur={closeIfFocusLeft}
                 >
                     {sortedOptions.map((option, index) => (
                         <div
