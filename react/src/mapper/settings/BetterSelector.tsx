@@ -105,21 +105,22 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
         setHighlightedIndex(0)
     }
 
+    const moveHighlight = (index: number): void => {
+        setHighlightedIndex(index)
+        menuRef.current?.children[index].scrollIntoView({ block: 'nearest' })
+    }
+
     const handleKeyDown = (e: React.KeyboardEvent): void => {
         if (!isOpen || sortedOptions.length === 0) return
 
         switch (e.key) {
             case 'ArrowDown':
                 e.preventDefault()
-                setHighlightedIndex(prev =>
-                    prev < sortedOptions.length - 1 ? prev + 1 : 0,
-                )
+                moveHighlight(highlightedIndex < sortedOptions.length - 1 ? highlightedIndex + 1 : 0)
                 break
             case 'ArrowUp':
                 e.preventDefault()
-                setHighlightedIndex(prev =>
-                    prev > 0 ? prev - 1 : sortedOptions.length - 1,
-                )
+                moveHighlight(highlightedIndex > 0 ? highlightedIndex - 1 : sortedOptions.length - 1)
                 break
             case 'Enter':
                 e.preventDefault()
