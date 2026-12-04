@@ -8,6 +8,7 @@ from urbanstats.statistics.national_census import (
     NationalCensusStatistics,
     StatCanCounts,
 )
+from urbanstats.statistics.utils import fractionalize
 
 
 class ReligionStatistics(NationalCensusStatistics):
@@ -118,6 +119,4 @@ class ReligionStatistics(NationalCensusStatistics):
         names = self.internal_statistic_names_list()
         for col in names:
             counts[col] = counts[col].clip(lower=0)
-        total = sum(counts[col] for col in names)
-        for col in names:
-            counts[col] = counts[col] / total
+        fractionalize(counts, *names)
