@@ -376,7 +376,7 @@ function ComparisonPanelContents(props: ComparisonPanelProps & { screenshotConte
                 simpleOrdinals: true,
                 statisticStyle: highlightArticleIndicesByStat[statIndex] === articleIndex
                     ? { backgroundColor: mixWithBackground(colorFromCycle(colors.hueColors, articleIndex), colors.mixPct / 100, colors.background) }
-                    : {},
+                    : undefined,
                 onNavigate: (x: string) => {
                     void navContext.navigate({
                         kind: 'comparison',

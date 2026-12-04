@@ -84,7 +84,7 @@ for (const theme of ['Light Mode', 'Dark Mode'] satisfies Theme[]) {
     })
 
     void test(`${theme}: branding on pages`, () => {
-        for (const page of pages) {
+        for (const page of [...pages, colors.slightlyDifferentBackgroundFocused]) {
             assertContrast('brandingColor', colors.brandingColor, page)
         }
     })

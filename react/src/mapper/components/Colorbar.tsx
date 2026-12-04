@@ -1,6 +1,6 @@
 import React, { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-import { QuantityTogether, renderInequality } from '../../components/unit-display'
+import { QuantityTogether, renderInequality, usePartyColored } from '../../components/unit-display'
 import { Colors } from '../../page_template/color-themes'
 import { useColors } from '../../page_template/colors'
 import { useUnitSettings } from '../../page_template/settings'
@@ -47,18 +47,19 @@ export function Colorbar(props: { ramp: RampToDisplay | undefined, basemap: Base
                 </div>
             )}
             {props.ramp?.type === 'ramp' && (
-                <RampColorbar ramp={props.ramp.value} />
+                <RampColorbar ramp={props.ramp.value} onTint={props.basemap.type === 'none'} />
             )}
         </div>
     )
 }
 
-function RampColorbar({ ramp }: { ramp: EmpiricalRamp }): ReactNode {
+function RampColorbar({ ramp, onTint }: { ramp: EmpiricalRamp, onTint: boolean }): ReactNode {
     const unitSettings = useUnitSettings()
     // do this as a table with 10 columns, each 10% wide and
     // 2 rows. Top one is the colorbar, bottom one is the
     // labels.
     const valuesRef = useRef<HTMLDivElement>(null)
+    const partyColored = usePartyColored(onTint)
 
     const [shouldRotate, setShouldRotate] = useState(false)
 
@@ -89,7 +90,7 @@ function RampColorbar({ ramp }: { ramp: EmpiricalRamp }): ReactNode {
         return (
             <div className="centered_text">
                 <MaybeInequality ramp={ramp} index={index} />
-                <QuantityTogether value={stat} stored={ramp.unit} />
+                <QuantityTogether value={stat} stored={ramp.unit} partyColored={partyColored} />
             </div>
         )
     }
