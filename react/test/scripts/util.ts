@@ -1,4 +1,5 @@
 import assert from 'assert'
+import { existsSync } from 'fs'
 import fs from 'fs/promises'
 import path from 'path'
 
@@ -76,8 +77,10 @@ export async function loadAndMergeTestHistories(): Promise<TestHistory> {
     return rawResult.flat()
 }
 
+/** Playwright tests are `.spec.ts` and TestCafe tests `.test.ts`. */
 export function testFile(test: string): string {
-    return `test/${test}.test.ts`
+    const playwright = `test/${test}.spec.ts`
+    return existsSync(playwright) ? playwright : `test/${test}.test.ts`
 }
 
 export function testsFromGlobs(globs: string[]): string[] {
@@ -86,7 +89,7 @@ export function testsFromGlobs(globs: string[]): string[] {
         console.error(`No test files found for ${globs.join(', ')}`)
         process.exit(1)
     }
-    return testFiles.map(file => /test\/(.+)\.test\.ts/.exec(file)![1])
+    return testFiles.map(file => /test\/(.+)\.(?:test|spec)\.ts/.exec(file)![1])
 }
 
 const changedSnapshotsManifest = 'manifest.json'
