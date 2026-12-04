@@ -53,7 +53,7 @@ export function BetterDatalist<T>({ value, onChange, parse, possibleValues, rend
 
     const moveHighlight = (index: number): void => {
         setHighlightedIndex(index)
-        menuRef.current?.children[index].scrollIntoView({ block: 'nearest' })
+        menuRef.current?.children.item(index)?.scrollIntoView({ block: 'nearest' })
     }
 
     const handleKeyDown = (e: React.KeyboardEvent): void => {

@@ -107,7 +107,7 @@ export function BetterSelector<T>({ value, onChange, possibleValues, renderValue
 
     const moveHighlight = (index: number): void => {
         setHighlightedIndex(index)
-        menuRef.current?.children[index].scrollIntoView({ block: 'nearest' })
+        menuRef.current?.children.item(index)?.scrollIntoView({ block: 'nearest' })
     }
 
     const handleKeyDown = (e: React.KeyboardEvent): void => {
