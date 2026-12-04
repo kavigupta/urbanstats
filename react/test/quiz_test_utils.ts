@@ -5,16 +5,16 @@ import { promisify } from 'util'
 import { execa, execaSync } from 'execa'
 import { ClientFunction, Selector } from 'testcafe'
 
-import { safeClearLocalStorage, safeReload, screencap, target, urbanstatsFixture, waitForQuizLoading } from './test_utils'
+import { safeClearLocalStorage, safeReload, screencap, ScreencapOptions, target, urbanstatsFixture, waitForQuizLoading } from './test_utils'
 
-export async function quizScreencap(t: TestController): Promise<void> {
+export async function quizScreencap(t: TestController, options: ScreencapOptions = {}): Promise<void> {
     await t.eval(() => {
         const elem = document.getElementById('quiz-timer')
         if (elem) {
             elem.remove()
         }
     })
-    await screencap(t)
+    await screencap(t, options)
 }
 
 export async function clickButtons(t: TestController, whichs: string[]): Promise<void> {

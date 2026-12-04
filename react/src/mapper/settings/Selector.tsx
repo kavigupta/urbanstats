@@ -282,7 +282,7 @@ function RampSelectorOption(props: { name: HumanReadableName, ramp: RampT, highl
     return (
         <div style={{
             padding: '8px 12px',
-            color: colorThemes[firstRampColor.isLight() ? 'Light Mode' : 'Dark Mode'].textMain,
+            color: colorThemes(firstRampColor.isLight() ? 'Light Mode' : 'Dark Mode', false).textMain,
             background: props.highlighted ? `${selectionGradient(highlightedColor, 'bottom')}, ${selectionGradient(highlightedColor, 'right')}, ${toCssGradient(props.ramp)}` : toCssGradient(props.ramp),
         }}
         >

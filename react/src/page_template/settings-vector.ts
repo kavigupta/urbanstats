@@ -502,6 +502,7 @@ const settingsVector = [
     new ActiveSetting({ key: 'show_stat_group_population_median_lat', coder: booleanSettingCoder }),
     new ActiveSetting({ key: 'show_stat_group_population_median_lon', coder: booleanSettingCoder }),
     new ActiveSetting({ key: 'show_stat_source_Population Median_Best Available Population Data', coder: booleanSettingCoder }),
+    new ActiveSetting({ key: 'show_stat_group_sors_cohabiting_partnered', coder: booleanSettingCoder }),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Necessary use of any
 ] satisfies (ActiveSetting<any> | DeprecatedSetting<string>)[]
 

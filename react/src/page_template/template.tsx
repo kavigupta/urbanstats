@@ -183,7 +183,7 @@ function TemplateFooter(): ReactNode {
 export function Version(): ReactNode {
     return (
         <span id="current-version">
-            {TestUtils.shared.isTesting ? '<VERSION>' : '32.8.1'}
+            {TestUtils.shared.isTesting ? '<VERSION>' : '32.8.2'}
         </span>
     )
 }
@@ -191,7 +191,7 @@ export function Version(): ReactNode {
 function LastUpdated(): ReactNode {
     return (
         <span id="last-updated">
-            {TestUtils.shared.isTesting ? '<LAST UPDATED>' : '2026-11-30'}
+            {TestUtils.shared.isTesting ? '<LAST UPDATED>' : '2026-12-02'}
         </span>
     )
 }
@@ -224,7 +224,12 @@ function BodyPanel({ hamburgerOpen, mainContent, showFooter, setHamburgerOpen, h
     const fullWidth = useFullWidth()
 
     if (!hideSidebar && hamburgerOpen && (!fullWidth || mobileLayout)) {
-        return <main><LeftPanel setHamburgerOpen={setHamburgerOpen} /></main>
+        return (
+            <main>
+                <h1 className="visually-hidden">Urban Stats Menu</h1>
+                <LeftPanel setHamburgerOpen={setHamburgerOpen} />
+            </main>
+        )
     }
     return (
         <div style={{

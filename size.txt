@@ -595,3 +595,13 @@ Add Australian census geographies (#2618)
 822     shape
 1515    data
 3599    total
+
+Add Cohabiting With Partner %, the gay and straight shares together (#2715)
+
+59      index
+140     consolidated
+178     quiz_sampling_info
+790     order
+821     shape
+1517    data
+3617    total

@@ -217,21 +217,22 @@ const value: Record<string, number[]> = {
         2,
         2,
         2,
-        2
+        2,
+        1
     ],
     "5M Person Circle": [
         316,
-        120
+        121
     ],
     "AU Postcode": [
         195,
         195,
-        46
+        47
     ],
     "AU SA2": [
         213,
         213,
-        10
+        11
     ],
     "AU Suburb": [
         35,
@@ -246,18 +247,18 @@ const value: Record<string, number[]> = {
         35,
         35,
         35,
-        16
+        17
     ],
     "AU UCL": [
         287,
-        149
+        150
     ],
     "CA Census Subdivision": [
         106,
         106,
         106,
         106,
-        12
+        13
     ],
     "CCD": [
         11,
@@ -299,7 +300,7 @@ const value: Record<string, number[]> = {
         11,
         11,
         11,
-        7
+        8
     ],
     "City": [
         13,
@@ -335,23 +336,23 @@ const value: Record<string, number[]> = {
         13,
         13,
         13,
-        7
+        8
     ],
     "County": [
         159,
         159,
-        118
+        119
     ],
     "County Cross CD": [
         136,
         136,
         136,
-        28
+        29
     ],
     "Hospital Service Area": [
         149,
         149,
-        138
+        139
     ],
     "Metropolitan Cluster": [
         11,
@@ -393,7 +394,7 @@ const value: Record<string, number[]> = {
         11,
         11,
         11,
-        7
+        8
     ],
     "Neighborhood": [
         31,
@@ -410,7 +411,7 @@ const value: Record<string, number[]> = {
         31,
         31,
         31,
-        2
+        3
     ],
     "School District": [
         38,
@@ -424,29 +425,29 @@ const value: Record<string, number[]> = {
         38,
         38,
         38,
-        18
+        19
     ],
     "State House District": [
         105,
         105,
         105,
         105,
-        16
+        17
     ],
     "State Senate District": [
         267,
-        169
+        170
     ],
     "Subnational Region": [
         140,
         140,
         140,
-        16
+        17
     ],
     "Urban Area": [
         195,
         195,
-        46
+        47
     ],
     "Urban Center": [
         50,
@@ -457,7 +458,7 @@ const value: Record<string, number[]> = {
         50,
         50,
         50,
-        36
+        37
     ],
     "ZIP": [
         13,
@@ -493,7 +494,7 @@ const value: Record<string, number[]> = {
         13,
         13,
         13,
-        7
+        8
     ]
 }
 export default value

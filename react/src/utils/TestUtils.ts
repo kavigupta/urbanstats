@@ -93,8 +93,23 @@ export class TestUtils {
         return debugBufferEntries()
     }
 
+    /** Software WebGL makes drawing map content costly, so tests leave it off until they need its pixels */
+    drawMapContent = !this.isTesting
+    private drawMapContentListeners = new Set<() => void>()
+
+    subscribeToDrawMapContent(listener: () => void): () => void {
+        this.drawMapContentListeners.add(listener)
+        return () => { this.drawMapContentListeners.delete(listener) }
+    }
+
     /** A map drawing a fallback tile looks finished but draws coarser outlines than the settled one. */
     async waitForMapsToRender(): Promise<void> {
+        if (!this.drawMapContent) {
+            this.drawMapContent = true
+            this.drawMapContentListeners.forEach((listener) => { listener() })
+            // So the content's sources are on the maps before we look for their tiles
+            await this.waitForLoading('drawMapContent')
+        }
         const deadline = Date.now() + mapRenderTimeoutMs
         while (true) {
             // A frame first: right after a commit, `loaded()` can still be true from before the map noticed the new work.
