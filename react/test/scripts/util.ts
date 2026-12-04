@@ -80,7 +80,15 @@ export async function loadAndMergeTestHistories(): Promise<TestHistory> {
 /** Playwright tests are `.spec.ts` and TestCafe tests `.test.ts`. */
 export function testFile(test: string): string {
     const playwright = `test/${test}.spec.ts`
-    return existsSync(playwright) ? playwright : `test/${test}.test.ts`
+    const testCafe = `test/${test}.test.ts`
+    if (!existsSync(playwright)) {
+        return testCafe
+    }
+    // Both would share the test's name, and so its snapshots, durations and CI lane
+    if (existsSync(testCafe)) {
+        throw new Error(`${playwright} and ${testCafe} both exist. Delete the TestCafe file when porting it to Playwright.`)
+    }
+    return playwright
 }
 
 export function testsFromGlobs(globs: string[]): string[] {
