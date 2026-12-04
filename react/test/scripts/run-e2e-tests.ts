@@ -271,8 +271,10 @@ async function runTest(test: string): Promise<TestResult> {
 
     const result = await withTimeout(runningTests, async () => timeLimitSeconds + await getTOTPWait(test))
 
-    if (result.status === 'timeout') {
-        playwright?.kill()
+    // Waited for, so the next attempt doesn't share the display or snapshots with a dying one
+    if (result.status === 'timeout' && playwright !== undefined) {
+        playwright.kill()
+        await playwright
     }
 
     const snapshotsPassed = await maybeCompare(test, result.status === 'ran' && result.assertionsPassed)
