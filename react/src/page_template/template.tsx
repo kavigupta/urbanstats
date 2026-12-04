@@ -224,7 +224,12 @@ function BodyPanel({ hamburgerOpen, mainContent, showFooter, setHamburgerOpen, h
     const fullWidth = useFullWidth()
 
     if (!hideSidebar && hamburgerOpen && (!fullWidth || mobileLayout)) {
-        return <main><LeftPanel setHamburgerOpen={setHamburgerOpen} /></main>
+        return (
+            <main>
+                <h1 className="visually-hidden">Urban Stats Menu</h1>
+                <LeftPanel setHamburgerOpen={setHamburgerOpen} />
+            </main>
+        )
     }
     return (
         <div style={{
