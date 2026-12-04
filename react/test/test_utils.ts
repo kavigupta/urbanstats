@@ -13,6 +13,7 @@ import type { TestWindow } from '../src/utils/TestUtils'
 
 import { collapseAnimationMs, editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
+import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
 export const searchField = Selector('input').withAttribute('placeholder', 'Search Urban Stats')
@@ -261,6 +262,7 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
     if (wait) {
         await waitForLoading()
     }
+    await checkA11y(`screenshot ${screenshotNumber + 1}`)
     await prepForImage(t, { hover: fullPage, removeEntireMap, resetPaneScroll: selector === undefined })
     if (!removeEntireMap) {
         await waitForMapsToRender()
@@ -507,12 +509,26 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
             await printConsoleMessages(t)
             await printFailedNetworkRequests(t)
             screenshotNumber = 0
+            a11yViolations = []
+            a11yCheckMs = 0
             await safeClearLocalStorage(t)
             await t.resizeWindow(1400, 800)
             await beforeEach?.(t)
         }).skipJsErrors({ pageUrl: /google\.com/ }).afterEach(async (t) => {
             await throwIfTestFailFromConsole(t)
+            await checkA11y('end of test')
+            console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+            if (a11yViolations.length > 0) {
+                // @ts-expect-error -- TestCafe private API
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- TestCafe private API
+                const testBodyPassed = (t.testRun.errs as unknown[]).length === 0
+                if (testBodyPassed) {
+                    const test = getCurrentTest(t)
+                    await setA11yOnlyFailures(test, await getA11yOnlyFailures(test) + 1)
+                }
+            }
             await afterEach?.(t)
+            await t.expect(a11yViolations.length).eql(0, JSON.stringify(a11yViolations, undefined, 2))
         }).requestHooks(requestHooks)
 }
 
@@ -747,4 +763,62 @@ export async function wheel(t: TestController, selector: string, deltaY: number,
         // Magic constant simulates a scroll wheel so our events are processed properly
         element.dispatchEvent(new WheelEvent('wheel', { deltaY: deltaY * 4.000244140625, ...eventLocation }))
     }, { dependencies: { selector, deltaY, offset } })()
+}
+
+const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf-8')
+
+// color-contrast only has to pass in colorblind mode, so it runs separately with that mode switched on
+const runAxe = ClientFunction((contrast: boolean) => {
+    if (!('axe' in window)) {
+        (0, eval)(axeSource)
+    }
+    // Importing the real Settings type makes TestCafe's compiler type-check much of src/ under its own options, which fails
+    const settings = (window as unknown as { testSettings: { get: (key: 'colorblind_mode') => boolean, setSetting: (key: 'colorblind_mode', value: boolean, save: boolean) => void } }).testSettings
+    const colorblindMode = settings.get('colorblind_mode')
+    if (contrast) {
+        settings.setSetting('colorblind_mode', true, false)
+    }
+    const nextFrame = (): Promise<void> => new Promise((resolve) => {
+        requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) })
+    })
+    // color-contrast and screenshots read the colours mid-fade otherwise. Spinners never finish, so skip infinite ones.
+    const settle = (): Promise<unknown> => nextFrame().then(() => {
+        const finiteAnimations = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
+        return Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)))
+    })
+    const restore = (): Promise<unknown> => {
+        if (contrast) {
+            settings.setSetting('colorblind_mode', colorblindMode, false)
+        }
+        return settle()
+    }
+    return settle()
+        .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run(contrast
+            ? { runOnly: ['color-contrast'], resultTypes: ['violations'] }
+            : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] }))
+        .then(
+            results => restore().then(() => results),
+            (error: unknown) => restore().then(() => { throw error }),
+        )
+        .then(results => results.violations.map(violation => ({
+            id: violation.id,
+            help: violation.help,
+            targets: violation.nodes.map(node => node.target.join(' ')),
+        })))
+}, { dependencies: { axeSource } })
+
+let a11yViolations: { state: string, violations: Awaited<ReturnType<typeof runAxe>> }[] = []
+let a11yCheckMs = 0
+
+// Violations fail the test in afterEach, so they don't hide failures later in the test
+async function checkA11y(state: string): Promise<void> {
+    if (!(await getLocation()).startsWith(target)) {
+        return
+    }
+    const start = Date.now()
+    const violations = [...await runAxe(false), ...await runAxe(true)]
+    a11yCheckMs += Date.now() - start
+    if (violations.length > 0) {
+        a11yViolations.push({ state, violations })
+    }
 }

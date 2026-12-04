@@ -286,6 +286,8 @@ export class Settings {
     /* eslint-enable react-hooks/rules-of-hooks */
 }
 
+(globalThis as unknown as { testSettings: Settings }).testSettings = Settings.shared
+
 export function useSetting<K extends keyof SettingsDictionary>(key: K): [SettingsDictionary[K], (newValue: SettingsDictionary[K]) => void] {
     const settings = useContext(Settings.Context)
     return [settings.useSettings([key])[key], (value) => { settings.setSetting(key, value) }]
