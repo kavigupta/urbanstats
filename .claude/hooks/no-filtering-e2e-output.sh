@@ -14,6 +14,8 @@ filters='\|[[:space:]&]*(sudo[[:space:]]+)?([^[:space:]|]*/)?(grep|egrep|fgrep|r
 # Only a pipe in the e2e run's own pipeline counts, not one in a later `;`/`&&`/`||` command.
 # Separators inside `(...)`/`{...}` don't split, so `(run; echo $?) | tail` stays one pipeline.
 pipelines=$(printf '%s' "$cmd" | perl -0777 -ne '
+  s/\\\n/ /g;
+  s/(?<!\|)\|[ \t]*\n/| /g;
   my $depth = 0;
   while (/\G(&&|\|\||;|\n|.)/gs) {
     my $token = $1;
