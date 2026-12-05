@@ -1,12 +1,21 @@
 from dataclasses import dataclass
 
+import pandas as pd
+
 from urbanstats.acs.load import ACSDataEntity
 from urbanstats.games.quiz_question_metadata import (
     SORS,
     QuizQuestionDescriptor,
     QuizQuestionSkip,
 )
-from urbanstats.statistics.national_census import ACSCounts, NationalCensusStatistics
+from urbanstats.statistics.national_census import (
+    ACSCounts,
+    AustralianCounts,
+    NationalCensusStatistics,
+    australian_counts,
+)
+
+US_ONLY = ("sors_cohabiting_partnered_gay", "sors_cohabiting_partnered_straight")
 
 
 @dataclass(frozen=True)
@@ -18,6 +27,45 @@ class USRelationshipCounts(ACSCounts):
             + counts["household_type_by_relationship_gay"]
         )
         return counts
+
+
+@dataclass(frozen=True)
+class AustralianRelationshipCounts(AustralianCounts):
+    """
+    In the US's columns, where each household has one householder and partners are those of the
+    householder, one per couple. ABS counts both partners in every couple, and every member of a
+    group household, so one of each group household's members is taken as its householder.
+    """
+
+    def compute(self, shapefile):
+        c = super().compute(shapefile)
+        group_households = australian_counts(
+            "G35",
+            {
+                "group_households": [
+                    f"Num_Psns_UR_{n}_NonFamHhold" for n in ["2", "3", "4", "5", "6mo"]
+                ]
+            },
+            "dwellings",
+            shapefile.geometry,
+        ).group_households
+        couples = (c.registered_partner + c.de_facto_partner) / 2
+        return pd.DataFrame(
+            {
+                "household_type_by_relationship_householder": c.lone_person
+                + c.lone_parent
+                + group_households
+                + couples,
+                "household_type_by_relationship_partner": couples,
+                "household_type_by_relationship_child": c.child_under_15
+                + c.dependent_student
+                + c.non_dependent_child,
+                "household_type_by_relationship_other": c.other_related
+                + c.unrelated_in_family_household
+                + (c.group_household_member - group_households).clip(lower=0)
+                + c.in_non_private_dwellings,
+            }
+        )
 
 
 class SexualOrientationRelationshipStatusStatistics(NationalCensusStatistics):
@@ -66,12 +114,44 @@ class SexualOrientationRelationshipStatusStatistics(NationalCensusStatistics):
             ),
         }
 
+    def countries_for_each_statistic(self):
+        return {
+            name: ("USA",) if name in US_ONLY else ("USA", "Australia")
+            for name in self.internal_statistic_names_list()
+        }
+
     def country_inputs(self):
         return {
             "USA": USRelationshipCounts(
                 self.acs_entity_dict()["household_type_by_relationship"]
-            )
+            ),
+            "Australia": AustralianRelationshipCounts(
+                {
+                    # Visitors are left out, as the US counts people where they usually live.
+                    "G27": {
+                        "registered_partner": ["P_Ptn_in_RM_Tot"],
+                        "de_facto_partner": ["P_Ptn_in_DFM_Tot"],
+                        "lone_parent": ["P_LonePnt_Tot"],
+                        "child_under_15": ["P_CU15_Tot"],
+                        "dependent_student": ["P_DpStu_Tot"],
+                        "non_dependent_child": ["P_NDpChl_Tot"],
+                        "other_related": ["P_OthRI_Tot"],
+                        "unrelated_in_family_household": ["P_URI_in_FH_Tot"],
+                        "group_household_member": ["P_GrpH_Mem_Tot"],
+                        "lone_person": ["P_LonePsn_Tot"],
+                    },
+                    # G27 only counts private dwellings, so this is the US's group quarters
+                    "G01": {"in_non_private_dwellings": ["Count_Persons_other_dwgs_P"]},
+                }
+            ),
         }
+
+    def columns_some_countries_lack(self):
+        # Australia has no split between same-sex and opposite-sex couples
+        return (
+            "household_type_by_relationship_straight",
+            "household_type_by_relationship_gay",
+        )
 
     def mutate_counts(self, counts):
         householder = counts.household_type_by_relationship_householder

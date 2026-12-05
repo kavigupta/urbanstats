@@ -7,6 +7,10 @@ from urbanstats.statistics.collections.census import (
     CensusChange2000,
     CensusChange2010,
 )
+from urbanstats.statistics.collections.census_australia_income import (
+    CensusAustraliaIncomeHousehold,
+    CensusAustraliaIncomeIndividual,
+)
 from urbanstats.statistics.collections.census_canada_education_field import (
     CensusCanadaEducationField,
 )
@@ -149,6 +153,8 @@ statistic_collections = (
     CensusCanadaEducationField(),
     CensusCanadaHousingRent(),
     ReligionStatistics(),
+    CensusAustraliaIncomeIndividual(),
+    CensusAustraliaIncomeHousehold(),
     CensusCanadaOccupation(),
     PollutionStatistics(),
     IMHELifeExpectancyStatistics(),
