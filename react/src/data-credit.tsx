@@ -1112,24 +1112,21 @@ export function DataCreditPanel(): ReactNode {
                                 {' '}
                                 <a href="https://www.abs.gov.au/census/guide-census-data/mesh-block-counts/2021">from the ABS</a>
                                 , computing the same metrics as for the US Census with mesh blocks in place of census blocks.
-                                For all other statistics, we use SA1-level data from the 2021 Census
+                                For all other statistics, we use the SA1-level
                                 {' '}
                                 <a href="https://www.abs.gov.au/census/find-census-data/datapacks">DataPacks</a>
-                                . We treat these as effectively equivalent to ACS data published by census tract, disaggregating
-                                them to the mesh block level using population (or, for household income, household size, renter %, vacancy, and vehicle ownership, dwellings) as a weight,
-                                and then aggregating to the geography of interest.
+                                {' '}
+                                in a manner analogous to how we use ACS data, with SA1s corresponding to census tracts and mesh blocks
+                                corresponding to census blocks.
                                 <p>
                                     For Generation, Marriage, and Language, we use the same definitions as the US data. For Religion,
-                                    we use the Canadian categories, leaving out people who did not state a religion.
-                                    For Birthplace, only Born outside country % is available. For Education, the data has no count
-                                    of people who finished high school, so only undergrad and graduate degrees are available;
-                                    graduate diplomas and certificates count as undergrad. As with Canada, the split between degree
-                                    fields is of every post-school qualification, so we apply it to the people with at least an
-                                    undergrad degree. For Household Relationship, the data does not split couples into same-sex and
-                                    opposite-sex, so only Cohabiting With Partner % is available; one member of each group household
-                                    counts as its householder, and people in non-private dwellings count as Other, as the US&apos;s
-                                    group quarters do. For Industry, Australia uses the ANZSIC classifications rather than
-                                    NAICS. They line up except that ANZSIC puts waste services under utilities rather than
+                                    we use the Canadian categories, leaving out people who did not answer. For Birthplace, we include
+                                    born outside country % but the state level statistics are not available. For Education, there is no
+                                    high school graduate % equivalent available, and we count graduate diplomas and certificates as
+                                    undergrad. Degree field is approximated by taking the fraction of all post-school qualifications
+                                    and multiplying by the % undergrad. Australia does not collect cohabitation for straight/gay separately, otherwise everything
+                                    is equivalent to US statistics. For Industry, Australia uses the ANZSIC classifications rather than
+                                    NAICS. They are equivalent except that ANZSIC puts waste services under utilities rather than
                                     administrative and support services, so Australia has its own statistics for those two, and
                                     has no management of companies category.
                                     In Renter %, homes that are rent-free, life tenure, etc., are left out of numerators and denominators.
