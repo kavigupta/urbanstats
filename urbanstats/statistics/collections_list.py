@@ -19,9 +19,6 @@ from urbanstats.statistics.collections.census_canada_language import (
 from urbanstats.statistics.collections.census_canada_occupation import (
     CensusCanadaOccupation,
 )
-from urbanstats.statistics.collections.census_canada_religion import (
-    CensusCanadaReligion,
-)
 from urbanstats.statistics.collections.census_canada_simple import census_canada_simple
 from urbanstats.statistics.collections.census_national import (
     CensusDensity2010,
@@ -74,6 +71,7 @@ from urbanstats.statistics.collections.pollution import PollutionStatistics
 from urbanstats.statistics.collections.population_median import (
     PopulationMedianStatistics,
 )
+from urbanstats.statistics.collections.religion import ReligionStatistics
 from urbanstats.statistics.collections.segregation import SegregationStatistics
 from urbanstats.statistics.collections.sexual_orientation_and_relationship_status import (
     SexualOrientationRelationshipStatusStatistics,
@@ -150,7 +148,7 @@ statistic_collections = (
     CensusCanadaLanguage(),
     CensusCanadaEducationField(),
     CensusCanadaHousingRent(),
-    CensusCanadaReligion(),
+    ReligionStatistics(),
     CensusCanadaOccupation(),
     PollutionStatistics(),
     IMHELifeExpectancyStatistics(),
