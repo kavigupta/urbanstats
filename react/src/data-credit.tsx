@@ -1119,9 +1119,8 @@ export function DataCreditPanel(): ReactNode {
                                 them to the mesh block level using population (or, for household income, household size, renter %, vacancy, and vehicle ownership, dwellings) as a weight,
                                 and then aggregating to the geography of interest.
                                 <p>
-                                    For Generation and Marriage, we use the same definitions as the US data. For Language, Other at
-                                    Home % is everyone who speaks a language other than English at home, less Spanish speakers.
-                                    For Religion, we use the Canadian categories, leaving out people who did not state a religion.
+                                    For Generation, Marriage, and Language, we use the same definitions as the US data. For Religion,
+                                    we use the Canadian categories, leaving out people who did not state a religion.
                                     For Birthplace, only Born outside country % is available. For Education, the data has no count
                                     of people who finished high school, so only undergrad and graduate degrees are available;
                                     graduate diplomas and certificates count as undergrad. As with Canada, the split between degree
@@ -1129,10 +1128,10 @@ export function DataCreditPanel(): ReactNode {
                                     undergrad degree. For Household Relationship, the data does not split couples into same-sex and
                                     opposite-sex, so only Cohabiting With Partner % is available; one member of each group household
                                     counts as its householder, and people in non-private dwellings count as Other, as the US&apos;s
-                                    group quarters do. For Income, we use thresholds in AUD rather than USD.
-                                    For Industry, Australia uses the ANZSIC classifications rather than NAICS, but they all
-                                    roughly line up except for one difference: waste management is under utilities rather than
-                                    management, so we specifically have different categories for each of these.
+                                    group quarters do. For Industry, Australia uses the ANZSIC classifications rather than
+                                    NAICS. They line up except that ANZSIC puts waste services under utilities rather than
+                                    administrative and support services, so Australia has its own statistics for those two, and
+                                    has no management of companies category.
                                     In Renter %, homes that are rent-free, life tenure, etc., are left out of numerators and denominators.
                                     For Vacancy, the ABS counts a private dwelling as unoccupied if nobody was there on census
                                     night, even if its residents were only away, so it can read higher than the US figure.
