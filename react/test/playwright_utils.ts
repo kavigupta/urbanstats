@@ -78,7 +78,8 @@ export function urbanstatsFixture(name: string, url: string, body: () => void, b
 
 // `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
 function snapshotsFolder(testInfo: TestInfo): string {
-    return path.join('test_snapshots', path.basename(testInfo.file, '.spec.ts'), 'Chrome')
+    // `testInfo.file` would be the template for a test declared in one
+    return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
 
 function screenshotPath(testInfo: TestInfo, suffix = ''): string {
@@ -101,10 +102,12 @@ async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { removeEntireMap = true, suffix = '' } = {}): Promise<void> {
+export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
     await waitForLoading(page)
-    // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
-    await page.mouse.move(0, 0)
+    if (fullPage) {
+        // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
+        await page.mouse.move(0, 0)
+    }
     await page.evaluate((removeMap) => {
         if (removeMap) {
             // disable the map, so that we're not testing the tiles
@@ -138,7 +141,7 @@ export async function screencap(page: Page, testInfo: TestInfo, { removeEntireMa
     if (!removeEntireMap) {
         await waitForMapsToRender(page)
     }
-    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
 }
 
 async function download(page: Page, buttonLabel: string): Promise<string> {

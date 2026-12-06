@@ -2,9 +2,8 @@ import { Selector } from 'testcafe'
 
 export const editButton = Selector('[data-test-id=edit-mode-edit]')
 export const warningEditAction = Selector('[data-test-id=warning-edit-action]')
-export const doneButton = Selector('[data-test-id=edit-mode-done]')
+const doneButton = Selector('[data-test-id=edit-mode-done]')
 export const filterBox = Selector('[data-test-id=edit-mode-filter]')
-export const clearFilterButton = Selector('[data-test-id=edit-mode-filter-clear]')
 
 /** The category collapse/expand is a grid-template-rows transition. */
 export const collapseAnimationMs = 400
@@ -95,9 +94,6 @@ export function groupMemberRow(groupId: string, name: string): Selector {
 export function groupWarning(groupId: string): Selector {
     return groupCheckbox(groupId).parent('.for-testing-table-row').find('[data-test-id=article-warning]')
 }
-
-export const articleTableScope = '.stats_table'
-export const comparisonTableScope = '[data-test-id=comparison-table]'
 
 /**
  * Matched by the direction it offers, so its presence tells the category's state. A fully selected
