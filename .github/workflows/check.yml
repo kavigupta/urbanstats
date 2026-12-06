@@ -289,6 +289,13 @@ jobs:
           name: error_screenshots-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
           path: react/test_snapshots/**/*.error.png
           if-no-files-found: ignore
+      # What the attempts before each test's last one left, which is all there is of a flake that passed on retry
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled()"
+        with:
+          name: failed_attempts-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
+          path: react/failed_attempts
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: "!cancelled()"
         with:
