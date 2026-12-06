@@ -1,3 +1,4 @@
+import Color from 'color'
 import React, { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { QuantityTogether, renderInequality, usePartyColored } from '../../components/unit-display'
@@ -33,11 +34,15 @@ export function styleFromBasemap(basemap: Basemap, colors: Colors): { background
 export function Colorbar(props: { ramp: RampToDisplay | undefined, basemap: Basemap }): ReactNode {
     const colors = useColors()
     const unitSettings = useUnitSettings()
+    const style = styleFromBasemap(props.basemap, colors)
+    const scriptBackground = Color(style.backgroundColor)
+    // The script's background may be translucent, showing the page behind it
+    const background = Color(colors.background).mix(scriptBackground.alpha(1), scriptBackground.alpha())
 
     return (
         <div style={{
             width: '100%',
-            ...styleFromBasemap(props.basemap, colors),
+            ...style,
             padding: '10px',
         }}
         >
@@ -47,7 +52,7 @@ export function Colorbar(props: { ramp: RampToDisplay | undefined, basemap: Base
                 </div>
             )}
             {props.ramp?.type === 'ramp' && (
-                <RampColorbar ramp={props.ramp.value} onTint={props.basemap.type === 'none'} />
+                <RampColorbar ramp={props.ramp.value} onTint={Object.values<string>({ ...colors.hueColors }).some(hue => Color(hue).contrast(background) < 4.5)} />
             )}
         </div>
     )
