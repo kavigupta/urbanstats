@@ -53,15 +53,17 @@ export function runAxeInPage({ axeSource: source, contrast }: { axeSource: strin
     }
     return settle()
         .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run(contrast
-            ? { runOnly: ['color-contrast'], resultTypes: ['violations'] }
-            : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] }))
-        .then(
-            results => restore().then(() => results),
-            (error: unknown) => restore().then(() => { throw error }),
-        )
+            ? { runOnly: ['color-contrast'], resultTypes: ['violations'], elementRef: true }
+            : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'], elementRef: true }))
+        // Filtered before switching the mode back, which can replace elements too
         .then(results => results.violations.map(violation => ({
             id: violation.id,
             help: violation.help,
-            targets: violation.nodes.map(node => node.target.join(' ')),
-        })))
+            // Elements a rerender removed while axe was running have no meaningful colours or target
+            targets: violation.nodes.filter(node => node.element?.isConnected !== false).map(node => node.target.join(' ')),
+        })).filter(violation => violation.targets.length > 0))
+        .then(
+            violations => restore().then(() => violations),
+            (error: unknown) => restore().then(() => { throw error }),
+        )
 }
