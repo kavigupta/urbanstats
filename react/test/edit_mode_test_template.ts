@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { screencap, test, uncheckAllCategories, urbanstatsFixture } from './playwright_utils'
+import { screencap, test, uncheckAllCategories, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 export const editButton = '[data-test-id=edit-mode-edit]'
 export const doneButton = '[data-test-id=edit-mode-done]'
@@ -16,6 +16,7 @@ export function populationRow(page: Page): Locator {
 export async function enterStaging(page: Page, url: string): Promise<void> {
     await page.locator('input[data-test-id=use_imperial]').click()
     await page.goto(`${url}&s=29ZqGgHgeNSXMA9`)
+    await waitForLoading(page)
 }
 
 /** Edit mode tests shared by the article and comparison tables. */
