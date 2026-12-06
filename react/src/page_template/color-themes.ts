@@ -161,7 +161,7 @@ const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
             cyan: '#056d74',
         },
         highlight: '#eeddea',
-        brandingColor: '#6a6a97',
+        brandingColor: '#5f5f8c',
         juxtastat: colorblindJuxtastat,
     },
     'Dark Mode': {
@@ -172,6 +172,7 @@ const colorblindOverrides: Record<Theme, ColorblindOverrides> = {
             darkGrey: '#81848a',
         },
         highlight: '#231432',
+        brandingColor: '#9090c8',
         // Hues are lightened in dark mode, so text on them goes black
         textOnHue: '#000000',
         juxtastat: colorblindJuxtastat,
