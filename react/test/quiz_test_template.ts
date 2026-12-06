@@ -5,6 +5,7 @@ import { gzipSync } from 'zlib'
 
 import { ClientFunction, Selector } from 'testcafe'
 
+import { exampleQuizHistory } from './quiz_test_shared'
 import { clickButton, clickButtons, quizFixture, quizScreencap, tempfileName, withMockedClipboard } from './quiz_test_utils'
 import { target, safeReload, screencap, safeClearLocalStorage, waitForDownload, withInterceptedRequests } from './test_utils'
 
@@ -28,34 +29,6 @@ function retrostatTable(t: TestController): Promise<string> {
 
 function secureIdTable(t: TestController): Promise<string> {
     return runQuery(t, 'SELECT user, secure_id from JuxtaStatUserSecureID')
-}
-
-// eslint-disable-next-line no-restricted-syntax -- Persisted data
-type QuizHistory = Record<string | number, { choices: ('A' | 'B')[], correct_pattern: [boolean, boolean, boolean, boolean, boolean] }>
-
-export function exampleQuizHistory(minQuiz: number, maxQuiz: number, minRetro?: number, maxRetro?: number): QuizHistory {
-    const quizHistory: QuizHistory = {}
-    for (let i = minQuiz; i <= maxQuiz; i++) {
-        quizHistory[i] = {
-            choices: ['A', 'A', 'A', 'A', 'A'],
-            correct_pattern: [true, true, true, i % 3 === 1, i % 4 === 1],
-        }
-    }
-    if (minQuiz <= 62 && maxQuiz >= 62) {
-        quizHistory[62] = {
-            choices: ['A', 'A', 'A', 'A', 'A'],
-            correct_pattern: [false, false, false, false, false],
-        }
-    }
-    if (minRetro && maxRetro) {
-        for (let i = minRetro; i <= maxRetro; i++) {
-            quizHistory[`W${i}`] = {
-                choices: ['A', 'A', 'A', 'A', 'A'],
-                correct_pattern: [true, true, true, i % 3 === 1, i % 4 === 1],
-            }
-        }
-    }
-    return quizHistory
 }
 
 async function checkText(t: TestController, words: string, emoji: string): Promise<void> {

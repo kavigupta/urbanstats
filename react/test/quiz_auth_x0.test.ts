@@ -3,7 +3,8 @@ import { Selector } from 'testcafe'
 // eslint-disable-next-line no-restricted-syntax -- One of the two auth files
 import { corruptTokens, email, quizAuthFixture, signInLink, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_test_utils'
 import { addFriend, createUser, restoreUser, startingState } from './quiz_friends_test_utils'
-import { exampleQuizHistory, runQuery } from './quiz_test_template'
+import { exampleQuizHistory } from './quiz_test_shared'
+import { runQuery } from './quiz_test_template'
 import { clickButtons, friendsText, withMockedClipboard } from './quiz_test_utils'
 import { safeClearLocalStorage, safeReload, target, withInterceptedRequests } from './test_utils'
 
