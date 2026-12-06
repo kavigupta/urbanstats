@@ -30,8 +30,9 @@ Work in a new worktree, on a branch made with `--no-track` from `origin/main`. I
 `node_modules` there; `cp -Rc` from a checkout with the same `package-lock.json` is quick on a Mac.
 
 Read the diffs of `react/test/playwright_utils.ts` in the open port PRs. If the port needs to change
-the same lines, or needs a helper one of them adds, branch from that PR instead and follow
-[scripts/AGENTS.md](../../../scripts/AGENTS.md) for stacks.
+the same lines, or needs a helper one of them adds, stack on that PR: branch from its branch instead
+of `origin/main`. Otherwise keep the port independent, so that it can merge in any order.
+[scripts/AGENTS.md](../../../scripts/AGENTS.md) covers working on a stack.
 
 Also look for open PRs that change a helper in `test_utils.ts` that has a Playwright version, such as
 the defaults of `screencap`. They don't conflict in git, but the ported test's screenshots will stop
@@ -102,6 +103,10 @@ npm run unused-exports
 
 Commit, push and open a draft PR without asking. Running this skill is the go-ahead for that and for
 pushing later fixes to the same branch, but not for marking the PR ready or merging it.
+
+For a stacked port, pass the branch below as `--base`, then make it a real GitHub stack with
+`gh stack link <branch below> <this branch>`, or `gh stack link <stack number> <this branch>` if the
+PR below is already in one. When the branch below changes, merge it into this one. Don't rebase.
 
 In the description, say why this test was picked, which helpers have to stay and why, what the tests
 were run against if it wasn't a local build, and any conflict with another open PR.
