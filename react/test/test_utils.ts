@@ -11,6 +11,7 @@ import xmlFormat from 'xml-formatter'
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
+import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { collapseAnimationMs, editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
@@ -758,49 +759,9 @@ export async function wheel(t: TestController, selector: string, deltaY: number,
     }, { dependencies: { selector, deltaY, offset } })()
 }
 
-const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf-8')
+const runAxe = ClientFunction(runAxeInPage)
 
-// color-contrast only has to pass in colorblind mode, so it runs separately with that mode switched on
-const runAxe = ClientFunction((contrast: boolean) => {
-    if (!('axe' in window)) {
-        (0, eval)(axeSource)
-    }
-    // Importing the real Settings type makes TestCafe's compiler type-check much of src/ under its own options, which fails
-    const settings = (window as unknown as { testSettings: { get: (key: 'colorblind_mode') => boolean, setSetting: (key: 'colorblind_mode', value: boolean, save: boolean) => void } }).testSettings
-    const colorblindMode = settings.get('colorblind_mode')
-    if (contrast) {
-        settings.setSetting('colorblind_mode', true, false)
-    }
-    const nextFrame = (): Promise<void> => new Promise((resolve) => {
-        requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) })
-    })
-    // color-contrast and screenshots read the colours mid-fade otherwise. Spinners never finish, so skip infinite ones.
-    const settle = (): Promise<unknown> => nextFrame().then(() => {
-        const finiteAnimations = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
-        return Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)))
-    })
-    const restore = (): Promise<unknown> => {
-        if (contrast) {
-            settings.setSetting('colorblind_mode', colorblindMode, false)
-        }
-        return settle()
-    }
-    return settle()
-        .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run(contrast
-            ? { runOnly: ['color-contrast'], resultTypes: ['violations'] }
-            : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] }))
-        .then(
-            results => restore().then(() => results),
-            (error: unknown) => restore().then(() => { throw error }),
-        )
-        .then(results => results.violations.map(violation => ({
-            id: violation.id,
-            help: violation.help,
-            targets: violation.nodes.map(node => node.target.join(' ')),
-        })))
-}, { dependencies: { axeSource } })
-
-let a11yViolations: { state: string, violations: Awaited<ReturnType<typeof runAxe>> }[] = []
+let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
 let a11yCheckMs = 0
 
 // Violations fail the test in afterEach, so they don't hide failures later in the test
@@ -809,7 +770,7 @@ async function checkA11y(state: string): Promise<void> {
         return
     }
     const start = Date.now()
-    const violations = [...await runAxe(false), ...await runAxe(true)]
+    const violations = [...await runAxe({ axeSource, contrast: false }), ...await runAxe({ axeSource, contrast: true })]
     a11yCheckMs += Date.now() - start
     if (violations.length > 0) {
         a11yViolations.push({ state, violations })

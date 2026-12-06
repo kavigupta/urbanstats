@@ -77,6 +77,8 @@ const testcafe = await createTestCafe('localhost', ...testCafePorts())
 
 const testHistory: TestHistory = []
 
+const playwrightReport = path.resolve('test-results/report.json')
+
 const gh = process.env.GITHUB_ACTIONS ? await github() : undefined
 
 for (const test of tests) {
@@ -232,16 +234,27 @@ function playwrightProcess(test: string): ExecaChildProcess {
     if (options.live) {
         throw new Error(`--live is only for TestCafe tests. To iterate on ${testFile(test)}, narrow it with test.only.`)
     }
-    return execa('playwright', ['test', testFile(test), ...(options.video ? [`--output=videos/${test}`] : [])], {
+    return execa('playwright', ['test', testFile(test), '--reporter=list,json', ...(options.video ? [`--output=videos/${test}`] : [])], {
         preferLocal: true,
         stdio: 'inherit',
         reject: false,
         env: {
+            PLAYWRIGHT_JSON_OUTPUT_FILE: playwrightReport,
             URBANSTATS_E2E_BROWSER: options.browser,
             URBANSTATS_E2E_VIDEO: options.video ? '1' : '0',
             ...(options.remoteDebuggingPort ? { URBANSTATS_E2E_REMOTE_DEBUGGING_PORT: `${options.remoteDebuggingPort}` } : {}),
         },
     })
+}
+
+async function playwrightFailures({ exitCode }: { exitCode: number }): Promise<number> {
+    if (exitCode === 0) {
+        return 0
+    }
+    const report = await fs.readFile(playwrightReport, 'utf-8').catch(() => undefined)
+    const unexpected = report === undefined ? 0 : z.object({ stats: z.object({ unexpected: z.number() }) }).parse(JSON.parse(report)).stats.unexpected
+    // A file that doesn't load fails without any of its tests failing
+    return Math.max(unexpected, 1)
 }
 
 async function runTest(test: string): Promise<TestResult> {
@@ -251,6 +264,7 @@ async function runTest(test: string): Promise<TestResult> {
     // Reset TOTP wait
     await setTOTPWait(test, 0)
     await setA11yOnlyFailures(test, 0)
+    await fs.rm(playwrightReport, { force: true })
 
     await waitForReleasedChromeProfiles()
 
@@ -259,7 +273,7 @@ async function runTest(test: string): Promise<TestResult> {
     const runningTests = (async () => {
         const start = Date.now()
         const failed = playwright !== undefined
-            ? ((await playwright).exitCode === 0 ? 0 : 1)
+            ? await playwrightFailures(await playwright)
             : await testCafeRunner(test).run({
                 assertionTimeout: 5000,
                 selectorTimeout: 5000,

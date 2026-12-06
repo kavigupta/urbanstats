@@ -7,6 +7,9 @@ import chalkTemplate from 'chalk-template'
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
+import { AxeViolation, axeSource, runAxeInPage } from './axe'
+import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
+
 // The same as test_utils.ts's, which imports TestCafe
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
 
@@ -17,10 +20,30 @@ export function comparisonPage(locations: string[]): string {
 }
 
 let screenshotNumber = 0
+let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
+let a11yCheckMs = 0
+
+// Violations fail the test once its body is done, so they don't hide failures later in the test
+async function checkA11y(page: Page, state: string): Promise<void> {
+    if (!page.url().startsWith(target)) {
+        return
+    }
+    const start = Date.now()
+    const violations = [
+        ...await page.evaluate(runAxeInPage, { axeSource, contrast: false }),
+        ...await page.evaluate(runAxeInPage, { axeSource, contrast: true }),
+    ]
+    a11yCheckMs += Date.now() - start
+    if (violations.length > 0) {
+        a11yViolations.push({ state, violations })
+    }
+}
 
 export const test = base.extend({
     page: async ({ page }, runTest, testInfo) => {
         screenshotNumber = 0
+        a11yViolations = []
+        a11yCheckMs = 0
         const failTestConsoleMessages: string[] = []
         const pageErrors: Error[] = []
 
@@ -61,6 +84,14 @@ export const test = base.extend({
         }
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
+
+        await checkA11y(page, 'end of test')
+        console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+        if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
+            const testName = path.basename(testInfo.file, '.spec.ts')
+            await setA11yOnlyFailures(testName, await getA11yOnlyFailures(testName) + 1)
+        }
+        expect(a11yViolations).toEqual([])
     },
 })
 
@@ -99,6 +130,7 @@ async function waitForLoading(page: Page): Promise<void> {
 
 export async function screencap(page: Page, testInfo: TestInfo): Promise<void> {
     await waitForLoading(page)
+    await checkA11y(page, `screenshot ${screenshotNumber + 1}`)
     // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
     await page.mouse.move(0, 0)
     await page.evaluate(() => {
