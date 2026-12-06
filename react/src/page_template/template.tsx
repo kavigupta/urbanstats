@@ -93,9 +93,6 @@ export function PageTemplate({
         }
     }
 
-    // https://stackoverflow.com/a/55451665
-    const runningInTestCafe = (window as unknown as { '%hammerhead%': unknown })['%hammerhead%'] !== undefined
-
     return (
         <ScreenshotContext.Provider value={screenshotContext}>
             <fullWidthContext.Provider value={fullWidth}>
@@ -112,9 +109,9 @@ export function PageTemplate({
                                     marginRight: 'auto',
                                 }),
                         backgroundColor: colors.background,
-                        // simulate mobile zoom in testcafe so screenshots are more accurate to what they would actually be on mobile
+                        // simulate mobile zoom in tests so screenshots are more accurate to what they would actually be on mobile
                         // since desktop browsers don't respect meta[name=viewport]
-                        zoom: mobileLayout && runningInTestCafe ? 0.75 : undefined,
+                        zoom: mobileLayout && TestUtils.shared.isTesting ? 0.75 : undefined,
                     }}
                 >
                     {topPanel && (
