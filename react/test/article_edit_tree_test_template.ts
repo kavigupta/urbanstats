@@ -63,7 +63,7 @@ const year2010Check = '[data-test-id=edit_year_2010]'
 
 /** Matched via `for`, unlike the year and source rows with the same text. */
 function populationRow(name: string): string {
-    return `label[for=edit-checkbox-population]:has-text("${name}")`
+    return `label[for=edit-checkbox-population] > :text-is("${name}")`
 }
 
 export function articleEditTreeTest(platform: 'mobile' | 'desktop'): void {
@@ -428,7 +428,7 @@ export function articleEditTreeTest(platform: 'mobile' | 'desktop'): void {
             await screencap(page, testInfo)
 
             await exitEditMode(page)
-            await expect(page.getByRole('link', { name: '2010', exact: true })).toBeVisible()
+            await expect(page.getByRole('link', { name: '2010', exact: true }).first()).toBeVisible()
             await screencap(page, testInfo)
         })
 
