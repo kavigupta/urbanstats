@@ -1,17 +1,37 @@
+from dataclasses import dataclass
+
 from urbanstats.data.canada.canadian_da_data import CensusTables
 from urbanstats.games.quiz_question_metadata import (
     RACE,
     QuizQuestionDescriptor,
     QuizQuestionSkip,
 )
-from urbanstats.statistics.statistic_collection import (
-    CanadaStatistics,
-    statcan_legacy_names,
+from urbanstats.statistics.national_census import (
+    AustralianCounts,
+    NationalCensusStatistics,
+    StatCanCounts,
 )
+from urbanstats.statistics.utils import fractionalize
 
 
-class CensusCanadaReligion(CanadaStatistics):
-    version = 5
+@dataclass(frozen=True)
+class AustralianReligionCounts(AustralianCounts):
+    """Sikhism is one of the other religions, so it is taken out of them."""
+
+    def compute(self, shapefile):
+        counts = super().compute(shapefile)
+        counts["religion_other_canada"] = (
+            counts.pop("religion_other_with_sikh")
+            - counts["religion_sikh_canada"]
+            + counts.pop("religion_other_spiritual")
+        )
+        return counts
+
+
+class ReligionStatistics(NationalCensusStatistics):
+    """Canada's categories, which name the rows, with Australia's matched to them."""
+
+    version = 6
 
     def census_tables(self) -> CensusTables:
         religion_table = "Total - Religion for the population in private households - 25% sample data (161)"
@@ -52,9 +72,6 @@ class CensusCanadaReligion(CanadaStatistics):
             },
             "population",
         )
-
-    def legacy_statistic_names(self):
-        return statcan_legacy_names(self)
 
     def name_for_each_statistic(self):
         return {
@@ -108,15 +125,38 @@ class CensusCanadaReligion(CanadaStatistics):
             ),
         }
 
-    def compute_statistics_dictionary_canada(
-        self, *, shapefile, existing_statistics, shapefile_table
-    ):
-        del existing_statistics, shapefile_table
-        table = self.census_tables().compute(2021, shapefile)
-        # The published parts don't sum to the published total, and a difference of them can be negative.
-        table["religion_protestant_canada"] = (
-            table.pop("religion_christian_canada") - table["religion_catholic_canada"]
+    def country_inputs(self):
+        return {
+            "Canada": StatCanCounts(self.census_tables()),
+            "Australia": AustralianReligionCounts(
+                {
+                    "G14": {
+                        "religion_christian_canada": ["Christianity_Tot_P"],
+                        "religion_catholic_canada": ["Christianity_Catholic_P"],
+                        "religion_hindu_canada": ["Hinduism_P"],
+                        "religion_jewish_canada": ["Judaism_P"],
+                        "religion_muslim_canada": ["Islam_P"],
+                        "religion_sikh_canada": ["Othr_Rel_Sikhism_P"],
+                        "religion_buddhist_canada": ["Buddhism_P"],
+                        # Canada's "No religion and secular perspectives"
+                        "religion_no_religion_canada": [
+                            "SB_OSB_NRA_NR_P",
+                            "SB_OSB_NRA_SB_P",
+                        ],
+                        "religion_other_with_sikh": ["Other_Religions_Tot_P"],
+                        "religion_other_spiritual": ["SB_OSB_NRA_OSB_P"],
+                    }
+                }
+            ),
+        }
+
+    def mutate_counts(self, counts):
+        # Both censuses perturb each cell separately, so a difference of cells can be negative, and the
+        # parts need not sum to the published total.
+        counts["religion_protestant_canada"] = (
+            counts.pop("religion_christian_canada") - counts["religion_catholic_canada"]
         )
         names = self.internal_statistic_names_list()
-        table = table[names].clip(lower=0)
-        return table.div(table.sum(axis=1), axis=0)
+        for col in names:
+            counts[col] = counts[col].clip(lower=0)
+        fractionalize(counts, *names)

@@ -1,4 +1,5 @@
 import assert from 'assert'
+import { existsSync } from 'fs'
 import fs from 'fs/promises'
 import path from 'path'
 
@@ -91,8 +92,18 @@ export async function loadAndMergeTestHistories(): Promise<TestHistory> {
     return rawResult.flat()
 }
 
+/** Playwright tests are `.spec.ts` and TestCafe tests `.test.ts`. */
 export function testFile(test: string): string {
-    return `test/${test}.test.ts`
+    const playwright = `test/${test}.spec.ts`
+    const testCafe = `test/${test}.test.ts`
+    if (!existsSync(playwright)) {
+        return testCafe
+    }
+    // Both would share the test's name, and so its snapshots, durations and CI lane
+    if (existsSync(testCafe)) {
+        throw new Error(`${playwright} and ${testCafe} both exist. Delete the TestCafe file when porting it to Playwright.`)
+    }
+    return playwright
 }
 
 export function testsFromGlobs(globs: string[]): string[] {
@@ -101,7 +112,7 @@ export function testsFromGlobs(globs: string[]): string[] {
         console.error(`No test files found for ${globs.join(', ')}`)
         process.exit(1)
     }
-    return testFiles.map(file => /test\/(.+)\.test\.ts/.exec(file)![1])
+    return testFiles.map(file => /test\/(.+)\.(?:test|spec)\.ts/.exec(file)![1])
 }
 
 const changedSnapshotsManifest = 'manifest.json'

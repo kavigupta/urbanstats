@@ -14,7 +14,7 @@ import { debugBufferEntries, Entry, makeDebugLogger } from './debug-logging'
  * Tests should be careful not to clear keys used by this
  */
 export class TestUtils {
-    readonly isTesting = (window as unknown as TestWindow)['%hammerhead%'] !== undefined
+    readonly isTesting = (window as unknown as TestWindow)['%hammerhead%'] !== undefined || (window as unknown as TestWindow).playwrightTest === true
     readonly testIterationId: string | undefined
     testSyncing = false
 
@@ -146,6 +146,8 @@ export class TestUtils {
 export interface TestWindow {
     'testUtils': TestUtils
     '%hammerhead%': unknown
+    // Set by test/playwright_utils.ts
+    'playwrightTest': true | undefined
 }
 
 (window as unknown as TestWindow).testUtils = TestUtils.shared

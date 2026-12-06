@@ -4,7 +4,7 @@ import os from 'os'
 import path from 'path'
 
 import chalkTemplate from 'chalk-template'
-import { execa } from 'execa'
+import { execa, ExecaChildProcess } from 'execa'
 import { globSync } from 'glob'
 import createTestCafe from 'testcafe'
 import { z } from 'zod'
@@ -13,6 +13,7 @@ import { argumentParser } from 'zodcli'
 import { port } from '../../port'
 
 import { checkSnapshots } from './check-snapshots'
+import { chromeArgs } from './chrome-args'
 import { startProxy } from './ci_proxy'
 import { github } from './github-utils'
 import { runE2eTestsDocker } from './run-e2e-tests-docker'
@@ -207,17 +208,11 @@ async function testFileDidChange(test: string): Promise<boolean> {
     })
 }
 
-async function runTest(test: string): Promise<TestResult> {
+function testCafeRunner(test: string): Runner {
     let runner = testcafe[options.live ? 'createLiveModeRunner' : 'createRunner']()
         .src(testFile(test))
-        // Refs https://source.chromium.org/chromium/chromium/src/+/main:content/web_test/browser/web_test_browser_main_runner.cc;l=295
         .browsers([`chrome:${options.browser}${options.remoteDebuggingPort ? `:cdpPort=${options.remoteDebuggingPort}` : ''} ${[
-            '--window-size=1400,800',
-            '--hide-scrollbars',
-            '--disable-search-engine-choice-screen',
-            '--disable-skia-runtime-opts',
-            '--disable-renderer-backgrounding',
-            '--disable-features=LocalNetworkAccessChecks',
+            ...chromeArgs,
             ...(options.remoteDebuggingPort ? [`--remote-debugging-port=${options.remoteDebuggingPort}`] : []),
         ].join(' ')}`])
         // Explicitly interpolate test here so we don't add the error to the directory
@@ -230,6 +225,26 @@ async function runTest(test: string): Promise<TestResult> {
         })
     }
 
+    return runner
+}
+
+function playwrightProcess(test: string): ExecaChildProcess {
+    if (options.live) {
+        throw new Error(`--live is only for TestCafe tests. To iterate on ${testFile(test)}, narrow it with test.only.`)
+    }
+    return execa('playwright', ['test', testFile(test), ...(options.video ? [`--output=videos/${test}`] : [])], {
+        preferLocal: true,
+        stdio: 'inherit',
+        reject: false,
+        env: {
+            URBANSTATS_E2E_BROWSER: options.browser,
+            URBANSTATS_E2E_VIDEO: options.video ? '1' : '0',
+            ...(options.remoteDebuggingPort ? { URBANSTATS_E2E_REMOTE_DEBUGGING_PORT: `${options.remoteDebuggingPort}` } : {}),
+        },
+    })
+}
+
+async function runTest(test: string): Promise<TestResult> {
     // Remove artifacts for test
     await Promise.all(globSync(`{test_snapshots,delta,videos,changed_snapshots}/${test}/**`, { nodir: true }).map(file => fs.rm(file)))
 
@@ -239,19 +254,29 @@ async function runTest(test: string): Promise<TestResult> {
 
     await waitForReleasedChromeProfiles()
 
+    const playwright = testFile(test).endsWith('.spec.ts') ? playwrightProcess(test) : undefined
+
     const runningTests = (async () => {
         const start = Date.now()
-        const failed = await runner.run({
-            assertionTimeout: 5000,
-            selectorTimeout: 5000,
-            disableMultipleWindows: true,
-        })
+        const failed = playwright !== undefined
+            ? ((await playwright).exitCode === 0 ? 0 : 1)
+            : await testCafeRunner(test).run({
+                assertionTimeout: 5000,
+                selectorTimeout: 5000,
+                disableMultipleWindows: true,
+            })
         return { status: 'ran' as const, failed, duration: Date.now() - start }
     })()
 
     const timeLimitSeconds = options.live ? 1_000_000 : (options.timeLimitSeconds ?? 10_000) * (await testFileDidChange(test) ? 1 : 2)
 
     const result = await withTimeout(runningTests, async () => timeLimitSeconds + await getTOTPWait(test))
+
+    // Waited for, so the next attempt doesn't share the display or snapshots with a dying one
+    if (result.status === 'timeout' && playwright !== undefined) {
+        playwright.kill()
+        await playwright
+    }
 
     // The accessibility check runs after the test body, so those tests still produced all their snapshots
     const a11yOnly = result.status === 'ran' && result.failed > 0 && result.failed === await getA11yOnlyFailures(test)
