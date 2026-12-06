@@ -1,5 +1,6 @@
-import { expect, Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 
+import { categoryToggleButton, enterEditMode, filterBox, interactableGroupCheckbox } from './article_edit_tree_test_template'
 import { target, test, urbanstatsFixture } from './playwright_utils'
 
 /**
@@ -10,21 +11,11 @@ import { target, test, urbanstatsFixture } from './playwright_utils'
 const californiaPage = `${target}/article.html?longname=California%2C+USA`
 
 const stagingControls = '[data-test-id=staging_controls]'
-const filterBox = '[data-test-id=edit-mode-filter]'
-const vacancy = '[data-test-id=edit_group_vacancy]:not([inert] *)'
-const hispanic = '[data-test-id=edit_group_hispanic]:not([inert] *)'
-
-function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): string {
-    return `[data-category-id=${categoryId}][aria-label^="${direction} "]:not(.sidebar-section *)`
-}
+const vacancy = interactableGroupCheckbox('vacancy')
+const hispanic = interactableGroupCheckbox('hispanic')
 
 function subcategoryToggleButton(subcategoryId: string, direction: 'Expand' | 'Collapse'): string {
     return `[data-subcategory-id=${subcategoryId}][aria-label^="${direction} "]`
-}
-
-async function enterEditMode(page: Page): Promise<void> {
-    await page.locator('[data-test-id=edit-mode-edit]').click()
-    await expect(page.locator(filterBox)).toBeVisible()
 }
 
 let vacancyOffLink: string

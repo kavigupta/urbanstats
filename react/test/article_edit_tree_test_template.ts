@@ -3,7 +3,7 @@ import { expect, Page } from '@playwright/test'
 import { screencap, target, test, urbanstatsFixture } from './playwright_utils'
 
 const editButton = '[data-test-id=edit-mode-edit]'
-const filterBox = '[data-test-id=edit-mode-filter]'
+export const filterBox = '[data-test-id=edit-mode-filter]'
 
 function categoryCheckbox(categoryId: string): string {
     return `[data-test-id=edit_category_${categoryId}]`
@@ -13,7 +13,7 @@ function groupCheckbox(groupId: string): string {
     return `[data-test-id=edit_group_${groupId}]`
 }
 
-function interactableGroupCheckbox(groupId: string): string {
+export function interactableGroupCheckbox(groupId: string): string {
     return `${groupCheckbox(groupId)}:not([inert] *)`
 }
 
@@ -21,7 +21,7 @@ function interactableGroupCheckbox(groupId: string): string {
  * Matched by the direction it offers, so its presence tells the category's state. A fully selected
  * category has no toggle.
  */
-function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): string {
+export function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): string {
     return `[data-category-id=${categoryId}][aria-label^="${direction} "]:not(.sidebar-section *)`
 }
 
@@ -571,7 +571,7 @@ export function articleEditTreeTest(platform: 'mobile' | 'desktop'): void {
 }
 
 /** Edit mode is ephemeral, so it has to be reopened after a reload. */
-async function enterEditMode(page: Page): Promise<void> {
+export async function enterEditMode(page: Page): Promise<void> {
     await page.locator(editButton).click()
     await expect(page.locator(filterBox)).toBeVisible()
 }
