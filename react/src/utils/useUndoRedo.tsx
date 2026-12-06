@@ -1,4 +1,4 @@
-import React, { CSSProperties, ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import React, { CSSProperties, ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { makeDebugLogger } from './debug-logging'
 import { isMac } from './platform'
@@ -184,8 +184,6 @@ function UndoRedoControls({ doUndo, doRedo, canUndo, canRedo }: { doUndo: () => 
         inner.current.style.left = `${Math.min((window.visualViewport?.width ?? window.innerWidth) - outerBounds.left, (offsetParent.offsetWidth - outer.current.offsetLeft)) - width}px`
     }, [])
 
-    useEffect(positionInner, [positionInner])
-
     useEffect(() => {
         window.addEventListener('scroll', positionInner)
         window.addEventListener('resize', positionInner)
@@ -198,6 +196,14 @@ function UndoRedoControls({ doUndo, doRedo, canUndo, canRedo }: { doUndo: () => 
     }, [positionInner])
 
     const isMobile = useMobileLayout()
+
+    // Content changing height moves outer without a scroll or window resize.
+    // Observing also does the initial positioning, which switching to mobile needs again.
+    useLayoutEffect(() => {
+        const observer = new ResizeObserver(positionInner)
+        observer.observe(document.body)
+        return () => { observer.disconnect() }
+    }, [positionInner, isMobile])
 
     useEffect(() => {
         if (isMobile) {
