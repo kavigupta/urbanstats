@@ -71,6 +71,9 @@ export function universesOf(geographies: GeographySelection[]): Universe[] {
 
 /** e.g. "Counties in USA and Communes in France". */
 export function describeGeographies(geographies: GeographySelection[]): string {
+    if (geographies.length === 0) {
+        return 'No geographies'
+    }
     const described = geographies.map(({ universe, geographyKind }) => `${displayType(universe, geographyKind)} in ${universe}`)
     return described.length <= 1 ? described.join('') : `${described.slice(0, -1).join(', ')} and ${described[described.length - 1]}`
 }

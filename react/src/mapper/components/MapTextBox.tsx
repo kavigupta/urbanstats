@@ -1,7 +1,7 @@
 import Color from 'color'
 import Quill, { Delta, Parchment, Range } from 'quill'
 import Image from 'quill/formats/image'
-import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
+import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { QuillEditor, defaultAttributes } from '../../components/QuillEditor'
 import { useColors } from '../../page_template/colors'
@@ -41,6 +41,9 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
     const quillRef = useRef<Quill>()
 
     const [format, setFormat] = useState(defaultAttributes)
+
+    // MapTextBox can rerender on its own state before the parent passes the latest text, so this keeps that stale text out of Quill
+    const content = useMemo(() => toQuillDelta(label.text), [label.text])
 
     const updateFormat = useCallback(() => {
         const quill = quillRef.current!
@@ -329,7 +332,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
             <QuillEditor
                 quillRef={quillRef}
                 editable={!!edit}
-                content={toQuillDelta(label.text)}
+                content={content}
                 onTextChange={(delta) => {
                     edit!.modify({ text: fromQuillDelta(delta) })
                 }}
