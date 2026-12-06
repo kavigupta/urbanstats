@@ -2,7 +2,8 @@
 Ranks the TestCafe tests left to port by how many shared TestCafe helpers porting each one retires.
 
 Test files that call the same test-declaring function have to be ported together, so they are ranked
-as one. Tests that already have a .spec.ts in an open PR or a local worktree count as ported.
+as one. Tests that already have a .spec.ts in an open PR or a local worktree count as ported, so a
+helper that only they still use counts as retired. Whichever port merges last can delete it.
 """
 
 import json
@@ -66,20 +67,22 @@ def helpers_used(test):
 
 
 pr_files = {}
+recent_prs = set()
 for pr in json.loads(
     run("gh", "pr", "list", "--limit", "200", "--json", "number,updatedAt")
 ):
     updated = datetime.fromisoformat(pr["updatedAt"].replace("Z", "+00:00"))
     if datetime.now(timezone.utc) - updated < RECENT:
-        # `gh pr list --json files` stops at 100 files
-        pr_files[pr["number"]] = run(
-            "gh",
-            "api",
-            "--paginate",
-            f"repos/{{owner}}/{{repo}}/pulls/{pr['number']}/files",
-            "--jq",
-            ".[] | .filename, (.previous_filename // empty)",
-        ).splitlines()
+        recent_prs.add(pr["number"])
+    # `gh pr list --json files` stops at 100 files
+    pr_files[pr["number"]] = run(
+        "gh",
+        "api",
+        "--paginate",
+        f"repos/{{owner}}/{{repo}}/pulls/{pr['number']}/files",
+        "--jq",
+        ".[] | .filename, (.previous_filename // empty)",
+    ).splitlines()
 
 ported_in = defaultdict(set)
 for number, files in pr_files.items():
@@ -123,7 +126,9 @@ for names, templates in groups:
     modules = sorted(names | {key[0] for key in templates})
     paths = {f"react/test/{module}.ts" for module in modules}
     overlaps = [
-        f"#{number}" for number, files in pr_files.items() if paths & set(files)
+        f"#{number}"
+        for number, files in pr_files.items()
+        if number in recent_prs and paths & set(files)
     ]
     ranked.append((len(overlaps), -len(retired), modules, retired, overlaps))
 
