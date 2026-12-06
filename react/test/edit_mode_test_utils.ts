@@ -119,7 +119,7 @@ export async function ensureCategoryExpanded(t: TestController, categoryId: stri
 }
 
 /** The same, for a subcategory. Its toggle is only reachable while its category is expanded. */
-export function subcategoryToggleButton(subcategoryId: string, direction: 'Expand' | 'Collapse'): Selector {
+function subcategoryToggleButton(subcategoryId: string, direction: 'Expand' | 'Collapse'): Selector {
     return Selector(`[data-subcategory-id=${subcategoryId}]`).withAttribute('aria-label', new RegExp(`^${direction} `))
 }
 
