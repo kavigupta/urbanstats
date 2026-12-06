@@ -167,8 +167,8 @@ export function DataCreditPanel(): ReactNode {
                             All data listed in this section is collected from the 2020 US Census. Population, density,
                             race, and housing units per person and per adult are also available in Canada, from the 2021
                             Canadian Census (see Canadian Data below), and the two countries&apos; values are combined into
-                            one National Census statistic. Population and density are also available in Australia, from the
-                            2021 Australian Census (see Australian Data below), and are combined in the same way.
+                            one National Census statistic. Population, density, and vacancy are also available in Australia,
+                            from the 2021 Australian Census (see Australian Data below), and are combined in the same way.
 
                             <NRef name="population">Population</NRef>
                             <div>
@@ -413,7 +413,9 @@ export function DataCreditPanel(): ReactNode {
                             All data listed in this section is collected from the 2021 American Community Survey 5-year estimates.
                             Citizenship, language, generation, commute mode and time, industry, marriage, household size, and renter %
                             are also available in Canada, from the 2021 Canadian Census (see Canadian Data below), and the two countries&apos; values
-                            are combined into one National Census statistic.
+                            are combined into one National Census statistic. Language, generation, marriage, born outside the
+                            country, undergrad and graduate degrees, degree field, household relationship, industry, household size, renter %, and vehicle ownership are also available in
+                            Australia, from the 2021 Australian Census (see Australian Data below), and are combined in the same way.
 
                             <NRef name="citizenship">Citizenship</NRef>
                             <div>
@@ -1110,6 +1112,27 @@ export function DataCreditPanel(): ReactNode {
                                 {' '}
                                 <a href="https://www.abs.gov.au/census/guide-census-data/mesh-block-counts/2021">from the ABS</a>
                                 , computing the same metrics as for the US Census with mesh blocks in place of census blocks.
+                                For all other statistics, we use the SA1-level
+                                {' '}
+                                <a href="https://www.abs.gov.au/census/find-census-data/datapacks">DataPacks</a>
+                                {' '}
+                                in a manner analogous to how we use ACS data, with SA1s corresponding to census tracts and mesh blocks
+                                corresponding to census blocks.
+                                <p>
+                                    For Generation, Marriage, and Language, we use the same definitions as the US data. For Religion,
+                                    we use the Canadian categories, leaving out people who did not answer. For Birthplace, we include
+                                    born outside country % but the state level statistics are not available. For Education, there is no
+                                    high school graduate % equivalent available, and we count graduate diplomas and certificates as
+                                    undergrad. Degree field is approximated by taking the fraction of all post-school qualifications
+                                    and multiplying by the % undergrad. Australia does not collect cohabitation for straight/gay separately, otherwise everything
+                                    is equivalent to US statistics. For Industry, Australia uses the ANZSIC classifications rather than
+                                    NAICS. They are equivalent except that ANZSIC puts waste services under utilities rather than
+                                    administrative and support services, so Australia has its own statistics for those two, and
+                                    has no management of companies category.
+                                    In Renter %, homes that are rent-free, life tenure, etc., are left out of numerators and denominators.
+                                    For Vacancy, the ABS counts a private dwelling as unoccupied if nobody was there on census
+                                    night, even if its residents were only away, so it can read higher than the US figure.
+                                </p>
                             </div>
                         </div>
                         <h1> Flags </h1>

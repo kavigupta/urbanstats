@@ -11,7 +11,69 @@ PW Mean Hilliness (Grade): 0.046692803502082825
 PW Mean Elevation: 54.55615234375
 Population Median (Latitude): -33.85746383666992
 Population Median (Longitude): 151.0494842529297
+Born outside country %: 0.42477405071258545
+Only English at Home %: 0.5779317617416382
+Spanish at Home %: 0.013167215511202812
+Other at Home %: 0.40890103578567505
+No religion %: 0.31934353709220886
+Catholic %: 0.24904009699821472
+Protestant (non-Catholic Christian) %: 0.23668251931667328
+Hindu %: 0.055510979145765305
+Jewish %: 0.007983138784766197
+Muslim %: 0.07263952493667603
+Sikh %: 0.008290635421872139
+Buddhist %: 0.04354282096028328
+Other religion %: 0.006966735702008009
+Undergrad %: 0.4062475860118866
+Grad %: 0.1208578497171402
+Undergrad STEM %: 0.1566683053970337
+Undergrad Humanities %: 0.12401705980300903
+Undergrad Business %: 0.12556220591068268
+Silent %: 0.061524782329797745
+Boomer %: 0.19118118286132812
+Gen X %: 0.19873209297657013
+Millennial %: 0.24029326438903809
+Gen Z %: 0.1848122924566269
+Gen Alpha %: 0.12345639616250992
+Household income < A$52k %: 0.22610561549663544
+Household income A$52k - A$104k %: 0.23969462513923645
+Household income > A$104k %: 0.5341997742652893
+Individual income < A$52k %: 0.4817754030227661
+Individual income A$52k - A$104k %: 0.32040032744407654
+Individual income > A$104k %: 0.19782425463199615
+Vacancy %: 0.08086629211902618
+PW Household Size: 3.536661386489868
+Renter %: 0.3793914318084717
+Households With no Vehicle %: 0.11706084758043289
+Households With 1+ Vehicles %: 0.8829391598701477
+Households With 2+ Vehicles %: 0.47887513041496277
 PW Mean PM2.5 Pollution: 14.92226791381836
+Employed in Agriculture, forestry, fishing and hunting %: 0.002790010068565607
+Employed in Mining, quarrying, and oil and gas extraction %: 0.0007096196641214192
+Employed in Accommodation and food services %: 0.05739543214440346
+Employed in Arts, entertainment, and recreation %: 0.014976363629102707
+Employed in Construction %: 0.08329655230045319
+Employed in Educational services %: 0.09017487615346909
+Employed in Health care and social assistance %: 0.1389245241880417
+Employed in Finance and insurance %: 0.07695656269788742
+Employed in Real estate and rental and leasing %: 0.019982758909463882
+Employed in Information %: 0.0254620760679245
+Employed in Manufacturing %: 0.056469351053237915
+Employed in Other services, except public administration %: 0.033126723021268845
+Employed in Administrative and support services %: 0.03378881514072418
+Employed in Professional, scientific, and technical services %: 0.11975584924221039
+Employed in Public administration %: 0.05736672878265381
+Employed in Retail trade %: 0.09227314591407776
+Employed in Transportation and warehousing %: 0.05441860482096672
+Employed in Electricity, gas, water and waste services %: 0.007059021852910519
+Employed in Wholesale trade %: 0.03507300093770027
+Not Cohabiting With Partner %: 0.13411280512809753
+Cohabiting With Partner %: 0.4416262209415436
+Living With Parents %: 0.30300450325012207
+Other Living Situation %: 0.12125647068023682
+Never Married %: 0.36681121587753296
+Married (not divorced) %: 0.557684600353241
+Divorced %: 0.07550415396690369
 Mean high temp: 71.00809478759766
 Mean low temp: 55.56132125854492
 Mean high heat index: 71.16302490234375
@@ -80,8 +142,132 @@ Population Median (Latitude) (Rank): 59
 Population Median (Latitude) (Percentile): 39
 Population Median (Longitude) (Rank): 29
 Population Median (Longitude) (Percentile): 54
+Born outside country % (Rank): 1
+Born outside country % (Percentile): 78
+Only English at Home % (Rank): 102
+Only English at Home % (Percentile): 0
+Spanish at Home % (Rank): 3
+Spanish at Home % (Percentile): 78
+Other at Home % (Rank): 1
+Other at Home % (Percentile): 78
+No religion % (Rank): 100
+No religion % (Percentile): 0
+Catholic % (Rank): 19
+Catholic % (Percentile): 74
+Protestant (non-Catholic Christian) % (Rank): 84
+Protestant (non-Catholic Christian) % (Percentile): 27
+Hindu % (Rank): 2
+Hindu % (Percentile): 78
+Jewish % (Rank): 3
+Jewish % (Percentile): 56
+Muslim % (Rank): 2
+Muslim % (Percentile): 77
+Sikh % (Rank): 14
+Sikh % (Percentile): 25
+Buddhist % (Rank): 1
+Buddhist % (Percentile): 78
+Other religion % (Rank): 11
+Other religion % (Percentile): 75
+Undergrad % (Rank): 2
+Undergrad % (Percentile): 75
+Grad % (Rank): 3
+Grad % (Percentile): 75
+Undergrad STEM % (Rank): 3
+Undergrad STEM % (Percentile): 54
+Undergrad Humanities % (Rank): 6
+Undergrad Humanities % (Percentile): 53
+Undergrad Business % (Rank): 1
+Undergrad Business % (Percentile): 78
+Silent % (Rank): 84
+Silent % (Percentile): 16
+Boomer % (Rank): 91
+Boomer % (Percentile): 36
+Gen X % (Rank): 13
+Gen X % (Percentile): 61
+Millennial % (Rank): 13
+Millennial % (Percentile): 52
+Gen Z % (Rank): 38
+Gen Z % (Percentile): 44
+Gen Alpha % (Rank): 38
+Gen Alpha % (Percentile): 48
+Household income < A$52k % (Rank): 92
+Household income < A$52k % (Percentile): 3
+Household income A$52k - A$104k % (Rank): 94
+Household income A$52k - A$104k % (Percentile): 0
+Household income > A$104k % (Rank): 11
+Household income > A$104k % (Percentile): 74
+Individual income < A$52k % (Rank): 92
+Individual income < A$52k % (Percentile): 3
+Individual income A$52k - A$104k % (Rank): 22
+Individual income A$52k - A$104k % (Percentile): 38
+Individual income > A$104k % (Rank): 9
+Individual income > A$104k % (Percentile): 75
+Vacancy % (Rank): 66
+Vacancy % (Percentile): 30
+PW Household Size (Rank): 6
+PW Household Size (Percentile): 77
+Renter % (Rank): 18
+Renter % (Percentile): 75
+Households With no Vehicle % (Rank): 2
+Households With no Vehicle % (Percentile): 78
+Households With 1+ Vehicles % (Rank): 101
+Households With 1+ Vehicles % (Percentile): 0
+Households With 2+ Vehicles % (Rank): 99
+Households With 2+ Vehicles % (Percentile): 0
 PW Mean PM2.5 Pollution (Rank): 2
 PW Mean PM2.5 Pollution (Percentile): 78
+Employed in Agriculture, forestry, fishing and hunting % (Rank): 94
+Employed in Agriculture, forestry, fishing and hunting % (Percentile): 4
+Employed in Mining, quarrying, and oil and gas extraction % (Rank): 95
+Employed in Mining, quarrying, and oil and gas extraction % (Percentile): 2
+Employed in Accommodation and food services % (Rank): 96
+Employed in Accommodation and food services % (Percentile): 0
+Employed in Arts, entertainment, and recreation % (Rank): 27
+Employed in Arts, entertainment, and recreation % (Percentile): 27
+Employed in Construction % (Rank): 74
+Employed in Construction % (Percentile): 5
+Employed in Educational services % (Rank): 65
+Employed in Educational services % (Percentile): 9
+Employed in Health care and social assistance % (Rank): 85
+Employed in Health care and social assistance % (Percentile): 3
+Employed in Finance and insurance % (Rank): 1
+Employed in Finance and insurance % (Percentile): 78
+Employed in Real estate and rental and leasing % (Rank): 8
+Employed in Real estate and rental and leasing % (Percentile): 72
+Employed in Information % (Rank): 1
+Employed in Information % (Percentile): 78
+Employed in Manufacturing % (Rank): 58
+Employed in Manufacturing % (Percentile): 23
+Employed in Other services, except public administration % (Rank): 100
+Employed in Other services, except public administration % (Percentile): 2
+Employed in Administrative and support services % (Rank): 45
+Employed in Administrative and support services % (Percentile): 25
+Employed in Professional, scientific, and technical services % (Rank): 1
+Employed in Professional, scientific, and technical services % (Percentile): 78
+Employed in Public administration % (Rank): 61
+Employed in Public administration % (Percentile): 31
+Employed in Retail trade % (Rank): 87
+Employed in Retail trade % (Percentile): 3
+Employed in Transportation and warehousing % (Rank): 20
+Employed in Transportation and warehousing % (Percentile): 64
+Employed in Electricity, gas, water and waste services % (Rank): 84
+Employed in Electricity, gas, water and waste services % (Percentile): 7
+Employed in Wholesale trade % (Rank): 5
+Employed in Wholesale trade % (Percentile): 77
+Not Cohabiting With Partner % (Rank): 94
+Not Cohabiting With Partner % (Percentile): 1
+Cohabiting With Partner % (Rank): 29
+Cohabiting With Partner % (Percentile): 31
+Living With Parents % (Rank): 5
+Living With Parents % (Percentile): 77
+Other Living Situation % (Rank): 69
+Other Living Situation % (Percentile): 59
+Never Married % (Rank): 44
+Never Married % (Percentile): 31
+Married (not divorced) % (Rank): 34
+Married (not divorced) % (Percentile): 71
+Divorced % (Rank): 99
+Divorced % (Percentile): 0
 Mean high temp (Rank): 50
 Mean high temp (Percentile): 44
 Mean low temp (Rank): 49

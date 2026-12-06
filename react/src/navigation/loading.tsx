@@ -16,6 +16,7 @@ export function InitialLoad(): ReactNode {
 
     return (
         <div style={containerStyle} data-test-id="initialLoad">
+            <h1 className="visually-hidden">Loading</h1>
             <MoonLoader
                 color={colors.textMain}
                 cssOverride={{ marginLeft: 'auto', marginRight: 'auto', marginTop: '25vh' }}
