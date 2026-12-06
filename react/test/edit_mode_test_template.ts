@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { screencap, test, urbanstatsFixture } from './playwright_utils'
+import { screencap, test, uncheckAllCategories, urbanstatsFixture } from './playwright_utils'
 
 export const editButton = '[data-test-id=edit-mode-edit]'
 export const doneButton = '[data-test-id=edit-mode-done]'
@@ -135,11 +135,7 @@ export function editModeSharedTests(spec: {
         test('unselecting every category leaves the tree unwarned', async ({ page }) => {
             await page.locator(editButton).click()
             await expect(page.locator(mainCategory)).toBeVisible()
-            for (const category of await page.locator('input[data-test-id^=edit_category_]').all()) {
-                if (await category.isChecked()) {
-                    await category.click()
-                }
-            }
+            await uncheckAllCategories(page)
 
             // The tree the user fixes this with is right there, so there's nothing to warn about.
             await expect(page.locator(spec.scope).locator(warning)).toHaveCount(0)

@@ -178,3 +178,11 @@ export async function checkTextboxes(page: Page, names: string[]): Promise<void>
     }
     await page.locator('[data-test-id=edit-mode-done]').click()
 }
+
+export async function uncheckAllCategories(page: Page): Promise<void> {
+    for (const category of await page.locator('input[data-test-id^=edit_category_]').all()) {
+        if (await category.isChecked()) {
+            await category.click()
+        }
+    }
+}
