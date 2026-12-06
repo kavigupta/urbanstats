@@ -209,7 +209,7 @@ function readerOf(units: Units): UnitSettings {
 }
 
 function formatValue(value: number, unit: StoredUnit, units: Units, fontSize: number): ReactNode[] {
-    const rendered = renderQuantity(value, unit, readerOf(units), 'inColumn')
+    const rendered = renderQuantity(value, unit, readerOf(units), 'inColumn', true)
     // An array rather than a fragment, which satori does not have.
     return [
         keyed(styleBareTags(rendered.value, fontSize), 'value'),

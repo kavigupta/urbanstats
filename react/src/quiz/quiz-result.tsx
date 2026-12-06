@@ -4,7 +4,7 @@ import { GenericShareButton } from '../components/GenericShareButton'
 import { Icon } from '../components/Icon'
 import { CheckboxSetting } from '../components/checkbox-setting'
 import { AdjacentQuizButton, ArchiveButton, JuxtastatInfiniteButton, OtherQuizzesButtons } from '../components/quiz-panel'
-import { QuantityTogether } from '../components/unit-display'
+import { QuantityTogether, usePartyColored } from '../components/unit-display'
 import { LegacyStatName } from '../data/legacy_statistic_columns'
 import { Navigator } from '../navigation/Navigator'
 import { JuxtastatColors } from '../page_template/color-themes'
@@ -524,10 +524,10 @@ function GenericQuizResultRow(props: GenericQuizResultRowProps): ReactNode {
     )
 }
 
-function Value({ stat, statColumn }: { stat: number, statColumn: StatName | LegacyStatName | '%' }): ReactNode {
+function Value({ stat, statColumn, onTint }: { stat: number, statColumn: StatName | LegacyStatName | '%', onTint: boolean }): ReactNode {
     return (
         <span>
-            <QuantityTogether value={stat} stored={unitTypeToStoredUnit(statColumn === '%' ? 'percentage' : unitForStatistic(statColumn))} />
+            <QuantityTogether value={stat} stored={unitTypeToStoredUnit(statColumn === '%' ? 'percentage' : unitForStatistic(statColumn))} partyColored={usePartyColored(onTint)} />
         </span>
     )
 }
@@ -543,7 +543,7 @@ function JuxtastatQuizResultRow(props: QuizResultRowProps & { question: JuxtaQue
                     </span>
                 )}
                 getOption={letter => props.question[`longname_${letter}`]}
-                getStat={stat => <Value stat={props.question[`stat_${stat}`]} statColumn={props.question.stat_column} />}
+                getStat={stat => <Value stat={props.question[`stat_${stat}`]} statColumn={props.question.stat_column} onTint={false} />}
             />
         </ComparisonLink>
     )
@@ -561,6 +561,7 @@ function RetrostatQuizResultRow(props: QuizResultRowProps & { question: RetroQue
             getOption={(letter) => {
                 const style = letter === 'a' ? { marginLeft: '20%' } : { marginRight: '20%' }
                 const q = props.question[letter]
+                const chosen = props.choice.toLowerCase() === letter
                 return (
                     <ComparisonLink question={q}>
                         <div style={{ zoom: 0.5 }}>
@@ -569,19 +570,19 @@ function RetrostatQuizResultRow(props: QuizResultRowProps & { question: RetroQue
                                 <div>
                                     {q.longname_a}
                                     {' '}
-                                    <Value stat={q.stat_a} statColumn={q.stat_column} />
+                                    <Value stat={q.stat_a} statColumn={q.stat_column} onTint={chosen} />
                                 </div>
                                 <div>
                                     {q.longname_b}
                                     {' '}
-                                    <Value stat={q.stat_b} statColumn={q.stat_column} />
+                                    <Value stat={q.stat_b} statColumn={q.stat_column} onTint={chosen} />
                                 </div>
                             </div>
                         </div>
                     </ComparisonLink>
                 )
             }}
-            getStat={stat => <Value stat={props.question[`${stat}_ease`]} statColumn="%" />}
+            getStat={stat => <Value stat={props.question[`${stat}_ease`]} statColumn="%" onTint={false} />}
         />
     )
 }

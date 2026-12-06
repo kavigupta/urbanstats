@@ -65,13 +65,6 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     }
 }
 
-export function warningNamed(message: string, name: string): Selector {
-    return Selector('.for-testing-table-row')
-        .withText(message)
-        .find('[data-test-id=article-warning-name]')
-        .withExactText(name)
-}
-
 export async function warningRowNames(): Promise<string[]> {
     const cells = await arrayFromSelector(Selector('[data-test-id=article-warning-name]'))
     return Promise.all(cells.map(async cell => (await cell.innerText).trim()))
