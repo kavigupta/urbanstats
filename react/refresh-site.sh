@@ -28,6 +28,7 @@ if [ "$(git -C "$site" rev-parse HEAD)" = "$(git -C "$site" rev-parse origin/mai
     exit 0
 fi
 
+git --no-pager -C "$site" log --format="Discarding %h %s" origin/main..HEAD
 git -C "$site" reset --hard origin/main
 
 rspack=$(pgrep -P $watcher rspack-node)
