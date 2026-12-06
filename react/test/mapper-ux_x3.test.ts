@@ -271,6 +271,7 @@ mapper(() => test)('autoux reorder insets', { universe: 'USA', code: 'customNode
 })
 
 mapper(() => test)('assignments displayed on error result', { code: 'x=1' }, async (t) => {
+    await waitForLoading()
     await t.hover(Selector('span').withText(/^x/))
     await t.wait(1000)
     await t.expect(Selector('pre').withExactText('1').count).eql(1)
