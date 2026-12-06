@@ -96,9 +96,11 @@ for line in run("git", "worktree", "list", "--porcelain").splitlines():
             ported_in[spec.name.replace(".spec.ts", ".test")].add(worktree)
 
 used_by = {}
+used_by_in_progress = {}
 for name in sorted(sources):
     if name in ported_in:
         print(f"In progress: {name} ({', '.join(sorted(ported_in[name]))})")
+        used_by_in_progress[name] = helpers_used(name)
     elif name.endswith(".test"):
         used_by[name] = helpers_used(name)
 
@@ -117,7 +119,7 @@ for names, templates in groups:
         *(helpers for name, helpers in used_by.items() if name not in names)
     )
     retired = sorted(
-        key[1]
+        key
         for key in retired - templates
         # A helper that doesn't use TestCafe would be kept for the port
         if declarations[key].startswith("export ")
@@ -134,6 +136,10 @@ for names, templates in groups:
 
 for _, _, modules, retired, overlaps in sorted(ranked):
     print(f"\n{', '.join(modules)}")
-    print(f"  retires {len(retired)}: {', '.join(retired)}")
+    print(f"  retires {len(retired)}")
+    for helper in retired:
+        users = [name for name, used in used_by_in_progress.items() if helper in used]
+        suffix = f" (still used by {', '.join(users)})" if users else ""
+        print(f"    {helper[1]}{suffix}")
     if overlaps:
         print(f"  overlaps {', '.join(overlaps)}")

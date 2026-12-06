@@ -18,8 +18,9 @@ python3 .claude/skills/port-to-playwright/rank_ports.py
 
 Run it from a checkout of current `origin/main`. Take the first entry unless the user named a test.
 Entries are ordered by fewest overlaps with open PRs, then by most TestCafe helpers retired.
-Everything listed in one entry is ported together. An entry marked `overlaps` conflicts with that
-PR, so if the user named it, tell them.
+Everything listed in one entry is ported together. A helper marked `still used by` can't be deleted
+until the port of that test merges too. An entry marked `overlaps` conflicts with that PR, so if the
+user named it, tell them.
 
 The script matches names with regexes. Grep for the helpers it says an entry retires before relying
 on the count.
@@ -69,6 +70,8 @@ Differences that break a literal translation:
 - `.all()`, `.count()`, `.isChecked()` and `.boundingBox()` read the page once. `expect` something
   visible before the first two, or they see a page that hasn't rendered.
 - `toHaveCount(0)` passes at once on a page that hasn't loaded, so assert something present first.
+- Playwright gets to an assertion sooner than TestCafe did, with the same 5-second limit. After a
+  `goto` or `reload` in a test or `beforeEach`, call `waitForLoading(page)`, or a slow page fails in CI.
 - Locators are strict. Use `.first()` where TestCafe silently took the first match.
 - `.exists` means attached, not visible. `toBeVisible()` is usually what the test meant, but use
   `toBeAttached()` for something legitimately hidden.
@@ -83,9 +86,10 @@ open PR ports has to stay, so say in the PR that whichever merges second should 
 
 ## 4. Check
 
-Run the ported files with `--docker=host-arch --browser=chromium` until they pass, then once with
-`--docker --browser=chromium --compare=true` to compare screenshots. Run each e2e command in a Bash
-call of its own, since the hooks reject a call that also pipes something through `head` or `grep`.
+Run the ported files with `--docker=host-arch --browser=chromium` until they pass. If they take
+screenshots, also run them once with `--docker --browser=chromium --compare=true` to compare them.
+Run each e2e command in a Bash call of its own, since the hooks reject a call that also pipes
+something through `head` or `grep`.
 
 A screenshot that differs means the port does something different, such as leaving the mouse
 elsewhere. Look at the image in `react/delta` and fix the port. Don't update the reference. With
@@ -127,8 +131,10 @@ each suggestion against the code, since some don't apply, and fix the ones that 
 commit. Push it, then reply to each bot thread with what changed or why not, and resolve it. Leave
 people's comments for the user to answer.
 
-Then wait for CI, about twenty minutes, with `gh pr checks <number> --watch` in the background. If a
-ported test fails, look at its log and screenshots before rerunning it.
+Then wait for CI, about twenty minutes, with `gh run watch` in the background on the `check` run. The
+e2e jobs are only added once `list-e2e-tests` finishes, so CI isn't done until the `tests-passed`
+check is. If a ported test fails, look at its log and screenshots before rerunning it. If another test
+fails, check whether it also fails on `main`.
 
 Finish by giving the user the PR link, the test picked, the helpers retired, the CI result of the
 ported tests, and anything they need to do, such as merging another PR first.
