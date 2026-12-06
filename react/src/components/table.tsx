@@ -539,7 +539,7 @@ export function StatisticRowCells(props: {
                         <Statistic
                             value={statisticRow.statval}
                             isUnit={false}
-                            style={props.statisticStyle ?? {}}
+                            style={props.statisticStyle}
                             unit={statisticRow.unit}
                         />
                     </span>
