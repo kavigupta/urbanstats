@@ -19,7 +19,7 @@ export async function enterEditMode(t: TestController): Promise<void> {
     await t.expect(filterBox.exists).ok()
 }
 
-export async function exitEditMode(t: TestController): Promise<void> {
+async function exitEditMode(t: TestController): Promise<void> {
     await t.click(doneButton)
     await t.expect(editButton.exists).ok()
 }
@@ -35,41 +35,30 @@ export async function withEditMode<T>(t: TestController, block: () => Promise<T>
  * The `data-test-id` prefix each kind of edit-tree checkbox carries. Sources use a space
  * because their id embeds the category and source names.
  */
-export const editCheckboxPrefixes = { category: 'edit_category_', subcategory: 'edit_subcategory_', group: 'edit_group_', year: 'edit_year_', source: 'edit_source ' } as const
+export const editCheckboxPrefixes = { category: 'edit_category_', group: 'edit_group_', year: 'edit_year_', source: 'edit_source ' } as const
 
-/**
- * A checkbox with its `indeterminate` state readable. It's a DOM property rather than an
- * attribute, so TestCafe only sees it via addCustomDOMProperties, which isn't typed.
- */
-export type CheckboxSelector = Selector & { indeterminate: Promise<boolean> }
-
-function checkboxByTestId(testId: string, extraCss = ''): CheckboxSelector {
+function checkboxByTestId(testId: string, extraCss = ''): Selector {
     return Selector(`input[data-test-id="${testId}"]${extraCss}`)
-        .addCustomDOMProperties({ indeterminate: el => (el as HTMLInputElement).indeterminate }) as CheckboxSelector
 }
 
-export function categoryCheckbox(categoryId: string): CheckboxSelector {
+export function categoryCheckbox(categoryId: string): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.category}${categoryId}`)
 }
 
-export function subcategoryCheckbox(subcategoryId: string): CheckboxSelector {
-    return checkboxByTestId(`${editCheckboxPrefixes.subcategory}${subcategoryId}`)
-}
-
 /** An unselected group is only interactable while its category is expanded; see `interactableGroupCheckbox`. */
-export function groupCheckbox(groupId: string): CheckboxSelector {
+export function groupCheckbox(groupId: string): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.group}${groupId}`)
 }
 
-export function interactableGroupCheckbox(groupId: string): CheckboxSelector {
+export function interactableGroupCheckbox(groupId: string): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.group}${groupId}`, ':not([inert] *)')
 }
 
-export function yearCheckbox(year: number): CheckboxSelector {
+export function yearCheckbox(year: number): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.year}${year}`)
 }
 
-export function sourceCheckbox(category: string, name: string): CheckboxSelector {
+export function sourceCheckbox(category: string, name: string): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.source}${category} ${name}`)
 }
 
