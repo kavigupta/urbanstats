@@ -45,6 +45,12 @@ That's the whole thing. In particular:
   A `PreToolUse` hook in [`.claude/settings.json`](../../.claude/settings.json) rejects
   the piped form.
 
+## Playwright and TestCafe
+
+The suite is moving from TestCafe to Playwright. `test/<name>.spec.ts` files are Playwright
+tests and `test/<name>.test.ts` files are TestCafe tests. Write new tests in Playwright. The
+runner, `--test`, snapshots and CI treat both the same way. `--live` is TestCafe only.
+
 ## The snapshot diff viewer test
 
 `snapshot-diff-viewer.test.ts` also starts a server of its own: a second dev server on a free port,

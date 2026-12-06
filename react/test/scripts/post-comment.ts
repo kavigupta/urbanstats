@@ -85,7 +85,7 @@ async function testsComment(): Promise<string | undefined> {
 
         const link = `${gh.context.serverUrl}/${gh.context.repo.owner}/${gh.context.repo.repo}/actions/runs/${gh.context.runId}/job/${executionGithub.jobId}#step:${executionGithub.stepNumber}:${lineInStep + 2}`
 
-        return `- [\`test/${test}.test.ts\`](${link}): ${statusText}${retriesText}`
+        return `- [\`${testFile(test)}\`](${link}): ${statusText}${retriesText}`
     }))
 
     return lines.join('\n')
