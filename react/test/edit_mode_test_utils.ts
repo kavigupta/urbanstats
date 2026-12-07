@@ -91,21 +91,11 @@ export const comparisonTableScope = '[data-test-id=comparison-table]'
  * Matched by the direction it offers, so its presence tells the category's state. A fully selected
  * category has no toggle.
  */
-export function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): Selector {
+function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): Selector {
     return Selector(`[data-category-id=${categoryId}]:not(.sidebar-section *)`).withAttribute('aria-label', new RegExp(`^${direction} `))
 }
 
 export async function setCategoryExpanded(t: TestController, categoryId: string, expanded: boolean): Promise<void> {
     await t.click(categoryToggleButton(categoryId, expanded ? 'Expand' : 'Collapse'))
-    await t.wait(collapseAnimationMs)
-}
-
-/** The same, for a subcategory. Its toggle is only reachable while its category is expanded. */
-export function subcategoryToggleButton(subcategoryId: string, direction: 'Expand' | 'Collapse'): Selector {
-    return Selector(`[data-subcategory-id=${subcategoryId}]`).withAttribute('aria-label', new RegExp(`^${direction} `))
-}
-
-export async function setSubcategoryExpanded(t: TestController, subcategoryId: string, expanded: boolean): Promise<void> {
-    await t.click(subcategoryToggleButton(subcategoryId, expanded ? 'Expand' : 'Collapse'))
     await t.wait(collapseAnimationMs)
 }
