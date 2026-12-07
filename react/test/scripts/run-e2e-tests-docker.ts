@@ -64,8 +64,7 @@ async function showVncViewer(vncPort: number, password: string, run: Promise<unk
     void run.then(() => { running = false })
     while (running) {
         if (await portIsOpen(vncPort)) {
-            // -g so the tests don't steal focus, which is the point of running them in Docker
-            await execa('open', ['-g', `vnc://:${password}@localhost:${vncPort}`], { reject: false })
+            await execa('open', [`vnc://:${password}@localhost:${vncPort}`], { reject: false })
             return
         }
         await new Promise(resolve => setTimeout(resolve, 500))
