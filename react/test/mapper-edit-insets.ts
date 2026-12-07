@@ -112,6 +112,7 @@ export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 
                 }
 
                 await check(before)
+                await waitForLoading()
                 await t.click(editInsetsButton)
                 await check(before)
                 await action(t)

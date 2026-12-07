@@ -169,7 +169,15 @@ async function signInPopup(t: TestController, enableDrive: boolean): Promise<voi
         await t.click(checkBox)
     }
     while (await continueButton.exists) {
-        await t.click(continueButton)
+        try {
+            await t.click(continueButton)
+        }
+        catch (error) {
+            // E24: the button vanished after the check, as Google's page navigated away
+            if ((error as { code?: string }).code !== 'E24') {
+                throw error
+            }
+        }
     }
     // Waiting on the outcome first, since waitForLoading needs the callback page to have replaced Google's.
     // Google Drive has taken 5s to answer during sign in, well past the default assertion timeout.

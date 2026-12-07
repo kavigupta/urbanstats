@@ -1270,6 +1270,7 @@ test('add column then navigate', async (t) => {
 urbanstatsFixture('custom node, x = 1', `${target}/statistic.html?uss=customNode%28%22x+%3D+1%5Cn%22%29&article_type=Subnational+Region&start=1&amount=20&universe=USA&edit=true`)
 
 test('assignments displayed on error result', async (t) => {
+    await waitForLoading()
     await t.hover(Selector('span').withText(/^x/))
     await t.wait(1000)
     await t.expect(Selector('pre').withExactText('1').count).eql(1)

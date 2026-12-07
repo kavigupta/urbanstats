@@ -109,7 +109,8 @@ export function urbanstatsFixture(name: string, url: string, body: () => void, b
 
 // `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
 function snapshotsFolder(testInfo: TestInfo): string {
-    return path.join('test_snapshots', path.basename(testInfo.file, '.spec.ts'), 'Chrome')
+    // Not `testInfo.file`, which is the template for a test declared in one
+    return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
 
 function screenshotPath(testInfo: TestInfo): string {
@@ -124,7 +125,7 @@ export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buf
     fs.writeFileSync(dest, contents)
 }
 
-async function waitForLoading(page: Page): Promise<void> {
+export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
 
@@ -157,7 +158,8 @@ export async function screencap(page: Page, testInfo: TestInfo): Promise<void> {
         // A pane with its own scrollbar would otherwise photograph wherever the last click left it
         document.querySelectorAll('[data-test=split-left]').forEach((pane) => { (pane as HTMLElement).scrollTop = 0 })
     })
-    await page.screenshot({ path: screenshotPath(testInfo), fullPage: true })
+    // Finishes the transitions still running, such as an edit tree category's expansion
+    await page.screenshot({ path: screenshotPath(testInfo), fullPage: true, animations: 'disabled' })
 }
 
 async function download(page: Page, buttonLabel: string): Promise<string> {

@@ -67,7 +67,6 @@ export const testHistorySchema = z.array(z.object({
     peakMemoryBytes: z.number().nullable(),
     github: z.optional(z.object({
         jobId: z.number(),
-        stepNumber: z.number(),
     })),
 }))
 

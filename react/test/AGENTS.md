@@ -20,7 +20,7 @@ That's the whole thing. In particular:
   you have no way to guess.
 - **Tests failing on main often mean a stale site repository.** Run `./refresh-site.sh`
   before investigating. It resets the site repository this checkout's watcher serves to
-  `origin/main` if it's behind, and waits for the rebuild.
+  `origin/main`, discarding any local commits, and waits for the rebuild.
 - `--test` is required. It may be a glob (`'test/mapper-*.test.ts'`); quote it so the
   shell doesn't expand it first. To narrow further, use `test.only` inside the test file.
   A hook rejects runs over files without `.only` unless the command contains

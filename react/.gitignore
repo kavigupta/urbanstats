@@ -2,6 +2,7 @@ node_modules
 test_snapshots
 delta
 changed_snapshots
+failed_attempts
 videos
 .eslintcache
 coverage
