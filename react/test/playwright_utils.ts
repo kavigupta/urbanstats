@@ -88,7 +88,7 @@ export const test = base.extend({
         await checkA11y(page, 'end of test')
         console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
         if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
-            const testName = path.basename(testInfo.file, '.spec.ts')
+            const testName = path.basename(testInfo.titlePath[0], '.spec.ts')
             await setA11yOnlyFailures(testName, await getA11yOnlyFailures(testName) + 1)
         }
         expect(a11yViolations).toEqual([])
