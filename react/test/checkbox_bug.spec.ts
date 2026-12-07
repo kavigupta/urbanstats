@@ -1,6 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { categoryToggleButton, interactableGroupCheckbox } from './article_edit_tree_test_template'
+import { enterEditMode, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 /**
  * Regression test for https://github.com/kavigupta/urbanstats/issues/1978
@@ -13,23 +14,17 @@ import { target, test, urbanstatsFixture, waitForLoading } from './playwright_ut
  */
 
 const electionCheck = '[data-test-id=edit_category_election]'
-const usPresidentialCheck = '[data-test-id=edit_group_us_presidential_election]:not([inert] *)'
-const electionExpandButton = '[data-category-id=election][aria-label^="Expand "]:not(.sidebar-section *)'
+const usPresidentialCheck = interactableGroupCheckbox('us_presidential_election')
+const electionExpandButton = categoryToggleButton('election', 'Expand')
 const californiaPage = `${target}/article.html?longname=California%2C+USA`
 const torontoPage = `${target}/article.html?longname=Toronto+CDR%2C+Ontario%2C+Canada`
-
-/** Edit mode is ephemeral, so it has to be reopened after any reload or navigation. */
-async function enterEditMode(page: Page): Promise<void> {
-    await page.locator('[data-test-id=edit-mode-edit]').click()
-    await expect(page.locator('[data-test-id=edit-mode-filter]')).toBeVisible()
-}
 
 async function navigate(page: Page, url: string): Promise<void> {
     await page.goto(url)
     await waitForLoading(page)
 }
 
-urbanstatsFixture('cross-page category checkbox', californiaPage, () => {
+urbanstatsFixture('cross-page category checkbox', californiaPage, {}, () => {
     test('election-checkbox-clickable-after-switching-countries', async ({ page }) => {
         // On a US article, select only the US-specific group in the Election category.
         // This saves an indeterminate state of [us_presidential_election].

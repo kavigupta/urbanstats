@@ -56,16 +56,3 @@ export function editCheckbox(txt: string): Selector {
         .filter(node => (node as HTMLElement).innerText === txt, { txt })
         .find('input')
 }
-
-/**
- * Matched by the direction it offers, so its presence tells the category's state. A fully selected
- * category has no toggle.
- */
-function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): Selector {
-    return Selector(`[data-category-id=${categoryId}]:not(.sidebar-section *)`).withAttribute('aria-label', new RegExp(`^${direction} `))
-}
-
-async function setCategoryExpanded(t: TestController, categoryId: string, expanded: boolean): Promise<void> {
-    await t.click(categoryToggleButton(categoryId, expanded ? 'Expand' : 'Collapse'))
-    await t.wait(collapseAnimationMs)
-}
