@@ -43,6 +43,8 @@ const options = argumentParser({
             z.literal('host-arch'),
             z.null().transform(() => 'ci' as const),
         ])).default('none'),
+        // Serves the display of a `--docker` run over VNC, opening Screen Sharing on a Mac. Does nothing without `--docker`.
+        vnc: booleanArgument({ defaultValue: false }),
         remoteDebuggingPort: z.optional(z.coerce.number().int()), // Connect with `chrome://inspect` in your browser.
         // Whitespace-separated options for `docker run`. `zodcli` eats everything after a second
         // `=`, so write them in the form `--docker-options='--cpus 2'`, not `--cpus=2`.
@@ -52,7 +54,7 @@ const options = argumentParser({
 
 if (options.docker !== 'none') {
     const argsWithoutDocker = process.argv.slice(2).filter(arg => !/--docker(-options)?($|=)/.test(arg))
-    const exitCode = await runE2eTestsDocker(argsWithoutDocker, options.docker === 'host-arch', options.dockerOptions.split(/\s+/).filter(option => option !== ''))
+    const exitCode = await runE2eTestsDocker(argsWithoutDocker, options.docker === 'host-arch', options.dockerOptions.split(/\s+/).filter(option => option !== ''), options.vnc)
     process.exit(exitCode)
 }
 
