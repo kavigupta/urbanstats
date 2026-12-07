@@ -234,7 +234,7 @@ test('show documentation popover', async (t) => {
     await t.click(nthEditor(0))
     await typeTextWithKeys(t, 'pi')
     await t.expect(Selector('div').withExactText('colorPink').exists).ok() // Autocomplete menu
-    // The popover only shows a value that had arrived when the hover started
+    // The screenshot needs the value in the popover
     await t.expect(result.textContent).eql('3.141592653589793')
     await t.hover(Selector('span').withText(/^pi/))
     await t.wait(1000)
@@ -272,7 +272,7 @@ test('documentation popover link is clickable', async (t) => {
 test('show values of constants and variables in popovers', async (t) => {
     await t.click(nthEditor(0))
     await typeTextWithKeys(t, 'tau = 2 * pi')
-    // The popover only shows a value that had arrived when the hover started
+    // Hovering over tau opens no popover until it has a value
     await t.expect(result.textContent).eql('6.283185307179586')
 
     await t.hover(Selector('span').withText(/^pi/))
