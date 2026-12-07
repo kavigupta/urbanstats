@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Resets the site repository served by this checkout's `npm run watch` to origin/main,
-# if it's behind, and waits for the watcher to rebuild.
+# discarding any local commits, and waits for the watcher to rebuild.
 
 set -e
 
@@ -27,8 +27,8 @@ if [ "$(git -C "$site" rev-parse HEAD)" = "$(git -C "$site" rev-parse origin/mai
     echo "$site is up to date"
     exit 0
 fi
-git -C "$site" merge-base --is-ancestor HEAD origin/main || { echo "$site has commits not on origin/main" >&2; exit 1; }
 
+git --no-pager -C "$site" log --format="Discarding %h %s" origin/main..HEAD
 git -C "$site" reset --hard origin/main
 
 rspack=$(pgrep -P $watcher rspack-node)

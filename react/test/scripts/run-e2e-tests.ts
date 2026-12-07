@@ -86,6 +86,8 @@ for (const test of tests) {
     let cpuSeconds: number | null
     let peakMemoryBytes: number | null
 
+    await fs.rm(`failed_attempts/${test}`, { recursive: true, force: true })
+
     retry: while (true) {
         if (gh) {
             console.warn(`::group::${testFile(test)} attempt ${retries + 1}`)
@@ -120,6 +122,9 @@ for (const test of tests) {
                 if (gh) {
                     console.warn(`::endgroup::`)
                 }
+                // The next attempt deletes these. Kept apart from them so they can't become references.
+                await Promise.all(globSync([`test_snapshots/${test}/**/*.error.png`, `{delta,changed_snapshots}/${test}/**`], { nodir: true, ignore: 'changed_snapshots/**/*.error.png' })
+                    .map(file => fs.cp(file, `failed_attempts/${test}/${retries + 1}/${file}`)))
                 retries++
         }
     }
@@ -137,7 +142,6 @@ for (const test of tests) {
         peakMemoryBytes,
         github: gh && {
             jobId: gh.currentJobId(),
-            stepNumber: await gh.currentStepNumber(),
         },
     })
 }
