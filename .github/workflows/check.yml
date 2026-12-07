@@ -76,10 +76,10 @@ jobs:
         uses: nick-fields/retry@v3
         with:
           max_attempts: 5
-          timeout_seconds: 30
+          timeout_seconds: 90
           shell: bash
           command: |
-            rm -rf $GITHUB_WORKSPACE/*
+            find $GITHUB_WORKSPACE -mindepth 1 -delete
 
             git config --global --add safe.directory $GITHUB_WORKSPACE
             git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(echo -n x-access-token:$GITHUB_TOKEN | base64 -w0)"
@@ -214,7 +214,7 @@ jobs:
           path: react/test/density-db
       - name: Run tests
         run: |
-          # e2e lanes (post-comment.ts finds this step's log by this line)
+          # e2e lanes (post-comment.ts finds this step by its name, and its log by this line)
           # The containers write as root, and later steps write beside what they wrote
           trap 'sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"' EXIT
           env | grep -E '^(GITHUB_|RUNNER_|URBAN|CHECK_RUN_ID=|FORCE_COLOR=)' | grep -v '^GITHUB_PATH=\|^GITHUB_ENV=' > "$RUNNER_TEMP/lane.env"
@@ -288,6 +288,13 @@ jobs:
         with:
           name: error_screenshots-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
           path: react/test_snapshots/**/*.error.png
+          if-no-files-found: ignore
+      # What the attempts before each test's last one left, which is all there is of a flake that passed on retry
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled()"
+        with:
+          name: failed_attempts-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
+          path: react/failed_attempts
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: "!cancelled()"
