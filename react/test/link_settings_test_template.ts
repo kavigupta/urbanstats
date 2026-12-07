@@ -73,7 +73,10 @@ export function linkSettingsTests(baseLink: string): void {
             await expect.poll(() => page.url()).not.toBe(imperialLink)
             expectedLink = page.url()
         })
-    }, openTree)
+    }, async (page) => {
+        await waitForLoading(page)
+        await openTree(page)
+    })
 
     urbanstatsFixture('paste link new visitor', target, () => {
         test('settings are applied correctly to new visitor', async ({ page }, testInfo) => {
@@ -214,6 +217,7 @@ export function linkSettingsTests(baseLink: string): void {
             await screencap(page, testInfo)
         })
     }, async (page) => {
+        await waitForLoading(page)
         await withEditMode(page, async () => {
             await page.locator('input[data-test-id=edit_year_2010]').click() // change a setting so settings are saved
         })
