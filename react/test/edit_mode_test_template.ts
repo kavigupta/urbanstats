@@ -40,7 +40,7 @@ export function editModeSharedTests(spec: {
     const statisticValue = '.testing-statistic-value'
     const year2020 = '[data-test-id=edit_year_2020]'
 
-    urbanstatsFixture(`${spec.name} edit mode shared`, spec.page, () => {
+    urbanstatsFixture(`${spec.name} edit mode shared`, spec.page, {}, () => {
         test('edit mode toggles the checkbox tree on the table', async ({ page }, testInfo) => {
             await expect(page.locator(editButton)).toHaveText(spec.editButtonLabel)
             await expect(page.locator(mainCategory)).toHaveCount(0)
@@ -157,7 +157,7 @@ export function editModeSharedTests(spec: {
         })
     })
 
-    urbanstatsFixture(`${spec.name} edit mode staging`, spec.page, () => {
+    urbanstatsFixture(`${spec.name} edit mode staging`, spec.page, { beforeEach: page => enterStaging(page, spec.page) }, () => {
         test('edit mode auto-opens in staging', async ({ page }, testInfo) => {
             await expect(page.locator(filterBox)).toBeVisible()
             await expect(page.locator(stagingControls)).toBeVisible()
@@ -178,9 +178,9 @@ export function editModeSharedTests(spec: {
             await expect(page.locator(stagingControls)).toHaveCount(0)
             await expect(page.locator(editButton)).toBeVisible()
         })
-    }, page => enterStaging(page, spec.page))
+    })
 
-    urbanstatsFixture(`${spec.name} edit mode mobile`, spec.page, () => {
+    urbanstatsFixture(`${spec.name} edit mode mobile`, spec.page, { beforeEach: page => page.setViewportSize({ width: 400, height: 800 }) }, () => {
         test('mobile edit mode drops every column but the value', async ({ page }, testInfo) => {
             await page.locator(editButton).click()
             await expect(page.locator(filterBox)).toBeVisible()
@@ -188,9 +188,9 @@ export function editModeSharedTests(spec: {
             await expect(page.locator(spec.scope).locator('[data-test-id=statistic-ordinal]')).toHaveCount(0)
             await screencap(page, testInfo, { fullPage: false })
         })
-    }, page => page.setViewportSize({ width: 400, height: 800 }))
+    })
 
-    urbanstatsFixture(`${spec.name} edit mode congressional`, spec.congressional.page, () => {
+    urbanstatsFixture(`${spec.name} edit mode congressional`, spec.congressional.page, {}, () => {
         test('congressional representatives table shows when the stat is enabled', async ({ page }, testInfo) => {
             const congressionalGroup = page.locator('[data-test-id=edit_group_metadata_show_metadata_congressional_representatives]')
             const congressionalWidget = page.locator(spec.scope).locator('[data-test-id=congressional-representatives]')

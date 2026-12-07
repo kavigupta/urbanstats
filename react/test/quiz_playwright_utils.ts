@@ -20,11 +20,13 @@ export async function replaceLocalStorage(page: Page, newLocalStorage: Record<st
 
 /** Each test starts with an empty quiz database. */
 export function quizFixture(name: string, url: string, newLocalStorage: Record<string, string>, body: () => void): void {
-    urbanstatsFixture(name, url, body, async (page) => {
-        await fs.rm('../urbanstats-persistent-data/db.sqlite3', { force: true })
-        await runForTest()
-        await replaceLocalStorage(page, newLocalStorage)
-    })
+    urbanstatsFixture(name, url, {
+        beforeEach: async (page) => {
+            await fs.rm('../urbanstats-persistent-data/db.sqlite3', { force: true })
+            await runForTest()
+            await replaceLocalStorage(page, newLocalStorage)
+        },
+    }, body)
 }
 
 export async function clickButtons(page: Page, whichs: ('a' | 'b')[]): Promise<void> {

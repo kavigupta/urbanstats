@@ -96,7 +96,7 @@ export const test = base.extend({
 })
 
 /** A group of tests that each start on `url`, with local storage cleared. */
-export function urbanstatsFixture(name: string, url: string, body: () => void, beforeEach?: (page: Page) => Promise<void>): void {
+export function urbanstatsFixture(name: string, url: string, { beforeEach }: { beforeEach?: (page: Page) => Promise<void> }, body: () => void): void {
     test.describe(name, () => {
         test.beforeEach(async ({ page }) => {
             await page.goto(url)

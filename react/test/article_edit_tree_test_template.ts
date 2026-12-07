@@ -68,11 +68,13 @@ function populationRow(name: string): string {
 
 export function articleEditTreeTest(platform: 'mobile' | 'desktop'): void {
     const platformFixture = (name: string, url: string, body: () => void): void => {
-        urbanstatsFixture(name, url, body, async (page) => {
-            if (platform === 'mobile') {
-                await page.setViewportSize({ width: 400, height: 800 })
-            }
-        })
+        urbanstatsFixture(name, url, {
+            beforeEach: async (page) => {
+                if (platform === 'mobile') {
+                    await page.setViewportSize({ width: 400, height: 800 })
+                }
+            },
+        }, body)
     }
 
     platformFixture('article edit tree', `${target}/article.html?longname=San+Francisco+city%2C+California%2C+USA`, () => {

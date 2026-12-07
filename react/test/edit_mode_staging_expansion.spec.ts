@@ -20,7 +20,7 @@ function subcategoryToggleButton(subcategoryId: string, direction: 'Expand' | 'C
 
 let vacancyOffLink: string
 
-urbanstatsFixture('generate link with an unselected group', californiaPage, () => {
+urbanstatsFixture('generate link with an unselected group', californiaPage, {}, () => {
     test('a link records Vacancy as unselected', async ({ page }) => {
         await enterEditMode(page)
         await page.locator(categoryToggleButton('housing', 'Expand')).click()
@@ -31,7 +31,15 @@ urbanstatsFixture('generate link with an unselected group', californiaPage, () =
     })
 })
 
-urbanstatsFixture('visit that link with Vacancy selected', californiaPage, () => {
+urbanstatsFixture('visit that link with Vacancy selected', californiaPage, {
+    beforeEach: async (page) => {
+        await enterEditMode(page)
+        await page.locator(categoryToggleButton('housing', 'Expand')).click()
+        await page.locator(vacancy).click()
+
+        await page.goto(vacancyOffLink)
+    },
+}, () => {
     test('the category whose only selection is staged off is expanded', async ({ page }) => {
         await expect(page.locator(stagingControls)).toBeVisible()
         await expect(page.locator(filterBox)).toBeVisible()
@@ -44,17 +52,11 @@ urbanstatsFixture('visit that link with Vacancy selected', californiaPage, () =>
     test('categories with nothing staged behind them stay collapsed', async ({ page }) => {
         await expect(page.locator(categoryToggleButton('race', 'Expand'))).toBeVisible()
     })
-}, async (page) => {
-    await enterEditMode(page)
-    await page.locator(categoryToggleButton('housing', 'Expand')).click()
-    await page.locator(vacancy).click()
-
-    await page.goto(vacancyOffLink)
 })
 
 let hispanicOffLink: string
 
-urbanstatsFixture('generate link with an unselected group inside a subcategory', californiaPage, () => {
+urbanstatsFixture('generate link with an unselected group inside a subcategory', californiaPage, {}, () => {
     test('a link records Hispanic as unselected', async ({ page }) => {
         await enterEditMode(page)
         await page.locator(categoryToggleButton('race', 'Expand')).click()
@@ -66,7 +68,16 @@ urbanstatsFixture('generate link with an unselected group inside a subcategory',
     })
 })
 
-urbanstatsFixture('visit that link with Hispanic selected', californiaPage, () => {
+urbanstatsFixture('visit that link with Hispanic selected', californiaPage, {
+    beforeEach: async (page) => {
+        await enterEditMode(page)
+        await page.locator(categoryToggleButton('race', 'Expand')).click()
+        await page.locator(subcategoryToggleButton('race_composition', 'Expand')).click()
+        await page.locator(hispanic).click()
+
+        await page.goto(hispanicOffLink)
+    },
+}, () => {
     test('the subcategory whose only selection is staged off is expanded along with its category', async ({ page }) => {
         await expect(page.locator(stagingControls)).toBeVisible()
         await expect(page.locator(categoryToggleButton('race', 'Collapse'))).toBeVisible()
@@ -75,11 +86,4 @@ urbanstatsFixture('visit that link with Hispanic selected', californiaPage, () =
         await expect(page.locator(hispanic)).not.toBeChecked()
         await expect(page.locator(hispanic)).toHaveAttribute('data-test-highlight', 'true')
     })
-}, async (page) => {
-    await enterEditMode(page)
-    await page.locator(categoryToggleButton('race', 'Expand')).click()
-    await page.locator(subcategoryToggleButton('race_composition', 'Expand')).click()
-    await page.locator(hispanic).click()
-
-    await page.goto(hispanicOffLink)
 })
