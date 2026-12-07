@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 
 import { target, test, urbanstatsFixture } from './playwright_utils'
 
-urbanstatsFixture('mapper computed values', `${target}/mapper.html`, () => {
+urbanstatsFixture('mapper computed values', `${target}/mapper.html`, {}, () => {
     for (const width of [1400, 400]) {
         test(`the first result does not move the settings at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 })
