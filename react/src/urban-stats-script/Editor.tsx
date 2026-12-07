@@ -13,7 +13,7 @@ import { createAutocompleteMenu, createDocumentationPopover, getAutocompleteOpti
 import { renderCode, getRange, nodeContent, Range, setRange, EditorResult, longMessage, Script, makeScript, createPlaceholder } from './editor-utils'
 import { AnnotatedToken } from './lexer'
 import { LocInfo } from './location'
-import { renderValue, TypeEnvironment, USSDocumentedType, USSValue } from './types-values'
+import { renderValue, TypeEnvironment, USSDocumentedType } from './types-values'
 import { AssignmentsResult } from './workerManager'
 
 interface AutocompleteState {
@@ -29,7 +29,6 @@ interface InspectState {
     location: LocInfo
     name: string
     documentation: USSDocumentedType | undefined
-    value: USSValue | undefined
     element: HTMLElement
 }
 
@@ -318,10 +317,9 @@ export function Editor(
                 if (token?.token.type === 'identifier') {
                     const name = token.token.value
                     const documentation = typeEnvironment.get(name)
-                    const value = assignments.variables!.get(name)
-                    if (documentation !== undefined || value !== undefined) {
+                    if (documentation !== undefined || assignments.variables!.has(name)) {
                         // Keep the same object while we're on the same token, so we don't restart the delay
-                        const next = { token, elemOffset: totalOffset(elem).left, opts: { location: token.location, name, documentation, value } }
+                        const next = { token, elemOffset: totalOffset(elem).left, opts: { location: token.location, name, documentation } }
                         setHover(prev => prev?.token === token ? prev : next)
                         return
                     }
@@ -355,6 +353,8 @@ export function Editor(
     }, [hover, colors])
 
     const borderColor = useResultsColor(colorKey(results))
+
+    const inspectedValue = popoverState?.kind === 'inspect' ? assignments.variables!.get(popoverState.name) : undefined
 
     return (
         <div style={{ marginTop: '0.25em' }}>
@@ -402,9 +402,9 @@ export function Editor(
                                             </linkContext.Provider>
                                         </div>
                                     )}
-                                    {popoverState.value && (
+                                    {inspectedValue && (
                                         <pre style={{ ...codeStyle(colors) }}>
-                                            {renderValue(popoverState.value)}
+                                            {renderValue(inspectedValue)}
                                         </pre>
                                     )}
                                 </>
