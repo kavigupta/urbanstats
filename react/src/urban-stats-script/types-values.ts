@@ -97,6 +97,8 @@ interface NamedFunctionArgumentDocumentation {
     editButton?: keyof typeof ArgEditButtons
     /** The expression the editor inserts when this argument's checkbox is ticked, instead of the type's normal default */
     overrideTypeDefault?: UrbanStatsASTExpression
+    /** While this argument is unticked, the editor shows the number its function recorded for it with `recordBlockValue` */
+    showsComputedValue?: boolean
 }
 
 export type USSType = (
