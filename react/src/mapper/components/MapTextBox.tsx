@@ -1,7 +1,7 @@
 import Color from 'color'
 import Quill, { Delta, Parchment, Range } from 'quill'
 import Image from 'quill/formats/image'
-import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
+import React, { createContext, ReactNode, RefObject, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { QuillEditor, defaultAttributes } from '../../components/QuillEditor'
 import { useColors } from '../../page_template/colors'
@@ -54,7 +54,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
         }
     }, [])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const quill = quillRef.current!
         updateFormat()
         quill.on('editor-change', updateFormat)
