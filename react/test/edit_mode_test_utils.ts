@@ -73,10 +73,3 @@ export async function setCategoryExpanded(t: TestController, categoryId: string,
     await t.click(categoryToggleButton(categoryId, expanded ? 'Expand' : 'Collapse'))
     await t.wait(collapseAnimationMs)
 }
-
-/** For a category whose state the caller doesn't know: it depends on what is selected. */
-export async function ensureCategoryExpanded(t: TestController, categoryId: string): Promise<void> {
-    if (await categoryToggleButton(categoryId, 'Expand').exists) {
-        await setCategoryExpanded(t, categoryId, true)
-    }
-}
