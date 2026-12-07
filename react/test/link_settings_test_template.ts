@@ -1,34 +1,20 @@
 import { expect, Page } from '@playwright/test'
 
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { editButton, filterBox } from './edit_mode_test_template'
+import { enterEditMode, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './playwright_utils'
 
-const editButton = '[data-test-id=edit-mode-edit]'
-const doneButton = '[data-test-id=edit-mode-done]'
-const filterBox = '[data-test-id=edit-mode-filter]'
 const stagingControls = '[data-test-id=staging_controls]'
 const histogramPanel = '.histogram-svg-panel'
 const histogramRelative = '[data-test-id=histogram_relative]'
 const expandToggle = '.expand-toggle'
 
-/** Edit mode is ephemeral, so it has to be reopened after any reload or navigation. */
-async function enterEditMode(page: Page): Promise<void> {
-    await expect(page.locator(`${editButton}, ${filterBox}`)).toBeVisible()
-    if (await page.locator(editButton).count() > 0) {
-        await page.locator(editButton).click()
-    }
-    await expect(page.locator(filterBox)).toBeVisible()
-}
-
-async function withEditMode(page: Page, block: () => Promise<void>): Promise<void> {
-    await enterEditMode(page)
-    await block()
-    await page.locator(doneButton).click()
-    await expect(page.locator(editButton)).toBeVisible()
-}
-
 /** Expands Main so Population is reachable when unselected. Needed again after leaving staging, which exits edit mode. */
 async function openTree(page: Page): Promise<void> {
-    await enterEditMode(page)
+    // Staging opens edit mode by itself
+    await expect(page.locator(`${editButton}, ${filterBox}`)).toBeVisible()
+    if (await page.locator(editButton).count() > 0) {
+        await enterEditMode(page)
+    }
     const expandMain = page.locator('[data-category-id=main][aria-label^="Expand "]:not(.sidebar-section *)')
     if (await expandMain.count() > 0) {
         await expandMain.click()
@@ -60,7 +46,12 @@ export function linkSettingsTests(baseLink: string): void {
     let defaultLink: string
     let expectedLink: string
 
-    urbanstatsFixture('generate link', baseUrl, () => {
+    urbanstatsFixture('generate link', baseUrl, {
+        beforeEach: async (page) => {
+            await waitForLoading(page)
+            await openTree(page)
+        },
+    }, () => {
         test('formulates correct link', async ({ page }) => {
             defaultLink = page.url()
 
@@ -73,12 +64,9 @@ export function linkSettingsTests(baseLink: string): void {
             await expect.poll(() => page.url()).not.toBe(imperialLink)
             expectedLink = page.url()
         })
-    }, async (page) => {
-        await waitForLoading(page)
-        await openTree(page)
     })
 
-    urbanstatsFixture('paste link new visitor', target, () => {
+    urbanstatsFixture('paste link new visitor', target, { beforeEach: page => goto(page, expectedLink) }, () => {
         test('settings are applied correctly to new visitor', async ({ page }, testInfo) => {
             // assuming localstorage is cleared (happens in the fixture)
             await openTree(page)
@@ -126,9 +114,18 @@ export function linkSettingsTests(baseLink: string): void {
 
             await screencap(page, testInfo)
         })
-    }, page => goto(page, expectedLink))
+    })
 
-    urbanstatsFixture('paste link previous visitor', baseUrl, () => {
+    urbanstatsFixture('paste link previous visitor', baseUrl, {
+        beforeEach: async (page) => {
+            await waitForLoading(page)
+            await withEditMode(page, async () => {
+                await page.locator('input[data-test-id=edit_year_2010]').click() // change a setting so settings are saved
+            })
+            await goto(page, expectedLink)
+            await openTree(page)
+        },
+    }, () => {
         test('should have the staging controls', async ({ page }, testInfo) => {
             await expect(page.locator(stagingControls)).toBeVisible()
 
@@ -216,20 +213,13 @@ export function linkSettingsTests(baseLink: string): void {
 
             await screencap(page, testInfo)
         })
-    }, async (page) => {
-        await waitForLoading(page)
-        await withEditMode(page, async () => {
-            await page.locator('input[data-test-id=edit_year_2010]').click() // change a setting so settings are saved
-        })
-        await goto(page, expectedLink)
-        await openTree(page)
     })
 
     let histogramLink: string
     let histogramLinkWithRelativeChanged: string
     let histogramLinkWithBar: string
 
-    urbanstatsFixture('generate histogram link', baseUrl, () => {
+    urbanstatsFixture('generate histogram link', baseUrl, { beforeEach: waitForLoading }, () => {
         test('open histogram', async ({ page }) => {
             await page.locator(expandToggle).first().click()
             await expect(page.locator(histogramPanel)).toBeVisible()
@@ -252,9 +242,9 @@ export function linkSettingsTests(baseLink: string): void {
 
             histogramLinkWithBar = page.url()
         })
-    }, waitForLoading)
+    })
 
-    urbanstatsFixture('paste histogram link', target, () => {
+    urbanstatsFixture('paste histogram link', target, { beforeEach: page => goto(page, histogramLink) }, () => {
         test('histogram is visible', async ({ page }, testInfo) => {
             await expect(page.locator(histogramPanel)).toBeVisible()
             await screencap(page, testInfo)
@@ -276,9 +266,9 @@ export function linkSettingsTests(baseLink: string): void {
             await goto(page, baseUrl)
             await expect(page.locator(histogramPanel)).toBeVisible()
         })
-    }, page => goto(page, histogramLink))
+    })
 
-    urbanstatsFixture('paste histogram relative changed link', target, () => {
+    urbanstatsFixture('paste histogram relative changed link', target, { beforeEach: page => goto(page, histogramLinkWithRelativeChanged) }, () => {
         test('relative changed histogram is visible', async ({ page }, testInfo) => {
             await expect(page.locator(histogramPanel)).toBeVisible()
             await expect(page.locator(histogramRelative)).not.toBeChecked()
@@ -289,20 +279,20 @@ export function linkSettingsTests(baseLink: string): void {
             await expect(page.locator(histogramPanel)).toBeVisible()
             await expect(page.locator(stagingControls)).toHaveCount(0)
         })
-    }, page => goto(page, histogramLinkWithRelativeChanged))
+    })
 
-    urbanstatsFixture('paste histogram bar link', target, () => {
+    urbanstatsFixture('paste histogram bar link', target, { beforeEach: page => goto(page, histogramLinkWithBar) }, () => {
         test('histogram has bar selected', async ({ page }) => {
             await expect(page.locator('[data-test-id=histogram_type]')).toHaveValue('Bar')
         })
-    }, page => goto(page, histogramLinkWithBar))
+    })
 
     let hiddenHistogramLink: string
 
     /*
      * Test that settings included in the link, but not visible, are not applied
      */
-    urbanstatsFixture('generate hidden histogram link', baseUrl, () => {
+    urbanstatsFixture('generate hidden histogram link', baseUrl, { beforeEach: waitForLoading }, () => {
         test('open histogram, and changed to non-relative, but then hide stat path', async ({ page }) => {
             await page.locator(expandToggle).first().click()
             await page.locator(histogramRelative).click()
@@ -314,9 +304,16 @@ export function linkSettingsTests(baseLink: string): void {
 
             hiddenHistogramLink = page.url()
         })
-    }, waitForLoading)
+    })
 
-    urbanstatsFixture('visit hidden histogram link and reopen stats', target, () => {
+    urbanstatsFixture('visit hidden histogram link and reopen stats', target, {
+        beforeEach: async (page) => {
+            await goto(page, hiddenHistogramLink)
+            await withEditMode(page, async () => {
+                await page.locator('[data-test-id=edit_category_main]').click()
+            })
+        },
+    }, () => {
         test('histogram should not be visible', async ({ page }) => {
             await expect(page.locator(expandToggle).first()).toBeVisible()
             await expect(page.locator(histogramPanel)).toHaveCount(0)
@@ -329,11 +326,6 @@ export function linkSettingsTests(baseLink: string): void {
 
         test('link should not include histogram settings', async ({ page }) => {
             await expect.poll(() => page.url()).not.toBe(hiddenHistogramLink)
-        })
-    }, async (page) => {
-        await goto(page, hiddenHistogramLink)
-        await withEditMode(page, async () => {
-            await page.locator('[data-test-id=edit_category_main]').click()
         })
     })
 }
