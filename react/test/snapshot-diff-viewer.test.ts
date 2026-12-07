@@ -57,7 +57,8 @@ urbanstatsFixture('snapshot diff viewer', '/index.html')
         await fs.writeFile(path.join(siteDir, 'snapshot-diff-viewer.html'), await (await fetch(`${target}/snapshot-diff-viewer.html`)).text())
         const port = await freePort()
         devServerUrl = `http://localhost:${port}`
-        devServer = execa('npx', ['rspack', 'serve', '--mode=development', '--env', `directory=${siteDir}`, '--env', `snapshotsRoot=${runRoot}`, '--output-path', path.join(siteDir, 'scripts')], {
+        // Not through npx, whose signal handling leaves rspack running after kill()
+        devServer = execa('rspack', ['serve', '--mode=development', '--env', `directory=${siteDir}`, '--env', `snapshotsRoot=${runRoot}`, '--output-path', path.join(siteDir, 'scripts')], {
             env: { PORT: port.toString(), NODE_ENV: 'development' },
             all: true,
             reject: false,
@@ -86,7 +87,8 @@ const header = Selector('h2')
 
 test('lists every changed reference', async (t) => {
     await t.navigateTo(viewer({ base, head }))
-    await t.expect(header.textContent).match(/^\(1 \/ 217\) /)
+    // The first load of this server's bundle and git listing can be slow on a busy CI machine
+    await t.expect(header.with({ timeout: 30_000 }).textContent).match(/^\(1 \/ 217\) /)
 })
 
 const magentaIndicatorRows = ClientFunction(() => {
