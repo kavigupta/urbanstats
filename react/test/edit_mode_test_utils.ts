@@ -100,13 +100,6 @@ export async function setCategoryExpanded(t: TestController, categoryId: string,
     await t.wait(collapseAnimationMs)
 }
 
-/** For a category whose state the caller doesn't know: it depends on what is selected. */
-export async function ensureCategoryExpanded(t: TestController, categoryId: string): Promise<void> {
-    if (await categoryToggleButton(categoryId, 'Expand').exists) {
-        await setCategoryExpanded(t, categoryId, true)
-    }
-}
-
 /** The same, for a subcategory. Its toggle is only reachable while its category is expanded. */
 export function subcategoryToggleButton(subcategoryId: string, direction: 'Expand' | 'Collapse'): Selector {
     return Selector(`[data-subcategory-id=${subcategoryId}]`).withAttribute('aria-label', new RegExp(`^${direction} `))

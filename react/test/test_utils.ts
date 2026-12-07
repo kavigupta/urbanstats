@@ -532,7 +532,7 @@ export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Pr
     }
 }
 
-export async function arrayFromSelector(selector: Selector): Promise<Selector[]> {
+async function arrayFromSelector(selector: Selector): Promise<Selector[]> {
     return Array.from({ length: await selector.count }, (_, n) => selector.nth(n))
 }
 
