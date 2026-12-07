@@ -83,7 +83,19 @@ async function testsComment(): Promise<string | undefined> {
 
         const lineInStep = lineIdx - stepStartIdx
 
-        const link = `${gh.context.serverUrl}/${gh.context.repo.owner}/${gh.context.repo.repo}/actions/runs/${gh.context.runId}/job/${executionGithub.jobId}#step:${executionGithub.stepNumber}:${lineInStep + 2}`
+        const { data: job } = await gh.octokit.rest.actions.getJobForWorkflowRun({
+            owner: gh.context.repo.owner,
+            repo: gh.context.repo.repo,
+            job_id: executionGithub.jobId,
+        })
+
+        const step = job.steps?.find(({ name }) => name === 'Run tests')
+
+        if (step === undefined) {
+            throw new Error(`Job ${executionGithub.jobId} has no test step`)
+        }
+
+        const link = `${gh.context.serverUrl}/${gh.context.repo.owner}/${gh.context.repo.repo}/actions/runs/${gh.context.runId}/job/${executionGithub.jobId}#step:${step.number}:${lineInStep + 2}`
 
         return `- [\`${testFile(test)}\`](${link}): ${statusText}${retriesText}`
     }))
