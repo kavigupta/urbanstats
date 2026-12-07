@@ -24,8 +24,11 @@ export function runAxeInPage({ axeSource: source, contrast }: { axeSource: strin
     if (!('axe' in window)) {
         (0, eval)(source)
     }
-    // Undefined until the main bundle loads. The loading page looks the same in colorblind mode.
     const settings = (window as unknown as { testSettings: TestSettings | undefined }).testSettings
+    // The main bundle creates the settings and removes the loading page, which looks the same in colorblind mode
+    if ((settings === undefined) !== (document.getElementById('loading') !== null)) {
+        throw new Error('testSettings should be missing on the loading page and nowhere else')
+    }
     const colorblindMode = settings?.get('colorblind_mode')
     // Rerendering in the other mode can reset these
     const scrollPositions = Array.from(document.querySelectorAll('*'))
