@@ -102,10 +102,12 @@ async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { removeEntireMap = true, suffix = '' } = {}): Promise<void> {
+export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
     await waitForLoading(page)
-    // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
-    await page.mouse.move(0, 0)
+    if (fullPage) {
+        // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
+        await page.mouse.move(0, 0)
+    }
     await page.evaluate((removeMap) => {
         if (removeMap) {
             // disable the map, so that we're not testing the tiles
@@ -142,7 +144,7 @@ export async function screencap(page: Page, testInfo: TestInfo, { removeEntireMa
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
     // Finishes the transitions still running, such as an edit tree category's expansion
-    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
 }
 
 async function download(page: Page, buttonLabel: string): Promise<string> {
@@ -178,4 +180,12 @@ export async function checkTextboxes(page: Page, names: string[]): Promise<void>
         await page.locator('label:not([for])').getByRole('checkbox', { name, exact: true }).click()
     }
     await page.locator('[data-test-id=edit-mode-done]').click()
+}
+
+export async function uncheckAllCategories(page: Page): Promise<void> {
+    for (const category of await page.locator('input[data-test-id^=edit_category_]').all()) {
+        if (await category.isChecked()) {
+            await category.click()
+        }
+    }
 }

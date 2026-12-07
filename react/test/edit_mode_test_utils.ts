@@ -1,9 +1,8 @@
 import { Selector } from 'testcafe'
 
 export const editButton = Selector('[data-test-id=edit-mode-edit]')
-export const doneButton = Selector('[data-test-id=edit-mode-done]')
-export const filterBox = Selector('[data-test-id=edit-mode-filter]')
-export const clearFilterButton = Selector('[data-test-id=edit-mode-filter-clear]')
+const doneButton = Selector('[data-test-id=edit-mode-done]')
+const filterBox = Selector('[data-test-id=edit-mode-filter]')
 
 /** The category collapse/expand is a grid-template-rows transition. */
 export const collapseAnimationMs = 400
@@ -44,11 +43,6 @@ export function categoryCheckbox(categoryId: string): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.category}${categoryId}`)
 }
 
-/** An unselected group is only interactable while its category is expanded; see `interactableGroupCheckbox`. */
-export function groupCheckbox(groupId: string): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.group}${groupId}`)
-}
-
 export function interactableGroupCheckbox(groupId: string): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.group}${groupId}`, ':not([inert] *)')
 }
@@ -70,22 +64,6 @@ export function editCheckbox(txt: string): Selector {
         .filter(node => (node as HTMLElement).innerText === txt, { txt })
         .find('input')
 }
-
-/** Matched via `for`, unlike the year and source rows with the same text. A single-row group has none. */
-export function groupMemberRow(groupId: string, name: string): Selector {
-    return Selector(`label[for=edit-checkbox-${groupId}]`).withExactText(name)
-}
-
-/**
- * A group whose whole category is missing for the same reason carries the category's warning,
- * since its groups are rows apart on the tree.
- */
-export function groupWarning(groupId: string): Selector {
-    return groupCheckbox(groupId).parent('.for-testing-table-row').find('[data-test-id=article-warning]')
-}
-
-export const articleTableScope = '.stats_table'
-export const comparisonTableScope = '[data-test-id=comparison-table]'
 
 /**
  * Matched by the direction it offers, so its presence tells the category's state. A fully selected
