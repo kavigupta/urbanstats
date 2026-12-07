@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
-import { categoryToggleButton, enterEditMode, filterBox, interactableGroupCheckbox } from './article_edit_tree_test_template'
-import { target, test, urbanstatsFixture } from './playwright_utils'
+import { categoryToggleButton, filterBox, interactableGroupCheckbox } from './article_edit_tree_test_template'
+import { enterEditMode, target, test, urbanstatsFixture } from './playwright_utils'
 
 /**
  * Edit mode opens categories with a selected group, and also ones with a highlighted group, so a link
