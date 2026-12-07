@@ -152,6 +152,15 @@ async function makeMapGenerator({ mapSettings, cache, previousGenerator, typeEnv
         label = mapResultMain.value.label
     }
 
+    if (rampLabelling.unit === undefined && mapResultMain.opaqueType !== 'cMapRGB') {
+        execResult.error.push({
+            type: 'error',
+            kind: 'warning',
+            value: `Unit could not be derived for map, please pass unit=<a unit, such as unitNumber> to ${mapResultMain.opaqueType}(...)`,
+            location: noLocation,
+        })
+    }
+
     const csvExportCallback: CSVExportData = () => {
         const csvData = generateMapperCSVData(mapResultMain, execResult.assignments.variables!)
         const csvFilename = `${geographies.map(g => `${g.geographyKind}-${g.universe}`).join('-')}-data.csv`

@@ -260,6 +260,16 @@ mapper(() => test)('warning when map label cannot be derived', { code: 'cMap(dat
     await t.expect(getErrors()).eql([warning])
 })
 
+mapper(() => test)('warning when map unit cannot be derived', { code: 'm = cMap(data=population, scale=linearScale(), ramp=rampUridis, label="Population")\nm' }, async (t) => {
+    await waitForLoading()
+    await t.expect(getErrors()).eql(['Unit could not be derived for map, please pass unit=<a unit, such as unitNumber> to cMap(...)'])
+})
+
+mapper(() => test)('no unit warning when the unit is passed', { code: 'm = cMap(data=population, scale=linearScale(), ramp=rampUridis, label="Population", unit=unitNumber)\nm' }, async (t) => {
+    await waitForLoading()
+    await t.expect(getErrors()).eql([])
+})
+
 mapper(() => test)('autoux reorder insets', { universe: 'USA', code: 'customNode("");\ncondition (true)\ncMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (t) => {
     await t.click(checkSelector(/Insets/))
     await t.scrollIntoView(dragHandle(4))
