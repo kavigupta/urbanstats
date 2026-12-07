@@ -49,7 +49,7 @@ function populationWarning(page: Page, message: string): Locator {
 urbanstatsFixture('comparison warnings', comparisonPage([
     'San Francisco city, California, USA',
     'Boston city, Massachusetts, USA',
-]), () => {
+]), {}, () => {
     test('comparison-warnings-in-place', async ({ page }, testInfo) => {
         await selectMainWithoutYears(page)
         await expect(page.locator(warningName)).toHaveText(missingMainGroups)
@@ -66,7 +66,7 @@ urbanstatsFixture('comparison warnings', comparisonPage([
 urbanstatsFixture('comparison warnings across data sources', comparisonPage([
     'Ontario, Canada',
     'California, USA',
-]), () => {
+]), {}, () => {
     test('comparison-warnings-all-sources-disabled', async ({ page }, testInfo) => {
         // GHSL is off by default, so turning off the National Census leaves nothing enabled
         await withEditMode(page, () => togglePopulationSources(page, ['National Census']))
@@ -100,7 +100,7 @@ urbanstatsFixture('comparison warnings across data sources', comparisonPage([
 urbanstatsFixture('comparison warnings with a year the enabled source lacks', comparisonPage([
     'Massachusetts, USA',
     'California, USA',
-]), () => {
+]), {}, () => {
     test('comparison-warnings-year-missing-from-enabled-source', async ({ page }) => {
         // leaves 2010, a year GHSL has no data for, as the only year selected
         await withEditMode(page, async () => {
@@ -121,7 +121,7 @@ urbanstatsFixture('transposed comparison warnings', comparisonPage([
     'San Francisco city, California, USA',
     'Denver city, Colorado, USA',
     'Seattle city, Washington, USA',
-]), () => {
+]), {}, () => {
     test('comparison-transposed-warnings-are-columns', async ({ page }, testInfo) => {
         await selectMainWithoutYears(page)
         await expect(page.locator('span.serif.value').getByText('Region', { exact: true }), 'the table should have transposed').toBeVisible()
