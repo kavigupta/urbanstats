@@ -93,7 +93,7 @@ export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buf
     fs.writeFileSync(dest, contents)
 }
 
-async function waitForLoading(page: Page): Promise<void> {
+export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
 
