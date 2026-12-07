@@ -184,9 +184,6 @@ async function prepForImage(t: TestController, options: { hover: boolean, remove
         // stop all animations (intended for moving spinners)
         document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
 
-        // hide corners on some elements where having corners causes screenshot comparison flakes
-        document.querySelectorAll('[data-test-hide-corners]').forEach((element) => { (element as HTMLElement).style.borderRadius = '0px' })
-
         // A pane that scrolls on its own would otherwise photograph wherever the last click left it
         if (options.resetPaneScroll) {
             document.querySelectorAll('[data-test=split-left]').forEach((pane) => { (pane as HTMLElement).scrollTop = 0 })
@@ -491,7 +488,7 @@ export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Pr
     }
 }
 
-export async function arrayFromSelector(selector: Selector): Promise<Selector[]> {
+async function arrayFromSelector(selector: Selector): Promise<Selector[]> {
     return Array.from({ length: await selector.count }, (_, n) => selector.nth(n))
 }
 

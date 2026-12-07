@@ -7,7 +7,7 @@ import { target, test, urbanstatsFixture } from './playwright_utils'
 
 const californiaPage = `${target}/article.html?longname=California%2C+USA`
 
-urbanstatsFixture('article edit mode', californiaPage, () => {
+urbanstatsFixture('article edit mode', californiaPage, {}, () => {
     test('clicking a stat name toggles its checkbox', async ({ page }) => {
         await page.locator(editButton).click()
         await expect(page.locator(populationGroup)).toBeChecked()
@@ -18,7 +18,7 @@ urbanstatsFixture('article edit mode', californiaPage, () => {
 })
 
 // Small regions get election disclaimers.
-urbanstatsFixture('article edit mode disclaimer', `${target}/article.html?longname=Alpine County%2C+California%2C+USA`, () => {
+urbanstatsFixture('article edit mode disclaimer', `${target}/article.html?longname=Alpine County%2C+California%2C+USA`, {}, () => {
     test('stat disclaimer icon shows in edit mode', async ({ page }) => {
         await page.locator(editButton).click()
         await page.locator(filterBox).fill('Election')

@@ -47,10 +47,6 @@ export function yearCheckbox(year: number): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.year}${year}`)
 }
 
-export function sourceCheckbox(category: string, name: string): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.source}${category} ${name}`)
-}
-
 /**
  * Rows that point at another row's checkbox with `for` are excluded, since a group's
  * statistics repeat text (a year, a source) that also names a checkbox of its own further up.
@@ -72,11 +68,4 @@ function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collaps
 async function setCategoryExpanded(t: TestController, categoryId: string, expanded: boolean): Promise<void> {
     await t.click(categoryToggleButton(categoryId, expanded ? 'Expand' : 'Collapse'))
     await t.wait(collapseAnimationMs)
-}
-
-/** For a category whose state the caller doesn't know: it depends on what is selected. */
-export async function ensureCategoryExpanded(t: TestController, categoryId: string): Promise<void> {
-    if (await categoryToggleButton(categoryId, 'Expand').exists) {
-        await setCategoryExpanded(t, categoryId, true)
-    }
 }

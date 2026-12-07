@@ -1,268 +1,290 @@
-import { Selector } from 'testcafe'
+import { expect, Page } from '@playwright/test'
 
-import { ensureCategoryExpanded, enterEditMode, withEditMode } from './edit_mode_test_utils'
-import { arrayFromSelector, getLocation, safeReload, screencap, target, urbanstatsFixture } from './test_utils'
+import { editButton, filterBox } from './edit_mode_test_template'
+import { enterEditMode, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './playwright_utils'
+
+const stagingControls = '[data-test-id=staging_controls]'
+const histogramPanel = '.histogram-svg-panel'
+const histogramRelative = '[data-test-id=histogram_relative]'
+const expandToggle = '.expand-toggle'
 
 /** Expands Main so Population is reachable when unselected. Needed again after leaving staging, which exits edit mode. */
-async function openTree(t: TestController): Promise<void> {
-    await enterEditMode(t)
-    await ensureCategoryExpanded(t, 'main')
+async function openTree(page: Page): Promise<void> {
+    // Staging opens edit mode by itself
+    await expect(page.locator(`${editButton}, ${filterBox}`)).toBeVisible()
+    if (await page.locator(editButton).count() > 0) {
+        await enterEditMode(page)
+    }
+    const expandMain = page.locator('[data-category-id=main][aria-label^="Expand "]:not(.sidebar-section *)')
+    if (await expandMain.count() > 0) {
+        await expandMain.click()
+        await expect(page.locator('[data-category-id=main][aria-label^="Collapse "]:not(.sidebar-section *)')).toBeVisible()
+    }
+}
+
+async function goto(page: Page, url: string): Promise<void> {
+    await page.goto(url)
+    await waitForLoading(page)
+}
+
+async function expectInputTestIdValues(page: Page, mapping: Record<string, boolean>): Promise<void> {
+    for (const [testId, value] of Object.entries(mapping)) {
+        const selector = `input[data-test-id=${testId}]:not([inert] *)`
+        await expect(page.locator(selector).first(), `expected selector '${selector}' to have 'checked' value ${value}`).toBeChecked({ checked: value })
+    }
+}
+
+/** In document order, so the sidebar's settings come before the edit table's. */
+async function expectHighlightedInputTestIds(page: Page, testIds: string[]): Promise<void> {
+    const highlightedInputs = page.locator('input[data-test-highlight=true]:not([inert] *)')
+    await expect.poll(() => highlightedInputs.evaluateAll(inputs => inputs.map(input => input.getAttribute('data-test-id')))).toEqual(testIds)
 }
 
 export function linkSettingsTests(baseLink: string): void {
-    urbanstatsFixture('generate link', baseLink, async (t) => {
-        await openTree(t)
-    })
+    const baseUrl = `${target}${baseLink}`
 
     let defaultLink: string
     let expectedLink: string
 
-    test('formulates correct link', async (t) => {
-        defaultLink = await getLocation()
+    urbanstatsFixture('generate link', baseUrl, {
+        beforeEach: async (page) => {
+            await waitForLoading(page)
+            await openTree(page)
+        },
+    }, () => {
+        test('formulates correct link', async ({ page }) => {
+            defaultLink = page.url()
 
-        // Check imperial, uncheck population
-        await t.click('input[data-test-id=use_imperial]')
-        await t.click('input[data-test-id=edit_group_population]:not([inert] *)')
+            // Check imperial, uncheck population
+            await page.locator('input[data-test-id=use_imperial]').click()
 
-        expectedLink = await getLocation()
+            await expect.poll(() => page.url()).not.toBe(defaultLink)
+            const imperialLink = page.url()
+            await page.locator('input[data-test-id=edit_group_population]:not([inert] *)').click()
+            await expect.poll(() => page.url()).not.toBe(imperialLink)
+            expectedLink = page.url()
+        })
     })
 
-    urbanstatsFixture('paste link new visitor', target, async (t) => {
-        await t.navigateTo(expectedLink)
+    urbanstatsFixture('paste link new visitor', target, { beforeEach: page => goto(page, expectedLink) }, () => {
+        test('settings are applied correctly to new visitor', async ({ page }, testInfo) => {
+            // assuming localstorage is cleared (happens in the fixture)
+            await openTree(page)
+
+            // Should be no staging menu as this was first visit so we steal the settings from the vector
+            await expect(page.locator(stagingControls)).toHaveCount(0)
+
+            await expectInputTestIdValues(page, {
+                use_imperial: true,
+                edit_group_population: false,
+            })
+
+            await screencap(page, testInfo)
+        })
+
+        test('settings are not saved for new visitor if they do not make any modifications', async ({ page }, testInfo) => {
+            await goto(page, baseUrl)
+
+            await openTree(page)
+
+            await expectInputTestIdValues(page, {
+                use_imperial: false,
+                edit_group_population: true,
+            })
+
+            await expect.poll(() => page.url()).toBe(defaultLink)
+
+            await screencap(page, testInfo)
+        })
+
+        test('settings are saved for new visitor if they do make a modification', async ({ page }, testInfo) => {
+            await withEditMode(page, async () => {
+                await page.locator('input[data-test-id=edit_year_2010]').click()
+            })
+
+            await goto(page, baseUrl)
+
+            await openTree(page)
+
+            await expectInputTestIdValues(page, {
+                use_imperial: true,
+                edit_group_population: false,
+                edit_year_2010: true,
+            })
+
+            await screencap(page, testInfo)
+        })
     })
 
-    async function expectInputTestIdValues(t: TestController, mapping: Record<string, boolean>): Promise<void> {
-        for (const [testId, value] of Object.entries(mapping)) {
-            const selector = `input[data-test-id=${testId}]:not([inert] *)`
-            const isChecked = await Selector(selector).checked
-            await t.expect(isChecked).eql(value, `expected selector '${selector}' to have 'checked' value ${value}, but instead had ${isChecked}`)
-        }
-    }
+    urbanstatsFixture('paste link previous visitor', baseUrl, {
+        beforeEach: async (page) => {
+            await waitForLoading(page)
+            await withEditMode(page, async () => {
+                await page.locator('input[data-test-id=edit_year_2010]').click() // change a setting so settings are saved
+            })
+            await goto(page, expectedLink)
+            await openTree(page)
+        },
+    }, () => {
+        test('should have the staging controls', async ({ page }, testInfo) => {
+            await expect(page.locator(stagingControls)).toBeVisible()
 
-    test('settings are applied correctly to new visitor', async (t) => {
-        // assuming localstorage is cleared (happens in the fixture)
-        await openTree(t)
+            await expectHighlightedInputTestIds(page, ['use_imperial', 'edit_year_2010', 'edit_category_main', 'edit_group_population'])
 
-        // Should be no staging menu as this was first visit so we steal the settings from the vector
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).notOk()
-
-        await expectInputTestIdValues(t, {
-            use_imperial: true,
-            edit_group_population: false,
+            await screencap(page, testInfo)
         })
 
-        await screencap(t)
-    })
+        test('discard staged settings', async ({ page }, testInfo) => {
+            await page.locator('button[data-test-id=discard]').click()
+            await expect(page.locator(stagingControls)).toHaveCount(0)
+            await openTree(page)
+            await expectHighlightedInputTestIds(page, [])
+            await expectInputTestIdValues(page, {
+                use_imperial: false,
+                edit_group_population: true,
+                edit_year_2010: true,
+            })
 
-    test('settings are not saved for new visitor if they do not make any modifications', async (t) => {
-        await t.navigateTo(baseLink)
-
-        await openTree(t)
-
-        await expectInputTestIdValues(t, {
-            use_imperial: false,
-            edit_group_population: true,
+            await screencap(page, testInfo)
         })
 
-        await t.expect(getLocation())
-            .eql(defaultLink)
+        test('apply staged settings', async ({ page }, testInfo) => {
+            await page.locator('button[data-test-id=apply]').click()
+            await expect(page.locator(stagingControls)).toHaveCount(0)
+            await openTree(page)
+            await expectHighlightedInputTestIds(page, [])
+            await expectInputTestIdValues(page, {
+                use_imperial: true,
+                edit_group_population: false,
+                edit_year_2010: false,
+            })
 
-        await screencap(t)
-    })
+            await page.reload()
+            await waitForLoading(page)
+            await openTree(page)
 
-    test('settings are saved for new visitor if they do make a modification', async (t) => {
-        await withEditMode(t, async () => {
-            await t.click('input[data-test-id=edit_year_2010]')
+            // Settings persist after reload without staging
+            await expect(page.locator(stagingControls)).toHaveCount(0)
+            await expectInputTestIdValues(page, {
+                use_imperial: true,
+                edit_group_population: false,
+                edit_year_2010: false,
+            })
+
+            await screencap(page, testInfo)
         })
 
-        await t.navigateTo(baseLink)
+        test('manually discard changes', async ({ page }, testInfo) => {
+            await page.locator('input[data-test-id=use_imperial]').click()
+            await page.locator('input[data-test-id=edit_group_population]:not([inert] *)').click()
 
-        await openTree(t)
+            await expectHighlightedInputTestIds(page, ['edit_year_2010']) // category is unhighlighted because its groups aren't highlighted
 
-        await expectInputTestIdValues(t, {
-            use_imperial: true,
-            edit_group_population: false,
-            edit_year_2010: true,
+            await page.locator('input[data-test-id=edit_year_2010]').click()
+
+            await expect(page.locator(stagingControls)).toHaveCount(0)
+
+            await expectInputTestIdValues(page, {
+                use_imperial: false,
+                edit_group_population: true,
+                edit_year_2010: true,
+            })
+
+            await screencap(page, testInfo)
         })
 
-        await screencap(t)
-    })
+        test('apply some changes', async ({ page }, testInfo) => {
+            // Apply everything but use_imperial
+            await page.locator('input[data-test-id=use_imperial]').click()
 
-    urbanstatsFixture('paste link previous visitor', baseLink, async (t) => {
-        await withEditMode(t, async () => {
-            await t.click('input[data-test-id=edit_year_2010]') // change a setting so settings are saved
+            await expectHighlightedInputTestIds(page, ['edit_year_2010', 'edit_category_main', 'edit_group_population'])
+
+            await page.locator('button[data-test-id=apply]').click()
+
+            await expect(page.locator(stagingControls)).toHaveCount(0)
+
+            await openTree(page)
+
+            await expectInputTestIdValues(page, {
+                use_imperial: false,
+                edit_group_population: false,
+                edit_year_2010: false,
+            })
+
+            await screencap(page, testInfo)
         })
-        await t.navigateTo(expectedLink)
-        await openTree(t)
-    })
-
-    /** In document order, so the sidebar's settings come before the edit table's. */
-    async function expectHighlightedInputTestIds(t: TestController, testIds: string[]): Promise<void> {
-        const highlightedInputs = await arrayFromSelector(Selector('input[data-test-highlight=true]:not([inert] *)'))
-
-        await t.expect(await Promise.all(highlightedInputs.map(input => input.getAttribute('data-test-id')))).eql(testIds)
-    }
-
-    test('should have the staging controls', async (t) => {
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).ok()
-
-        await expectHighlightedInputTestIds(t, ['use_imperial', 'edit_year_2010', 'edit_category_main', 'edit_group_population'])
-
-        await screencap(t)
-    })
-
-    test('discard staged settings', async (t) => {
-        await t.click('button[data-test-id=discard]')
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).notOk()
-        await openTree(t)
-        await expectHighlightedInputTestIds(t, [])
-        await expectInputTestIdValues(t, {
-            use_imperial: false,
-            edit_group_population: true,
-            edit_year_2010: true,
-        })
-
-        await screencap(t)
-    })
-
-    test('apply staged settings', async (t) => {
-        await t.click('button[data-test-id=apply]')
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).notOk()
-        await openTree(t)
-        await expectHighlightedInputTestIds(t, [])
-        await expectInputTestIdValues(t, {
-            use_imperial: true,
-            edit_group_population: false,
-            edit_year_2010: false,
-        })
-
-        await safeReload(t)
-        await openTree(t)
-
-        // Settings persist after reload without staging
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).notOk()
-        await expectInputTestIdValues(t, {
-            use_imperial: true,
-            edit_group_population: false,
-            edit_year_2010: false,
-        })
-
-        await screencap(t)
-    })
-
-    test('manually discard changes', async (t) => {
-        await t.click('input[data-test-id=use_imperial]')
-        await t.click('input[data-test-id=edit_group_population]:not([inert] *)')
-
-        await expectHighlightedInputTestIds(t, ['edit_year_2010']) // category is unhighlighted because its groups aren't highlighted
-
-        await t.click('input[data-test-id=edit_year_2010]')
-
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).notOk()
-
-        await expectInputTestIdValues(t, {
-            use_imperial: false,
-            edit_group_population: true,
-            edit_year_2010: true,
-        })
-
-        await screencap(t)
-    })
-
-    test('apply some changes', async (t) => {
-        // Apply everything but use_imperial
-        await t.click('input[data-test-id=use_imperial]')
-
-        await expectHighlightedInputTestIds(t, ['edit_year_2010', 'edit_category_main', 'edit_group_population'])
-
-        await t.click('button[data-test-id=apply]')
-
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).notOk()
-
-        await openTree(t)
-
-        await expectInputTestIdValues(t, {
-            use_imperial: false,
-            edit_group_population: false,
-            edit_year_2010: false,
-        })
-
-        await screencap(t)
     })
 
     let histogramLink: string
     let histogramLinkWithRelativeChanged: string
     let histogramLinkWithBar: string
 
-    urbanstatsFixture('generate histogram link', baseLink)
+    urbanstatsFixture('generate histogram link', baseUrl, { beforeEach: waitForLoading }, () => {
+        test('open histogram', async ({ page }) => {
+            await page.locator(expandToggle).first().click()
+            await expect(page.locator(histogramPanel)).toBeVisible()
 
-    test('open histogram', async (t) => {
-        await t.click(Selector('.expand-toggle'))
+            histogramLink = page.url()
+        })
 
-        histogramLink = await getLocation()
+        test('open histogram with relative changed', async ({ page }) => {
+            await page.locator(expandToggle).first().click()
+            await page.locator(histogramRelative).click()
+            await expect(page.locator(histogramRelative)).not.toBeChecked()
+
+            histogramLinkWithRelativeChanged = page.url()
+        })
+
+        test('open bar histogram', async ({ page }) => {
+            await page.locator(expandToggle).first().click()
+            await page.locator('[data-test-id=histogram_type]').selectOption({ label: 'Bar' })
+            await expect(page.locator('[data-test-id=histogram_type]')).toHaveValue('Bar')
+
+            histogramLinkWithBar = page.url()
+        })
     })
 
-    test('open histogram with relative changed', async (t) => {
-        await t.click(Selector('.expand-toggle'))
-        await t.click(Selector('[data-test-id=histogram_relative]'))
+    urbanstatsFixture('paste histogram link', target, { beforeEach: page => goto(page, histogramLink) }, () => {
+        test('histogram is visible', async ({ page }, testInfo) => {
+            await expect(page.locator(histogramPanel)).toBeVisible()
+            await screencap(page, testInfo)
+        })
 
-        histogramLinkWithRelativeChanged = await getLocation()
+        test('not in staging mode', async ({ page }) => {
+            await expect(page.locator(histogramPanel)).toBeVisible()
+            await expect(page.locator(stagingControls)).toHaveCount(0)
+        })
+
+        test('settings are not saved for new visitor', async ({ page }) => {
+            await goto(page, baseUrl)
+            await expect(page.locator(expandToggle).first()).toBeVisible()
+            await expect(page.locator(histogramPanel)).toHaveCount(0)
+        })
+
+        test('settings are saved for new visitor once they make a change', async ({ page }) => {
+            await page.locator(histogramRelative).click()
+            await goto(page, baseUrl)
+            await expect(page.locator(histogramPanel)).toBeVisible()
+        })
     })
 
-    const histogramTypeSelect = Selector('[data-test-id=histogram_type]')
+    urbanstatsFixture('paste histogram relative changed link', target, { beforeEach: page => goto(page, histogramLinkWithRelativeChanged) }, () => {
+        test('relative changed histogram is visible', async ({ page }, testInfo) => {
+            await expect(page.locator(histogramPanel)).toBeVisible()
+            await expect(page.locator(histogramRelative)).not.toBeChecked()
+            await screencap(page, testInfo)
+        })
 
-    test('open bar histogram', async (t) => {
-        await t.click(Selector('.expand-toggle'))
-        await t.click(histogramTypeSelect)
-            .click(histogramTypeSelect.find('option').withExactText('Bar'))
-
-        histogramLinkWithBar = await getLocation()
+        test('relative changed histogram is not in staging mode', async ({ page }) => {
+            await expect(page.locator(histogramPanel)).toBeVisible()
+            await expect(page.locator(stagingControls)).toHaveCount(0)
+        })
     })
 
-    urbanstatsFixture('paste histogram link', target, async (t) => {
-        await t.navigateTo(histogramLink)
-    })
-
-    test('histogram is visible', async (t) => {
-        await t.expect(Selector('.histogram-svg-panel').exists).ok()
-        await screencap(t)
-    })
-
-    test('not in staging mode', async (t) => {
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).notOk()
-    })
-
-    test('settings are not saved for new visitor', async (t) => {
-        await t.navigateTo(baseLink)
-        await t.expect(Selector('.histogram-svg-panel').exists).notOk()
-    })
-
-    test('settings are saved for new visitor once they make a change', async (t) => {
-        await t.click(Selector('[data-test-id=histogram_relative]'))
-        await t.navigateTo(baseLink)
-        await t.expect(Selector('.histogram-svg-panel').exists).ok()
-    })
-
-    urbanstatsFixture('paste histogram relative changed link', target, async (t) => {
-        await t.navigateTo(histogramLinkWithRelativeChanged)
-    })
-
-    test('relative changed histogram is visible', async (t) => {
-        await t.expect(Selector('.histogram-svg-panel').exists).ok()
-        await t.expect(Selector('[data-test-id=histogram_relative]').checked).notOk()
-        await screencap(t)
-    })
-
-    test('relative changed histogram is not in staging mode', async (t) => {
-        await t.expect(Selector('[data-test-id=staging_controls]').exists).notOk()
-    })
-
-    urbanstatsFixture('paste histogram bar link', target, async (t) => {
-        await t.navigateTo(histogramLinkWithBar)
-    })
-
-    test('histogram has bar selected', async (t) => {
-        await t.expect(histogramTypeSelect.value).eql('Bar')
+    urbanstatsFixture('paste histogram bar link', target, { beforeEach: page => goto(page, histogramLinkWithBar) }, () => {
+        test('histogram has bar selected', async ({ page }) => {
+            await expect(page.locator('[data-test-id=histogram_type]')).toHaveValue('Bar')
+        })
     })
 
     let hiddenHistogramLink: string
@@ -270,37 +292,40 @@ export function linkSettingsTests(baseLink: string): void {
     /*
      * Test that settings included in the link, but not visible, are not applied
      */
-    urbanstatsFixture('generate hidden histogram link', baseLink)
+    urbanstatsFixture('generate hidden histogram link', baseUrl, { beforeEach: waitForLoading }, () => {
+        test('open histogram, and changed to non-relative, but then hide stat path', async ({ page }) => {
+            await page.locator(expandToggle).first().click()
+            await page.locator(histogramRelative).click()
 
-    test('open histogram, and changed to non-relative, but then hide stat path', async (t) => {
-        await t.click(Selector('.expand-toggle'))
-        await t.click(Selector('[data-test-id=histogram_relative]'))
+            // uncheck the main stats
+            await withEditMode(page, async () => {
+                await page.locator('[data-test-id=edit_category_main]').click()
+            })
 
-        // uncheck the main stats
-        await withEditMode(t, async () => {
-            await t.click(Selector('[data-test-id=edit_category_main]'))
-        })
-
-        hiddenHistogramLink = await getLocation()
-    })
-
-    urbanstatsFixture('visit hidden histogram link and reopen stats', target, async (t) => {
-        await t.navigateTo(hiddenHistogramLink)
-        await withEditMode(t, async () => {
-            await t.click(Selector('[data-test-id=edit_category_main]'))
+            hiddenHistogramLink = page.url()
         })
     })
 
-    test('histogram should not be visible', async (t) => {
-        await t.expect(Selector('.histogram-svg-panel').exists).notOk()
-    })
+    urbanstatsFixture('visit hidden histogram link and reopen stats', target, {
+        beforeEach: async (page) => {
+            await goto(page, hiddenHistogramLink)
+            await withEditMode(page, async () => {
+                await page.locator('[data-test-id=edit_category_main]').click()
+            })
+        },
+    }, () => {
+        test('histogram should not be visible', async ({ page }) => {
+            await expect(page.locator(expandToggle).first()).toBeVisible()
+            await expect(page.locator(histogramPanel)).toHaveCount(0)
+        })
 
-    test('upon opening histogram, relative setting should be correct (not like the previous setting)', async (t) => {
-        await t.click(Selector('.expand-toggle'))
-        await t.expect(Selector('[data-test-id=histogram_relative]').checked).ok()
-    })
+        test('upon opening histogram, relative setting should be correct (not like the previous setting)', async ({ page }) => {
+            await page.locator(expandToggle).first().click()
+            await expect(page.locator(histogramRelative)).toBeChecked()
+        })
 
-    test('link should not include histogram settings', async (t) => {
-        await t.expect(getLocation()).notEql(hiddenHistogramLink)
+        test('link should not include histogram settings', async ({ page }) => {
+            await expect.poll(() => page.url()).not.toBe(hiddenHistogramLink)
+        })
     })
 }

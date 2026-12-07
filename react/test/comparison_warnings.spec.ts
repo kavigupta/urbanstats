@@ -1,18 +1,10 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { comparisonPage, screencap, test, urbanstatsFixture } from './playwright_utils'
+import { comparisonPage, screencap, test, urbanstatsFixture, withEditMode } from './playwright_utils'
 
 const filterBox = '[data-test-id=edit-mode-filter]'
 const warningEditAction = '[data-test-id=warning-edit-action]'
 const warningName = '[data-test-id=article-warning-name]'
-
-async function withEditMode(page: Page, block: () => Promise<void>): Promise<void> {
-    await page.locator('[data-test-id=edit-mode-edit]').click()
-    await expect(page.locator(filterBox)).toBeVisible()
-    await block()
-    await page.locator('[data-test-id=edit-mode-done]').click()
-    await expect(page.locator('[data-test-id=edit-mode-edit]')).toBeVisible()
-}
 
 async function selectOnlyCategory(page: Page, categoryId: string): Promise<void> {
     for (const checkbox of await page.locator('input[data-test-id^=edit_category_]').all()) {
@@ -49,7 +41,7 @@ function populationWarning(page: Page, message: string): Locator {
 urbanstatsFixture('comparison warnings', comparisonPage([
     'San Francisco city, California, USA',
     'Boston city, Massachusetts, USA',
-]), () => {
+]), {}, () => {
     test('comparison-warnings-in-place', async ({ page }, testInfo) => {
         await selectMainWithoutYears(page)
         await expect(page.locator(warningName)).toHaveText(missingMainGroups)
@@ -66,7 +58,7 @@ urbanstatsFixture('comparison warnings', comparisonPage([
 urbanstatsFixture('comparison warnings across data sources', comparisonPage([
     'Ontario, Canada',
     'California, USA',
-]), () => {
+]), {}, () => {
     test('comparison-warnings-all-sources-disabled', async ({ page }, testInfo) => {
         // GHSL is off by default, so turning off the National Census leaves nothing enabled
         await withEditMode(page, () => togglePopulationSources(page, ['National Census']))
@@ -100,7 +92,7 @@ urbanstatsFixture('comparison warnings across data sources', comparisonPage([
 urbanstatsFixture('comparison warnings with a year the enabled source lacks', comparisonPage([
     'Massachusetts, USA',
     'California, USA',
-]), () => {
+]), {}, () => {
     test('comparison-warnings-year-missing-from-enabled-source', async ({ page }) => {
         // leaves 2010, a year GHSL has no data for, as the only year selected
         await withEditMode(page, async () => {
@@ -121,7 +113,7 @@ urbanstatsFixture('transposed comparison warnings', comparisonPage([
     'San Francisco city, California, USA',
     'Denver city, Colorado, USA',
     'Seattle city, Washington, USA',
-]), () => {
+]), {}, () => {
     test('comparison-transposed-warnings-are-columns', async ({ page }, testInfo) => {
         await selectMainWithoutYears(page)
         await expect(page.locator('span.serif.value').getByText('Region', { exact: true }), 'the table should have transposed').toBeVisible()
