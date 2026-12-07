@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkTextboxes, comparisonPage, downloadCSV, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { checkTextboxes, comparisonPage, downloadCSV, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './playwright_utils'
 
 const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
@@ -29,17 +29,6 @@ async function dataValues(page: Page): Promise<string[]> {
     return await page.locator('span[class*=testing-statistic-value]').allInnerTexts()
 }
 
-async function withEditMode<T>(page: Page, block: () => Promise<T>): Promise<T> {
-    await page.locator('[data-test-id=edit-mode-edit]').click()
-    await expect(page.locator('[data-test-id=edit-mode-filter]')).toBeVisible()
-    // Categories are always on the tree, so counting a checkbox after this doesn't see a half-rendered one
-    await expect(page.locator('input[data-test-id^=edit_category_]').first()).toBeAttached()
-    const result = await block()
-    await page.locator('[data-test-id=edit-mode-done]').click()
-    await expect(page.locator('[data-test-id=edit-mode-edit]')).toBeVisible()
-    return result
-}
-
 async function checkboxStatus(page: Page, name: string): Promise<string> {
     return await withEditMode(page, async () => {
         const checkbox = page.locator('label:not([for]):not([inert] *)').getByRole('checkbox', { name, exact: true })
@@ -50,7 +39,7 @@ async function checkboxStatus(page: Page, name: string): Promise<string> {
     })
 }
 
-urbanstatsFixture('comparison test heterogenous', comparisonPage(['San Marino city, California, USA', pasadena, swSGV]), () => {
+urbanstatsFixture('comparison test heterogenous', comparisonPage(['San Marino city, California, USA', pasadena, swSGV]), {}, () => {
     test('comparison-3-desktop-heterogenous', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
     })
@@ -69,7 +58,7 @@ urbanstatsFixture('comparison test heterogenous', comparisonPage(['San Marino ci
     })
 })
 
-urbanstatsFixture('comparison test homogenous (2)', comparisonPage([upperSGV, swSGV]), () => {
+urbanstatsFixture('comparison test homogenous (2)', comparisonPage([upperSGV, swSGV]), {}, () => {
     test('comparison-2-mobile', async ({ page }, testInfo) => {
         await page.setViewportSize({ width: 400, height: 800 })
         await screencap(page, testInfo)
@@ -80,7 +69,7 @@ urbanstatsFixture('comparison test homogenous (2)', comparisonPage([upperSGV, sw
     })
 })
 
-urbanstatsFixture('comparison test homogenous (3)', comparisonPage([upperSGV, pasadena, swSGV]), () => {
+urbanstatsFixture('comparison test homogenous (3)', comparisonPage([upperSGV, pasadena, swSGV]), {}, () => {
     test('comparison-3-desktop', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
     })
@@ -135,7 +124,7 @@ urbanstatsFixture('comparison test homogenous (3)', comparisonPage([upperSGV, pa
     })
 })
 
-urbanstatsFixture('plotted-across-180', `${target}/comparison.html?longnames=%5B%22England%2C+United+Kingdom%22%2C%22Alaska%2C+USA%22%2C%22Chukotskiy+avtonomnyy+okrug%2C+Russian+Federation%22%5D`, () => {
+urbanstatsFixture('plotted-across-180', `${target}/comparison.html?longnames=%5B%22England%2C+United+Kingdom%22%2C%22Alaska%2C+USA%22%2C%22Chukotskiy+avtonomnyy+okrug%2C+Russian+Federation%22%5D`, {}, () => {
     test('comparison-3-plotted-across-180', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
     })
@@ -147,6 +136,7 @@ const neither = 'AkWGLJ6mbMkR7'
 urbanstatsFixture(
     'comparison-non-overlapping-population-stats',
     `${target}/comparison.html?longnames=%5B"Cambridge+city%2C+Massachusetts%2C+USA"%2C"Chinandega%2C+Nicaragua"%5D&s=${onlyUSAndCanadaCensus}`,
+    { beforeEach: waitForLoading },
     () => {
         test('comparison-2-non-overlapping-population-stats', async ({ page }, testInfo) => {
             // no overlap: both are forced onto the screen
@@ -160,12 +150,12 @@ urbanstatsFixture(
             await screencap(page, testInfo)
         })
     },
-    waitForLoading,
 )
 
 urbanstatsFixture(
     'comparison-both-american-states-population-stats',
     `${target}/comparison.html?longnames=%5B"Cambridge+city%2C+Massachusetts%2C+USA"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
+    { beforeEach: waitForLoading },
     () => {
         test('comparison-both-american-states-population-stats', async ({ page }) => {
             // both are American states: only National Census is forced onto the screen
@@ -175,12 +165,12 @@ urbanstatsFixture(
             await expect.poll(() => dataValues(page)).toEqual(['119', '39.5'])
         })
     },
-    waitForLoading,
 )
 
 urbanstatsFixture(
     'comparison-american-vs-canada-population-stats',
     `${target}/comparison.html?longnames=%5B"Ontario%2C+Canada"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
+    { beforeEach: waitForLoading },
     () => {
         test('comparison-american-vs-canada-population-stats', async ({ page }) => {
             // forces GHSL onto the screen. National Census is only enabled by the checkbox
@@ -196,12 +186,12 @@ urbanstatsFixture(
             await expect.poll(() => dataValues(page)).toEqual(['14.2', '39.5', '14.3', '40.4'])
         })
     },
-    waitForLoading,
 )
 
 urbanstatsFixture(
     'comparison-american-vs-australia-population-stats',
     `${target}/comparison.html?longnames=%5B"New+South+Wales%2C+Australia"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
+    { beforeEach: waitForLoading },
     () => {
         test('comparison-american-vs-australia-population-stats', async ({ page }) => {
             expect(await checkboxStatus(page, 'National Census')).toBe('enabled')
@@ -214,7 +204,6 @@ urbanstatsFixture(
             await expect.poll(() => dataValues(page)).toEqual(['8.06', '39.5', '8.09', '40.4'])
         })
     },
-    waitForLoading,
 )
 
 let ghslLocation: string
@@ -222,6 +211,7 @@ let ghslLocation: string
 urbanstatsFixture(
     'comparison-american-vs-international-population-stats',
     `${target}/comparison.html?longnames=%5B"Delhi%2C+India"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
+    { beforeEach: waitForLoading },
     () => {
         test('comparison-american-vs-international-population-stats', async ({ page }) => {
             // forces GHSL onto the screen. National Census is only enabled by the checkbox
@@ -250,12 +240,12 @@ urbanstatsFixture(
             await screencap(page, testInfo)
         })
     },
-    waitForLoading,
 )
 
 urbanstatsFixture(
     'comparison-usa-vs-usa',
     `${target}/comparison.html?longnames=%5B"Massachusetts%2C+USA"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
+    { beforeEach: waitForLoading },
     () => {
         test('comparison-usa-vs-usa', async ({ page }) => {
             // both are American states: nothing is forced onto the screen
@@ -265,12 +255,12 @@ urbanstatsFixture(
             await expect.poll(() => dataValues(page)).toEqual(['7.03', '39.5'])
         })
     },
-    waitForLoading,
 )
 
 urbanstatsFixture(
     'comparison-usa-vs-usa-netiher',
     `${target}/comparison.html?longnames=%5B"Massachusetts%2C+USA"%2C"California%2C+USA"%5D&s=${neither}`,
+    {},
     () => {
         test('comparison-usa-vs-usa-netiher', async ({ page }, testInfo) => {
             // should show a warning
@@ -282,6 +272,7 @@ urbanstatsFixture(
 urbanstatsFixture(
     'comparison-city-vs-city',
     `${target}/comparison.html?longnames=%5B"Boston+city%2C+Massachusetts%2C+USA"%2C"Cambridge+city%2C+Massachusetts%2C+USA"%5D`,
+    {},
     () => {
         test('comparison-city-vs-city', async ({ page }) => {
             await expect(page.locator('img.universe-selector')).toHaveAttribute('alt', 'USA')
@@ -292,6 +283,7 @@ urbanstatsFixture(
 urbanstatsFixture(
     'comparison-uc-vs-uc-intl',
     `${target}/comparison.html?longnames=%5B"Delhi+%5BNew+Delhi%5D+Urban+Center%2C+India"%2C"Mumbai+Urban+Center%2C+India"%5D`,
+    {},
     () => {
         test('comparison-uc-vs-uc-intl', async ({ page }) => {
             await expect(page.locator('img.universe-selector')).toHaveAttribute('alt', 'world')
@@ -299,13 +291,13 @@ urbanstatsFixture(
     },
 )
 
-urbanstatsFixture('comparison with histogram with data only for second comparee', `${target}/comparison.html?longnames=%5B%22China%22%2C%22USA%22%5D&s=4gm8ETCK5SCX`, () => {
+urbanstatsFixture('comparison with histogram with data only for second comparee', `${target}/comparison.html?longnames=%5B%22China%22%2C%22USA%22%5D&s=4gm8ETCK5SCX`, {}, () => {
     test('renders successfully', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
     })
 })
 
-urbanstatsFixture('comparison with heterogenous data sources', `${target}/comparison.html?longnames=%5B%22USA%22%2C%22Canada%22%2C%22Australia%22%2C%22Germany%22%5D&s=k32AgBaCktXf8M`, () => {
+urbanstatsFixture('comparison with heterogenous data sources', `${target}/comparison.html?longnames=%5B%22USA%22%2C%22Canada%22%2C%22Australia%22%2C%22Germany%22%5D&s=k32AgBaCktXf8M`, {}, () => {
     test('renders us canada australia germany successfully', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
     })
