@@ -137,7 +137,6 @@ for (const test of tests) {
         peakMemoryBytes,
         github: gh && {
             jobId: gh.currentJobId(),
-            stepNumber: await gh.currentStepNumber(),
         },
     })
 }
