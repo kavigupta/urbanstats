@@ -16,7 +16,7 @@ const transposed = `${target}/comparison.html?longnames=%5B%22China%22%2C%22USA%
 
 const comparisonTable = '[data-test-id=comparison-table]'
 
-urbanstatsFixture('comparison edit mode', twoRegions, () => {
+urbanstatsFixture('comparison edit mode', twoRegions, {}, () => {
     test('each region keeps a column of values in edit mode', async ({ page }) => {
         await page.locator(editButton).click()
         await expect(populationRow(page).locator('.testing-statistic-value')).toHaveCount(2)
@@ -64,7 +64,7 @@ urbanstatsFixture('comparison edit mode', twoRegions, () => {
 // ISO codes are metadata, which have no ordinals.
 const onlyIsoCode = `${comparisonPage(['USA', 'Canada'])}&s=2cNpMzJ4v2q1f42BDx3Z`
 
-urbanstatsFixture('comparison edit mode ordinals', onlyIsoCode, () => {
+urbanstatsFixture('comparison edit mode ordinals', onlyIsoCode, {}, () => {
     test('csv export in edit mode leaves out ordinals the selected statistics do not have', async ({ page }) => {
         expect(await downloadCSV(page)).not.toContain('(Rank)')
 
@@ -79,7 +79,7 @@ urbanstatsFixture('comparison edit mode ordinals', onlyIsoCode, () => {
 })
 
 // A transposed comparison puts the statistics across the top, which edit mode has to undo.
-urbanstatsFixture('comparison edit mode transposed', transposed, () => {
+urbanstatsFixture('comparison edit mode transposed', transposed, {}, () => {
     test('editing a transposed comparison pops out of transpose', async ({ page }, testInfo) => {
         const regionHeader = page.locator(comparisonTable).locator('.serif', { hasText: /^Region$/ })
         await expect(regionHeader).toBeVisible()
@@ -93,7 +93,13 @@ urbanstatsFixture('comparison edit mode transposed', transposed, () => {
     })
 })
 
-urbanstatsFixture('comparison edit mode staging while scrolling', scrollingRegions, () => {
+urbanstatsFixture('comparison edit mode staging while scrolling', scrollingRegions, {
+    beforeEach: async (page) => {
+        // A table this wide puts the sidebar behind the hamburger menu.
+        await page.locator('.hamburgermenu').click()
+        await enterStaging(page, scrollingRegions)
+    },
+}, () => {
     test('the staging buttons stay on screen when the table scrolls horizontally', async ({ page }, testInfo) => {
         await expect(page.locator('[data-test-id=staging_controls]')).toBeVisible()
 
@@ -103,10 +109,6 @@ urbanstatsFixture('comparison edit mode staging while scrolling', scrollingRegio
         await expect(page.locator('button[data-test-id=apply]')).toBeInViewport({ ratio: 1 })
         await screencap(page, testInfo)
     })
-}, async (page) => {
-    // A table this wide puts the sidebar behind the hamburger menu.
-    await page.locator('.hamburgermenu').click()
-    await enterStaging(page, scrollingRegions)
 })
 
 editModeSharedTests({
