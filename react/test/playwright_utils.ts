@@ -138,6 +138,8 @@ export async function screencap(page: Page, testInfo: TestInfo, { removeEntireMa
     if (!removeEntireMap) {
         await waitForMapsToRender(page)
     }
+    // Switching theme changes image URLs, and the old image shows until the new one loads
+    await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
     await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage: true, animations: 'disabled' })
 }
 
