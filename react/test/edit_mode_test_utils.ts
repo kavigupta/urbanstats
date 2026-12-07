@@ -2,7 +2,7 @@ import { Selector } from 'testcafe'
 
 export const editButton = Selector('[data-test-id=edit-mode-edit]')
 const doneButton = Selector('[data-test-id=edit-mode-done]')
-export const filterBox = Selector('[data-test-id=edit-mode-filter]')
+const filterBox = Selector('[data-test-id=edit-mode-filter]')
 
 /** The category collapse/expand is a grid-template-rows transition. */
 export const collapseAnimationMs = 400
@@ -69,7 +69,7 @@ export function editCheckbox(txt: string): Selector {
  * Matched by the direction it offers, so its presence tells the category's state. A fully selected
  * category has no toggle.
  */
-export function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): Selector {
+function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): Selector {
     return Selector(`[data-category-id=${categoryId}]:not(.sidebar-section *)`).withAttribute('aria-label', new RegExp(`^${direction} `))
 }
 
@@ -83,14 +83,4 @@ export async function ensureCategoryExpanded(t: TestController, categoryId: stri
     if (await categoryToggleButton(categoryId, 'Expand').exists) {
         await setCategoryExpanded(t, categoryId, true)
     }
-}
-
-/** The same, for a subcategory. Its toggle is only reachable while its category is expanded. */
-export function subcategoryToggleButton(subcategoryId: string, direction: 'Expand' | 'Collapse'): Selector {
-    return Selector(`[data-subcategory-id=${subcategoryId}]`).withAttribute('aria-label', new RegExp(`^${direction} `))
-}
-
-export async function setSubcategoryExpanded(t: TestController, subcategoryId: string, expanded: boolean): Promise<void> {
-    await t.click(subcategoryToggleButton(subcategoryId, expanded ? 'Expand' : 'Collapse'))
-    await t.wait(collapseAnimationMs)
 }
