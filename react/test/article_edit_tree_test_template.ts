@@ -1,8 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
-import { screencap, target, test, urbanstatsFixture } from './playwright_utils'
+import { enterEditMode, exitEditMode, screencap, target, test, urbanstatsFixture } from './playwright_utils'
 
-const editButton = '[data-test-id=edit-mode-edit]'
 export const filterBox = '[data-test-id=edit-mode-filter]'
 
 function categoryCheckbox(categoryId: string): string {
@@ -68,11 +67,13 @@ function populationRow(name: string): string {
 
 export function articleEditTreeTest(platform: 'mobile' | 'desktop'): void {
     const platformFixture = (name: string, url: string, body: () => void): void => {
-        urbanstatsFixture(name, url, body, async (page) => {
-            if (platform === 'mobile') {
-                await page.setViewportSize({ width: 400, height: 800 })
-            }
-        })
+        urbanstatsFixture(name, url, {
+            beforeEach: async (page) => {
+                if (platform === 'mobile') {
+                    await page.setViewportSize({ width: 400, height: 800 })
+                }
+            },
+        }, body)
     }
 
     platformFixture('article edit tree', `${target}/article.html?longname=San+Francisco+city%2C+California%2C+USA`, () => {
@@ -568,17 +569,6 @@ export function articleEditTreeTest(platform: 'mobile' | 'desktop'): void {
             await expect(page.locator(mainCheck)).toBeChecked({ indeterminate: true })
         })
     })
-}
-
-/** Edit mode is ephemeral, so it has to be reopened after a reload. */
-export async function enterEditMode(page: Page): Promise<void> {
-    await page.locator(editButton).click()
-    await expect(page.locator(filterBox)).toBeVisible()
-}
-
-async function exitEditMode(page: Page): Promise<void> {
-    await page.locator('[data-test-id=edit-mode-done]').click()
-    await expect(page.locator(editButton)).toBeVisible()
 }
 
 async function uncheckAllCategories(page: Page): Promise<void> {

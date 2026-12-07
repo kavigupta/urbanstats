@@ -51,10 +51,6 @@ export function yearCheckbox(year: number): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.year}${year}`)
 }
 
-export function sourceCheckbox(category: string, name: string): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.source}${category} ${name}`)
-}
-
 /**
  * Rows that point at another row's checkbox with `for` are excluded, since a group's
  * statistics repeat text (a year, a source) that also names a checkbox of its own further up.

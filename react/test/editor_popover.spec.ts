@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 
 import { target, test, urbanstatsFixture } from './playwright_utils'
 
-urbanstatsFixture('editor popover', `${target}/editor.html`, () => {
+urbanstatsFixture('editor popover', `${target}/editor.html`, {}, () => {
     test('an open popover updates its value when the script finishes', async ({ page }) => {
         const editor = page.locator('#test-editor-body').first()
         await editor.click()

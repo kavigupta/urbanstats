@@ -30,7 +30,7 @@ async function screencapAllModes(page: Page, take: (options: { suffix: string })
     }
 }
 
-urbanstatsFixture('color modes article', `${target}/article.html?longname=TN-07+%282023%29%2C+USA`, () => {
+urbanstatsFixture('color modes article', `${target}/article.html?longname=TN-07+%282023%29%2C+USA`, {}, () => {
     test('article election margins', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Election'])
         await screencapAllModes(page, options => screencap(page, testInfo, options))
@@ -40,6 +40,7 @@ urbanstatsFixture('color modes article', `${target}/article.html?longname=TN-07+
 urbanstatsFixture(
     'color modes comparison',
     `${target}/comparison.html?longnames=%5B%22Orleans+CDP%2C+Massachusetts%2C+USA%22%2C%22York+Regional+municipality%2C+Ontario%2C+Canada%22%5D&s=6FK4R8LraoXimmdF9X`,
+    {},
     () => {
         test('comparison highlighted margins', async ({ page }, testInfo) => {
             await screencapAllModes(page, options => screencap(page, testInfo, options))
@@ -47,7 +48,7 @@ urbanstatsFixture(
     },
 )
 
-urbanstatsFixture('color modes statistic table', `${target}/article.html?longname=Indianapolis+IN+HRR%2C+USA`, () => {
+urbanstatsFixture('color modes statistic table', `${target}/article.html?longname=Indianapolis+IN+HRR%2C+USA`, {}, () => {
     test('statistic table highlighted row', async ({ page }, testInfo) => {
         await page.getByRole('link', { name: 'Population', exact: true }).click()
         await expect(page).toHaveURL(/statistic\.html/)
@@ -55,7 +56,7 @@ urbanstatsFixture('color modes statistic table', `${target}/article.html?longnam
     })
 })
 
-urbanstatsFixture('color modes histogram', `${target}/article.html?longname=Germany&universe=world`, () => {
+urbanstatsFixture('color modes histogram', `${target}/article.html?longname=Germany&universe=world`, {}, () => {
     test('histogram', async ({ page }, testInfo) => {
         await waitForLoading(page)
         await page.setViewportSize({ width: 400, height: 800 })
@@ -64,7 +65,7 @@ urbanstatsFixture('color modes histogram', `${target}/article.html?longname=Germ
     })
 })
 
-urbanstatsFixture('color modes syau', `${target}/syau.html#typ=County&universe=Delaware%2C+USA`, () => {
+urbanstatsFixture('color modes syau', `${target}/syau.html#typ=County&universe=Delaware%2C+USA`, {}, () => {
     test('syau named places', async ({ page }, testInfo) => {
         const syauInput = page.locator('#syau-input')
         await syauInput.pressSequentially('sussex')
@@ -74,7 +75,7 @@ urbanstatsFixture('color modes syau', `${target}/syau.html#typ=County&universe=D
     })
 })
 
-urbanstatsFixture('color modes mapper', `${target}/mapper.html`, () => {
+urbanstatsFixture('color modes mapper', `${target}/mapper.html`, {}, () => {
     test('mapper', async ({ page }, testInfo) => {
         await screencapAllModes(page, options => screencap(page, testInfo, { ...options, removeEntireMap: false }))
     })

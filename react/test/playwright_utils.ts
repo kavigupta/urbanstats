@@ -65,7 +65,7 @@ export const test = base.extend({
 })
 
 /** A group of tests that each start on `url`, with local storage cleared. */
-export function urbanstatsFixture(name: string, url: string, body: () => void, beforeEach?: (page: Page) => Promise<void>): void {
+export function urbanstatsFixture(name: string, url: string, { beforeEach }: { beforeEach?: (page: Page) => Promise<void> }, body: () => void): void {
     test.describe(name, () => {
         test.beforeEach(async ({ page }) => {
             await page.goto(url)
@@ -132,9 +132,6 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
         // stop all animations (intended for moving spinners)
         document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
 
-        // hide corners on some elements where having corners causes screenshot comparison flakes
-        document.querySelectorAll('[data-test-hide-corners]').forEach((element) => { (element as HTMLElement).style.borderRadius = '0px' })
-
         // A pane with its own scrollbar would otherwise photograph wherever the last click left it
         document.querySelectorAll('[data-test=split-left]').forEach((pane) => { (pane as HTMLElement).scrollTop = 0 })
     }, removeEntireMap)
@@ -170,6 +167,26 @@ export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await waitForLoading(page)
     // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
+}
+
+/** Edit mode is ephemeral, so it has to be reopened after a reload or navigation. */
+export async function enterEditMode(page: Page): Promise<void> {
+    await page.locator('[data-test-id=edit-mode-edit]').click()
+    await expect(page.locator('[data-test-id=edit-mode-filter]')).toBeVisible()
+    // Categories are always on the tree, so counting a checkbox after this doesn't see a half-rendered one
+    await expect(page.locator('input[data-test-id^=edit_category_]').first()).toBeAttached()
+}
+
+export async function exitEditMode(page: Page): Promise<void> {
+    await page.locator('[data-test-id=edit-mode-done]').click()
+    await expect(page.locator('[data-test-id=edit-mode-edit]')).toBeVisible()
+}
+
+export async function withEditMode<T>(page: Page, block: () => Promise<T>): Promise<T> {
+    await enterEditMode(page)
+    const result = await block()
+    await exitEditMode(page)
+    return result
 }
 
 /** Categories, years and sources are always reachable on the edit tree; a group inside a collapsed category is not. */

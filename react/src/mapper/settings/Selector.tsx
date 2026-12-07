@@ -14,7 +14,6 @@ import { EditorError } from '../../urban-stats-script/editor-utils'
 import { emptyLocation } from '../../urban-stats-script/lexer'
 import { constantString, parseNoErrorAsCustomNode, parseNoErrorAsExpression } from '../../urban-stats-script/parser'
 import { Documentation, TypeEnvironment, USSType } from '../../urban-stats-script/types-values'
-import { TestUtils } from '../../utils/TestUtils'
 import { HumanReadableName } from '../../utils/human-readable-element'
 import { reifyReact, reifyString } from '../../utils/human-readable-name'
 import { UnitSettings } from '../../utils/quantity'
@@ -164,7 +163,7 @@ function TextInput({ currentValue, blockIdent, setUss, singleLine }: { currentVa
                     },
                 }, {})
             }}
-            style={{ width: '200px', minWidth: '4em', flexShrink: 2, fontSize: '14px', padding: '4px 8px', resize: 'vertical', borderRadius: TestUtils.shared.isTesting ? 0 : undefined }}
+            style={{ width: '200px', minWidth: '4em', flexShrink: 2, fontSize: '14px', padding: '4px 8px', resize: 'vertical' }}
             placeholder="Enter string"
         />
     )
