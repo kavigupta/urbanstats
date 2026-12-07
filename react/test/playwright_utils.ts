@@ -132,9 +132,6 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
         // stop all animations (intended for moving spinners)
         document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
 
-        // hide corners on some elements where having corners causes screenshot comparison flakes
-        document.querySelectorAll('[data-test-hide-corners]').forEach((element) => { (element as HTMLElement).style.borderRadius = '0px' })
-
         // A pane with its own scrollbar would otherwise photograph wherever the last click left it
         document.querySelectorAll('[data-test=split-left]').forEach((pane) => { (pane as HTMLElement).scrollTop = 0 })
     }, removeEntireMap)
