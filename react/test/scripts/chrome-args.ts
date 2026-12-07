@@ -4,6 +4,7 @@ export const chromeArgs = [
     '--hide-scrollbars',
     '--disable-search-engine-choice-screen',
     '--disable-skia-runtime-opts',
+    '--disable-partial-raster',
     '--disable-renderer-backgrounding',
     '--disable-features=LocalNetworkAccessChecks',
 ]

@@ -2,19 +2,19 @@ import { exec } from 'child_process'
 import { writeFileSync } from 'fs'
 import { promisify } from 'util'
 
-import { execa, execaSync } from 'execa'
 import { ClientFunction, Selector } from 'testcafe'
 
-import { safeClearLocalStorage, safeReload, screencap, ScreencapOptions, target, urbanstatsFixture, waitForQuizLoading } from './test_utils'
+import { runForTest } from './quiz_test_shared'
+import { safeClearLocalStorage, safeReload, screencap, target, urbanstatsFixture, waitForQuizLoading } from './test_utils'
 
-export async function quizScreencap(t: TestController, options: ScreencapOptions = {}): Promise<void> {
+export async function quizScreencap(t: TestController): Promise<void> {
     await t.eval(() => {
         const elem = document.getElementById('quiz-timer')
         if (elem) {
             elem.remove()
         }
     })
-    await screencap(t, options)
+    await screencap(t)
 }
 
 export async function clickButtons(t: TestController, whichs: string[]): Promise<void> {
@@ -27,36 +27,6 @@ export async function clickButtons(t: TestController, whichs: string[]): Promise
 export async function clickButton(t: TestController, which: string): Promise<TestControllerPromise> {
     await waitForQuizLoading(t)
     return t.click(Selector('div').withAttribute('id', `quiz-answer-button-${which}`))
-}
-
-async function runForTest(): Promise<void> {
-    if (!(await isServerAvailable())) {
-        console.warn('No quiz server found. Starting new quiz server...')
-        void execa('bash', ['../urbanstats-persistent-data/run_for_test.sh'], { stdio: 'inherit', cleanup: true })
-        process.on('exit', () => {
-            execaSync('pkill', ['-f', 'urbanstats-persistent-data'])
-        })
-        await waitForServerToBeAvailable()
-        console.warn('Quiz server started.')
-    }
-    else {
-        console.warn('Quiz server found. Using existing quiz server.')
-    }
-}
-
-async function isServerAvailable(): Promise<boolean> {
-    try {
-        await fetch('http://localhost:54579')
-        return true
-    }
-    catch {
-        return false
-    }
-}
-async function waitForServerToBeAvailable(): Promise<void> {
-    while (!(await isServerAvailable())) {
-        await new Promise(resolve => setTimeout(resolve, 100))
-    }
 }
 
 export function quizFixture(
