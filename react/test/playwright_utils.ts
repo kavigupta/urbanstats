@@ -82,9 +82,9 @@ function snapshotsFolder(testInfo: TestInfo): string {
     return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
 
-function screenshotPath(testInfo: TestInfo): string {
+function screenshotPath(testInfo: TestInfo, suffix = ''): string {
     screenshotNumber++
-    return path.join(snapshotsFolder(testInfo), `${testInfo.title}-${screenshotNumber}.png`)
+    return path.join(snapshotsFolder(testInfo), `${testInfo.title}${suffix}-${screenshotNumber}.png`)
 }
 
 /** Puts a file the browser never wrote in front of the snapshot comparison. */
@@ -98,16 +98,28 @@ export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
 
-export async function screencap(page: Page, testInfo: TestInfo): Promise<void> {
+async function waitForMapsToRender(page: Page): Promise<void> {
+    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
+}
+
+export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
     await waitForLoading(page)
-    // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
-    await page.mouse.move(0, 0)
-    await page.evaluate(() => {
-        // disable the map, so that we're not testing the tiles
-        for (const container of document.getElementsByClassName('maplibregl-canvas-container')) {
-            if (container instanceof HTMLElement) {
-                container.style.visibility = 'hidden'
+    if (fullPage) {
+        // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
+        await page.mouse.move(0, 0)
+    }
+    await page.evaluate((removeMap) => {
+        if (removeMap) {
+            // disable the map, so that we're not testing the tiles
+            for (const container of document.getElementsByClassName('maplibregl-canvas-container')) {
+                if (container instanceof HTMLElement) {
+                    container.style.visibility = 'hidden'
+                }
             }
+        }
+        else {
+            // disable the basemap layers, so that we're not testing the tiles
+            (window as unknown as TestWindow).testUtils.disableBasemapLayers()
         }
 
         for (const userId of document.getElementsByClassName('juxtastat-user-id')) {
@@ -122,9 +134,14 @@ export async function screencap(page: Page, testInfo: TestInfo): Promise<void> {
 
         // A pane with its own scrollbar would otherwise photograph wherever the last click left it
         document.querySelectorAll('[data-test=split-left]').forEach((pane) => { (pane as HTMLElement).scrollTop = 0 })
-    })
+    }, removeEntireMap)
+    if (!removeEntireMap) {
+        await waitForMapsToRender(page)
+    }
+    // Switching theme changes image URLs, and the old image shows until the new one loads
+    await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
     // Finishes the transitions still running, such as an edit tree category's expansion
-    await page.screenshot({ path: screenshotPath(testInfo), fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
 }
 
 async function download(page: Page, buttonLabel: string): Promise<string> {
@@ -136,7 +153,7 @@ async function download(page: Page, buttonLabel: string): Promise<string> {
 
 export async function downloadImage(page: Page, testInfo: TestInfo): Promise<void> {
     // Map content layers are only drawn once something waits for the maps
-    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
+    await waitForMapsToRender(page)
     const dest = screenshotPath(testInfo)
     fs.mkdirSync(path.dirname(dest), { recursive: true })
     fs.copyFileSync(await download(page, 'Take screenshot'), dest)
@@ -150,4 +167,22 @@ export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await waitForLoading(page)
     // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
+}
+
+/** Categories, years and sources are always reachable on the edit tree; a group inside a collapsed category is not. */
+export async function checkTextboxes(page: Page, names: string[]): Promise<void> {
+    await page.locator('[data-test-id=edit-mode-edit]').click()
+    for (const name of names) {
+        // Rows with `for` are a group's statistics, which can repeat the name of a checkbox further up
+        await page.locator('label:not([for])').getByRole('checkbox', { name, exact: true }).click()
+    }
+    await page.locator('[data-test-id=edit-mode-done]').click()
+}
+
+export async function uncheckAllCategories(page: Page): Promise<void> {
+    for (const category of await page.locator('input[data-test-id^=edit_category_]').all()) {
+        if (await category.isChecked()) {
+            await category.click()
+        }
+    }
 }
