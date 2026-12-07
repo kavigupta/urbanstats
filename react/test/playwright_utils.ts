@@ -78,7 +78,8 @@ export function urbanstatsFixture(name: string, url: string, body: () => void, b
 
 // `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
 function snapshotsFolder(testInfo: TestInfo): string {
-    return path.join('test_snapshots', path.basename(testInfo.file, '.spec.ts'), 'Chrome')
+    // Not `testInfo.file`, which is the template for a test declared in one
+    return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
 
 function screenshotPath(testInfo: TestInfo, suffix = ''): string {
@@ -140,6 +141,7 @@ export async function screencap(page: Page, testInfo: TestInfo, { removeEntireMa
     }
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
+    // Finishes the transitions still running, such as an edit tree category's expansion
     await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage: true, animations: 'disabled' })
 }
 

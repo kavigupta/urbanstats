@@ -65,11 +65,6 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     }
 }
 
-export async function warningRowNames(): Promise<string[]> {
-    const cells = await arrayFromSelector(Selector('[data-test-id=article-warning-name]'))
-    return Promise.all(cells.map(async cell => (await cell.innerText).trim()))
-}
-
 /**
  * Categories, years and sources are always reachable on the edit tree; a group inside a
  * collapsed category is not (see checkIndividualStat).
