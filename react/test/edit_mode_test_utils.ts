@@ -8,7 +8,7 @@ const filterBox = Selector('[data-test-id=edit-mode-filter]')
 export const collapseAnimationMs = 400
 
 /** Edit mode is ephemeral, so it has to be reopened after any reload or navigation. */
-export async function enterEditMode(t: TestController): Promise<void> {
+async function enterEditMode(t: TestController): Promise<void> {
     // `exists` doesn't wait, so wait for the table first or a fresh page would skip the click.
     await t.expect(Selector('[data-test-id=edit-mode-edit], [data-test-id=edit-mode-filter]').exists).ok()
     if (await editButton.exists) {
