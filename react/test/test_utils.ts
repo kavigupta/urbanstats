@@ -6,7 +6,6 @@ import chalkTemplate from 'chalk-template'
 import type { Protocol } from 'devtools-protocol'
 import downloadsFolder from 'downloads-folder'
 import { ClientFunction, Selector } from 'testcafe'
-import xmlFormat from 'xml-formatter'
 
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
@@ -221,11 +220,6 @@ export async function downloadImage(t: TestController): Promise<void> {
     await grabDownload(t, download, '.png')
 }
 
-export async function downloadHistogram(t: TestController, nth: number): Promise<void> {
-    const download = Selector('img').withAttribute('src', '/download.png').nth(nth)
-    await grabDownload(t, download, '.png')
-}
-
 export async function downloadCSV(t: TestController): Promise<string> {
     const laterThan = Date.now()
     const csvButton = Selector('button').withAttribute('aria-label', 'Export as CSV')
@@ -283,13 +277,10 @@ async function copyMostRecentFile(t: TestController, laterThan: number, suffix: 
 }
 
 /** Compared against the reference of the same name by `checkSnapshots`. */
-export function saveString(t: TestController, string: string, name: string, format: 'json' | 'xml' | 'txt' | 'csv', gzip = true): void {
+export function saveString(t: TestController, string: string, name: string, format: 'json' | 'txt' | 'csv', gzip = true): void {
     switch (format) {
         case 'json':
             string = JSON.stringify(JSON.parse(string), null, 2)
-            break
-        case 'xml':
-            string = xmlFormat(string)
             break
         case 'txt':
         case 'csv':
