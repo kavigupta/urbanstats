@@ -1,28 +1,11 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import type { TestWindow } from '../src/utils/TestUtils'
-
-import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, comparisonPage, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
 function articleUrl(longname: string): string {
     return `/article.html?longname=${encodeURIComponent(longname).replace(/%20/g, '+')}`
-}
-
-async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
-    await page.evaluate(({ source, flags }) => {
-        const regex = new RegExp(source, flags)
-        for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const name of features) {
-                if (regex.test(name)) {
-                    clickFeature(name)
-                    return
-                }
-            }
-        }
-        throw new Error(`No feature clicked, none matching ${regex}`)
-    }, { source: feature.source, flags: feature.flags })
 }
 
 function editablePercentile(page: Page): Locator {

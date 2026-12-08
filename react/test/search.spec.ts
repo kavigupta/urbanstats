@@ -2,7 +2,7 @@ import { expect, Locator, Page, Worker } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { comparisonPage, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { comparisonPage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -24,14 +24,6 @@ function resultLink(page: Page, text: RegExp): Locator {
 async function search(page: Page, searchTerm: string): Promise<void> {
     await searchField(page).fill(searchTerm)
     await waitForSelectedSearchResult(page)
-}
-
-async function expectLocationWithoutSettings(page: Page, expected: string): Promise<void> {
-    await expect.poll(() => {
-        const url = new URL(page.url())
-        url.searchParams.delete('s')
-        return url.toString()
-    }).toBe(expected)
 }
 
 urbanstatsFixture('shorter article test', sanMarinoPage, loaded, () => {
