@@ -516,12 +516,6 @@ export async function waitForSelectedSearchResult(t: TestController): Promise<st
     return await selectedSearchResult.textContent
 }
 
-export async function doSearch(t: TestController, searchTerm: string): Promise<void> {
-    await t.typeText(searchField, searchTerm)
-    await waitForSelectedSearchResult(t)
-    await t.pressKey('enter')
-}
-
 export async function createComparison(t: TestController, searchTerm: string, expectResult?: string): Promise<void> {
     const otherRegion = Selector('input[placeholder="Other region..."],input[placeholder="Name"]')
     await t
