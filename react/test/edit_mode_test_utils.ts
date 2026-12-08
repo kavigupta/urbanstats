@@ -35,16 +35,8 @@ export async function withEditMode<T>(t: TestController, block: () => Promise<T>
  */
 export const editCheckboxPrefixes = { category: 'edit_category_', year: 'edit_year_', source: 'edit_source ' } as const
 
-function checkboxByTestId(testId: string): Selector {
-    return Selector(`input[data-test-id="${testId}"]`)
-}
-
-export function categoryCheckbox(categoryId: string): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.category}${categoryId}`)
-}
-
 export function yearCheckbox(year: number): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.year}${year}`)
+    return Selector(`input[data-test-id="${editCheckboxPrefixes.year}${year}"]`)
 }
 
 /**

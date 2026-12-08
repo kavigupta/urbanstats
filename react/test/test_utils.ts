@@ -534,19 +534,6 @@ export async function createComparison(t: TestController, searchTerm: string, ex
     await t.pressKey('enter')
 }
 
-export function mapFeatureName(r: RegExp): Promise<string | undefined> {
-    return ClientFunction(() => {
-        for (const { features } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const feature of features) {
-                if (r.test(feature)) {
-                    return feature
-                }
-            }
-        }
-        return
-    }, { dependencies: { r } })()
-}
-
 export async function clickMapFeature(r: RegExp): Promise<void> {
     return ClientFunction(() => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
@@ -606,14 +593,6 @@ export async function resizeForPlatform(t: TestController, platform: 'mobile' | 
         case 'desktop':
             await t.resizeWindow(1400, 800)
             break
-    }
-}
-
-export async function uncheckAllCategories(t: TestController): Promise<void> {
-    for (const check of await arrayFromSelector(Selector(`input[data-test-id^=${editCheckboxPrefixes.category}]`))) {
-        if (await check.checked) {
-            await t.click(check)
-        }
     }
 }
 
