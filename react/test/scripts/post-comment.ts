@@ -12,6 +12,13 @@ const env = z.object({
 
 const gh = await github()
 
+const failureEmojis = {
+    'assertions': '❌',
+    'snapshots': '📸',
+    'a11y': '♿',
+    'a11y+snapshots': '♿📸',
+}
+
 const body = [await testsComment(), snapshotsComment()].filter(s => s !== undefined).join('\n\n')
 
 if (body === '') {
@@ -58,7 +65,7 @@ async function testsComment(): Promise<string | undefined> {
     const lines = await Promise.all(failedExecutions.map(async ({ test, result, retries, github: executionGithub }) => {
         const statusText = result.status === 'timeout'
             ? `⏱️ timeout (limit: ${result.timeLimitSeconds}s)`
-            : `${result.reason === 'snapshots' ? '📸' : '❌'} failure (${result.reason})`
+            : `${failureEmojis[result.reason]} failure (${result.reason})`
         const retriesText = retries === 0 ? '' : ` (${retries} retries)`
 
         const { data } = await gh.octokit.rest.actions.downloadJobLogsForWorkflowRun({
