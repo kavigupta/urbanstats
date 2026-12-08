@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkTextboxes, comparisonPage, downloadCSV, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './playwright_utils'
+import { checkTextboxes, comparisonPage, downloadCSV, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './playwright_utils'
 
 const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
@@ -15,14 +15,6 @@ async function createComparison(page: Page, searchTerm: string, expectResult: st
     await waitForSelectedSearchResult(page)
     await expect(page.locator('[data-test-id=selected-search-result]')).toHaveText(expectResult)
     await page.keyboard.press('Enter')
-}
-
-async function expectLocationWithoutSettings(page: Page, expected: string): Promise<void> {
-    await expect.poll(() => {
-        const url = new URL(page.url())
-        url.searchParams.delete('s')
-        return url.toString()
-    }).toBe(expected)
 }
 
 async function dataValues(page: Page): Promise<string[]> {
