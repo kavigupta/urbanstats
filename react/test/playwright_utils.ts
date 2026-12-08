@@ -177,6 +177,12 @@ export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
 }
 
+export async function doSearch(page: Page, searchTerm: string): Promise<void> {
+    await page.locator('input[placeholder="Search Urban Stats"]').fill(searchTerm)
+    await waitForSelectedSearchResult(page)
+    await page.keyboard.press('Enter')
+}
+
 /** Edit mode is ephemeral, so it has to be reopened after a reload or navigation. */
 export async function enterEditMode(page: Page): Promise<void> {
     await page.locator('[data-test-id=edit-mode-edit]').click()
@@ -289,4 +295,20 @@ export async function uncheckAllCategories(page: Page): Promise<void> {
             await category.click()
         }
     }
+}
+
+export async function selectOnlyCategory(page: Page, categoryId: string): Promise<void> {
+    await uncheckAllCategories(page)
+    await page.locator(`input[data-test-id=edit_category_${categoryId}]`).click()
+}
+
+/**
+ * Leaves Main selected with no year selected, so its groups that have years are all missing and
+ * its year-less groups -- Area and Compactness -- are all that is left in the table.
+ */
+export async function selectMainWithoutYears(page: Page): Promise<void> {
+    await withEditMode(page, async () => {
+        await selectOnlyCategory(page, 'main')
+        await page.locator('input[data-test-id=edit_year_2020]').click()
+    })
 }
