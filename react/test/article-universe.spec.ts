@@ -1,16 +1,8 @@
 import { expect, Page } from '@playwright/test'
 
-import { comparisonPage, doSearch, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { comparisonPage, doSearch, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
-
-async function expectLocationWithoutSettings(page: Page, expected: string): Promise<void> {
-    await expect.poll(() => {
-        const url = new URL(page.url())
-        url.searchParams.delete('s')
-        return url.toString()
-    }).toBe(expected)
-}
 
 async function openUniverseSelector(page: Page): Promise<void> {
     await page.locator('img.universe-selector').click()
