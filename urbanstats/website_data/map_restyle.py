@@ -425,20 +425,18 @@ def borders(style):
         layer for layer in style["layers"] if layer["id"].startswith("boundary")
     ]
     for layer in boundaries:
-        # disputed boundaries out at sea stay hidden, as in bright
-        if layer["id"] != "boundary_disputed":
+        # Maritime country borders with only one country next to them face international waters. The tiles don't
+        # say what is either side of other borders, so those stay hidden at sea, as in bright.
+        if layer["id"] == "boundary_2":
             layer["filter"] = [
                 c for c in layer["filter"] if c != ["!=", ["get", "maritime"], 1]
-            ]
-        if layer["id"] == "boundary_2":
-            # maritime country borders with only one country next to them face international waters
-            layer["filter"].append(
+            ] + [
                 [
                     "any",
                     ["!=", ["get", "maritime"], 1],
                     ["all", ["has", "adm0_l"], ["has", "adm0_r"]],
                 ]
-            )
+            ]
         layer["paint"] = {
             "line-color": BORDER,
             "line-width": border_width(1),
