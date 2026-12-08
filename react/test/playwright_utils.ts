@@ -52,7 +52,8 @@ export const test = base.extend({
                 console.error(chalkTemplate`{red Request failed} ${request.method()} ${request.url()}: ${errorText}`)
             }
         })
-        await page.addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
+        // The context rather than the page, so that tabs the page opens are in test mode too
+        await page.context().addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
 
         await runTest(page)
 
@@ -102,8 +103,10 @@ async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
-    await waitForLoading(page)
+export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, wait = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
+    if (wait) {
+        await waitForLoading(page)
+    }
     if (fullPage) {
         // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
         await page.mouse.move(0, 0)
@@ -161,6 +164,19 @@ export async function downloadImage(page: Page, testInfo: TestInfo): Promise<voi
 
 export async function downloadCSV(page: Page): Promise<string> {
     return fs.readFileSync(await download(page, 'Export as CSV'), 'utf-8')
+}
+
+export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
+    await page.evaluate((regex) => {
+        for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
+            const name = features.find(candidate => regex.test(candidate))
+            if (name !== undefined) {
+                clickFeature(name)
+                return
+            }
+        }
+        throw new Error(`No feature clicked, none matching ${regex}`)
+    }, feature)
 }
 
 export async function waitForSelectedSearchResult(page: Page): Promise<void> {

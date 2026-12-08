@@ -432,9 +432,8 @@ async function printFailedNetworkRequests(t: TestController): Promise<void> {
     })
 }
 
-export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: TestController) => Promise<void>, { afterEach, requestHooks = [] }: {
+export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: TestController) => Promise<void>, { afterEach }: {
     afterEach?: (t: TestController) => Promise<void>
-    requestHooks?: object[]
 } = {}): FixtureFn {
     if (url.startsWith('/')) {
         url = target + url
@@ -457,7 +456,7 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
         }).skipJsErrors({ pageUrl: /google\.com/ }).afterEach(async (t) => {
             await throwIfTestFailFromConsole(t)
             await afterEach?.(t)
-        }).requestHooks(requestHooks)
+        })
 }
 
 let totalTOTPWait = 0
@@ -616,7 +615,6 @@ export const mapper = (testFn: () => TestFn) => (
 
 export const goBack = ClientFunction(() => { window.history.back() })
 export const goForward = ClientFunction(() => { window.history.forward() })
-export const getScroll = ClientFunction(() => window.scrollY)
 
 export function dragHandle(n: number): Selector {
     return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)
