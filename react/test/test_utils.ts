@@ -721,7 +721,7 @@ async function checkA11y(state: string): Promise<void> {
         return
     }
     const start = Date.now()
-    const violations = [...await runAxe({ axeSource, contrast: false }), ...await runAxe({ axeSource, contrast: true })]
+    const violations = await runAxe({ axeSource })
     a11yCheckMs += Date.now() - start
     if (violations.length > 0) {
         a11yViolations.push({ state, violations })

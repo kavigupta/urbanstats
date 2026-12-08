@@ -18,12 +18,14 @@ interface TestSettings {
 /**
  * Serialized and run in the browser, so it can't refer to anything outside itself.
  *
- * color-contrast only has to pass in colorblind mode, so it runs separately with that mode switched on.
+ * color-contrast only has to pass in colorblind mode, so every rule runs with that mode switched on.
  */
-export function runAxeInPage({ axeSource: source, contrast }: { axeSource: string, contrast: boolean }): Promise<AxeViolation[]> {
+export function runAxeInPage({ axeSource: source }: { axeSource: string }): Promise<AxeViolation[]> {
     if (!('axe' in window)) {
         (0, eval)(source)
     }
+    const axe = (window as unknown as { axe: typeof import('axe-core') }).axe
+    axe.configure({ rules: [{ id: 'color-contrast', selector: '[data-axe-contrast]' }] })
     const settings = (window as unknown as { testSettings: TestSettings | undefined }).testSettings
     // The main bundle creates the settings and removes the loading page, which looks the same in colorblind mode
     if ((settings === undefined) !== (document.getElementById('loading') !== null)) {
@@ -34,19 +36,51 @@ export function runAxeInPage({ axeSource: source, contrast }: { axeSource: strin
     const scrollPositions = Array.from(document.querySelectorAll('*'))
         .filter(element => element.scrollTop !== 0 || element.scrollLeft !== 0)
         .map(element => ({ element, top: element.scrollTop, left: element.scrollLeft }))
-    if (contrast) {
-        settings?.setSetting('colorblind_mode', true, false)
-    }
+    settings?.setSetting('colorblind_mode', true, false)
     const nextFrame = (): Promise<void> => new Promise((resolve) => {
         requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) })
     })
     // color-contrast and screenshots read the colours mid-fade otherwise. Spinners never finish, so skip infinite ones.
-    const settle = (): Promise<unknown> => nextFrame().then(() => {
-        const finiteAnimations = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
-        return Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)))
+    const settle = (): Promise<void> => nextFrame().then(() => {
+        document.getAnimations()
+            .filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
+            .forEach((animation) => { animation.finish() })
     })
+    // color-contrast is slow, and big tables repeat a few styles thousands of times, so it checks a few elements of each.
+    // More than one, because axe can't judge text that something else overlaps.
+    const markContrastExamples = (): void => {
+        const styleIds = new Map<string, number>()
+        const elementStyleIds = new Map<Element | null, number>()
+        const exampleCounts = new Map<string, number>()
+        document.querySelectorAll('*').forEach((element) => {
+            const style = getComputedStyle(element)
+            const key = [
+                // Backgrounds and opacity come from ancestors, which querySelectorAll returns first
+                elementStyleIds.get(element.parentElement),
+                style.color, style.backgroundColor, style.backgroundImage, style.opacity, style.fontSize, style.fontWeight, style.textShadow,
+                // axe skips hidden and disabled elements, so they can't stand for the others
+                style.display, style.visibility, element.matches(':disabled, [aria-disabled=true], [inert]'),
+            ].join('|')
+            const styleId = styleIds.get(key) ?? styleIds.size
+            styleIds.set(key, styleId)
+            elementStyleIds.set(element, styleId)
+
+            const text = Array.from(element.childNodes).filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim()
+            if (text === '' && !element.matches('input, select, textarea')) {
+                return
+            }
+            // axe doesn't judge single characters
+            const exampleKey = `${styleId}|${text.length === 1}`
+            const exampleCount = exampleCounts.get(exampleKey) ?? 0
+            if (exampleCount < 3) {
+                element.setAttribute('data-axe-contrast', '')
+                exampleCounts.set(exampleKey, exampleCount + 1)
+            }
+        })
+    }
     const restore = (): Promise<unknown> => {
-        if (contrast && colorblindMode !== undefined) {
+        document.querySelectorAll('[data-axe-contrast]').forEach((element) => { element.removeAttribute('data-axe-contrast') })
+        if (colorblindMode !== undefined) {
             settings?.setSetting('colorblind_mode', colorblindMode, false)
         }
         return settle().then(() => {
@@ -55,15 +89,16 @@ export function runAxeInPage({ axeSource: source, contrast }: { axeSource: strin
         })
     }
     return settle()
-        .then(() => (window as unknown as { axe: typeof import('axe-core') }).axe.run(contrast
-            ? { runOnly: ['color-contrast'], resultTypes: ['violations'], elementRef: true }
-            : { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'], elementRef: true }))
+        .then(() => {
+            markContrastExamples()
+            return axe.run({ resultTypes: ['violations'], elementRef: true })
+        })
         // Filtered before switching the mode back, which can replace elements too
         .then(results => results.violations.map(violation => ({
             id: violation.id,
             help: violation.help,
             // Elements a rerender removed while axe was running have no meaningful colours or target
-            targets: violation.nodes.filter(node => node.element?.isConnected !== false).map(node => node.target.join(' ')),
+            targets: violation.nodes.filter(node => node.element?.isConnected !== false).map(node => node.target.join(' ').replace(/\[data-axe-contrast=""\]/g, '')),
         })).filter(violation => violation.targets.length > 0))
         .then(
             violations => restore().then(() => violations),
