@@ -200,11 +200,12 @@ export async function checkTextboxes(page: Page, names: string[]): Promise<void>
 }
 
 export async function expectLocationWithoutSettings(page: Page, expected: string): Promise<void> {
+    // An article's URL keeps its default universe until it loads, which can take longer than the default 5s
     await expect.poll(() => {
         const url = new URL(page.url())
         url.searchParams.delete('s')
         return url.toString()
-    }).toBe(expected)
+    }, { timeout: 20_000 }).toBe(expected)
 }
 
 export async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
