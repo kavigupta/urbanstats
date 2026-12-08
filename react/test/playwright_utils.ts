@@ -207,7 +207,7 @@ export async function expectLocationWithoutSettings(page: Page, expected: string
     }).toBe(expected)
 }
 
-async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
+export async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
     // isVisible doesn't wait for the menu to appear
     await waitForLoading(page)
     const hamburgerMenu = page.locator('.hamburgermenu')
