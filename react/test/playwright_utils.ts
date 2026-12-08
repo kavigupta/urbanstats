@@ -52,7 +52,8 @@ export const test = base.extend({
                 console.error(chalkTemplate`{red Request failed} ${request.method()} ${request.url()}: ${errorText}`)
             }
         })
-        await page.addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
+        // The context rather than the page, so that tabs the page opens are in test mode too
+        await page.context().addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
 
         await runTest(page)
 
