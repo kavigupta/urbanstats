@@ -614,7 +614,7 @@ export async function uncheckAllCategories(t: TestController): Promise<void> {
     }
 }
 
-// Gets the non-extension part of the test file, e.g. if running symlink.test.ts -> symlink
+// Gets the non-extension part of the test file, e.g. if running search.test.ts -> search
 export function getCurrentTest(t: TestController): string {
     // @ts-expect-error -- TestCafe private API
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- TestCafe private API
