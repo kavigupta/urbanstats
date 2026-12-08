@@ -207,6 +207,81 @@ export async function checkTextboxes(page: Page, names: string[]): Promise<void>
     await page.locator('[data-test-id=edit-mode-done]').click()
 }
 
+export async function expectLocationWithoutSettings(page: Page, expected: string): Promise<void> {
+    await expect.poll(() => {
+        const url = new URL(page.url())
+        url.searchParams.delete('s')
+        return url.toString()
+    }).toBe(expected)
+}
+
+async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
+    // isVisible doesn't wait for the menu to appear
+    await waitForLoading(page)
+    const hamburgerMenu = page.locator('.hamburgermenu')
+    if (await hamburgerMenu.isVisible()) {
+        await hamburgerMenu.click()
+    }
+    await block()
+    // The block can navigate or close the menu, so look again
+    if (await hamburgerMenu.isVisible()) {
+        await hamburgerMenu.click()
+    }
+}
+
+/** For the checkboxes that are still in the sidebar: the settings, appearance and random ones. */
+export async function checkSidebarTextboxes(page: Page, names: string[]): Promise<void> {
+    await withHamburgerMenu(page, async () => {
+        for (const name of names) {
+            const checkbox = page.locator('div.checkbox-setting:not([inert] *)').getByRole('checkbox', { name, exact: true })
+            const wasChecked = await checkbox.isChecked()
+            await checkbox.click()
+            await expect(checkbox, `Clicking ${name} did not toggle it`).toBeChecked({ checked: !wasChecked })
+        }
+    })
+}
+
+async function checkUncheckedStatBoxes(page: Page): Promise<boolean> {
+    let checkedAny = false
+    for (const prefix of ['edit_category_', 'edit_year_', 'edit_source ']) {
+        for (const checkbox of await page.locator(`input[data-test-id^="${prefix}"]`).all()) {
+            // Forced-on sources are disabled, and clicking a checked category would cycle it off.
+            if (!await checkbox.isChecked() && !await checkbox.isDisabled()) {
+                await checkbox.click()
+                checkedAny = true
+            }
+        }
+    }
+    return checkedAny
+}
+
+export async function checkAllCategoryBoxes(page: Page): Promise<void> {
+    await withEditMode(page, async () => {
+        // Enabling a category can reveal years and sources that only its statistics have,
+        // so keep passing over them until nothing is left unchecked.
+        for (let pass = 0; pass < 5; pass++) {
+            if (!await checkUncheckedStatBoxes(page)) {
+                break
+            }
+        }
+    })
+    // The appearance settings, which are still in the sidebar. The years and sources are there
+    // too, so this skips whatever the pass above already turned on rather than undoing it.
+    await withHamburgerMenu(page, async () => {
+        const checkboxes = page.locator('div.checkbox-setting:not([inert] *)')
+            .filter({ hasNot: page.locator('label', { hasText: /^(Use Imperial Units|Include Historical Districts|Simple Ordinals)$/ }) })
+            .locator('input')
+        await expect(checkboxes.first()).toBeAttached()
+        for (const checkbox of await checkboxes.all()) {
+            if (!await checkbox.isChecked()) {
+                await checkbox.click()
+            }
+        }
+    })
+    await page.reload()
+    await waitForLoading(page)
+}
+
 export async function uncheckAllCategories(page: Page): Promise<void> {
     for (const category of await page.locator('input[data-test-id^=edit_category_]').all()) {
         if (await category.isChecked()) {
