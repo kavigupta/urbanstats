@@ -169,6 +169,12 @@ export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
 }
 
+export async function doSearch(page: Page, searchTerm: string): Promise<void> {
+    await page.locator('input[placeholder="Search Urban Stats"]').fill(searchTerm)
+    await waitForSelectedSearchResult(page)
+    await page.keyboard.press('Enter')
+}
+
 /** Edit mode is ephemeral, so it has to be reopened after a reload or navigation. */
 export async function enterEditMode(page: Page): Promise<void> {
     await page.locator('[data-test-id=edit-mode-edit]').click()
