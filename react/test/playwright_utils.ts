@@ -212,3 +212,19 @@ export async function uncheckAllCategories(page: Page): Promise<void> {
         }
     }
 }
+
+export async function selectOnlyCategory(page: Page, categoryId: string): Promise<void> {
+    await uncheckAllCategories(page)
+    await page.locator(`input[data-test-id=edit_category_${categoryId}]`).click()
+}
+
+/**
+ * Leaves Main selected with no year selected, so its groups that have years are all missing and
+ * its year-less groups -- Area and Compactness -- are all that is left in the table.
+ */
+export async function selectMainWithoutYears(page: Page): Promise<void> {
+    await withEditMode(page, async () => {
+        await selectOnlyCategory(page, 'main')
+        await page.locator('input[data-test-id=edit_year_2020]').click()
+    })
+}
