@@ -10,7 +10,7 @@ import { TestUtils } from '../utils/TestUtils'
 import { totalOffset } from '../utils/layout'
 
 import { createAutocompleteMenu, createDocumentationPopover, getAutocompleteOptions } from './autocomplete'
-import { renderCode, getRange, nodeContent, Range, setRange, EditorResult, longMessage, Script, makeScript, createPlaceholder } from './editor-utils'
+import { renderCode, getRange, nodeContent, Range, rangesEqual, setRange, EditorResult, longMessage, Script, makeScript, createPlaceholder } from './editor-utils'
 import { AnnotatedToken } from './lexer'
 import { LocInfo } from './location'
 import { renderValue, TypeEnvironment, USSDocumentedType } from './types-values'
@@ -207,7 +207,10 @@ export function Editor(
         const editor = editorRef.current!
         const listener = (e: KeyboardEvent): void => {
             // The key can edit the script or undo before `selectionchange` arrives, and the undo stack needs the selection from before that
-            reportSelection(getCurrentRange())
+            const currentRange = getCurrentRange()
+            if (!rangesEqual(currentRange, syncedSelectionRef.current)) {
+                reportSelection(currentRange)
+            }
 
             if (popoverState?.kind === 'autocomplete') {
                 switch (e.key) {
