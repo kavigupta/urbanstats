@@ -609,14 +609,6 @@ export async function resizeForPlatform(t: TestController, platform: 'mobile' | 
     }
 }
 
-export async function uncheckAllCategories(t: TestController): Promise<void> {
-    for (const check of await arrayFromSelector(Selector(`input[data-test-id^=${editCheckboxPrefixes.category}]`))) {
-        if (await check.checked) {
-            await t.click(check)
-        }
-    }
-}
-
 // Gets the non-extension part of the test file, e.g. if running search.test.ts -> search
 export function getCurrentTest(t: TestController): string {
     // @ts-expect-error -- TestCafe private API
