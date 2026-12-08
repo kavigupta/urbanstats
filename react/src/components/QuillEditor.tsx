@@ -1,7 +1,7 @@
 import katex from 'katex'
 import { Scope } from 'parchment'
 import Quill, { Delta, EmitterSource, Range } from 'quill'
-import React, { CSSProperties, ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import React, { CSSProperties, ReactNode, useLayoutEffect, useRef } from 'react'
 
 import 'katex/dist/katex.css'
 import 'quill/dist/quill.snow.css'
@@ -61,8 +61,8 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
     const containerRef = useRef<HTMLDivElement>(null)
     const onTextChangeRef = useRef(onTextChange)
     const onSelectionChangeRef = useRef(onSelectionChange)
-    // onSelectionChange calls are deferred, so the `selection` prop can lag Quill's caret.
-    // Pushing it into Quill only when it differs from what was last reported or set keeps that lag from moving the caret back.
+    // onSelectionChange calls are deferred, so the `selection` prop can lag Quill's caret. It goes into Quill only when it differs from what was last reported or set.
+    // The effects below are layout effects so that no keystroke or report can come between a render and its effects.
     const syncedSelectionRef = useRef<Range | null>(null)
 
     useLayoutEffect(() => {
@@ -70,7 +70,7 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
         onSelectionChangeRef.current = onSelectionChange
     })
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const container = containerRef.current!
         const editorContainer = container.appendChild(
             container.ownerDocument.createElement('div'),
@@ -175,16 +175,16 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
         }
     }, [quillRef])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         quillRef.current?.enable(editable)
         quillRef.current?.root.setAttribute('tabindex', '0')
     }, [editable, quillRef])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         quillRef.current?.updateContents(quillRef.current.getContents().diff(content), 'api')
     }, [content, quillRef])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const quill = quillRef.current
         if (quill === undefined) return
         const synced = syncedSelectionRef.current
