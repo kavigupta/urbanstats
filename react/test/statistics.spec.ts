@@ -15,6 +15,12 @@ function amountSelector(page: Page): Locator {
     return page.locator('select[data-test-id="amount-selector"]')
 }
 
+async function selectAmount(page: Page, amount: string): Promise<void> {
+    // `selectOption` doesn't focus the select, and its focus ring is in the screenshots
+    await amountSelector(page).focus()
+    await amountSelector(page).selectOption(amount)
+}
+
 function ordinalCells(page: Page): Locator {
     return page.locator('[data-test-id="statistic-ordinal"]')
 }
@@ -206,11 +212,11 @@ urbanstatsFixture('statistics-navigation', `${target}/statistic.html?statname=Po
 
     test('statistics-navigation-amount', async ({ page }, testInfo) => {
         // take the select field that currently says 20 and make it say 50
-        await amountSelector(page).selectOption('50')
+        await selectAmount(page, '50')
         await expect(page).toHaveURL(`${target}/statistic.html?statname=Population&article_type=Hospital+Referral+Region&start=1&amount=50`)
         await screencap(page, testInfo)
         // set to All
-        await amountSelector(page).selectOption('All')
+        await selectAmount(page, 'All')
         await expect(page).toHaveURL(`${target}/statistic.html?statname=Population&article_type=Hospital+Referral+Region&start=1&amount=All`)
         await screencap(page, testInfo)
     })
@@ -685,7 +691,7 @@ urbanstatsFixture('undo redo page navigation', createUSSStatisticsPage(basicPage
         await page.waitForTimeout(testUndoChunking)
 
         // Change amount to 20 in edit mode — should also be replaceState
-        await amountSelector(page).selectOption('20')
+        await selectAmount(page, '20')
         await waitForLoading(page)
         await expect(dataValues(page)).toHaveCount(20)
         await page.waitForTimeout(testUndoChunking)
@@ -1280,7 +1286,7 @@ urbanstatsFixture('filter', `${target}/statistic.html?uss=customNode%28%22%22%29
 urbanstatsFixture('population by county 100 count', `${target}/statistic.html?statname=Population&article_type=County&start=1&amount=100&universe=USA`, loaded, () => {
     test('count selector updates when navigating', async ({ page }) => {
         await expect(amountSelector(page)).toHaveValue('100')
-        await amountSelector(page).selectOption('50')
+        await selectAmount(page, '50')
         await expect(amountSelector(page)).toHaveValue('50')
         await page.goBack()
         await expect(amountSelector(page)).toHaveValue('100')
