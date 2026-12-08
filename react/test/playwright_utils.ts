@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 
-import { test as base, expect, Page, TestInfo } from '@playwright/test'
+import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
 
 import { port } from '../port'
@@ -103,7 +103,12 @@ async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, wait = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
+/** Scrolling panes start each screenshot at the top. `scrollPaneTo` scrolls a lower subject into view. */
+export async function screencap(
+    page: Page,
+    testInfo: TestInfo,
+    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: Locator } = {},
+): Promise<void> {
     if (wait) {
         await waitForLoading(page)
     }
@@ -140,6 +145,15 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
     }, removeEntireMap)
     if (!removeEntireMap) {
         await waitForMapsToRender(page)
+    }
+    if (scrollPaneTo !== undefined) {
+        // Playwright's `scrollIntoViewIfNeeded` would stop with the subject at the pane's edge
+        await scrollPaneTo.evaluate((element) => {
+            const { top, bottom } = element.getBoundingClientRect()
+            if (top < 0 || bottom > window.innerHeight) {
+                element.scrollIntoView({ block: 'center' })
+            }
+        })
     }
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
