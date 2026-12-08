@@ -32,11 +32,17 @@ export function runAxeInPage({ axeSource: source }: { axeSource: string }): Prom
         throw new Error('testSettings should be missing on the loading page and nowhere else')
     }
     const colorblindMode = settings?.get('colorblind_mode')
+    // Otherwise React can still be rerendering a big page in the new mode when axe runs or the screenshot is taken
+    const setColorblindMode = (value: boolean): void => {
+        (window as unknown as { testFlushSync: (update: () => void) => void }).testFlushSync(() => { settings?.setSetting('colorblind_mode', value, false) })
+    }
     // Rerendering in the other mode can reset these
     const scrollPositions = Array.from(document.querySelectorAll('*'))
         .filter(element => element.scrollTop !== 0 || element.scrollLeft !== 0)
         .map(element => ({ element, top: element.scrollTop, left: element.scrollLeft }))
-    settings?.setSetting('colorblind_mode', true, false)
+    if (colorblindMode !== undefined) {
+        setColorblindMode(true)
+    }
     const nextFrame = (): Promise<void> => new Promise((resolve) => {
         requestAnimationFrame(() => { requestAnimationFrame(() => { resolve() }) })
     })
@@ -81,7 +87,7 @@ export function runAxeInPage({ axeSource: source }: { axeSource: string }): Prom
     const restore = (): Promise<unknown> => {
         document.querySelectorAll('[data-axe-contrast]').forEach((element) => { element.removeAttribute('data-axe-contrast') })
         if (colorblindMode !== undefined) {
-            settings?.setSetting('colorblind_mode', colorblindMode, false)
+            setColorblindMode(colorblindMode)
         }
         return settle().then(() => {
             scrollPositions.forEach(({ element, top, left }) => { element.scrollTo({ top, left, behavior: 'instant' }) })
