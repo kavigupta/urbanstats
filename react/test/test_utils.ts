@@ -435,9 +435,8 @@ async function printFailedNetworkRequests(t: TestController): Promise<void> {
     })
 }
 
-export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: TestController) => Promise<void>, { afterEach, requestHooks = [] }: {
+export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: TestController) => Promise<void>, { afterEach }: {
     afterEach?: (t: TestController) => Promise<void>
-    requestHooks?: object[]
 } = {}): FixtureFn {
     if (url.startsWith('/')) {
         url = target + url
@@ -463,6 +462,8 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
             await throwIfTestFailFromConsole(t)
             await checkA11y('end of test')
             console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+            // Before counting, so that a test whose afterEach fails isn't counted as failing only on accessibility
+            await afterEach?.(t)
             if (a11yViolations.length > 0) {
                 // @ts-expect-error -- TestCafe private API
                 // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- TestCafe private API
@@ -472,9 +473,8 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
                     await setA11yOnlyFailures(test, await getA11yOnlyFailures(test) + 1)
                 }
             }
-            await afterEach?.(t)
             await t.expect(a11yViolations.length).eql(0, JSON.stringify(a11yViolations, undefined, 2))
-        }).requestHooks(requestHooks)
+        })
 }
 
 let totalTOTPWait = 0
@@ -551,19 +551,6 @@ export async function createComparison(t: TestController, searchTerm: string, ex
     await t.pressKey('enter')
 }
 
-export function mapFeatureName(r: RegExp): Promise<string | undefined> {
-    return ClientFunction(() => {
-        for (const { features } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const feature of features) {
-                if (r.test(feature)) {
-                    return feature
-                }
-            }
-        }
-        return
-    }, { dependencies: { r } })()
-}
-
 export async function clickMapFeature(r: RegExp): Promise<void> {
     return ClientFunction(() => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
@@ -626,14 +613,6 @@ export async function resizeForPlatform(t: TestController, platform: 'mobile' | 
     }
 }
 
-export async function uncheckAllCategories(t: TestController): Promise<void> {
-    for (const check of await arrayFromSelector(Selector(`input[data-test-id^=${editCheckboxPrefixes.category}]`))) {
-        if (await check.checked) {
-            await t.click(check)
-        }
-    }
-}
-
 // Gets the non-extension part of the test file, e.g. if running search.test.ts -> search
 export function getCurrentTest(t: TestController): string {
     // @ts-expect-error -- TestCafe private API
@@ -654,7 +633,6 @@ export const mapper = (testFn: () => TestFn) => (
 
 export const goBack = ClientFunction(() => { window.history.back() })
 export const goForward = ClientFunction(() => { window.history.forward() })
-export const getScroll = ClientFunction(() => window.scrollY)
 
 export function dragHandle(n: number): Selector {
     return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)
