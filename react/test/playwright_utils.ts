@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 
-import { test as base, expect, Page, TestInfo } from '@playwright/test'
+import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
 
 import { port } from '../port'
@@ -147,10 +147,10 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
     await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
 }
 
-async function download(page: Page, buttonLabel: string): Promise<string> {
+async function download(page: Page, button: Locator): Promise<string> {
     // Drawing a large comparison's image can take longer than actionTimeout on a busy machine
     const downloading = page.waitForEvent('download', { timeout: 0 })
-    await page.locator(`button[aria-label="${buttonLabel}"]`).click()
+    await button.click()
     return await (await downloading).path()
 }
 
@@ -159,11 +159,19 @@ export async function downloadImage(page: Page, testInfo: TestInfo): Promise<voi
     await waitForMapsToRender(page)
     const dest = screenshotPath(testInfo)
     fs.mkdirSync(path.dirname(dest), { recursive: true })
-    fs.copyFileSync(await download(page, 'Take screenshot'), dest)
+    fs.copyFileSync(await download(page, page.locator('button[aria-label="Take screenshot"]')), dest)
+}
+
+export async function downloadHistogram(page: Page, testInfo: TestInfo, nth: number): Promise<void> {
+    // Map content layers are only drawn once something waits for the maps
+    await waitForMapsToRender(page)
+    const dest = screenshotPath(testInfo)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.copyFileSync(await download(page, page.locator('img[src="/download.png"]').nth(nth)), dest)
 }
 
 export async function downloadCSV(page: Page): Promise<string> {
-    return fs.readFileSync(await download(page, 'Export as CSV'), 'utf-8')
+    return fs.readFileSync(await download(page, page.locator('button[aria-label="Export as CSV"]')), 'utf-8')
 }
 
 export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {

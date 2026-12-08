@@ -11,7 +11,7 @@ import xmlFormat from 'xml-formatter'
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { collapseAnimationMs, editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
+import { editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
 
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
@@ -65,27 +65,12 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     }
 }
 
-/**
- * Categories, years and sources are always reachable on the edit tree; a group inside a
- * collapsed category is not (see checkIndividualStat).
- */
+/** Categories, years and sources are always reachable on the edit tree; a group inside a collapsed category is not. */
 export async function checkTextboxes(t: TestController, txts: string[]): Promise<void> {
     await withEditMode(t, async () => {
         for (const txt of txts) {
             await t.click(editCheckbox(txt))
         }
-    })
-}
-
-// individual (non-category) stat checkboxes -- e.g. "Mean high temp" within the "Weather"
-// category -- are nested inside their category's collapsible section and only become
-// interactable once the category itself is expanded.
-export async function checkIndividualStat(t: TestController, category: string, stat: string): Promise<void> {
-    await withEditMode(t, async () => {
-        await t.click(Selector(`[aria-label="Expand ${category} category"]`))
-        // wait for the open animation
-        await t.wait(collapseAnimationMs)
-        await t.click(editCheckbox(stat))
     })
 }
 
