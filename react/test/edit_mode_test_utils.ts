@@ -35,10 +35,6 @@ export async function withEditMode<T>(t: TestController, block: () => Promise<T>
  */
 export const editCheckboxPrefixes = { category: 'edit_category_', year: 'edit_year_', source: 'edit_source ' } as const
 
-export function yearCheckbox(year: number): Selector {
-    return Selector(`input[data-test-id="${editCheckboxPrefixes.year}${year}"]`)
-}
-
 /**
  * Rows that point at another row's checkbox with `for` are excluded, since a group's
  * statistics repeat text (a year, a source) that also names a checkbox of its own further up.
