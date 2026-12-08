@@ -503,10 +503,8 @@ export async function safeReload(t: TestController): Promise<void> {
     })
 }
 
-export const openInNewTabModifiers = process.platform === 'darwin' ? { meta: true } : { ctrl: true }
-
 // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
-export const searchResultsTimeout = { timeout: 20_000 }
+const searchResultsTimeout = { timeout: 20_000 }
 
 export async function waitForSelectedSearchResult(t: TestController): Promise<string> {
     await waitForLoading()
