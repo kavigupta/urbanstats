@@ -33,26 +33,18 @@ export async function withEditMode<T>(t: TestController, block: () => Promise<T>
  * The `data-test-id` prefix each kind of edit-tree checkbox carries. Sources use a space
  * because their id embeds the category and source names.
  */
-export const editCheckboxPrefixes = { category: 'edit_category_', group: 'edit_group_', year: 'edit_year_', source: 'edit_source ' } as const
+export const editCheckboxPrefixes = { category: 'edit_category_', year: 'edit_year_', source: 'edit_source ' } as const
 
-function checkboxByTestId(testId: string, extraCss = ''): Selector {
-    return Selector(`input[data-test-id="${testId}"]${extraCss}`)
+function checkboxByTestId(testId: string): Selector {
+    return Selector(`input[data-test-id="${testId}"]`)
 }
 
 export function categoryCheckbox(categoryId: string): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.category}${categoryId}`)
 }
 
-export function interactableGroupCheckbox(groupId: string): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.group}${groupId}`, ':not([inert] *)')
-}
-
 export function yearCheckbox(year: number): Selector {
     return checkboxByTestId(`${editCheckboxPrefixes.year}${year}`)
-}
-
-export function sourceCheckbox(category: string, name: string): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.source}${category} ${name}`)
 }
 
 /**
@@ -63,24 +55,4 @@ export function editCheckbox(txt: string): Selector {
     return Selector('label:not([for]):not([inert] *)')
         .filter(node => (node as HTMLElement).innerText === txt, { txt })
         .find('input')
-}
-
-/**
- * Matched by the direction it offers, so its presence tells the category's state. A fully selected
- * category has no toggle.
- */
-function categoryToggleButton(categoryId: string, direction: 'Expand' | 'Collapse'): Selector {
-    return Selector(`[data-category-id=${categoryId}]:not(.sidebar-section *)`).withAttribute('aria-label', new RegExp(`^${direction} `))
-}
-
-export async function setCategoryExpanded(t: TestController, categoryId: string, expanded: boolean): Promise<void> {
-    await t.click(categoryToggleButton(categoryId, expanded ? 'Expand' : 'Collapse'))
-    await t.wait(collapseAnimationMs)
-}
-
-/** For a category whose state the caller doesn't know: it depends on what is selected. */
-export async function ensureCategoryExpanded(t: TestController, categoryId: string): Promise<void> {
-    if (await categoryToggleButton(categoryId, 'Expand').exists) {
-        await setCategoryExpanded(t, categoryId, true)
-    }
 }

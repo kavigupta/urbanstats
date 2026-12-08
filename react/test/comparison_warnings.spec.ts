@@ -1,18 +1,10 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { comparisonPage, screencap, test, urbanstatsFixture } from './playwright_utils'
+import { comparisonPage, screencap, test, urbanstatsFixture, withEditMode } from './playwright_utils'
 
 const filterBox = '[data-test-id=edit-mode-filter]'
 const warningEditAction = '[data-test-id=warning-edit-action]'
 const warningName = '[data-test-id=article-warning-name]'
-
-async function withEditMode(page: Page, block: () => Promise<void>): Promise<void> {
-    await page.locator('[data-test-id=edit-mode-edit]').click()
-    await expect(page.locator(filterBox)).toBeVisible()
-    await block()
-    await page.locator('[data-test-id=edit-mode-done]').click()
-    await expect(page.locator('[data-test-id=edit-mode-edit]')).toBeVisible()
-}
 
 async function selectOnlyCategory(page: Page, categoryId: string): Promise<void> {
     for (const checkbox of await page.locator('input[data-test-id^=edit_category_]').all()) {

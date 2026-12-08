@@ -201,6 +201,26 @@ export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
 }
 
+/** Edit mode is ephemeral, so it has to be reopened after a reload or navigation. */
+export async function enterEditMode(page: Page): Promise<void> {
+    await page.locator('[data-test-id=edit-mode-edit]').click()
+    await expect(page.locator('[data-test-id=edit-mode-filter]')).toBeVisible()
+    // Categories are always on the tree, so counting a checkbox after this doesn't see a half-rendered one
+    await expect(page.locator('input[data-test-id^=edit_category_]').first()).toBeAttached()
+}
+
+export async function exitEditMode(page: Page): Promise<void> {
+    await page.locator('[data-test-id=edit-mode-done]').click()
+    await expect(page.locator('[data-test-id=edit-mode-edit]')).toBeVisible()
+}
+
+export async function withEditMode<T>(page: Page, block: () => Promise<T>): Promise<T> {
+    await enterEditMode(page)
+    const result = await block()
+    await exitEditMode(page)
+    return result
+}
+
 /** Categories, years and sources are always reachable on the edit tree; a group inside a collapsed category is not. */
 export async function checkTextboxes(page: Page, names: string[]): Promise<void> {
     await page.locator('[data-test-id=edit-mode-edit]').click()

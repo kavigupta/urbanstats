@@ -3,7 +3,7 @@
 Run from `react/`:
 
 ```
-direnv exec . npm run test:e2e -- '--test=test/checkbox_bug.test.ts' --docker=host-arch --browser=chromium > /tmp/e2e.log 2>&1
+direnv exec . npm run test:e2e -- '--test=test/checkbox_bug.spec.ts' --docker=host-arch --browser=chromium > /tmp/e2e.log 2>&1
 ```
 
 That's the whole thing. In particular:
