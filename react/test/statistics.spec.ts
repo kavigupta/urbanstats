@@ -3,7 +3,7 @@ import { parse } from 'csv-parse/sync'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { downloadCSV, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { doSearch, downloadCSV, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -1255,9 +1255,7 @@ urbanstatsFixture('states', `${target}/statistic.html?statname=Area&article_type
 
         await assertStates()
 
-        await page.getByPlaceholder('Search Urban Stats').fill('county population')
-        await waitForSelectedSearchResult(page)
-        await page.keyboard.press('Enter')
+        await doSearch(page, 'county population')
         await waitForLoading(page)
 
         await assertCounties()
@@ -1293,9 +1291,7 @@ urbanstatsFixture('population by county 100 count', `${target}/statistic.html?st
     })
 
     test('numeric amount preserved when searching to new stat page', async ({ page }) => {
-        await page.getByPlaceholder('Search Urban Stats').fill('county pw density')
-        await waitForSelectedSearchResult(page)
-        await page.keyboard.press('Enter')
+        await doSearch(page, 'county pw density')
         await waitForLoading(page)
         await expect(page.locator('.subheadertext')).toContainText('PW Density')
         await expectURLContains(page, 'amount=100')
