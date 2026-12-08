@@ -8,6 +8,11 @@ async function assertIsArticle(page: Page): Promise<void> {
     await expect(page).toHaveURL(/\/article\.html\?longname=/)
 }
 
+// The sidebar tests start on an article, which already satisfies assertIsArticle
+async function expectLeftSanMarino(page: Page): Promise<void> {
+    await expect(page).not.toHaveURL(/San(\+|%20)Marino/)
+}
+
 function assertNoSetUniverse(page: Page): void {
     expect(page.url()).not.toContain('&universe=')
 }
@@ -70,6 +75,7 @@ urbanstatsFixture('random-sidebar', `${target}/article.html?longname=San+Marino+
             await page.locator('a', { hasText: /^Unweighted$/ }).click()
         })
         await waitForLoading(page)
+        await expectLeftSanMarino(page)
         await assertIsArticle(page)
     })
 
@@ -78,6 +84,7 @@ urbanstatsFixture('random-sidebar', `${target}/article.html?longname=San+Marino+
             await page.locator('a', { hasText: /^Weighted by Population$/ }).click()
         })
         await waitForLoading(page)
+        await expectLeftSanMarino(page)
         await assertIsArticle(page)
     })
 
@@ -99,6 +106,7 @@ urbanstatsFixture('random-sidebar', `${target}/article.html?longname=San+Marino+
             await unweightedLink.click()
         })
         await waitForLoading(page)
+        await expectLeftSanMarino(page)
         await assertIsArticle(page)
         expect(page.url()).toContain('universe=California%2C+USA')
     })
