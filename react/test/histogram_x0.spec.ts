@@ -5,6 +5,8 @@ import xmlFormat from 'xml-formatter'
 
 import { checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './playwright_utils'
 
+// Loading at this size, rather than resizing afterwards, renders the universe flag as TestCafe's resized window did
+const mobileViewport = { width: 400, height: 800 }
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
 const swSGV = 'Southwest San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 
@@ -33,8 +35,9 @@ async function selectPlotMode(page: Page, mode: 'Distribution' | 'Monthly'): Pro
 }
 
 urbanstatsFixture('article check and uncheck test', `${target}/article.html?longname=New+York+Urban+Center%2C+USA&universe=world`, { beforeEach: waitForLoading }, () => {
+    test.use({ viewport: mobileViewport })
+
     test('histogram-article-check-uncheck', async ({ page }) => {
-        await page.setViewportSize({ width: 400, height: 800 })
         const toggle = page.locator('.expand-toggle').first()
         await expect(toggle).toBeVisible()
         await expect(page.locator('.histogram-svg-panel')).toHaveCount(0)
@@ -46,15 +49,15 @@ urbanstatsFixture('article check and uncheck test', `${target}/article.html?long
 })
 
 urbanstatsFixture('article test', `${target}/article.html?longname=Germany&universe=world`, { beforeEach: waitForLoading }, () => {
+    test.use({ viewport: mobileViewport })
+
     test('histogram-basic-article', async ({ page }, testInfo) => {
-        await page.setViewportSize({ width: 400, height: 800 })
         await page.locator('.expand-toggle').first().click()
         await screencap(page, testInfo)
         await saveHistogram(page, testInfo, 'histogram-basic-article')
     })
 
     test('histogram-basic-article-multi', async ({ page }, testInfo) => {
-        await page.setViewportSize({ width: 400, height: 800 })
         await checkTextboxes(page, ['Other Density Metrics'])
         const toggles = page.locator('.expand-toggle')
         await expect(toggles.first()).toBeVisible()
@@ -70,8 +73,9 @@ urbanstatsFixture('article test', `${target}/article.html?longname=Germany&unive
 })
 
 urbanstatsFixture('comparison test heterogenous', comparisonPage(['San Marino city, California, USA', pasadena, swSGV]), { beforeEach: waitForLoading }, () => {
+    test.use({ viewport: mobileViewport })
+
     test('histogram-basic-comparison', async ({ page }, testInfo) => {
-        await page.setViewportSize({ width: 400, height: 800 })
         await expect(page.locator('.expand-toggle')).toHaveCount(1)
         await page.locator('.expand-toggle').click()
         await screencap(page, testInfo)
@@ -80,8 +84,9 @@ urbanstatsFixture('comparison test heterogenous', comparisonPage(['San Marino ci
 })
 
 urbanstatsFixture('comparison test heterogenous with nan', comparisonPage(['India', 'China', pasadena]), { beforeEach: waitForLoading }, () => {
+    test.use({ viewport: mobileViewport })
+
     test('histogram-basic-comparison-nan', async ({ page }, testInfo) => {
-        await page.setViewportSize({ width: 400, height: 800 })
         await expect(page.locator('.expand-toggle')).toHaveCount(1)
         await page.locator('.expand-toggle').click()
         await screencap(page, testInfo)
@@ -90,8 +95,9 @@ urbanstatsFixture('comparison test heterogenous with nan', comparisonPage(['Indi
 })
 
 urbanstatsFixture('comparison test heterogenous with nan in the middle', comparisonPage(['India', pasadena, 'China']), { beforeEach: waitForLoading }, () => {
+    test.use({ viewport: mobileViewport })
+
     test('histogram-basic-comparison-nan-middle', async ({ page }, testInfo) => {
-        await page.setViewportSize({ width: 400, height: 800 })
         await expect(page.locator('.expand-toggle')).toHaveCount(1)
         await page.locator('.expand-toggle').click()
         await screencap(page, testInfo)
