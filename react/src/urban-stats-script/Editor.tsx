@@ -1,6 +1,6 @@
 import '@fontsource/inconsolata/500.css'
 
-import React, { CSSProperties, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { CSSProperties, ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { Colors } from '../page_template/color-themes'
@@ -51,6 +51,14 @@ export function Editor(
     const setSelectionRef = useRef(setSelection)
     setSelectionRef.current = setSelection
 
+    // The last selection that was reported to the parent or applied from it. A `selection` prop that isn't this one came from elsewhere, e.g. undo.
+    const syncedSelectionRef = useRef<Range | null>(null)
+
+    const reportSelection = useCallback((newRange: Range | null) => {
+        syncedSelectionRef.current = newRange
+        setSelectionRef.current(newRange)
+    }, [])
+
     const script = useMemo(() => makeScript(uss), [uss])
 
     const colors = useColors()
@@ -62,8 +70,19 @@ export function Editor(
 
     const spanTokenMapRef = useRef<Map<Element, AnnotatedToken>>(new Map())
 
+    // The popover that's in the DOM
     const popoverElementRef = useRef<HTMLElement | undefined>(undefined)
-    popoverElementRef.current = popoverState?.element
+
+    // The browser's selection, which can be newer than `selection` because `selectionchange` arrives late
+    const getCurrentRange = useCallback((): Range | null => {
+        // Clicking inside the popover moves the selection into it. Reacting to that would blur the editor,
+        // which tears the popover down before the click lands.
+        const anchorNode = window.getSelection()?.anchorNode
+        if (anchorNode !== undefined && anchorNode !== null && popoverElementRef.current?.contains(anchorNode) === true) {
+            return syncedSelectionRef.current
+        }
+        return getRange(editorRef.current!)
+    }, [])
 
     const renderScript = useCallback((newScript: Script) => {
         spanTokenMapRef.current.clear()
@@ -94,47 +113,46 @@ export function Editor(
 
         const editor = editorRef.current!
         editor.replaceChildren(...fragment)
+        popoverElementRef.current = popoverState?.element
         // Usually you want to set the selection after this, since it has been reset
     }, [colors, results, popoverState, placeholder])
 
     const lastRenderScript = useRef<typeof renderScript>(renderScript)
     const lastScript = useRef<Script | undefined>(undefined)
 
-    useEffect(() => {
+    // A layout effect runs in the same task as its render. Anything typed in between would be overwritten.
+    useLayoutEffect(() => {
         const editor = editorRef.current!
+
+        // Read before rerendering, which resets the browser's selection
+        const newRange = selection === syncedSelectionRef.current ? getCurrentRange() : selection
 
         // Rerendering when just a selection change happens causes the selection interaction to be interrupted
         if (script !== lastScript.current || renderScript !== lastRenderScript.current) {
             renderScript(script)
         }
-        setRange(editor, selection)
+        setRange(editor, newRange)
 
+        syncedSelectionRef.current = selection
         lastRenderScript.current = renderScript
         lastScript.current = script
-    }, [renderScript, script, selection])
+    }, [renderScript, script, selection, getCurrentRange])
 
     const editScript = useCallback((newUss: string, newRange: Range) => {
         const newScript = makeScript(newUss)
         renderScript(newScript)
         setRange(editorRef.current!, newRange)
         setUss(newScript.uss)
-        setSelection(newRange)
+        reportSelection(newRange)
         setPopoverState(undefined)
-    }, [renderScript, setUss, setSelection])
+    }, [renderScript, setUss, reportSelection])
 
     useEffect(() => {
         const listener = (): void => {
             // These events are often spurious
 
-            // Clicking inside the popover moves the selection into it. Reacting to that would blur the editor,
-            // which tears the popover down before the click lands.
-            const anchorNode = window.getSelection()?.anchorNode
-            if (anchorNode !== undefined && anchorNode !== null && popoverElementRef.current?.contains(anchorNode) === true) {
-                return
-            }
-
-            const range = getRange(editorRef.current!)
-            setSelectionRef.current(range)
+            const range = getCurrentRange()
+            reportSelection(range)
             // Cancel autocomplete if the selection is no longer at the end
             setPopoverState(s => s?.kind === 'autocomplete' && (s.location.end.charIdx !== range?.start || s.location.end.charIdx !== range.end) ? undefined : s)
         }
@@ -142,7 +160,7 @@ export function Editor(
         return () => {
             document.removeEventListener('selectionchange', listener)
         }
-    }, []) // Rebinding can cause problems with multiple editors as they stop listening when one editor changes selection
+    }, [getCurrentRange, reportSelection]) // These never change. Rebinding can cause problems with multiple editors as they stop listening when one editor changes selection
 
     useEffect(() => {
         const editor = editorRef.current!
@@ -179,15 +197,18 @@ export function Editor(
                 setPopoverState(undefined)
             }
             setUss(newScript.uss)
-            setSelection(range)
+            reportSelection(range)
         }
         editor.addEventListener('input', listener)
         return () => { editor.removeEventListener('input', listener) }
-    }, [typeEnvironment, colors, editScript, setUss, setSelection])
+    }, [typeEnvironment, colors, editScript, setUss, reportSelection])
 
     useEffect(() => {
         const editor = editorRef.current!
         const listener = (e: KeyboardEvent): void => {
+            // The key can edit the script or undo before `selectionchange` arrives, and the undo stack needs the selection from before that
+            reportSelection(getCurrentRange())
+
             if (popoverState?.kind === 'autocomplete') {
                 switch (e.key) {
                     case 'Enter':
@@ -293,7 +314,7 @@ export function Editor(
         }
         editor.addEventListener('keydown', listener)
         return () => { editor.removeEventListener('keydown', listener) }
-    }, [script, renderScript, popoverState, autocompleteSelectionIdx, editScript])
+    }, [script, renderScript, popoverState, autocompleteSelectionIdx, editScript, getCurrentRange, reportSelection])
 
     useEffect(() => {
         const editor = editorRef.current!
@@ -507,7 +528,8 @@ function AutocompleteOption(props: { option: string, index: number, selected: bo
 
     const optionRef = useRef<HTMLDivElement>(null)
 
-    useEffect(() => {
+    // A layout effect so that it runs before the editor attaches a new menu, which would otherwise open scrolled to its last option
+    useLayoutEffect(() => {
         optionRef.current?.scrollIntoView({ block: 'nearest' })
     }, [props.selected])
 
