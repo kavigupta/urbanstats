@@ -102,7 +102,17 @@ async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
+/** Rounds an element's edges to the nearest pixel, as TestCafe did for the references. `locator.screenshot()` rounds them outwards. */
+async function elementClip(locator: Locator): Promise<{ x: number, y: number, width: number, height: number }> {
+    await locator.scrollIntoViewIfNeeded()
+    return await locator.evaluate((element) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect()
+        const [x, y] = [Math.round(left), Math.round(top)]
+        return { x, y, width: Math.round(right) - x, height: Math.round(bottom) - y }
+    })
+}
+
+export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, removeEntireMap = true, suffix = '', locator }: { fullPage?: boolean, removeEntireMap?: boolean, suffix?: string, locator?: Locator } = {}): Promise<void> {
     await waitForLoading(page)
     if (fullPage) {
         // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
@@ -141,7 +151,11 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
     // Finishes the transitions still running, such as an edit tree category's expansion
-    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
+    await page.screenshot({
+        path: screenshotPath(testInfo, suffix),
+        animations: 'disabled',
+        ...locator === undefined ? { fullPage } : { clip: await elementClip(locator) },
+    })
 }
 
 async function download(page: Page, button: Locator): Promise<string> {
