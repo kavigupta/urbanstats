@@ -8,7 +8,7 @@ import type { PageDescriptor } from '../navigation/PageDescriptor'
 import { StatName } from '../page_template/statistic-tree'
 import { numberColumnValues, orderCells, orderNonNan, Table, tableType } from '../urban-stats-script/constants/table'
 import { deriveTableLabel, tableLabel } from '../urban-stats-script/derive-human-readable-name'
-import { tableColumnUnitAndName } from '../urban-stats-script/derive-unit'
+import { tableColumnUnitAndName, unitNotDerived } from '../urban-stats-script/derive-unit'
 import { unparse } from '../urban-stats-script/parser'
 import { TypeEnvironment } from '../urban-stats-script/types-values'
 import { GeographySelection } from '../urban-stats-script/workerManager'
@@ -79,8 +79,8 @@ function computeOrdinals(values: number[]): number[] {
 
 /**
  * What the panel draws, out of the table its script produced. The names and units a column or the
- * table does not state are derived from the script, and a name that cannot be derived is reported
- * through `warn`; a unit that cannot be is simply not written.
+ * table does not state are derived from the script, and a name or unit that cannot be derived is
+ * reported through `warn`.
  */
 export function statDataFromTable({ table, stat, mapUSS, typeEnvironment, warn }: {
     table: Table
@@ -98,6 +98,9 @@ export function statDataFromTable({ table, stat, mapUSS, typeEnvironment, warn }
         }
         const unit = written.unit
         const numbers = numberColumnValues(column.values)
+        if (numbers !== undefined && unit === undefined) {
+            warn(unitNotDerived(`column ${index}`, 'column'))
+        }
         if (numbers === undefined || column.populationPercentiles === undefined) {
             return { value: column.values as string[] | boolean[], name, unit }
         }

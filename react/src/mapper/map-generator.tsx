@@ -21,7 +21,7 @@ import { Inset, keepInsets, LaidOutInset, layoutInsets } from '../urban-stats-sc
 import { CommonMap } from '../urban-stats-script/constants/map'
 import { ScaleInstance } from '../urban-stats-script/constants/scale'
 import { TextBox } from '../urban-stats-script/constants/text-box'
-import { mapRampUnitAndLabel } from '../urban-stats-script/derive-unit'
+import { mapRampUnitAndLabel, unitNotDerived } from '../urban-stats-script/derive-unit'
 import { EditorError } from '../urban-stats-script/editor-utils'
 import { noLocation } from '../urban-stats-script/location'
 import { TypeEnvironment } from '../urban-stats-script/types-values'
@@ -150,6 +150,15 @@ async function makeMapGenerator({ mapSettings, cache, previousGenerator, typeEnv
     }
     else {
         label = mapResultMain.value.label
+    }
+
+    if (rampLabelling.unit === undefined && mapResultMain.opaqueType !== 'cMapRGB') {
+        execResult.error.push({
+            type: 'error',
+            kind: 'warning',
+            value: unitNotDerived('map', mapResultMain.opaqueType),
+            location: noLocation,
+        })
     }
 
     const csvExportCallback: CSVExportData = () => {

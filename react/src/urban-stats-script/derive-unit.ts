@@ -8,6 +8,10 @@ import { mapLabelOf, tableColumnNameOf } from './derive-human-readable-name'
 import { TypeEnvironment } from './types-values'
 import { unitCheck } from './unit-inference'
 
+export function unitNotDerived(what: string, call: string): string {
+    return `Unit could not be derived for ${what}, please pass unit=<a unit, such as unitNumber> to ${call}(...)`
+}
+
 /**
  * The unit comes from `unit=`, or the data if unset. Both come from one reading of the script, so the
  * label mentions any conversion `unit=` causes.

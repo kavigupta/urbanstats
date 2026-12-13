@@ -77,6 +77,14 @@ test('what a regression did not expect is a difference of shares', async (t) => 
     await t.expect(await rows()).eql(['+9.92 %', '+3.26 %', '+3.21 %'])
 })
 
+urbanstatsFixture('a column whose unit cannot be derived', `${target}/statistic.html?uss=${encodeURIComponent('cols = [column(values=population, name="Population")]\ncondition (true)\ntable(columns=cols)')}&article_type=Judicial+Circuit&start=1&amount=3&order=descending&universe=USA&edit=true`)
+
+test('a column whose unit cannot be derived says so in the editor', async (t) => {
+    await waitForLoading()
+    await t.expect(Selector('#test-editor-result').innerText)
+        .contains('Unit could not be derived for column 0, please pass unit=<a unit, such as unitNumber> to column(...)')
+})
+
 urbanstatsFixture('a logarithm of a quantity', tableOf('ln(high_temp)'))
 
 test('a logarithm names what its argument was read in', async (t) => {
