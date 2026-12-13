@@ -8,7 +8,7 @@ import type { PageDescriptor } from '../navigation/PageDescriptor'
 import { StatName } from '../page_template/statistic-tree'
 import { numberColumnValues, orderCells, orderNonNan, Table, tableType } from '../urban-stats-script/constants/table'
 import { deriveTableLabel, tableLabel } from '../urban-stats-script/derive-human-readable-name'
-import { tableColumnUnitAndName } from '../urban-stats-script/derive-unit'
+import { tableColumnUnitAndName, unitNotDerived } from '../urban-stats-script/derive-unit'
 import { unparse } from '../urban-stats-script/parser'
 import { TypeEnvironment } from '../urban-stats-script/types-values'
 import { GeographySelection } from '../urban-stats-script/workerManager'
@@ -99,7 +99,7 @@ export function statDataFromTable({ table, stat, mapUSS, typeEnvironment, warn }
         const unit = written.unit
         const numbers = numberColumnValues(column.values)
         if (numbers !== undefined && unit === undefined) {
-            warn(`Unit could not be derived for column ${index}, please pass unit=<a unit, such as unitNumber> to column(...)`)
+            warn(unitNotDerived(`column ${index}`, 'column'))
         }
         if (numbers === undefined || column.populationPercentiles === undefined) {
             return { value: column.values as string[] | boolean[], name, unit }
