@@ -2,12 +2,10 @@ import fs from 'fs'
 
 import { expect, Page } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { download, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
 
 async function downloadDebugLog(page: Page): Promise<{ tab: string, text: string }[]> {
-    const downloading = page.waitForEvent('download')
-    await page.getByRole('link', { name: 'Download debug log', exact: true }).click()
-    const [userAgent, ...lines] = fs.readFileSync(await (await downloading).path(), 'utf-8').trim().split('\n')
+    const [userAgent, ...lines] = fs.readFileSync(await download(page, page.getByRole('link', { name: 'Download debug log', exact: true })), 'utf-8').trim().split('\n')
     expect(userAgent).toMatch(/^User agent: Mozilla/)
     return lines.map((line) => {
         const [, tab, text] = /^\S+ (\S+) \[[^\]]*\] (.*)$/.exec(line)!
