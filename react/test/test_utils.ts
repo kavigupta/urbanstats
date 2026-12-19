@@ -561,15 +561,6 @@ export function cdpSessionWithSessionId<T extends Object>(cdpSession: T, session
     })
 }
 
-export async function clickUniverseFlag(t: TestController, universe: string): Promise<void> {
-    await flaky(t, async () => { // Universe flag sometimes isn't loaded
-        await t.click(
-            Selector('img')
-                .withAttribute('class', 'universe-selector-option')
-                .withAttribute('src', `/icons/flags/${encodeURIComponent(universe)}.png`))
-    })
-}
-
 // Gets the non-extension part of the test file, e.g. if running search.test.ts -> search
 export function getCurrentTest(t: TestController): string {
     // @ts-expect-error -- TestCafe private API
