@@ -226,6 +226,17 @@ export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
 }
 
+export async function createComparison(page: Page, searchTerm: string, expectResult?: string): Promise<void> {
+    const otherRegion = page.locator('input[placeholder="Other region..."],input[placeholder="Name"]')
+    await otherRegion.click()
+    await otherRegion.pressSequentially(searchTerm)
+    await waitForSelectedSearchResult(page)
+    if (expectResult !== undefined) {
+        await expect(page.locator('[data-test-id=selected-search-result]')).toHaveText(expectResult)
+    }
+    await page.keyboard.press('Enter')
+}
+
 export async function doSearch(page: Page, searchTerm: string): Promise<void> {
     await page.locator('input[placeholder="Search Urban Stats"]').fill(searchTerm)
     await waitForSelectedSearchResult(page)

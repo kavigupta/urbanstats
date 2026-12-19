@@ -1,21 +1,12 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkTextboxes, comparisonPage, downloadCSV, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './playwright_utils'
+import { checkTextboxes, comparisonPage, createComparison, downloadCSV, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './playwright_utils'
 
 const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
 const swSGV = 'Southwest San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const eastSGV = 'East San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const chicago = 'Chicago city [CCD], Cook County, Illinois, USA'
-
-async function createComparison(page: Page, searchTerm: string, expectResult: string): Promise<void> {
-    const otherRegion = page.locator('input[placeholder="Other region..."],input[placeholder="Name"]')
-    await otherRegion.click()
-    await otherRegion.pressSequentially(searchTerm)
-    await waitForSelectedSearchResult(page)
-    await expect(page.locator('[data-test-id=selected-search-result]')).toHaveText(expectResult)
-    await page.keyboard.press('Enter')
-}
 
 async function dataValues(page: Page): Promise<string[]> {
     return await page.locator('span[class*=testing-statistic-value]').allInnerTexts()

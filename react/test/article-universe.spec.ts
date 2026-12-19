@@ -1,18 +1,12 @@
 import { expect, Page } from '@playwright/test'
 
-import { clickUniverseFlag, comparisonPage, doSearch, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { clickUniverseFlag, comparisonPage, createComparison, doSearch, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
 async function openUniverseSelector(page: Page): Promise<void> {
     await page.locator('img.universe-selector').click()
     await expect(page.locator('img.universe-selector-option').first()).toBeVisible()
-}
-
-async function createComparison(page: Page, searchTerm: string): Promise<void> {
-    await page.locator('input[placeholder="Other region..."]').fill(searchTerm)
-    await waitForSelectedSearchResult(page)
-    await page.keyboard.press('Enter')
 }
 
 urbanstatsFixture('article universe selector test', `${target}/article.html?longname=San+Marino+city%2C+California%2C+USA`, loaded, () => {
