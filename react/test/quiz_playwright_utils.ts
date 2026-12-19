@@ -104,3 +104,7 @@ export async function addFriend(page: Page, friendName: string, friendID: string
     await page.getByPlaceholder('Friend ID or Email').fill(friendID)
     await page.getByRole('button', { name: 'Add', exact: true }).click()
 }
+
+export async function removeFriend(page: Page, nth: number): Promise<void> {
+    await page.getByRole('button', { name: 'Remove', exact: true }).nth(nth).click()
+}
