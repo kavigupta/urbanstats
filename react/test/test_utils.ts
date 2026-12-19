@@ -48,13 +48,6 @@ export async function checkTextboxesDirect(t: TestController, txts: string[], nt
         })
     }
 }
-/** For the checkboxes that are still in the sidebar: the settings, appearance and random ones. */
-export async function checkSidebarTextboxes(t: TestController, txts: string[]): Promise<void> {
-    await withHamburgerMenu(t, async () => {
-        await checkTextboxesDirect(t, txts)
-    })
-}
-
 export const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
 
 export async function withHamburgerMenu(t: TestController, block: () => Promise<void>): Promise<void> {
@@ -544,15 +537,6 @@ export function cdpSessionWithSessionId<T extends Object>(cdpSession: T, session
             }
             return value
         },
-    })
-}
-
-export async function clickUniverseFlag(t: TestController, universe: string): Promise<void> {
-    await flaky(t, async () => { // Universe flag sometimes isn't loaded
-        await t.click(
-            Selector('img')
-                .withAttribute('class', 'universe-selector-option')
-                .withAttribute('src', `/icons/flags/${encodeURIComponent(universe)}.png`))
     })
 }
 
