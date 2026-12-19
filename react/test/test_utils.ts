@@ -587,17 +587,6 @@ export async function clickUniverseFlag(t: TestController, universe: string): Pr
     })
 }
 
-export async function resizeForPlatform(t: TestController, platform: 'mobile' | 'desktop'): Promise<void> {
-    switch (platform) {
-        case 'mobile':
-            await t.resizeWindow(400, 800)
-            break
-        case 'desktop':
-            await t.resizeWindow(1400, 800)
-            break
-    }
-}
-
 // Gets the non-extension part of the test file, e.g. if running search.test.ts -> search
 export function getCurrentTest(t: TestController): string {
     // @ts-expect-error -- TestCafe private API
