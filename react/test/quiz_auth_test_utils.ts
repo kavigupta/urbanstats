@@ -39,9 +39,10 @@ async function expectOrWarn(t: TestController, selector: Selector, what: string,
     catch (error) {
         console.warn(`${what}, at ${await pageURL()}`)
         console.warn(`showing: ${await pageText()}`)
-        // Unavailable while the window is on Google's pages
-        const entries = await debugLog().catch(() => [])
-        console.warn(`quizAuth debug log:\n${entries.filter(entry => entry.categories === 'quizAuth').map(entry => `${entry.tab} ${entry.text}`).join('\n')}`)
+        const entries = await debugLog().catch(() => undefined)
+        console.warn(entries === undefined
+            ? 'quizAuth debug log: unavailable from this page'
+            : `quizAuth debug log:\n${entries.filter(entry => entry.categories === 'quizAuth').map(entry => `${entry.tab} ${entry.text}`).join('\n')}`)
         throw error
     }
 }
