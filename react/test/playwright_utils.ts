@@ -228,6 +228,10 @@ export async function downloadCSV(page: Page): Promise<string> {
     return fs.readFileSync(await download(page, page.locator('button[aria-label="Export as CSV"]')), 'utf-8')
 }
 
+export async function clickUniverseFlag(page: Page, universe: string): Promise<void> {
+    await page.locator(`img.universe-selector-option[src="/icons/flags/${encodeURIComponent(universe)}.png"]`).click()
+}
+
 export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
     await page.evaluate((regex) => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
@@ -245,6 +249,17 @@ export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await waitForLoading(page)
     // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
+}
+
+export async function createComparison(page: Page, searchTerm: string, expectResult?: string): Promise<void> {
+    const otherRegion = page.locator('input[placeholder="Other region..."],input[placeholder="Name"]')
+    await otherRegion.click()
+    await otherRegion.pressSequentially(searchTerm)
+    await waitForSelectedSearchResult(page)
+    if (expectResult !== undefined) {
+        await expect(page.locator('[data-test-id=selected-search-result]')).toHaveText(expectResult)
+    }
+    await page.keyboard.press('Enter')
 }
 
 export async function doSearch(page: Page, searchTerm: string): Promise<void> {
