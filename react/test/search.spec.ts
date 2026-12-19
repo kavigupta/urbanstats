@@ -234,7 +234,7 @@ urbanstatsFixture('california universe page', `${sanMarinoPage}&universe=Califor
         await searchField(page).fill('parkland by city')
         await expect(page.locator('[data-test-id=search-load-dropdown]')).toHaveText('Building index: No cache key: Loading search index from network...')
         // The article map's spinner comes and goes with the shape request, and the reference has none
-        await page.evaluate(() => { document.querySelectorAll<HTMLElement>('[data-test-id=longLoad]').forEach((spinner) => { spinner.style.display = 'none' }) })
+        await expect.poll(() => page.locator('[data-test-id=longLoad]').evaluateAll(spinners => spinners.every(spinner => getComputedStyle(spinner).opacity === '0'))).toBe(true)
         await screencap(page, testInfo, { wait: false })
     })
 
