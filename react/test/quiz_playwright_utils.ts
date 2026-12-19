@@ -1,6 +1,8 @@
+import { exec } from 'child_process'
 import fs from 'fs/promises'
+import { promisify } from 'util'
 
-import { Page, TestInfo } from '@playwright/test'
+import { expect, Page, TestInfo } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
@@ -40,4 +42,65 @@ export async function clickButtons(page: Page, whichs: ('a' | 'b')[]): Promise<v
 export async function quizScreencap(page: Page, testInfo: TestInfo, options: { suffix: string }): Promise<void> {
     await page.evaluate(() => { document.getElementById('quiz-timer')?.remove() })
     await screencap(page, testInfo, options)
+}
+
+export async function safeReload(page: Page): Promise<void> {
+    await page.reload()
+    await waitForLoading(page)
+}
+
+export async function runQuery(query: string): Promise<string> {
+    // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
+    // server happens to be holding the write lock.
+    const commandLine = `sqlite3 -cmd ".timeout 10000" ../urbanstats-persistent-data/db.sqlite3 "${query}"`
+    await new Promise(resolve => setTimeout(resolve, 500))
+    return (await promisify(exec)(commandLine)).stdout
+}
+
+interface JuxtastatUserState {
+    currentUser?: string
+    allUserState: Map<string, Record<string, string>>
+}
+
+export async function safeClearLocalStorage(page: Page): Promise<void> {
+    await page.evaluate(() => { (window as unknown as TestWindow).testUtils.safeClearLocalStorage() })
+}
+
+async function switchAwayFromUser(page: Page, state: JuxtastatUserState): Promise<void> {
+    if (state.currentUser !== undefined) {
+        state.allUserState.set(state.currentUser, await page.evaluate(() => Object.fromEntries(Object.entries<string>(localStorage))))
+    }
+    await safeClearLocalStorage(page)
+    state.currentUser = undefined
+}
+
+export async function createUser(page: Page, user: string, userId: string, state: JuxtastatUserState): Promise<void> {
+    await switchAwayFromUser(page, state)
+    expect(state.allUserState.has(user)).toBe(false)
+    await page.evaluate((id) => { localStorage.setItem('persistent_id', id) }, userId)
+    await safeReload(page)
+    state.currentUser = user
+}
+
+export async function restoreUser(page: Page, user: string, state: JuxtastatUserState): Promise<void> {
+    await switchAwayFromUser(page, state)
+    const storage = state.allUserState.get(user)
+    expect(storage).toBeDefined()
+    await page.evaluate((items) => {
+        for (const [key, value] of Object.entries(items)) {
+            localStorage.setItem(key, value)
+        }
+    }, storage!)
+    await safeReload(page)
+    state.currentUser = user
+}
+
+export function startingState(): JuxtastatUserState {
+    return { currentUser: undefined, allUserState: new Map() }
+}
+
+export async function addFriend(page: Page, friendName: string, friendID: string): Promise<void> {
+    await page.getByPlaceholder('Friend Name').fill(friendName)
+    await page.getByPlaceholder('Friend ID or Email').fill(friendID)
+    await page.getByRole('button', { name: 'Add', exact: true }).click()
 }
