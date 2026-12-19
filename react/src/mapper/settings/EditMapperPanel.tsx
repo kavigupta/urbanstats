@@ -29,6 +29,7 @@ import { SplitDivider, SplitFrameHandles } from '../components/InsetMap'
 import { Selection as TextBoxesSelection, SelectionContext as TextBoxesSelectionContext } from '../components/MapTextBox'
 import { defaultTypeEnvironment } from '../context'
 import { MapGenerator, transformContext, useMapGenerator } from '../map-generator'
+import { DescribeMapBox } from '../natural-language/DescribeMapBox'
 
 import { ImportExportCode } from './ImportExportCode'
 import { mapSettingsContext } from './MapSettingsContext'
@@ -216,15 +217,18 @@ function USSMapEditor({ mapSettings, setMapSettings, counts, typeEnvironment, se
                         <MaybeSplitLayout
                             error={mapGenerator.errors.some(e => e.kind === 'error')}
                             left={(
-                                <MapperSettings
-                                    mapSettings={mapSettings}
-                                    setMapSettings={setMapSettings}
-                                    errors={mapGenerator.errors}
-                                    counts={counts}
-                                    typeEnvironment={typeEnvironment}
-                                    targetOutputTypes={validMapperOutputs}
-                                    assignments={mapGenerator.assignments}
-                                />
+                                <>
+                                    <DescribeMapBox setMapSettings={setMapSettings} />
+                                    <MapperSettings
+                                        mapSettings={mapSettings}
+                                        setMapSettings={setMapSettings}
+                                        errors={mapGenerator.errors}
+                                        counts={counts}
+                                        typeEnvironment={typeEnvironment}
+                                        targetOutputTypes={validMapperOutputs}
+                                        assignments={mapGenerator.assignments}
+                                    />
+                                </>
                             )}
                             right={(
                                 <>
