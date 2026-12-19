@@ -135,7 +135,7 @@ export async function waitForLoading(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))()
 }
 
-export async function debugLog(): Promise<{ tab: string, text: string }[]> {
+export async function debugLog(): Promise<{ tab: string, categories: string, text: string }[]> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.debugLog())()
 }
 
@@ -338,17 +338,6 @@ async function printConsoleMessages(t: TestController): Promise<void> {
         console.warn(chalkTemplate`{gray ${timestamp} From Browser:} ${text}`)
     })
     await cdp.Console.enable()
-}
-
-/** Takes the messages that would otherwise fail the test, for a test that means to provoke one */
-export async function takeFailTestConsoleMessages(t: TestController, expected: number): Promise<string[]> {
-    const deadline = Date.now() + 5000
-    while (failTestConsoleMessages.length < expected && Date.now() < deadline) {
-        await t.wait(100)
-    }
-    const messages = failTestConsoleMessages
-    failTestConsoleMessages = []
-    return messages
 }
 
 async function throwIfTestFailFromConsole(t: TestController): Promise<void> {
@@ -617,7 +606,6 @@ export const mapper = (testFn: () => TestFn) => (
 }
 
 export const goBack = ClientFunction(() => { window.history.back() })
-export const goForward = ClientFunction(() => { window.history.forward() })
 
 export function dragHandle(n: number): Selector {
     return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)

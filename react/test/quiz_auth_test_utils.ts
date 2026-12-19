@@ -6,7 +6,7 @@ import { TestWindow } from '../src/utils/TestUtils'
 
 import { quizFixture } from './quiz_test_utils'
 import { getTOTPWait, setTOTPWait } from './scripts/util'
-import { creditTOTPWait, flaky, getCurrentTest, target, waitForLoading } from './test_utils'
+import { creditTOTPWait, debugLog, flaky, getCurrentTest, target, waitForLoading } from './test_utils'
 
 export const email = 'urban.stats.test@pavonine.co'
 
@@ -39,6 +39,10 @@ async function expectOrWarn(t: TestController, selector: Selector, what: string,
     catch (error) {
         console.warn(`${what}, at ${await pageURL()}`)
         console.warn(`showing: ${await pageText()}`)
+        const entries = await debugLog().catch(() => undefined)
+        console.warn(entries === undefined
+            ? 'quizAuth debug log: unavailable from this page'
+            : `quizAuth debug log:\n${entries.filter(entry => entry.categories === 'quizAuth').map(entry => `${entry.tab} ${entry.text}`).join('\n')}`)
         throw error
     }
 }

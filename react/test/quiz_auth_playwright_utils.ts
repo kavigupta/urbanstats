@@ -65,6 +65,10 @@ async function expectOrWarn(page: Page, locator: Locator, what: string, timeout?
     catch (error) {
         console.warn(`${what}, at ${page.url()}`)
         console.warn(`showing: ${await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 300))}`)
+        const entries = await page.evaluate(() => (window as unknown as TestWindow).testUtils.debugLog()).catch(() => undefined)
+        console.warn(entries === undefined
+            ? 'quizAuth debug log: unavailable from this page'
+            : `quizAuth debug log:\n${entries.filter(entry => entry.categories === 'quizAuth').map(entry => `${entry.tab} ${entry.text}`).join('\n')}`)
         throw error
     }
 }
