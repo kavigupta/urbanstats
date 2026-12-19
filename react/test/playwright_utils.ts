@@ -22,6 +22,16 @@ export function comparisonPage(locations: string[]): string {
 }
 
 let screenshotNumber = 0
+
+const failTestConsoleMessagesByPage = new WeakMap<Page, string[]>()
+
+/** Takes the messages that would otherwise fail the test, for a test that means to provoke one */
+export async function takeFailTestConsoleMessages(page: Page, expected: number): Promise<string[]> {
+    const messages = failTestConsoleMessagesByPage.get(page)!
+    await expect.poll(() => messages.length).toBeGreaterThanOrEqual(expected)
+    return messages.splice(0)
+}
+
 let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
 let a11yCheckMs = 0
 
@@ -44,6 +54,7 @@ export const test = base.extend({
         a11yViolations = []
         a11yCheckMs = 0
         const failTestConsoleMessages: string[] = []
+        failTestConsoleMessagesByPage.set(page, failTestConsoleMessages)
         const pageErrors: Error[] = []
 
         page.on('console', (message) => {
@@ -148,7 +159,12 @@ async function elementClip(locator: Locator): Promise<{ x: number, y: number, wi
     })
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, wait = true, removeEntireMap = true, suffix = '', locator }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, locator?: Locator } = {}): Promise<void> {
+/** Scrolling panes start each screenshot at the top. `scrollPaneTo` scrolls a lower subject into view. */
+export async function screencap(
+    page: Page,
+    testInfo: TestInfo,
+    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo, locator }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: Locator, locator?: Locator } = {},
+): Promise<void> {
     if (wait) {
         await waitForLoading(page)
     }
@@ -186,6 +202,15 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
     }, removeEntireMap)
     if (!removeEntireMap) {
         await waitForMapsToRender(page)
+    }
+    if (scrollPaneTo !== undefined) {
+        // Playwright's `scrollIntoViewIfNeeded` would stop with the subject at the pane's edge
+        await scrollPaneTo.evaluate((element) => {
+            const { top, bottom } = element.getBoundingClientRect()
+            if (top < 0 || bottom > window.innerHeight) {
+                element.scrollIntoView({ block: 'center' })
+            }
+        })
     }
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
