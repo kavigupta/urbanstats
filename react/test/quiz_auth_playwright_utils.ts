@@ -86,6 +86,7 @@ async function popTOTP(page: Page): Promise<string> {
         const testName = path.basename(test.info().titlePath[0], '.spec.ts')
         await setTOTPWait(testName, await getTOTPWait(testName) + wait)
         totalTOTPWait += wait
+        test.info().setTimeout(test.info().timeout + wait)
         await page.waitForTimeout(wait)
     }
     console.warn(`Using TOTP for ${useAfter}`)
