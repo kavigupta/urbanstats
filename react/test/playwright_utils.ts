@@ -106,7 +106,7 @@ export function urbanstatsFixture(name: string, url: string, { beforeEach }: { b
 }
 
 // `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
-function snapshotsFolder(testInfo: TestInfo): string {
+export function snapshotsFolder(testInfo: TestInfo): string {
     // Not `testInfo.file`, which is the template for a test declared in one
     return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
