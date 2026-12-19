@@ -11,8 +11,10 @@ import xmlFormat from 'xml-formatter'
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { collapseAnimationMs, editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
+import { AxeViolation, axeSource, runAxeInPage } from './axe'
+import { editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
+import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
 export const searchField = Selector('input').withAttribute('placeholder', 'Search Urban Stats')
@@ -65,27 +67,12 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     }
 }
 
-/**
- * Categories, years and sources are always reachable on the edit tree; a group inside a
- * collapsed category is not (see checkIndividualStat).
- */
+/** Categories, years and sources are always reachable on the edit tree; a group inside a collapsed category is not. */
 export async function checkTextboxes(t: TestController, txts: string[]): Promise<void> {
     await withEditMode(t, async () => {
         for (const txt of txts) {
             await t.click(editCheckbox(txt))
         }
-    })
-}
-
-// individual (non-category) stat checkboxes -- e.g. "Mean high temp" within the "Weather"
-// category -- are nested inside their category's collapsible section and only become
-// interactable once the category itself is expanded.
-export async function checkIndividualStat(t: TestController, category: string, stat: string): Promise<void> {
-    await withEditMode(t, async () => {
-        await t.click(Selector(`[aria-label="Expand ${category} category"]`))
-        // wait for the open animation
-        await t.wait(collapseAnimationMs)
-        await t.click(editCheckbox(stat))
     })
 }
 
@@ -179,7 +166,7 @@ async function prepForImage(t: TestController, options: { hover: boolean, remove
         }
 
         // remove the flashing text caret
-        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style')} caret-color: transparent;`) })
+        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style') ?? ''} caret-color: transparent;`) })
 
         // stop all animations (intended for moving spinners)
         document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
@@ -205,6 +192,7 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
     if (wait) {
         await waitForLoading()
     }
+    await checkA11y(`screenshot ${screenshotNumber + 1}`)
     await prepForImage(t, { hover: fullPage, removeEntireMap, resetPaneScroll: selector === undefined })
     if (!removeEntireMap) {
         await waitForMapsToRender()
@@ -432,9 +420,8 @@ async function printFailedNetworkRequests(t: TestController): Promise<void> {
     })
 }
 
-export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: TestController) => Promise<void>, { afterEach, requestHooks = [] }: {
+export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: TestController) => Promise<void>, { afterEach }: {
     afterEach?: (t: TestController) => Promise<void>
-    requestHooks?: object[]
 } = {}): FixtureFn {
     if (url.startsWith('/')) {
         url = target + url
@@ -451,13 +438,28 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
             await printConsoleMessages(t)
             await printFailedNetworkRequests(t)
             screenshotNumber = 0
+            a11yViolations = []
+            a11yCheckMs = 0
             await safeClearLocalStorage(t)
             await t.resizeWindow(1400, 800)
             await beforeEach?.(t)
         }).skipJsErrors({ pageUrl: /google\.com/ }).afterEach(async (t) => {
             await throwIfTestFailFromConsole(t)
+            await checkA11y('end of test')
+            console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+            // Before counting, so that a test whose afterEach fails isn't counted as failing only on accessibility
             await afterEach?.(t)
-        }).requestHooks(requestHooks)
+            if (a11yViolations.length > 0) {
+                // @ts-expect-error -- TestCafe private API
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- TestCafe private API
+                const testBodyPassed = (t.testRun.errs as unknown[]).length === 0
+                if (testBodyPassed) {
+                    const test = getCurrentTest(t)
+                    await setA11yOnlyFailures(test, await getA11yOnlyFailures(test) + 1)
+                }
+            }
+            await t.expect(a11yViolations.length).eql(0, JSON.stringify(a11yViolations, undefined, 2))
+        })
 }
 
 let totalTOTPWait = 0
@@ -534,19 +536,6 @@ export async function createComparison(t: TestController, searchTerm: string, ex
     await t.pressKey('enter')
 }
 
-export function mapFeatureName(r: RegExp): Promise<string | undefined> {
-    return ClientFunction(() => {
-        for (const { features } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const feature of features) {
-                if (r.test(feature)) {
-                    return feature
-                }
-            }
-        }
-        return
-    }, { dependencies: { r } })()
-}
-
 export async function clickMapFeature(r: RegExp): Promise<void> {
     return ClientFunction(() => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
@@ -609,14 +598,6 @@ export async function resizeForPlatform(t: TestController, platform: 'mobile' | 
     }
 }
 
-export async function uncheckAllCategories(t: TestController): Promise<void> {
-    for (const check of await arrayFromSelector(Selector(`input[data-test-id^=${editCheckboxPrefixes.category}]`))) {
-        if (await check.checked) {
-            await t.click(check)
-        }
-    }
-}
-
 // Gets the non-extension part of the test file, e.g. if running search.test.ts -> search
 export function getCurrentTest(t: TestController): string {
     // @ts-expect-error -- TestCafe private API
@@ -637,7 +618,6 @@ export const mapper = (testFn: () => TestFn) => (
 
 export const goBack = ClientFunction(() => { window.history.back() })
 export const goForward = ClientFunction(() => { window.history.forward() })
-export const getScroll = ClientFunction(() => window.scrollY)
 
 export function dragHandle(n: number): Selector {
     return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)
@@ -691,4 +671,22 @@ export async function wheel(t: TestController, selector: string, deltaY: number,
         // Magic constant simulates a scroll wheel so our events are processed properly
         element.dispatchEvent(new WheelEvent('wheel', { deltaY: deltaY * 4.000244140625, ...eventLocation }))
     }, { dependencies: { selector, deltaY, offset } })()
+}
+
+const runAxe = ClientFunction(runAxeInPage)
+
+let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
+let a11yCheckMs = 0
+
+// Violations fail the test in afterEach, so they don't hide failures later in the test
+async function checkA11y(state: string): Promise<void> {
+    if (!(await getLocation()).startsWith(target)) {
+        return
+    }
+    const start = Date.now()
+    const violations = await runAxe({ axeSource })
+    a11yCheckMs += Date.now() - start
+    if (violations.length > 0) {
+        a11yViolations.push({ state, violations })
+    }
 }

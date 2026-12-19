@@ -1,30 +1,10 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { comparisonPage, screencap, test, urbanstatsFixture, withEditMode } from './playwright_utils'
+import { comparisonPage, screencap, selectMainWithoutYears, selectOnlyCategory, test, urbanstatsFixture, withEditMode } from './playwright_utils'
 
 const filterBox = '[data-test-id=edit-mode-filter]'
 const warningEditAction = '[data-test-id=warning-edit-action]'
 const warningName = '[data-test-id=article-warning-name]'
-
-async function selectOnlyCategory(page: Page, categoryId: string): Promise<void> {
-    for (const checkbox of await page.locator('input[data-test-id^=edit_category_]').all()) {
-        if (await checkbox.isChecked()) {
-            await checkbox.click()
-        }
-    }
-    await page.locator(`[data-test-id=edit_category_${categoryId}]`).click()
-}
-
-/**
- * Leaves Main selected with no year selected, so its groups that have years are all missing and
- * its year-less groups -- Area and Compactness -- are all that is left in the table.
- */
-async function selectMainWithoutYears(page: Page): Promise<void> {
-    await withEditMode(page, async () => {
-        await selectOnlyCategory(page, 'main')
-        await page.locator('[data-test-id=edit_year_2020]').click()
-    })
-}
 
 async function togglePopulationSources(page: Page, names: string[]): Promise<void> {
     for (const name of names) {

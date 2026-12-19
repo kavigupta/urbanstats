@@ -4,9 +4,6 @@ export const editButton = Selector('[data-test-id=edit-mode-edit]')
 const doneButton = Selector('[data-test-id=edit-mode-done]')
 const filterBox = Selector('[data-test-id=edit-mode-filter]')
 
-/** The category collapse/expand is a grid-template-rows transition. */
-export const collapseAnimationMs = 400
-
 /** Edit mode is ephemeral, so it has to be reopened after any reload or navigation. */
 export async function enterEditMode(t: TestController): Promise<void> {
     // `exists` doesn't wait, so wait for the table first or a fresh page would skip the click.
@@ -35,16 +32,8 @@ export async function withEditMode<T>(t: TestController, block: () => Promise<T>
  */
 export const editCheckboxPrefixes = { category: 'edit_category_', year: 'edit_year_', source: 'edit_source ' } as const
 
-function checkboxByTestId(testId: string): Selector {
-    return Selector(`input[data-test-id="${testId}"]`)
-}
-
-export function categoryCheckbox(categoryId: string): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.category}${categoryId}`)
-}
-
 export function yearCheckbox(year: number): Selector {
-    return checkboxByTestId(`${editCheckboxPrefixes.year}${year}`)
+    return Selector(`input[data-test-id="${editCheckboxPrefixes.year}${year}"]`)
 }
 
 /**
