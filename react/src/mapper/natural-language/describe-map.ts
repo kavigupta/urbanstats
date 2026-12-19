@@ -69,6 +69,8 @@ function statistics(): Statistic[] {
 }
 
 const asksAboutChange = /chang|growth|grow|grew|swing|shift|since|trend|declin|over time| to (19|20)\d{2}/i
+// The embedding model's vocabulary doesn't know these
+const abbreviations: Record<string, string> = { pop: 'population', popn: 'population', temp: 'temperature', temps: 'temperatures', dens: 'density', inc: 'income', hh: 'household', med: 'median', avg: 'average', pct: 'percent', edu: 'education', dem: 'democratic', dems: 'democrats', rep: 'republican', reps: 'republicans', gop: 'republican' }
 const familyOf = (name: string): string => name.replace(/\d{4}/g, '#')
 
 const currentnessWeight = 0.1
@@ -120,7 +122,7 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
     }
 
     const rank = (text: string, query: string, countries: string[]): { stat: Statistic, similarity: number }[] => {
-        const queryVector = embed(text)
+        const queryVector = embed(text.replaceAll(/\b\w+\b/g, word => abbreviations[word.toLowerCase()] ?? word))
         return corpus
             .map((stat, index) => {
                 const similarity = Math.max(...phraseVectors[index].map(vector => vector.reduce((total, value, i) => total + value * queryVector[i], 0)))
