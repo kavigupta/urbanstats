@@ -340,17 +340,6 @@ async function printConsoleMessages(t: TestController): Promise<void> {
     await cdp.Console.enable()
 }
 
-/** Takes the messages that would otherwise fail the test, for a test that means to provoke one */
-export async function takeFailTestConsoleMessages(t: TestController, expected: number): Promise<string[]> {
-    const deadline = Date.now() + 5000
-    while (failTestConsoleMessages.length < expected && Date.now() < deadline) {
-        await t.wait(100)
-    }
-    const messages = failTestConsoleMessages
-    failTestConsoleMessages = []
-    return messages
-}
-
 async function throwIfTestFailFromConsole(t: TestController): Promise<void> {
     try {
         await t.expect(failTestConsoleMessages).eql([])
