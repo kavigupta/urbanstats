@@ -64,6 +64,7 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
         await page.locator('button', { hasText: /^Sign Out$/ }).click()
         // Quiz history should still be present
         await expect(played(page)).toBeVisible()
+        await waitForLoading(page)
     })
 
     test('sign in to google, clear local storage, reload, should require sign in', async ({ page }) => {
