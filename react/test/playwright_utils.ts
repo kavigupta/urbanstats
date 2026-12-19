@@ -127,7 +127,7 @@ export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
 
-async function waitForMapsToRender(page: Page): Promise<void> {
+export async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
