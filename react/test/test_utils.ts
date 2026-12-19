@@ -516,18 +516,6 @@ export async function waitForSelectedSearchResult(t: TestController): Promise<st
     return await selectedSearchResult.textContent
 }
 
-export async function createComparison(t: TestController, searchTerm: string, expectResult?: string): Promise<void> {
-    const otherRegion = Selector('input[placeholder="Other region..."],input[placeholder="Name"]')
-    await t
-        .click(otherRegion)
-        .typeText(otherRegion, searchTerm)
-    const result = await waitForSelectedSearchResult(t)
-    if (expectResult !== undefined) {
-        await t.expect(result).eql(expectResult)
-    }
-    await t.pressKey('enter')
-}
-
 export async function clickMapFeature(r: RegExp): Promise<void> {
     return ClientFunction(() => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {

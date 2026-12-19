@@ -2,7 +2,7 @@ import { expect, Locator, Page, Worker } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { comparisonPage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { comparisonPage, createComparison, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -115,10 +115,7 @@ urbanstatsFixture('shorter article test', sanMarinoPage, loaded, () => {
     })
 
     test('when adding another article for comparison, should prioritize regions of the same type', async ({ page }) => {
-        await page.getByPlaceholder('Other region...').fill('san jose')
-        await waitForSelectedSearchResult(page)
-        await expect(selectedResult(page)).toHaveText('San Jose city, California, USA')
-        await page.keyboard.press('Enter')
+        await createComparison(page, 'san jose', 'San Jose city, California, USA')
         await expectLocationWithoutSettings(page, comparisonPage(['San Marino city, California, USA', 'San Jose city, California, USA']))
     })
 
