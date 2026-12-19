@@ -8,6 +8,7 @@ const enableDebugLogging = {
     waitForLoading: ['buffer'],
     undoRedo: ['buffer'],
     mapExport: ['buffer'],
+    quizAuth: ['buffer'],
 } satisfies Record<string, Destination[]>
 
 type Key = keyof typeof enableDebugLogging
