@@ -5,7 +5,7 @@ const doneButton = Selector('[data-test-id=edit-mode-done]')
 const filterBox = Selector('[data-test-id=edit-mode-filter]')
 
 /** Edit mode is ephemeral, so it has to be reopened after any reload or navigation. */
-export async function enterEditMode(t: TestController): Promise<void> {
+async function enterEditMode(t: TestController): Promise<void> {
     // `exists` doesn't wait, so wait for the table first or a fresh page would skip the click.
     await t.expect(Selector('[data-test-id=edit-mode-edit], [data-test-id=edit-mode-filter]').exists).ok()
     if (await editButton.exists) {
@@ -31,10 +31,6 @@ export async function withEditMode<T>(t: TestController, block: () => Promise<T>
  * because their id embeds the category and source names.
  */
 export const editCheckboxPrefixes = { category: 'edit_category_', year: 'edit_year_', source: 'edit_source ' } as const
-
-export function yearCheckbox(year: number): Selector {
-    return Selector(`input[data-test-id="${editCheckboxPrefixes.year}${year}"]`)
-}
 
 /**
  * Rows that point at another row's checkbox with `for` are excluded, since a group's
