@@ -20,6 +20,16 @@ export function comparisonPage(locations: string[]): string {
 }
 
 let screenshotNumber = 0
+
+const failTestConsoleMessagesByPage = new WeakMap<Page, string[]>()
+
+/** Takes the messages that would otherwise fail the test, for a test that means to provoke one */
+export async function takeFailTestConsoleMessages(page: Page, expected: number): Promise<string[]> {
+    const messages = failTestConsoleMessagesByPage.get(page)!
+    await expect.poll(() => messages.length).toBeGreaterThanOrEqual(expected)
+    return messages.splice(0)
+}
+
 let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
 let a11yCheckMs = 0
 
@@ -42,6 +52,7 @@ export const test = base.extend({
         a11yViolations = []
         a11yCheckMs = 0
         const failTestConsoleMessages: string[] = []
+        failTestConsoleMessagesByPage.set(page, failTestConsoleMessages)
         const pageErrors: Error[] = []
 
         page.on('console', (message) => {
