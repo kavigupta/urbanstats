@@ -48,13 +48,6 @@ export async function checkTextboxesDirect(t: TestController, txts: string[], nt
         })
     }
 }
-/** For the checkboxes that are still in the sidebar: the settings, appearance and random ones. */
-export async function checkSidebarTextboxes(t: TestController, txts: string[]): Promise<void> {
-    await withHamburgerMenu(t, async () => {
-        await checkTextboxesDirect(t, txts)
-    })
-}
-
 export const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
 
 export async function withHamburgerMenu(t: TestController, block: () => Promise<void>): Promise<void> {
@@ -495,28 +488,14 @@ export async function safeReload(t: TestController): Promise<void> {
     })
 }
 
-export const openInNewTabModifiers = process.platform === 'darwin' ? { meta: true } : { ctrl: true }
-
 // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
-export const searchResultsTimeout = { timeout: 20_000 }
+const searchResultsTimeout = { timeout: 20_000 }
 
 export async function waitForSelectedSearchResult(t: TestController): Promise<string> {
     await waitForLoading()
     const selectedSearchResult = Selector('[data-test-id=selected-search-result]')
     await t.expect(selectedSearchResult.exists).ok(searchResultsTimeout)
     return await selectedSearchResult.textContent
-}
-
-export async function createComparison(t: TestController, searchTerm: string, expectResult?: string): Promise<void> {
-    const otherRegion = Selector('input[placeholder="Other region..."],input[placeholder="Name"]')
-    await t
-        .click(otherRegion)
-        .typeText(otherRegion, searchTerm)
-    const result = await waitForSelectedSearchResult(t)
-    if (expectResult !== undefined) {
-        await t.expect(result).eql(expectResult)
-    }
-    await t.pressKey('enter')
 }
 
 export async function clickMapFeature(r: RegExp): Promise<void> {
@@ -558,15 +537,6 @@ export function cdpSessionWithSessionId<T extends Object>(cdpSession: T, session
             }
             return value
         },
-    })
-}
-
-export async function clickUniverseFlag(t: TestController, universe: string): Promise<void> {
-    await flaky(t, async () => { // Universe flag sometimes isn't loaded
-        await t.click(
-            Selector('img')
-                .withAttribute('class', 'universe-selector-option')
-                .withAttribute('src', `/icons/flags/${encodeURIComponent(universe)}.png`))
     })
 }
 
