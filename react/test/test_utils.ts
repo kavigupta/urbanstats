@@ -47,7 +47,7 @@ export async function checkTextboxesDirect(t: TestController, txts: string[], nt
         })
     }
 }
-export const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
+const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
 
 export async function withHamburgerMenu(t: TestController, block: () => Promise<void>): Promise<void> {
     if (await hamburgerMenu.exists) {
