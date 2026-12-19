@@ -1,8 +1,12 @@
 import * as idb from 'idb'
 
 import { AllUniverses, createStatsIndex } from './components/search-statistic'
+import used_geographies from './data/mapper/used_geographies'
+import statistic_name_list from './data/statistic_name_list'
 import type_to_priority from './data/type_to_priority'
 import { loadProtobuf } from './load_json'
+import { typesInOrder } from './navigation/links'
+import { loadStatSemanticSearch, SemanticStatMatch } from './semantic-search/semantic-search'
 import { Universe } from './universe'
 import { DefaultMap } from './utils/DefaultMap'
 import { bitap, bitapPerformance, bitCount, Haystack, toNeedle, toSignature } from './utils/bitap'
@@ -269,7 +273,12 @@ export interface SearchIndexConfig {
     statsUniverse: Universe | AllUniverses | undefined
 }
 
-function search(searchIndex: NormalizedSearchIndex, { unnormalizedPattern, maxResults, showSettings, prioritizeTypeIndex }: SearchParams): SearchResult[] {
+interface ScoredSearchResult {
+    result: SearchResult
+    normalizedMatchScore: number
+}
+
+function search(searchIndex: NormalizedSearchIndex, { unnormalizedPattern, maxResults, showSettings, prioritizeTypeIndex }: SearchParams): ScoredSearchResult[] {
     const start = performance.now()
 
     const pattern = normalize(unnormalizedPattern)
@@ -434,13 +443,58 @@ function search(searchIndex: NormalizedSearchIndex, { unnormalizedPattern, maxRe
     const decoder = new TextDecoder()
 
     // Convert results to SearchResult format, preserving order
-    return results.slice(0, maxResults).map((r) => {
-        return {
-            longname: decoder.decode(searchIndex.longnameBytes.subarray(searchIndex.longnameOffsets[r.i], searchIndex.longnameOffsets[r.i + 1])),
-            typeIndex: searchIndex.typeIndicies[r.i],
-            ...(searchIndex.entryTypes[r.i] === 0 ? { type: 'article' } : { type: 'statistic', statisticIndex: searchIndex.statisticIndices[r.i], universeIndex: searchIndex.universeIndices[r.i] }),
+    return results.slice(0, maxResults).map(r => ({ result: searchResultFor(searchIndex, r.i, decoder), normalizedMatchScore: r.normalizedMatchScore }))
+}
+
+function searchResultFor(searchIndex: NormalizedSearchIndex, i: number, decoder: TextDecoder): SearchResult {
+    return {
+        longname: decoder.decode(searchIndex.longnameBytes.subarray(searchIndex.longnameOffsets[i], searchIndex.longnameOffsets[i + 1])),
+        typeIndex: searchIndex.typeIndicies[i],
+        ...(searchIndex.entryTypes[i] === 0 ? { type: 'article' } : { type: 'statistic', statisticIndex: searchIndex.statisticIndices[i], universeIndex: searchIndex.universeIndices[i] }),
+    }
+}
+
+type SemanticStatSearch = (query: string, numResults: number) => SemanticStatMatch[]
+
+// Fuzzy results worse than this rank below semantic results
+const maxGoodMatchScore = 0.15
+// From comparing statistic queries with place names, whose best similarity tops out around 0.6
+const minSimilarity = 0.55
+const topSimilarity = 0.7
+
+const debugSemantic = makeDebugLogger('semanticSearch')
+
+function addSemanticStatResults(scoredResults: ScoredSearchResult[], semanticSearch: SemanticStatSearch, statEntries: DefaultMap<number, number[]>, searchIndex: NormalizedSearchIndex, params: SearchParams): SearchResult[] {
+    let good = scoredResults.filter(scored => scored.normalizedMatchScore <= maxGoodMatchScore).map(scored => scored.result)
+    let sloppy = scoredResults.filter(scored => scored.normalizedMatchScore > maxGoodMatchScore).map(scored => scored.result)
+    const decoder = new TextDecoder()
+    const top: SearchResult[] = []
+    const middle: SearchResult[] = []
+    const matches = semanticSearch(params.unnormalizedPattern, 2)
+    debugSemantic(JSON.stringify({
+        query: params.unnormalizedPattern,
+        fuzzy: scoredResults.slice(0, 3).map(scored => `${scored.normalizedMatchScore.toFixed(3)} ${scored.result.longname}`),
+        semantic: matches.map(match => `${match.similarity.toFixed(3)} ${statistic_name_list[match.statisticIndex]}`),
+    }))
+    for (const match of matches) {
+        if (match.similarity < minSimilarity) {
+            continue
         }
-    })
+        const entries = statEntries.get(match.statisticIndex).filter(i => isAllowedToBeShown(searchIndex.typeIndicies[i], params.showSettings))
+        const entry = entries.find(i => searchIndex.typeIndicies[i] === match.typeIndex) ?? entries.at(0)
+        if (entry === undefined) {
+            continue
+        }
+        const result = searchResultFor(searchIndex, entry, decoder)
+        const isTop = match.similarity >= topSimilarity
+        if (!isTop && good.some(existing => existing.longname === result.longname)) {
+            continue
+        }
+        good = good.filter(existing => existing.longname !== result.longname)
+        sloppy = sloppy.filter(existing => existing.longname !== result.longname)
+        ;(isTop ? top : middle).push(result)
+    }
+    return [...top, ...good, ...middle, ...sloppy].slice(0, params.maxResults)
 }
 
 type ReportStatus = (message: string) => Promise<void>
@@ -513,6 +567,12 @@ export async function createIndex(config: SearchIndexConfig, reportStatus: Repor
         index = await createIndexNoCache(status => reportStatus(`No cache key: ${status}`))
     }
 
+    // Caught here so a failure while the index builds isn't an unhandled rejection
+    const semanticSearchPromise = config.statsUniverse && loadStatSemanticSearch().catch((error: unknown) => {
+        console.warn('Loading semantic search failed', error)
+        return undefined
+    })
+
     let modifiedIndex = index // Don't want to store this one back to the cache
 
     if (statsIndexPromise) {
@@ -523,13 +583,33 @@ export async function createIndex(config: SearchIndexConfig, reportStatus: Repor
         debugPerformance(`Waited ${performance.now() - checkpoint}ms for stats index`)
     }
 
-    return makeSearchFunction(modifiedIndex)
+    return makeSearchFunction(modifiedIndex, semanticSearchPromise)
 }
 
 // We use a separate function here so a closure doesn't capture unnecessary objects
-function makeSearchFunction(searchIndex: NormalizedSearchIndex): (params: SearchParams) => SearchResult[] {
+function makeSearchFunction(searchIndex: NormalizedSearchIndex, semanticSearchPromise: Promise<SemanticStatSearch | undefined> | undefined): (params: SearchParams) => SearchResult[] {
+    // Searches skip semantic results until the model loads rather than waiting on it
+    let semanticSearch: SemanticStatSearch | undefined
+    void semanticSearchPromise?.then((loaded) => { semanticSearch = loaded })
+
+    const statEntries = new DefaultMap<number, number[]>(() => [])
+    for (let i = 0; i < searchIndex.size; i++) {
+        if (searchIndex.entryTypes[i] === 1) {
+            statEntries.get(searchIndex.statisticIndices[i]).push(i)
+        }
+    }
+    // So a query that names no type gets the most common one, e.g. County
+    const typePreference = (i: number): number => {
+        const index = used_geographies.indexOf(typesInOrder[searchIndex.typeIndicies[i]])
+        return index === -1 ? Infinity : index
+    }
+    for (const entries of statEntries.values()) {
+        entries.sort((first, second) => typePreference(first) - typePreference(second))
+    }
+
     return (params) => {
-        return search(searchIndex, params)
+        const results = search(searchIndex, params)
+        return semanticSearch === undefined ? results.map(scored => scored.result) : addSemanticStatResults(results, semanticSearch, statEntries, searchIndex, params)
     }
 }
 
