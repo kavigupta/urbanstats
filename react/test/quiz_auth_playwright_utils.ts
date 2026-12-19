@@ -19,17 +19,18 @@ export const signInLink = (page: Page): Locator => page.locator('a[data-test="go
 
 const signInButton = (page: Page): Locator => page.locator('button', { hasText: /^Sign In$/ })
 
-const chooseEmail = (page: Page): Locator => page.locator(`[data-identifier="${email}"]`)
+// Google's pages repeat these elements, and TestCafe's selectors took the first
+const chooseEmail = (page: Page): Locator => page.locator(`[data-identifier="${email}"]`).first()
 
-const continueButton = (page: Page): Locator => page.locator('button', { hasText: /^Continue$/ })
+const continueButton = (page: Page): Locator => page.locator('button', { hasText: /^Continue$/ }).first()
 
-const totpInput = (page: Page): Locator => page.locator('input[type=tel]')
+const totpInput = (page: Page): Locator => page.locator('input[type=tel]').first()
 
-const nextButton = (page: Page): Locator => page.locator('button', { hasText: /^Next$/ })
+const nextButton = (page: Page): Locator => page.locator('button', { hasText: /^Next$/ }).first()
 
-const emailInput = (page: Page): Locator => page.locator('input[type=text][aria-label*=email i]:not([aria-hidden="true"])')
+const emailInput = (page: Page): Locator => page.locator('input[type=text][aria-label*=email i]:not([aria-hidden="true"])').first()
 
-const passwordInput = (page: Page): Locator => page.locator('input[type=password]')
+const passwordInput = (page: Page): Locator => page.locator('input[type=password]').first()
 
 const signedInHeading = (page: Page): Locator => page.locator('h1', { hasText: /^Signed In!$/ })
 
@@ -139,7 +140,7 @@ async function googleSignIn(page: Page): Promise<void> {
                 await fillTOTP(page)
             }
             else {
-                await expectOrWarn(page, page.locator('h1', { hasText: /^Urban Stats$/ }), 'Google sign in reached an unhandled page')
+                await expectOrWarn(page, page.locator('h1', { hasText: /^Urban Stats$/ }).first(), 'Google sign in reached an unhandled page')
                 break
             }
         }
@@ -178,7 +179,7 @@ async function signInPopup(page: Page): Promise<Page> {
         await expect(continueButton(popup)).toBeAttached()
     })
     await continueButton(popup).click()
-    const checkBox = popup.locator('input[type=checkbox]:not([disabled])')
+    const checkBox = popup.locator('input[type=checkbox]:not([disabled])').first()
     if (await checkBox.count() > 0) {
         await checkBox.click()
     }
