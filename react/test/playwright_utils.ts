@@ -203,6 +203,10 @@ export async function downloadCSV(page: Page): Promise<string> {
     return fs.readFileSync(await download(page, page.locator('button[aria-label="Export as CSV"]')), 'utf-8')
 }
 
+export async function clickUniverseFlag(page: Page, universe: string): Promise<void> {
+    await page.locator(`img.universe-selector-option[src="/icons/flags/${encodeURIComponent(universe)}.png"]`).click()
+}
+
 export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
     await page.evaluate((regex) => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {

@@ -1,16 +1,12 @@
 import { expect, Page } from '@playwright/test'
 
-import { comparisonPage, doSearch, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { clickUniverseFlag, comparisonPage, doSearch, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
 async function openUniverseSelector(page: Page): Promise<void> {
     await page.locator('img.universe-selector').click()
     await expect(page.locator('img.universe-selector-option').first()).toBeVisible()
-}
-
-async function clickUniverseFlag(page: Page, universe: string): Promise<void> {
-    await page.locator(`img.universe-selector-option[src="/icons/flags/${encodeURIComponent(universe)}.png"]`).click()
 }
 
 async function createComparison(page: Page, searchTerm: string): Promise<void> {
