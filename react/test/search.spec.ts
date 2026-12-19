@@ -236,6 +236,8 @@ urbanstatsFixture('california universe page', `${sanMarinoPage}&universe=Califor
         await waitForLoading(page)
         await searchField(page).fill('parkland by city')
         await expect(page.locator('[data-test-id=search-load-dropdown]')).toHaveText('Building index: No cache key: Loading search index from network...')
+        // The reference screenshot has no map spinner
+        await expect(page.locator('[data-test-id=longLoad] span')).toHaveCount(0)
         await screencap(page, testInfo, { wait: false })
     })
 
