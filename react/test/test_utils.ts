@@ -549,8 +549,6 @@ export const mapper = (testFn: () => TestFn) => (
     testFn()(name, testBlock)
 }
 
-export const goBack = ClientFunction(() => { window.history.back() })
-
 export function dragHandle(n: number): Selector {
     return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)
 }
