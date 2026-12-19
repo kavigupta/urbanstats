@@ -17,9 +17,9 @@ const isExecutedSearch = ({ text }: { text: string }): boolean => text.endsWith(
 
 urbanstatsFixture('debug log', `${target}/`, {}, () => {
     test('debug-log-persists-and-correlates-workers', async ({ page }) => {
-        const searchField = page.locator('input[placeholder="Search Urban Stats"]')
+        const searchField = page.getByPlaceholder('Search Urban Stats')
         await searchField.click()
-        await searchField.pressSequentially('Pasadena')
+        await searchField.fill('Pasadena')
         await waitForSelectedSearchResult(page)
         // The worker's write may not have committed yet
         await expect.poll(async () => (await downloadDebugLog(page)).some(isExecutedSearch), { timeout: 20_000 }).toBe(true)
