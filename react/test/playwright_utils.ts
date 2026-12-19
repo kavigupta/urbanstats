@@ -55,10 +55,18 @@ export const test = base.extend({
         failTestConsoleMessagesByPage.set(page, failTestConsoleMessages)
         const pageErrors: Error[] = []
 
-        page.on('console', (message) => {
+        // The context rather than the page, so that tabs the page opens are checked too
+        page.context().on('console', (message) => {
             if (message.text().includes('[failtest]')) {
                 failTestConsoleMessages.push(message.text())
             }
+        })
+        page.context().on('weberror', (webError) => {
+            if (!webError.page()?.url().includes('google.com')) {
+                pageErrors.push(webError.error())
+            }
+        })
+        page.on('console', (message) => {
             let text: string
             switch (message.type()) {
                 case 'error':
@@ -71,11 +79,6 @@ export const test = base.extend({
                     text = message.text()
             }
             console.warn(chalkTemplate`{gray ${new Date().toISOString()} From Browser:} ${text}`)
-        })
-        page.on('pageerror', (error) => {
-            if (!page.url().includes('google.com')) {
-                pageErrors.push(error)
-            }
         })
         page.on('requestfailed', (request) => {
             const errorText = request.failure()?.errorText
