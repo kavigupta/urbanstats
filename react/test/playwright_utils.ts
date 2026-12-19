@@ -36,8 +36,10 @@ async function checkA11y(page: Page, state: string): Promise<void> {
     }
 }
 
-export const test = base.extend({
-    page: async ({ page }, runTest, testInfo) => {
+export const test = base.extend<{ allowedPageErrors: string[] }>({
+    // Page errors whose message contains one of these don't fail the test
+    allowedPageErrors: [[], { option: true }],
+    page: async ({ page, allowedPageErrors }, runTest, testInfo) => {
         screenshotNumber = 0
         a11yViolations = []
         a11yCheckMs = 0
@@ -62,7 +64,7 @@ export const test = base.extend({
             console.warn(chalkTemplate`{gray ${new Date().toISOString()} From Browser:} ${text}`)
         })
         page.on('pageerror', (error) => {
-            if (!page.url().includes('google.com')) {
+            if (!page.url().includes('google.com') && !allowedPageErrors.some(allowed => error.message.includes(allowed))) {
                 pageErrors.push(error)
             }
         })
