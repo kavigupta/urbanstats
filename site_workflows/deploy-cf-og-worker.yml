@@ -23,16 +23,20 @@ jobs:
           # Everything the Worker bundles lives under react/.
           sparse-checkout: react
 
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: react/package.json
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: react/package-lock.json
+          cache: pnpm
+          cache-dependency-path: react/pnpm-lock.yaml
 
       - name: Install dependencies
         working-directory: react
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Deploy
         working-directory: react/cf-og-worker

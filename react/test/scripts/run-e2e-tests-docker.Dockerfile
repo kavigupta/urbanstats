@@ -7,7 +7,9 @@ WORKDIR /urbanstats
 ENV NODE_PATH=/node_modules
 # For scripts run inside the container
 ENV PATH=/node_modules/.bin:$PATH
-COPY react/package.json react/package-lock.json /
-RUN npm ci --prefix /
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
+COPY react/package.json react/pnpm-lock.yaml /
+RUN cd / && pnpm install --frozen-lockfile
 
 ENTRYPOINT ["/node_modules/.bin/tsx", "test/scripts/run-e2e-tests.ts"]
