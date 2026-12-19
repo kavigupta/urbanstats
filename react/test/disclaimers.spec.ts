@@ -46,7 +46,7 @@ urbanstatsFixture(
 // Election disclaimers: small regions (pop < 5000 margin, pop < 10000 swing) get disclaimers; larger towns do not.
 urbanstatsFixture('election disclaimer mid-size town', `${target}/article.html?longname=Northborough+CDP%2C+Massachusetts%2C+USA&category=election`, waitForPage, () => {
     test('mid sized town just has swing disclaimer', async ({ page }, testInfo) => {
-        await expect(toggles(page), 'midsize town should have one election disclaimer').toHaveCount(2)
+        await expect(toggles(page), 'midsize town should only have swing disclaimers').toHaveCount(2)
         await toggles(page).nth(0).click()
         await expect(popoverOf(toggles(page).nth(0), /swings in particular might reflect/), 'election disclaimer text visible after click').toBeVisible()
         await screencap(page, testInfo)
@@ -60,7 +60,7 @@ urbanstatsFixture('election disclaimer mid-size town', `${target}/article.html?l
 // more disclaimers for small towns
 urbanstatsFixture('election disclaimer small town', `${target}/article.html?longname=Orleans+CDP%2C+Massachusetts%2C+USA&category=election`, waitForPage, () => {
     test('small town has both margin and swing disclaimers', async ({ page }, testInfo) => {
-        await expect(toggles(page), 'small town should have no election disclaimers').toHaveCount(5)
+        await expect(toggles(page), 'small town should have both margin and swing disclaimers').toHaveCount(5)
         await toggles(page).nth(0).click()
         await expect(popoverOf(toggles(page).nth(0), /precincts, might/), 'election disclaimer text visible after click').toBeVisible()
         await page.reload()
