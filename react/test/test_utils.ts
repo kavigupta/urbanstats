@@ -507,12 +507,6 @@ export async function waitForSelectedSearchResult(t: TestController): Promise<st
     return await selectedSearchResult.textContent
 }
 
-export async function doSearch(t: TestController, searchTerm: string): Promise<void> {
-    await t.typeText(searchField, searchTerm)
-    await waitForSelectedSearchResult(t)
-    await t.pressKey('enter')
-}
-
 export async function createComparison(t: TestController, searchTerm: string, expectResult?: string): Promise<void> {
     const otherRegion = Selector('input[placeholder="Other region..."],input[placeholder="Name"]')
     await t
@@ -574,17 +568,6 @@ export async function clickUniverseFlag(t: TestController, universe: string): Pr
                 .withAttribute('class', 'universe-selector-option')
                 .withAttribute('src', `/icons/flags/${encodeURIComponent(universe)}.png`))
     })
-}
-
-export async function resizeForPlatform(t: TestController, platform: 'mobile' | 'desktop'): Promise<void> {
-    switch (platform) {
-        case 'mobile':
-            await t.resizeWindow(400, 800)
-            break
-        case 'desktop':
-            await t.resizeWindow(1400, 800)
-            break
-    }
 }
 
 // Gets the non-extension part of the test file, e.g. if running search.test.ts -> search

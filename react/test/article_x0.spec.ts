@@ -2,7 +2,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, comparisonPage, createComparison, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -188,11 +188,7 @@ urbanstatsFixture('shorter article test', `${target}/article.html?longname=San+M
     })
 
     test('create-comparison-from-article', async ({ page }) => {
-        const otherRegion = page.locator('input[placeholder="Other region..."],input[placeholder="Name"]')
-        await otherRegion.click()
-        await otherRegion.pressSequentially('pasadena city california')
-        await waitForSelectedSearchResult(page)
-        await page.keyboard.press('Enter')
+        await createComparison(page, 'pasadena city california')
         await expectLocationWithoutSettings(page, comparisonPage(['San Marino city, California, USA', 'Pasadena city, California, USA']))
     })
 })
