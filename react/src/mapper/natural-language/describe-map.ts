@@ -1,9 +1,11 @@
 import statistic_data_source_country from '../../data/statistic_data_source_country'
+import statistic_unit_list from '../../data/statistic_unit_list'
 import statistic_variables_info from '../../data/statistic_variables_info'
 import { rawStatsTree } from '../../data/statistics_tree'
 import { mapUSSFromString } from '../settings/map-uss'
 import { defaultSettings, MapSettings } from '../settings/utils'
 
+import { ConditionOperator, parseConditions } from './parse-conditions'
 import { countryOf, parseGeography } from './parse-geography'
 import { loadEmbedder } from './potion'
 import { phrasesFor } from './stat-phrases'
@@ -11,6 +13,7 @@ import { phrasesFor } from './stat-phrases'
 export interface StatisticChoice { varName: string, name: string }
 
 interface Statistic extends StatisticChoice {
+    unit: string
     category: string
     group: string
     /** null when available everywhere */
@@ -55,6 +58,7 @@ function statistics(): Statistic[] {
         byVarName.set(varName, {
             varName,
             name: multi?.name ?? variable.humanReadableName,
+            unit: statistic_unit_list[variable.index],
             countries: countries === null ? null : [...countries],
             ...categoryOfColumn.get(variable.index)!,
         })
@@ -66,8 +70,26 @@ const asksAboutChange = /chang|growth|grow|grew|swing|shift|since|trend|declin|o
 const familyOf = (name: string): string => name.replace(/\d{4}/g, '#')
 
 const currentnessWeight = 0.1
+// Below this best-phrase similarity, nothing matched; see the calibration in the commit that added it
+const minSimilarity = 0.6
 
-export type DescribeMap = (query: string) => { settings: (choice: StatisticChoice) => MapSettings, choices: StatisticChoice[] }
+const percentUnits = /^(percentage|percentageChange|partyPct|partyChange|democraticMargin|leftMargin)/
+const squareKmPerSquareMile = 2.589988
+
+export interface MapCondition { statistic: StatisticChoice, operator: ConditionOperator, value: number, text: string }
+
+export interface MapDescription {
+    /** Best match first */
+    choices: StatisticChoice[]
+    /** False when even the best choice is a poor match, so it shouldn't be mapped without asking */
+    matched: boolean
+    conditions: MapCondition[]
+    /** Condition phrases that matched no statistic */
+    unmatchedConditions: string[]
+    settings: (choice: StatisticChoice) => MapSettings
+}
+
+export type DescribeMap = (query: string) => MapDescription
 
 export async function loadDescribeMap(): Promise<DescribeMap> {
     const embed = await loadEmbedder()
@@ -98,23 +120,63 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
         return years.length > 0 && Math.max(...years.map(Number)) < familyLatest.get(familyOf(name))! ? -1 : 0
     }
 
-    return (query) => {
-        const { geographies, rest } = parseGeography(query)
-        const countries = [...new Set(geographies.map(({ universe }) => countryOf(universe)))]
-        const queryVector = embed(rest)
-        const choices = corpus
-            .map((stat, index) => ({
-                stat,
-                score: Math.max(...phraseVectors[index].map(vector => vector.reduce((total, value, i) => total + value * queryVector[i], 0)))
-                + currentnessWeight * currentness(stat, query),
-            }))
+    const rank = (text: string, query: string, countries: string[]): { stat: Statistic, similarity: number }[] => {
+        const queryVector = embed(text)
+        return corpus
+            .map((stat, index) => {
+                const similarity = Math.max(...phraseVectors[index].map(vector => vector.reduce((total, value, i) => total + value * queryVector[i], 0)))
+                return { stat, similarity, score: similarity + currentnessWeight * currentness(stat, query) }
+            })
             .filter(({ stat }) => stat.countries === null || countries.every(country => stat.countries!.includes(country)))
             .sort((a, b) => b.score - a.score)
-            .slice(0, 4)
-            .map(({ stat: { varName, name } }) => ({ varName, name }))
+    }
+
+    return (query) => {
+        const { conditions: parsedConditions, rest: withoutConditions } = parseConditions(query)
+        const { geographies, rest } = parseGeography(withoutConditions)
+        const countries = [...new Set(geographies.map(({ universe }) => countryOf(universe)))]
+
+        const ranked = rank(rest, withoutConditions, countries)
+        let choices: StatisticChoice[] = ranked.slice(0, 4).map(({ stat: { varName, name } }) => ({ varName, name }))
+        let matched = ranked[0].similarity >= minSimilarity
+
+        const conditions: MapCondition[] = []
+        const unmatchedConditions: string[] = []
+        for (const condition of parsedConditions) {
+            // Bare "people" embeds closest to the generation statistics ("old people")
+            const statisticText = /^(people|persons|residents|inhabitants)$/i.test(condition.statistic) ? 'population' : condition.statistic
+            const [best] = rank(statisticText, statisticText, countries)
+            if (best.similarity < minSimilarity) {
+                unmatchedConditions.push(condition.text)
+                continue
+            }
+            let value = condition.value
+            if (percentUnits.test(best.stat.unit) && (condition.percent || value > 1)) {
+                value /= 100
+            }
+            if (best.stat.unit === 'density' && condition.perSquareMile) {
+                value /= squareKmPerSquareMile
+            }
+            conditions.push({ statistic: { varName: best.stat.varName, name: best.stat.name }, operator: condition.operator, value, text: condition.text })
+        }
+
+        // "cities with more than 100k people" maps the statistic it filters on
+        if (rest === '' && conditions.length > 0) {
+            choices = [conditions[0].statistic]
+            matched = true
+        }
+
         return {
             choices,
-            settings: choice => defaultSettings({ geographies, script: { uss: mapUSSFromString(cMapFor(choice)) } }),
+            matched,
+            conditions,
+            unmatchedConditions,
+            settings: (choice) => {
+                const conditionCode = conditions.map(({ statistic, operator, value }) => `${statistic.varName} ${operator} ${value}`).join(' & ') || 'true'
+                // The shape the mapper's graphical editor reads, rather than a custom script
+                const uss = `customNode("");\ncondition (${conditionCode})\n${cMapFor(choice)}`
+                return defaultSettings({ geographies, script: { uss: mapUSSFromString(uss) } })
+            },
         }
     }
 }
