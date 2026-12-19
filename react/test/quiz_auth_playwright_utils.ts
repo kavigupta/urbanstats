@@ -178,25 +178,27 @@ async function signInPopup(page: Page): Promise<Page> {
         }
         await expect(continueButton(popup)).toBeAttached()
     })
-    await continueButton(popup).click()
+    const outcome = popup.locator('h1', { hasText: /^(Signed In!|Sign In Failed)$/ })
     const checkBox = popup.locator('input[type=checkbox]:not([disabled])').first()
-    if (await checkBox.count() > 0) {
-        await checkBox.click()
-    }
-    while (await continueButton(popup).count() > 0) {
+    // Each consent page renders after the last one's button is gone, so an empty page is polled rather than taken as the end
+    const deadline = Date.now() + 30_000
+    while (await outcome.count() === 0 && Date.now() < deadline) {
         try {
-            await continueButton(popup).click({ timeout: 5000 })
-        }
-        catch (error) {
-            // The button vanished after the check, as Google's page navigated away
-            if (!popup.isClosed() && await continueButton(popup).count() > 0) {
-                throw error
+            if (await checkBox.count() > 0) {
+                await checkBox.check({ timeout: 5000 })
+            }
+            if (await continueButton(popup).count() > 0) {
+                await continueButton(popup).click({ timeout: 5000 })
             }
         }
+        catch {
+            // Google's page navigated away mid-action
+        }
+        await popup.waitForTimeout(500)
     }
     // Waiting on the outcome first, since waitForLoading needs the callback page to have replaced Google's.
     // Google Drive has taken 5s to answer during sign in, well past the default assertion timeout.
-    await expectOrWarn(popup, popup.locator('h1', { hasText: /^(Signed In!|Sign In Failed)$/ }), 'Sign in popup ended on neither Signed In! nor Sign In Failed', 30000)
+    await expectOrWarn(popup, outcome, 'Sign in popup ended on neither Signed In! nor Sign In Failed', 30000)
     await waitForLoading(popup)
     return popup
 }
