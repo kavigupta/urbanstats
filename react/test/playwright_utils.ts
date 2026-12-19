@@ -1,8 +1,10 @@
 import fs from 'fs'
 import path from 'path'
+import { gzipSync } from 'zlib'
 
 import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
+import xmlFormat from 'xml-formatter'
 
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
@@ -20,6 +22,16 @@ export function comparisonPage(locations: string[]): string {
 }
 
 let screenshotNumber = 0
+
+const failTestConsoleMessagesByPage = new WeakMap<Page, string[]>()
+
+/** Takes the messages that would otherwise fail the test, for a test that means to provoke one */
+export async function takeFailTestConsoleMessages(page: Page, expected: number): Promise<string[]> {
+    const messages = failTestConsoleMessagesByPage.get(page)!
+    await expect.poll(() => messages.length).toBeGreaterThanOrEqual(expected)
+    return messages.splice(0)
+}
+
 let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
 let a11yCheckMs = 0
 
@@ -44,6 +56,7 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         a11yViolations = []
         a11yCheckMs = 0
         const failTestConsoleMessages: string[] = []
+        failTestConsoleMessagesByPage.set(page, failTestConsoleMessages)
         const pageErrors: Error[] = []
 
         page.on('console', (message) => {
@@ -108,7 +121,7 @@ export function urbanstatsFixture(name: string, url: string, { beforeEach }: { b
 }
 
 // `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
-function snapshotsFolder(testInfo: TestInfo): string {
+export function snapshotsFolder(testInfo: TestInfo): string {
     // Not `testInfo.file`, which is the template for a test declared in one
     return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
@@ -125,19 +138,34 @@ export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buf
     fs.writeFileSync(dest, contents)
 }
 
+export async function saveHistogram(page: Page, testInfo: TestInfo, name: string): Promise<void> {
+    const output = await page.locator('.histogram-svg-panel').first().innerHTML()
+    saveSnapshot(testInfo, `${name}.xml.gz`, gzipSync(xmlFormat(output)))
+}
+
 export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
 
-async function waitForMapsToRender(page: Page): Promise<void> {
+export async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
+}
+
+/** Rounds an element's edges to the nearest pixel, as TestCafe did for the references. `locator.screenshot()` rounds them outwards. */
+async function elementClip(locator: Locator): Promise<{ x: number, y: number, width: number, height: number }> {
+    await locator.scrollIntoViewIfNeeded()
+    return await locator.evaluate((element) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect()
+        const [x, y] = [Math.round(left), Math.round(top)]
+        return { x, y, width: Math.round(right) - x, height: Math.round(bottom) - y }
+    })
 }
 
 /** Scrolling panes start each screenshot at the top. `scrollPaneTo` scrolls a lower subject into view. */
 export async function screencap(
     page: Page,
     testInfo: TestInfo,
-    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: Locator } = {},
+    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo, locator }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: Locator, locator?: Locator } = {},
 ): Promise<void> {
     if (wait) {
         await waitForLoading(page)
@@ -189,7 +217,11 @@ export async function screencap(
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
     // Finishes the transitions still running, such as an edit tree category's expansion
-    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
+    await page.screenshot({
+        path: screenshotPath(testInfo, suffix),
+        animations: 'disabled',
+        ...locator === undefined ? { fullPage } : { clip: await elementClip(locator) },
+    })
 }
 
 async function download(page: Page, button: Locator): Promise<string> {
@@ -219,6 +251,10 @@ export async function downloadCSV(page: Page): Promise<string> {
     return fs.readFileSync(await download(page, page.locator('button[aria-label="Export as CSV"]')), 'utf-8')
 }
 
+export async function clickUniverseFlag(page: Page, universe: string): Promise<void> {
+    await page.locator(`img.universe-selector-option[src="/icons/flags/${encodeURIComponent(universe)}.png"]`).click()
+}
+
 export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
     await page.evaluate((regex) => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
@@ -236,6 +272,17 @@ export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await waitForLoading(page)
     // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
+}
+
+export async function createComparison(page: Page, searchTerm: string, expectResult?: string): Promise<void> {
+    const otherRegion = page.locator('input[placeholder="Other region..."],input[placeholder="Name"]')
+    await otherRegion.click()
+    await otherRegion.pressSequentially(searchTerm)
+    await waitForSelectedSearchResult(page)
+    if (expectResult !== undefined) {
+        await expect(page.locator('[data-test-id=selected-search-result]')).toHaveText(expectResult)
+    }
+    await page.keyboard.press('Enter')
 }
 
 export async function doSearch(page: Page, searchTerm: string): Promise<void> {
