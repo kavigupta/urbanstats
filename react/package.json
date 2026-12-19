@@ -148,16 +148,5 @@
     "zod": "^3.23.8"
   },
   "type": "module",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "fontnik",
-      "protobufjs",
-      "workerd"
-    ],
-    "ignoredBuiltDependencies": [
-      "registry-js"
-    ]
-  },
-  "packageManager": "pnpm@10.29.3"
+  "packageManager": "pnpm@12.30.1"
 }

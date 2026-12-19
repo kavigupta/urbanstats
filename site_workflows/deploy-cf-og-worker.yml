@@ -23,7 +23,7 @@ jobs:
           # Everything the Worker bundles lives under react/.
           sparse-checkout: react
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: react/package.json
 
