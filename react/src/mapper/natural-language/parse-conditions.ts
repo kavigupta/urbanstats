@@ -22,7 +22,7 @@ const operatorWords: [RegExp, ConditionOperator][] = [
 ]
 
 const comparator = String.raw`(at least|at most|more than|greater than|higher than|larger than|bigger than|over|above|exceeding|fewer than|less than|lower than|smaller than|under|below|>=|<=|>|<)`
-const number = String.raw`\$?(\d[\d,]*(?:\.\d+)?)(?:\s*(million|thousand|percent(?:age)?(?: points)?|points|pts|k\b|m\b|%))?`
+const number = String.raw`\$?(\d[\d,]*(?:\.\d+)?)(?:\s*(billion|million|thousand|percent(?:age)?(?: points)?|points|pts|k\b|m\b|%))?`
 const unitWords = String.raw`(?:\s*(?:people\s+)?(?:per|/)\s*(square miles?|sq\.? ?mi|mi2|mi²|square kilometers?|square km|sq\.? ?km|km2|km²)|\s*(?:°|degrees\s+)?(celsius|fahrenheit|c|f)\b|\s+(miles?|mi|feet|ft|kilometers?|km|meters|centimeters|cm)\b|\s+(hours?|hrs?|minutes|mins?)\b)?`
 const stopWords = String.raw`(?:in|by|across|for|and|where|with|on|of)`
 const statisticWords = String.raw`([a-z0-9][\w'.-]*(?:\s+(?!${stopWords}\b)[a-z$][\w'.-]*)*?)`
@@ -32,7 +32,7 @@ const statisticFirst = new RegExp(String.raw`\b(?:where|with|having|whose|and)\s
 // "with more than 100k people", "with over 30% renters"
 const valueFirst = new RegExp(String.raw`\b(?:with|having|and)\s+${comparator}\s+${number}\s+(?:of\s+)?${statisticWords}(?=\s+${stopWords}\b|\s*[,.]|\s*$)`, 'gi')
 
-const multipliers: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 }
+const multipliers: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, billion: 1e9 }
 
 function secondsPer(timeUnit: string | undefined): number | undefined {
     if (timeUnit === undefined) {
