@@ -146,7 +146,7 @@ const rules: [RegExp, string[]][] = [
     [/^never_married$/, ['never married', 'unmarried', 'single people']],
     [/^married$/, ['married', 'marriage rate']],
     [/^divorced$/, ['divorce', 'divorce rate', 'divorced']],
-    [/^pres_\d{4}_margin$/, ['presidential election results', 'democratic vs republican margin', 'partisan lean', 'red vs blue', 'how people voted']],
+    [/^pres_\d{4}_margin$/, ['presidential election results', 'vote share', 'republican vote', 'democratic vote', 'republicans', 'democrats', 'democratic vs republican margin', 'partisan lean', 'red vs blue', 'how people voted']],
     [/^pres_2008_margin$/, ['obama vs mccain']],
     [/^pres_2012_margin$/, ['obama vs romney']],
     [/^pres_2016_margin$/, ['clinton vs trump', 'trump vote']],
@@ -162,9 +162,9 @@ const rules: [RegExp, string[]][] = [
     [/_grn(_voteshare)?$/, ['green party', 'green party vote share']],
     [/_ppc(_voteshare)?$/, ['people\'s party of canada', 'ppc']],
     [/^park_1km$/, ['parks', 'green space', 'parkland', 'access to parks']],
-    [/^hospital_/, ['hospital access', 'distance to hospital', 'healthcare access']],
-    [/^school_/, ['schools nearby', 'distance to school']],
-    [/^airport_/, ['airport access', 'distance to airport']],
+    [/^hospital_within/, ['hospital access', 'healthcare access']],
+    [/^school_within/, ['schools nearby']],
+    [/^airport_within/, ['airport access']],
     [/^superfund_/, ['superfund sites', 'toxic waste', 'hazardous waste', 'pollution sites']],
     [/^grocery_store_/, ['grocery stores', 'supermarkets', 'food deserts', 'food access']],
     [/^high_temp$/, ['temperature', 'how hot', 'warm', 'average high temperature', 'climate']],
@@ -195,6 +195,15 @@ export function phrasesFor(stat: { varName: string, name: string, category: stri
     for (const [pattern, extra] of rules) if (pattern.test(stat.varName)) phrases.push(...extra)
     const industry = /^Employed in (.*) %$/.exec(stat.name)
     if (industry) phrases.push(`${industry[1]} jobs`, `${industry[1]} workers`)
+    // Distance statistics come in pairs, a share within some distance and a mean distance, which need telling apart
+    const nearby = /^Within (.*) of (?:an? )?(.*?) %$/.exec(stat.name)
+    if (nearby) {
+        phrases.push(`near ${nearby[2]}`, `share within ${nearby[1]} of ${nearby[2]}`, `${nearby[2]} nearby`)
+    }
+    const meanDistance = /^Mean distance to nearest (.*)$/.exec(stat.name)
+    if (meanDistance) {
+        phrases.push(`distance to ${meanDistance[1]}`, `mean distance to ${meanDistance[1]}`, `how far to the nearest ${meanDistance[1]}`, `far from ${meanDistance[1]}`)
+    }
     const occupation = /^(.*) occupations %$/.exec(stat.name)
     if (occupation) phrases.push(`${occupation[1]} workers`)
     return [...new Set(phrases)]

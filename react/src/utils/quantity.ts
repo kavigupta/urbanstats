@@ -489,7 +489,11 @@ export function writeQuantity(value: number, stored: StoredUnit, settings: UnitS
  * are taken to be already expanded.
  */
 export function fromReaderUnits(written: number, stored: StoredUnit, settings: UnitSettings): number {
-    const { scale } = representationFor(written * stored.toBaseUnits, stored.unit, settings, 'afterNumber', false)
+    const { scale, format } = representationFor(written * stored.toBaseUnits, stored.unit, settings, 'afterNumber', false)
+    // h:mm switches between hours and minutes with the value, so a bare number is read in the stored unit
+    if (format.kind === 'hoursMinutes') {
+        return written
+    }
     const zero = scale(0)
     return (written - zero) / (scale(1) - zero) / stored.toBaseUnits
 }

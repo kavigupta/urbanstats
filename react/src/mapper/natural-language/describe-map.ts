@@ -149,9 +149,17 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
                 unmatchedConditions.push(condition.text)
                 continue
             }
+            const stored = unitTypeToStoredUnit(best.stat.unit)
+            const isTime = stored.unit.dimensions.length === 1 && stored.unit.dimensions[0].baseUnit === 's'
+            let value = condition.secondsPerUnit !== undefined && isTime
+                ? condition.value * condition.secondsPerUnit / stored.toBaseUnits
+                : fromReaderUnits(condition.value, stored, { ...unitSettings, ...condition.units })
+            let operator = condition.operator
+            if (best.stat.unit === 'democraticMargin') {
+                ({ value, operator } = asDemocraticMargin(condition.text, value, operator))
+            }
             // Rounded so conversions show 77, not 76.99999999999979, in the filter editor
-            const value = Number(fromReaderUnits(condition.value, unitTypeToStoredUnit(best.stat.unit), { ...unitSettings, ...condition.units }).toPrecision(6))
-            conditions.push({ statistic: { varName: best.stat.varName, name: best.stat.name }, operator: condition.operator, value, text: condition.text })
+            conditions.push({ statistic: { varName: best.stat.varName, name: best.stat.name }, operator, value: Number(value.toPrecision(6)), text: condition.text })
         }
 
         // "cities with more than 100k people" maps the statistic it filters on
@@ -173,6 +181,19 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
             },
         }
     }
+}
+
+const flipped: Record<ConditionOperator, ConditionOperator> = { '>': '<', '>=': '<=', '<': '>', '<=': '>=' }
+
+/**
+ * A condition on a presidential election, as the stored Democratic lead. "trump got under 40%" is a
+ * vote share, read as a two-party share since the data holds only the lead.
+ */
+function asDemocraticMargin(text: string, value: number, operator: ConditionOperator): { value: number, operator: ConditionOperator } {
+    const isShare = /\b(got|gets|share|votes?|percent)\b/i.test(text) && !/\b(won|wins|lost|loses|leads?|led|margin)\b/i.test(text)
+    const partyLead = isShare ? 2 * value - 1 : value
+    const sign = (/\b(trump|republicans?|gop|romney|mccain|vance)\b/i.test(text) ? -1 : 1) * (/\b(lost|loses)\b/i.test(text) ? -1 : 1)
+    return { value: sign * partyLead, operator: sign < 0 ? flipped[operator] : operator }
 }
 
 function cMapFor({ varName, name }: StatisticChoice): string {
