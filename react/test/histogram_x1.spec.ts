@@ -1,9 +1,6 @@
-import { gzipSync } from 'zlib'
+import { expect, Locator, Page } from '@playwright/test'
 
-import { expect, Locator, Page, TestInfo } from '@playwright/test'
-import xmlFormat from 'xml-formatter'
-
-import { checkTextboxes, comparisonPage, downloadHistogram, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { checkTextboxes, comparisonPage, downloadHistogram, downloadImage, expectLocationWithoutSettings, saveHistogram, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
 
 const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
@@ -17,11 +14,6 @@ function histogramPanel(page: Page): Locator {
 
 function pinnedTip(page: Page): Locator {
     return page.locator('.histogram-svg-panel g.plot-pinned-tip')
-}
-
-async function saveHistogram(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-    const output = await histogramPanel(page).first().innerHTML()
-    saveSnapshot(testInfo, `${name}.xml.gz`, gzipSync(xmlFormat(output)))
 }
 
 async function selectHistogramType(page: Page, type: 'Line (cumulative)' | 'Bar'): Promise<void> {

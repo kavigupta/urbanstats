@@ -1,8 +1,10 @@
 import fs from 'fs'
 import path from 'path'
+import { gzipSync } from 'zlib'
 
 import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
+import xmlFormat from 'xml-formatter'
 
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
@@ -121,6 +123,11 @@ export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buf
     const dest = path.join(snapshotsFolder(testInfo), fileName)
     fs.mkdirSync(path.dirname(dest), { recursive: true })
     fs.writeFileSync(dest, contents)
+}
+
+export async function saveHistogram(page: Page, testInfo: TestInfo, name: string): Promise<void> {
+    const output = await page.locator('.histogram-svg-panel').first().innerHTML()
+    saveSnapshot(testInfo, `${name}.xml.gz`, gzipSync(xmlFormat(output)))
 }
 
 export async function waitForLoading(page: Page): Promise<void> {

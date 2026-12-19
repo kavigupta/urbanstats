@@ -1,19 +1,11 @@
-import { gzipSync } from 'zlib'
+import { expect, Locator, Page } from '@playwright/test'
 
-import { expect, Locator, Page, TestInfo } from '@playwright/test'
-import xmlFormat from 'xml-formatter'
-
-import { checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './playwright_utils'
+import { checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveHistogram, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './playwright_utils'
 
 // Loading at this size, rather than resizing afterwards, renders the universe flag as TestCafe's resized window did
 const mobileViewport = { width: 400, height: 800 }
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
 const swSGV = 'Southwest San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
-
-async function saveHistogram(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-    const output = await page.locator('.histogram-svg-panel').first().innerHTML()
-    saveSnapshot(testInfo, `${name}.xml.gz`, gzipSync(xmlFormat(output)))
-}
 
 async function checkIndividualStat(page: Page, category: string, stat: string): Promise<void> {
     await withEditMode(page, async () => {
