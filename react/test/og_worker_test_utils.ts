@@ -7,10 +7,13 @@ import { gunzipSync, gzipSync } from 'zlib'
 import { execa } from 'execa'
 import { WebSocket } from 'ws'
 
-import { target } from './test_utils'
+import { port as sitePort } from '../port'
 
 // Matches OG_PORT's default in cf-og-worker/preview.sh and ogPort's default in PageDescriptor.
 export const ogPort = 8787
+
+// Not test_utils' or playwright_utils', so that both frameworks can import this module.
+const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${sitePort()}`
 
 // For the resources test, so nothing else's requests are measured. Clear of the shared Worker's
 // inspector and the tile server.
@@ -78,7 +81,8 @@ async function isWorkerAvailable(port: number): Promise<boolean> {
  * Pinned tiles, so card screenshots don't move when openfreemap rebuilds. Served as an origin, since
  * the Worker's own fetches are out of CDP's reach.
  */
-const tileSnapshots = join(__dirname, 'assets', 'og-tiles')
+// Relative to react/, since __dirname is missing under Playwright's ESM.
+const tileSnapshots = join('test', 'assets', 'og-tiles')
 
 // Not ogPort + 1, which is the Worker's inspector.
 const tilePort = ogPort + 2
