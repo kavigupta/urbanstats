@@ -1,8 +1,10 @@
 import fs from 'fs'
 import path from 'path'
+import { gzipSync } from 'zlib'
 
 import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
+import xmlFormat from 'xml-formatter'
 
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
@@ -120,7 +122,7 @@ export function urbanstatsFixture(name: string, url: string, { beforeEach }: { b
 }
 
 // `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
-function snapshotsFolder(testInfo: TestInfo): string {
+export function snapshotsFolder(testInfo: TestInfo): string {
     // Not `testInfo.file`, which is the template for a test declared in one
     return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
@@ -137,6 +139,11 @@ export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buf
     fs.writeFileSync(dest, contents)
 }
 
+export async function saveHistogram(page: Page, testInfo: TestInfo, name: string): Promise<void> {
+    const output = await page.locator('.histogram-svg-panel').first().innerHTML()
+    saveSnapshot(testInfo, `${name}.xml.gz`, gzipSync(xmlFormat(output)))
+}
+
 export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
@@ -145,11 +152,21 @@ export async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
+/** Rounds an element's edges to the nearest pixel, as TestCafe did for the references. `locator.screenshot()` rounds them outwards. */
+async function elementClip(locator: Locator): Promise<{ x: number, y: number, width: number, height: number }> {
+    await locator.scrollIntoViewIfNeeded()
+    return await locator.evaluate((element) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect()
+        const [x, y] = [Math.round(left), Math.round(top)]
+        return { x, y, width: Math.round(right) - x, height: Math.round(bottom) - y }
+    })
+}
+
 /** Scrolling panes start each screenshot at the top. `scrollPaneTo` scrolls a lower subject into view. */
 export async function screencap(
     page: Page,
     testInfo: TestInfo,
-    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: Locator } = {},
+    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo, locator }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: Locator, locator?: Locator } = {},
 ): Promise<void> {
     if (wait) {
         await waitForLoading(page)
@@ -201,7 +218,11 @@ export async function screencap(
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
     // Finishes the transitions still running, such as an edit tree category's expansion
-    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
+    await page.screenshot({
+        path: screenshotPath(testInfo, suffix),
+        animations: 'disabled',
+        ...locator === undefined ? { fullPage } : { clip: await elementClip(locator) },
+    })
 }
 
 async function download(page: Page, button: Locator): Promise<string> {
