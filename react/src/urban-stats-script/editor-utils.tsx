@@ -137,10 +137,14 @@ function positionInEditor(editor: Node, node: Node, offset: number): number {
     return offset
 }
 
+export function rangesEqual(first: Range | null, second: Range | null): boolean {
+    return first?.start === second?.start && first?.end === second?.end
+}
+
 export function setRange(editor: HTMLElement, newRange: Range | null): void {
     const currentRange = getRange(editor)
 
-    if (currentRange?.start === newRange?.start && currentRange?.end === newRange?.end) {
+    if (rangesEqual(currentRange, newRange)) {
         return
     }
 
