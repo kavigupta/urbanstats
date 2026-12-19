@@ -1,11 +1,14 @@
 import fs from 'fs'
 import path from 'path'
 
-import { test as base, expect, Page, TestInfo } from '@playwright/test'
+import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
 
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
+
+import { AxeViolation, axeSource, runAxeInPage } from './axe'
+import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 
 // The same as test_utils.ts's, which imports TestCafe
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
@@ -17,10 +20,27 @@ export function comparisonPage(locations: string[]): string {
 }
 
 let screenshotNumber = 0
+let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
+let a11yCheckMs = 0
+
+// Violations fail the test once its body is done, so they don't hide failures later in the test
+async function checkA11y(page: Page, state: string): Promise<void> {
+    if (!page.url().startsWith(target)) {
+        return
+    }
+    const start = Date.now()
+    const violations = await page.evaluate(runAxeInPage, { axeSource })
+    a11yCheckMs += Date.now() - start
+    if (violations.length > 0) {
+        a11yViolations.push({ state, violations })
+    }
+}
 
 export const test = base.extend({
     page: async ({ page }, runTest, testInfo) => {
         screenshotNumber = 0
+        a11yViolations = []
+        a11yCheckMs = 0
         const failTestConsoleMessages: string[] = []
         const pageErrors: Error[] = []
 
@@ -62,6 +82,14 @@ export const test = base.extend({
         }
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
+
+        await checkA11y(page, 'end of test')
+        console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+        if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
+            const testName = path.basename(testInfo.titlePath[0], '.spec.ts')
+            await setA11yOnlyFailures(testName, await getA11yOnlyFailures(testName) + 1)
+        }
+        expect(a11yViolations).toEqual([])
     },
 })
 
@@ -107,6 +135,7 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
     if (wait) {
         await waitForLoading(page)
     }
+    await checkA11y(page, `screenshot ${screenshotNumber + 1}`)
     if (fullPage) {
         // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
         await page.mouse.move(0, 0)
@@ -130,7 +159,7 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
         }
 
         // remove the flashing text caret
-        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style')} caret-color: transparent;`) })
+        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style') ?? ''} caret-color: transparent;`) })
 
         // stop all animations (intended for moving spinners)
         document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
@@ -147,10 +176,10 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
     await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
 }
 
-async function download(page: Page, buttonLabel: string): Promise<string> {
+async function download(page: Page, button: Locator): Promise<string> {
     // Drawing a large comparison's image can take longer than actionTimeout on a busy machine
     const downloading = page.waitForEvent('download', { timeout: 0 })
-    await page.locator(`button[aria-label="${buttonLabel}"]`).click()
+    await button.click()
     return await (await downloading).path()
 }
 
@@ -159,11 +188,19 @@ export async function downloadImage(page: Page, testInfo: TestInfo): Promise<voi
     await waitForMapsToRender(page)
     const dest = screenshotPath(testInfo)
     fs.mkdirSync(path.dirname(dest), { recursive: true })
-    fs.copyFileSync(await download(page, 'Take screenshot'), dest)
+    fs.copyFileSync(await download(page, page.locator('button[aria-label="Take screenshot"]')), dest)
+}
+
+export async function downloadHistogram(page: Page, testInfo: TestInfo, nth: number): Promise<void> {
+    // Map content layers are only drawn once something waits for the maps
+    await waitForMapsToRender(page)
+    const dest = screenshotPath(testInfo)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.copyFileSync(await download(page, page.locator('img[src="/download.png"]').nth(nth)), dest)
 }
 
 export async function downloadCSV(page: Page): Promise<string> {
-    return fs.readFileSync(await download(page, 'Export as CSV'), 'utf-8')
+    return fs.readFileSync(await download(page, page.locator('button[aria-label="Export as CSV"]')), 'utf-8')
 }
 
 export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
@@ -230,7 +267,7 @@ export async function expectLocationWithoutSettings(page: Page, expected: string
     }, { timeout: 20_000 }).toBe(expected)
 }
 
-async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
+export async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
     // isVisible doesn't wait for the menu to appear
     await waitForLoading(page)
     const hamburgerMenu = page.locator('.hamburgermenu')

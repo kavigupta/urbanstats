@@ -1,0 +1,117 @@
+[
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "No leisure-time physical activity %",
+      "stat_path": "LPA_cdc_2",
+      "question": "higher % of adults who don't exercise (do leisure-time physical activity)",
+      "longname_a": "MN-03 (2023), USA",
+      "longname_b": "KY-06 (2023), USA",
+      "stat_a": 0.17094700038433075,
+      "stat_b": 0.2872866094112396
+    },
+    "b": {
+      "stat_column": "PW Density (r=1km)",
+      "stat_path": "ad_1",
+      "question": "higher population-weighted density (r=1km)!TOOLTIP Population-weighted density is computed by computing the density within the given radius for each person in the region and then averaging the results. This is a better measure of the density that people actually experience.",
+      "longname_a": "Grand Rapids [Urban Area], MI, USA",
+      "longname_b": "Columbia [Urban Area], SC, USA",
+      "stat_a": 1405.6619873046875,
+      "stat_b": 856.9998168945312
+    },
+    "a_ease": 0.8560846560846561,
+    "b_ease": 0.42897998093422307
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Sales and related occupations %",
+      "stat_path": "occupation_sales_and_related_occupations",
+      "question": "higher % of workers employed in sales and related occupations!TOOLTIP retail salespersons, cashiers, telemarketers, real estate agents, travel agents, travelling salespeople, etc.",
+      "longname_a": "Springfield-Holyoke MA Media Market, USA",
+      "longname_b": "Tucson (Sierra Vista) AZ Media Market, USA",
+      "stat_a": 0.08347398787736893,
+      "stat_b": 0.09802113473415375
+    },
+    "b": {
+      "stat_column": "2008 Presidential Election",
+      "stat_path": "2008 Presidential Election-margin",
+      "question": "!FULL Which voted more for Obama in the 2008 presidential election?",
+      "longname_a": "Ada County, Idaho, USA",
+      "longname_b": "Washington County, Oregon, USA",
+      "stat_a": -0.06182762607932091,
+      "stat_b": 0.22126762568950653
+    },
+    "a_ease": 0.5490943755958055,
+    "b_ease": 0.9513023782559457
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "2015-2019 Swing 2-Coalition Margin",
+      "stat_path": "2015-2019 Swing-coalition_margin",
+      "question": "!FULL Which swung less towards the right-of-center parties between the 2015 and 2019 elections?!TOOLTIP By 2-Coalition Margin, which is calculated as (Lib + NDP + Grn) - (Con + PPC). BQ is excluded from the coalition margin calculation.",
+      "longname_a": "Durham Regional municipality, Ontario, Canada",
+      "longname_b": "Halifax County, Nova Scotia, Canada",
+      "stat_a": 0.06512117385864258,
+      "stat_b": -0.09889212995767593
+    },
+    "b": {
+      "stat_column": "Median Household Income (USD)",
+      "stat_path": "median_household_income",
+      "question": "higher median household income",
+      "longname_a": "Flint [Urban Area], MI, USA",
+      "longname_b": "Syracuse [Urban Area], NY, USA",
+      "stat_a": 54212.0,
+      "stat_b": 71440.0
+    },
+    "a_ease": 0.5609452736318408,
+    "b_ease": 0.961340206185567
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Rent/Income < 20%",
+      "stat_path": "rent_burden_under_20",
+      "question": "higher % of people whose rent is less than 20% of their income",
+      "longname_a": "College Station-Bryan MSA, TX, USA",
+      "longname_b": "Green Bay MSA, WI, USA",
+      "stat_a": 0.213474303483963,
+      "stat_b": 0.3770120441913605
+    },
+    "b": {
+      "stat_column": "Household Income > $100k %",
+      "stat_path": "household_income_over_100k",
+      "question": "higher % of households who have household income over $100k",
+      "longname_a": "San Juan Municipio, Puerto Rico, USA",
+      "longname_b": "Duval County, Florida, USA",
+      "stat_a": 0.09915792942047119,
+      "stat_b": 0.2642580270767212
+    },
+    "a_ease": 0.5347950428979981,
+    "b_ease": 0.9596083231334149
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Population",
+      "stat_path": "population",
+      "question": "higher population",
+      "longname_a": "Tokyo Urban Center, Japan",
+      "longname_b": "Johannesburg Urban Center, South Africa",
+      "stat_a": 33549470.0,
+      "stat_b": 7593970.5
+    },
+    "b": {
+      "stat_column": "Undergrad Humanities %",
+      "stat_path": "education_field_humanities",
+      "question": "!FULL Which has more people with a humanities degree, as a percentage of the overall population?",
+      "longname_a": "DuPage County, Illinois, USA",
+      "longname_b": "Adams County, Colorado, USA",
+      "stat_a": 0.14749164879322052,
+      "stat_b": 0.08355890214443207
+    },
+    "a_ease": 0.9742612011439467,
+    "b_ease": 0.5713058419243986
+  }
+]
