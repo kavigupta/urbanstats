@@ -6,7 +6,7 @@ import { TestWindow } from '../src/utils/TestUtils'
 
 import { quizFixture } from './quiz_test_utils'
 import { getTOTPWait, setTOTPWait } from './scripts/util'
-import { creditTOTPWait, debugLog, flaky, getCurrentTest, safeReload, target, waitForLoading } from './test_utils'
+import { creditTOTPWait, debugLog, flaky, getCurrentTest, target, waitForLoading } from './test_utils'
 
 export const email = 'urban.stats.test@pavonine.co'
 
@@ -14,7 +14,7 @@ const chooseEmail = Selector(`[data-identifier="${email}"]`)
 
 export const signOutLink = Selector('a').withExactText('Sign Out')
 
-export const signInLink = Selector('a[data-test="googleSignIn"]')
+const signInLink = Selector('a[data-test="googleSignIn"]')
 
 const signInButton = Selector('Button').withExactText('Sign In')
 
@@ -124,26 +124,6 @@ async function googleSignOut(t: TestController): Promise<void> {
         await t.navigateTo('https://accounts.google.com/Logout')
     })
     await t.expect(Selector('h1').withExactText('Choose an account').exists).ok()
-}
-
-export async function corruptTokens(t: TestController): Promise<void> {
-    const testEmail = email
-    const fn = (): void => {
-        const { persistentId } = JSON.parse(localStorage.getItem('quizAuthenticationState')!) as { persistentId: string }
-        localStorage.setItem('quizAuthenticationState', JSON.stringify({
-            state: 'signedIn',
-            email: testEmail,
-            persistentId,
-            token: {
-                accessToken: 'abc',
-                refreshToken: '123',
-                expiresAt: 0,
-            },
-        }))
-    }
-    await t.eval(fn, { dependencies: { testEmail } })
-    await safeReload(t)
-    await t.expect(Selector('h1').withExactText('You were signed out').exists).ok()
 }
 
 const signedInHeading = Selector('h1').withExactText('Signed In!')
