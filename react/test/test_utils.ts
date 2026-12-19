@@ -7,15 +7,15 @@ import type { Protocol } from 'devtools-protocol'
 import downloadsFolder from 'downloads-folder'
 import { ClientFunction, Selector } from 'testcafe'
 
-import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
+import { target as sharedTarget } from './target'
 
-export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
+export const target = sharedTarget
 export const searchField = Selector('input').withAttribute('placeholder', 'Search Urban Stats')
 export const getLocation = ClientFunction(() => document.location.href)
 export const getLocationWithoutSettings = ClientFunction(() => {

@@ -6,14 +6,13 @@ import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
 import xmlFormat from 'xml-formatter'
 
-import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
+import { target as sharedTarget } from './target'
 
-// The same as test_utils.ts's, which imports TestCafe
-export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
+export const target = sharedTarget
 
 export function comparisonPage(locations: string[]): string {
     const params = new URLSearchParams()
