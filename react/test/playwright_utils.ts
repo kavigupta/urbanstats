@@ -7,6 +7,9 @@ import chalkTemplate from 'chalk-template'
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
+import { AxeViolation, axeSource, runAxeInPage } from './axe'
+import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
+
 // The same as test_utils.ts's, which imports TestCafe
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
 
@@ -17,10 +20,27 @@ export function comparisonPage(locations: string[]): string {
 }
 
 let screenshotNumber = 0
+let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
+let a11yCheckMs = 0
+
+// Violations fail the test once its body is done, so they don't hide failures later in the test
+async function checkA11y(page: Page, state: string): Promise<void> {
+    if (!page.url().startsWith(target)) {
+        return
+    }
+    const start = Date.now()
+    const violations = await page.evaluate(runAxeInPage, { axeSource })
+    a11yCheckMs += Date.now() - start
+    if (violations.length > 0) {
+        a11yViolations.push({ state, violations })
+    }
+}
 
 export const test = base.extend({
     page: async ({ page }, runTest, testInfo) => {
         screenshotNumber = 0
+        a11yViolations = []
+        a11yCheckMs = 0
         const failTestConsoleMessages: string[] = []
         const pageErrors: Error[] = []
 
@@ -52,7 +72,8 @@ export const test = base.extend({
                 console.error(chalkTemplate`{red Request failed} ${request.method()} ${request.url()}: ${errorText}`)
             }
         })
-        await page.addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
+        // The context rather than the page, so that tabs the page opens are in test mode too
+        await page.context().addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
 
         await runTest(page)
 
@@ -61,6 +82,14 @@ export const test = base.extend({
         }
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
+
+        await checkA11y(page, 'end of test')
+        console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+        if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
+            const testName = path.basename(testInfo.titlePath[0], '.spec.ts')
+            await setA11yOnlyFailures(testName, await getA11yOnlyFailures(testName) + 1)
+        }
+        expect(a11yViolations).toEqual([])
     },
 })
 
@@ -112,8 +141,11 @@ async function elementClip(locator: Locator): Promise<{ x: number, y: number, wi
     })
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, removeEntireMap = true, suffix = '', locator }: { fullPage?: boolean, removeEntireMap?: boolean, suffix?: string, locator?: Locator } = {}): Promise<void> {
-    await waitForLoading(page)
+export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, wait = true, removeEntireMap = true, suffix = '', locator }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, locator?: Locator } = {}): Promise<void> {
+    if (wait) {
+        await waitForLoading(page)
+    }
+    await checkA11y(page, `screenshot ${screenshotNumber + 1}`)
     if (fullPage) {
         // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
         await page.mouse.move(0, 0)
@@ -137,7 +169,7 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
         }
 
         // remove the flashing text caret
-        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style')} caret-color: transparent;`) })
+        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style') ?? ''} caret-color: transparent;`) })
 
         // stop all animations (intended for moving spinners)
         document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
@@ -183,6 +215,19 @@ export async function downloadHistogram(page: Page, testInfo: TestInfo, nth: num
 
 export async function downloadCSV(page: Page): Promise<string> {
     return fs.readFileSync(await download(page, page.locator('button[aria-label="Export as CSV"]')), 'utf-8')
+}
+
+export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
+    await page.evaluate((regex) => {
+        for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
+            const name = features.find(candidate => regex.test(candidate))
+            if (name !== undefined) {
+                clickFeature(name)
+                return
+            }
+        }
+        throw new Error(`No feature clicked, none matching ${regex}`)
+    }, feature)
 }
 
 export async function waitForSelectedSearchResult(page: Page): Promise<void> {
@@ -236,7 +281,7 @@ export async function expectLocationWithoutSettings(page: Page, expected: string
     }, { timeout: 20_000 }).toBe(expected)
 }
 
-async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
+export async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
     // isVisible doesn't wait for the menu to appear
     await waitForLoading(page)
     const hamburgerMenu = page.locator('.hamburgermenu')
