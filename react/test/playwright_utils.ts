@@ -1,11 +1,14 @@
 import fs from 'fs'
 import path from 'path'
 
-import { test as base, expect, Page, TestInfo } from '@playwright/test'
+import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
 
 import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
+
+import { AxeViolation, axeSource, runAxeInPage } from './axe'
+import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 
 // The same as test_utils.ts's, which imports TestCafe
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
@@ -17,10 +20,27 @@ export function comparisonPage(locations: string[]): string {
 }
 
 let screenshotNumber = 0
+let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
+let a11yCheckMs = 0
+
+// Violations fail the test once its body is done, so they don't hide failures later in the test
+async function checkA11y(page: Page, state: string): Promise<void> {
+    if (!page.url().startsWith(target)) {
+        return
+    }
+    const start = Date.now()
+    const violations = await page.evaluate(runAxeInPage, { axeSource })
+    a11yCheckMs += Date.now() - start
+    if (violations.length > 0) {
+        a11yViolations.push({ state, violations })
+    }
+}
 
 export const test = base.extend({
     page: async ({ page }, runTest, testInfo) => {
         screenshotNumber = 0
+        a11yViolations = []
+        a11yCheckMs = 0
         const failTestConsoleMessages: string[] = []
         const pageErrors: Error[] = []
 
@@ -52,7 +72,8 @@ export const test = base.extend({
                 console.error(chalkTemplate`{red Request failed} ${request.method()} ${request.url()}: ${errorText}`)
             }
         })
-        await page.addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
+        // The context rather than the page, so that tabs the page opens are in test mode too
+        await page.context().addInitScript(() => { (window as unknown as TestWindow).playwrightTest = true })
 
         await runTest(page)
 
@@ -61,6 +82,14 @@ export const test = base.extend({
         }
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
+
+        await checkA11y(page, 'end of test')
+        console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+        if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
+            const testName = path.basename(testInfo.titlePath[0], '.spec.ts')
+            await setA11yOnlyFailures(testName, await getA11yOnlyFailures(testName) + 1)
+        }
+        expect(a11yViolations).toEqual([])
     },
 })
 
@@ -102,8 +131,11 @@ async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
-    await waitForLoading(page)
+export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, wait = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
+    if (wait) {
+        await waitForLoading(page)
+    }
+    await checkA11y(page, `screenshot ${screenshotNumber + 1}`)
     if (fullPage) {
         // Ensure the mouse pointer isn't hovering over any elements that change appearance when hovered over
         await page.mouse.move(0, 0)
@@ -127,7 +159,7 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
         }
 
         // remove the flashing text caret
-        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style')} caret-color: transparent;`) })
+        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style') ?? ''} caret-color: transparent;`) })
 
         // stop all animations (intended for moving spinners)
         document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
@@ -144,10 +176,10 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
     await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
 }
 
-async function download(page: Page, buttonLabel: string): Promise<string> {
+async function download(page: Page, button: Locator): Promise<string> {
     // Drawing a large comparison's image can take longer than actionTimeout on a busy machine
     const downloading = page.waitForEvent('download', { timeout: 0 })
-    await page.locator(`button[aria-label="${buttonLabel}"]`).click()
+    await button.click()
     return await (await downloading).path()
 }
 
@@ -156,11 +188,32 @@ export async function downloadImage(page: Page, testInfo: TestInfo): Promise<voi
     await waitForMapsToRender(page)
     const dest = screenshotPath(testInfo)
     fs.mkdirSync(path.dirname(dest), { recursive: true })
-    fs.copyFileSync(await download(page, 'Take screenshot'), dest)
+    fs.copyFileSync(await download(page, page.locator('button[aria-label="Take screenshot"]')), dest)
+}
+
+export async function downloadHistogram(page: Page, testInfo: TestInfo, nth: number): Promise<void> {
+    // Map content layers are only drawn once something waits for the maps
+    await waitForMapsToRender(page)
+    const dest = screenshotPath(testInfo)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.copyFileSync(await download(page, page.locator('img[src="/download.png"]').nth(nth)), dest)
 }
 
 export async function downloadCSV(page: Page): Promise<string> {
-    return fs.readFileSync(await download(page, 'Export as CSV'), 'utf-8')
+    return fs.readFileSync(await download(page, page.locator('button[aria-label="Export as CSV"]')), 'utf-8')
+}
+
+export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
+    await page.evaluate((regex) => {
+        for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
+            const name = features.find(candidate => regex.test(candidate))
+            if (name !== undefined) {
+                clickFeature(name)
+                return
+            }
+        }
+        throw new Error(`No feature clicked, none matching ${regex}`)
+    }, feature)
 }
 
 export async function waitForSelectedSearchResult(page: Page): Promise<void> {
@@ -203,6 +256,82 @@ export async function checkTextboxes(page: Page, names: string[]): Promise<void>
         await page.locator('label:not([for])').getByRole('checkbox', { name, exact: true }).click()
     }
     await page.locator('[data-test-id=edit-mode-done]').click()
+}
+
+export async function expectLocationWithoutSettings(page: Page, expected: string): Promise<void> {
+    // An article's URL keeps its default universe until it loads, which can take longer than the default 5s
+    await expect.poll(() => {
+        const url = new URL(page.url())
+        url.searchParams.delete('s')
+        return url.toString()
+    }, { timeout: 20_000 }).toBe(expected)
+}
+
+export async function withHamburgerMenu(page: Page, block: () => Promise<void>): Promise<void> {
+    // isVisible doesn't wait for the menu to appear
+    await waitForLoading(page)
+    const hamburgerMenu = page.locator('.hamburgermenu')
+    if (await hamburgerMenu.isVisible()) {
+        await hamburgerMenu.click()
+    }
+    await block()
+    // The block can navigate or close the menu, so look again
+    if (await hamburgerMenu.isVisible()) {
+        await hamburgerMenu.click()
+    }
+}
+
+/** For the checkboxes that are still in the sidebar: the settings, appearance and random ones. */
+export async function checkSidebarTextboxes(page: Page, names: string[]): Promise<void> {
+    await withHamburgerMenu(page, async () => {
+        for (const name of names) {
+            const checkbox = page.locator('div.checkbox-setting:not([inert] *)').getByRole('checkbox', { name, exact: true })
+            const wasChecked = await checkbox.isChecked()
+            await checkbox.click()
+            await expect(checkbox, `Clicking ${name} did not toggle it`).toBeChecked({ checked: !wasChecked })
+        }
+    })
+}
+
+async function checkUncheckedStatBoxes(page: Page): Promise<boolean> {
+    let checkedAny = false
+    for (const prefix of ['edit_category_', 'edit_year_', 'edit_source ']) {
+        for (const checkbox of await page.locator(`input[data-test-id^="${prefix}"]`).all()) {
+            // Forced-on sources are disabled, and clicking a checked category would cycle it off.
+            if (!await checkbox.isChecked() && !await checkbox.isDisabled()) {
+                await checkbox.click()
+                checkedAny = true
+            }
+        }
+    }
+    return checkedAny
+}
+
+export async function checkAllCategoryBoxes(page: Page): Promise<void> {
+    await withEditMode(page, async () => {
+        // Enabling a category can reveal years and sources that only its statistics have,
+        // so keep passing over them until nothing is left unchecked.
+        for (let pass = 0; pass < 5; pass++) {
+            if (!await checkUncheckedStatBoxes(page)) {
+                break
+            }
+        }
+    })
+    // The appearance settings, which are still in the sidebar. The years and sources are there
+    // too, so this skips whatever the pass above already turned on rather than undoing it.
+    await withHamburgerMenu(page, async () => {
+        const checkboxes = page.locator('div.checkbox-setting:not([inert] *)')
+            .filter({ hasNot: page.locator('label', { hasText: /^(Use Imperial Units|Include Historical Districts|Simple Ordinals)$/ }) })
+            .locator('input')
+        await expect(checkboxes.first()).toBeAttached()
+        for (const checkbox of await checkboxes.all()) {
+            if (!await checkbox.isChecked()) {
+                await checkbox.click()
+            }
+        }
+    })
+    await page.reload()
+    await waitForLoading(page)
 }
 
 export async function uncheckAllCategories(page: Page): Promise<void> {

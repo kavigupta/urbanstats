@@ -1,4 +1,5 @@
 import React from 'react'
+import { flushSync } from 'react-dom'
 import ReactDOM from 'react-dom/client'
 
 import './style.css'
@@ -16,5 +17,7 @@ function loadPage(): void {
     )
     document.getElementById('loading')!.remove()
 }
+
+(globalThis as unknown as { testFlushSync: typeof flushSync }).testFlushSync = flushSync
 
 loadPage()
