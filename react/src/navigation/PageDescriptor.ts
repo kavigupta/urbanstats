@@ -35,6 +35,7 @@ import { defaultArticleUniverse, defaultComparisonUniverse, Universe, universeSc
 import type { DebugEditorPanel } from '../urban-stats-script/DebugEditorPanel'
 import { constantCategories, type ConstantCategory } from '../urban-stats-script/documentation-category'
 import type { USSDocumentationPanel } from '../uss-documentation'
+import { makeDebugLogger } from '../utils/debug-logging'
 import type { Article } from '../utils/protos'
 import { randomBase62ID } from '../utils/random'
 import { loadArticleFromPossibleSymlink, loadArticlesFromPossibleSymlink as loadArticlesFromPossibleSymlinks } from '../utils/symlinks'
@@ -42,6 +43,8 @@ import { traced } from '../utils/traced'
 import { base64Gunzip } from '../utils/urlParamShort'
 
 import { byPopulation, uniform } from './random'
+
+const debugQuizAuth = makeDebugLogger('quizAuth')
 
 const articleSchema = z.object({
     longname: z.string(),
@@ -852,7 +855,7 @@ export async function loadPageDescriptor(newDescriptor: PageDescriptor, settings
             }
         }
         case 'oauthCallback': {
-            console.warn('oauth callback: loading')
+            debugQuizAuth('oauth callback: loading')
             const panel = import('../quiz/OauthCallbackPanel')
             let result: Extract<PageData, { kind: 'oauthCallback' }>['result']
             try {
@@ -870,7 +873,7 @@ export async function loadPageDescriptor(newDescriptor: PageDescriptor, settings
                     result = { success: false, error: 'Unknown error' }
                 }
             }
-            console.warn(`oauth callback: rendering ${result.success ? 'success' : 'failure'}`)
+            debugQuizAuth(`oauth callback: rendering ${result.success ? 'success' : `failure: ${result.error}`}`)
             return {
                 pageData: { kind: 'oauthCallback', result, oauthCallbackPanel: (await traced('oauth callback panel import', () => panel)).OauthCallbackPanel },
                 newPageDescriptor: newDescriptor,

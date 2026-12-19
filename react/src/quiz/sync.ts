@@ -2,11 +2,14 @@ import stableStringify from 'json-stable-stringify'
 import { z } from 'zod'
 
 import { TestUtils } from '../utils/TestUtils'
+import { makeDebugLogger } from '../utils/debug-logging'
 import { gdriveClient } from '../utils/google-drive-client'
 import { traced } from '../utils/traced'
 
 import { mergeFriends, mergeHistories } from './merge'
 import { quizFriends, quizHistorySchema, QuizModel } from './quiz'
+
+const debugLog = makeDebugLogger('quizAuth')
 
 export class AuthenticationError extends Error {}
 
@@ -14,11 +17,11 @@ export async function syncWithGoogleDrive(token: string): Promise<void> {
     const { fileId, profile: remoteProfile } = await getProfileFile(token)
     const localProfile = getLocalProfile()
     if (stableStringify(remoteProfile) === stableStringify(localProfile)) {
-        // Profiles same
-        console.warn('sync: profiles already match')
+        debugLog('sync: profiles already match')
         return
     }
     const mergedProfile = mergeProfiles(localProfile, remoteProfile)
+    debugLog(`sync: merged days local=${Object.keys(localProfile.quiz_history).length} remote=${Object.keys(remoteProfile.quiz_history).length} merged=${Object.keys(mergedProfile.quiz_history).length}, friends local=${localProfile.friends.length} remote=${remoteProfile.friends.length} merged=${mergedProfile.friends.length}`)
     QuizModel.shared.history.value = mergedProfile.quiz_history
     QuizModel.shared.friends.value = mergedProfile.friends
     await uploadProfile(token, mergedProfile, fileId)
@@ -64,7 +67,7 @@ async function getProfileFile(token: string): Promise<{ fileId: string, profile:
     }
 
     const profileFile = data.files?.[0]
-    console.warn(`sync: remote profile ${profileFile === undefined ? 'absent, creating' : 'found'}`)
+    debugLog(`sync: remote profile ${profileFile === undefined ? 'absent, creating' : 'found'}`)
     if (profileFile === undefined) {
         const profile = getLocalProfile()
 
@@ -83,9 +86,9 @@ async function getProfileFile(token: string): Promise<{ fileId: string, profile:
             parseAs: 'json',
         })
 
-        const { data: profile } = syncProfileSchema.safeParse(fileData)
+        const { data: profile, error } = syncProfileSchema.safeParse(fileData)
         if (profile === undefined) {
-            console.warn('Parsing profile failed during sync... falling back to default profile')
+            debugLog('sync: remote profile failed to parse, falling back to empty profile', error)
         }
         const defaultProfile = {
             quiz_history: {},
