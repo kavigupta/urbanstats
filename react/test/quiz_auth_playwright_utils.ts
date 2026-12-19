@@ -216,7 +216,15 @@ export async function urbanStatsGoogleSignIn(page: Page): Promise<void> {
     }
     await expect(signedInHeading(popup)).toBeAttached()
     const closed = popup.waitForEvent('close')
-    await popup.locator('button', { hasText: /^Close Window$/ }).click()
+    try {
+        await popup.locator('button', { hasText: /^Close Window$/ }).click()
+    }
+    catch (error) {
+        // The popup can close before the click action reports back
+        if (!popup.isClosed()) {
+            throw error
+        }
+    }
     await closed
     await page.goto(`${target}/quiz.html`)
     await waitForLoading(page)

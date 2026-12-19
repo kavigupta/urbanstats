@@ -146,8 +146,8 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
         })
         await page.locator('[data-test-id=friend-link-button]').click()
         await expect.poll(() => dialogs).toEqual([
-            { type: 'alert', message: 'Link copied to clipboard!' },
             { type: 'prompt', message: 'Enter your name:' },
+            { type: 'alert', message: 'Link copied to clipboard!' },
         ])
         expect(await copies.jsonValue()).toEqual([friendEmailLink])
     })
