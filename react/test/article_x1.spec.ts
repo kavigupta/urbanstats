@@ -159,7 +159,13 @@ urbanstatsFixture('csv-export', `${target}/article.html?longname=Rafael+Pena+CDP
         // Loading indicator appears when shape load fails or is delayed
         await page.route(url => url.href.includes('shape'), route => route.abort())
         // Unlike TestCafe, Playwright fails the test on the unhandled rejections from the aborted fetches
-        await page.evaluate(() => { addEventListener('unhandledrejection', (event) => { event.preventDefault() }) })
+        await page.evaluate(() => {
+            addEventListener('unhandledrejection', (event) => {
+                if (event.reason instanceof TypeError && event.reason.message === 'Failed to fetch') {
+                    event.preventDefault()
+                }
+            })
+        })
         await page.locator('button[data-test-id="1"]').first().click()
         await expect(withExactText(page, 'h1', 'Roscoe CDP')).toBeAttached()
         // Loaders are always rendered, hidden until they are loading
