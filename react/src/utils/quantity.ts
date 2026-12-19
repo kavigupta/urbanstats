@@ -403,7 +403,7 @@ function offsetOf(written: Written[], times: Coefficient): number {
     return times * written.reduce((total, { unit, power }) => total + (unit.offset ?? 0) * power, 0)
 }
 
-function representationFor(inBaseUnits: number, unit: Unit, settings: UnitSettings, placement: UnitPlacement): Representation {
+function representationFor(inBaseUnits: number, unit: Unit, settings: UnitSettings, placement: UnitPlacement, abbreviate = true): Representation {
     if (unit.decoration.kind === 'percent') {
         return unit.decoration.party?.kind === 'lead' ? margin : percent
     }
@@ -417,7 +417,7 @@ function representationFor(inBaseUnits: number, unit: Unit, settings: UnitSettin
     // else, so people times an area is not written in billions of square metres
     const shortenable = unit.dimensions.length === 0 || (unit.dimensions.length === 1 && unit.dimensions[0].power === 1)
     const pool = writtenIn === undefined
-        ? allUnits(settings).filter(({ abbreviation }) => shortenable || !abbreviation)
+        ? allUnits(settings).filter(({ abbreviation }) => (shortenable && abbreviate) || !abbreviation)
         : Object.values(writtenIn.units[systemOf(settings)])
     const { written, scale, format } = chooseUnits(inBaseUnits, unit.dimensions, pool,
         chosen => writtenIn?.style ?? styleFor(convention, chosen))
@@ -481,4 +481,15 @@ export function writeQuantity(value: number, stored: StoredUnit, settings: UnitS
         unitName: signed?.after === undefined ? representation.unitName : merged([...representation.unitName, ...atom(signed.after)]),
         hue: signed?.hue ?? hueFor(unit),
     }
+}
+
+/**
+ * The stored value meant by a number a reader writes in the units this quantity is shown to them in.
+ * The units are those a value of that size, taken in stored units, would be shown in; "k" and "m"
+ * are taken to be already expanded.
+ */
+export function fromReaderUnits(written: number, stored: StoredUnit, settings: UnitSettings): number {
+    const { scale } = representationFor(written * stored.toBaseUnits, stored.unit, settings, 'afterNumber', false)
+    const zero = scale(0)
+    return (written - zero) / (scale(1) - zero) / stored.toBaseUnits
 }

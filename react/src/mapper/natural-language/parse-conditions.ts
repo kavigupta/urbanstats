@@ -1,3 +1,5 @@
+import type { UnitSettings } from '../../utils/quantity'
+
 export type ConditionOperator = '>' | '>=' | '<' | '<='
 
 export interface ParsedCondition {
@@ -5,9 +7,8 @@ export interface ParsedCondition {
     statistic: string
     operator: ConditionOperator
     value: number
-    /** Whether the user wrote the value as a percentage */
-    percent: boolean
-    perSquareMile: boolean
+    /** Units the user wrote after the value, overriding their unit settings */
+    units: UnitSettings
     text: string
 }
 
@@ -20,16 +21,28 @@ const operatorWords: [RegExp, ConditionOperator][] = [
 
 const comparator = String.raw`(at least|at most|more than|greater than|higher than|larger than|bigger than|over|above|exceeding|fewer than|less than|lower than|smaller than|under|below|>=|<=|>|<)`
 const number = String.raw`\$?(\d[\d,]*(?:\.\d+)?)\s*(million|thousand|percent|k\b|m\b|%)?`
-const perSquareMile = String.raw`(\s*(?:people\s+)?(?:per|/)\s*(?:square mile|sq\.? ?mi|mi2|mi²))?`
+const unitWords = String.raw`(?:\s*(?:people\s+)?(?:per|/)\s*(square miles?|sq\.? ?mi|mi2|mi²|square kilometers?|square km|sq\.? ?km|km2|km²)|\s*(?:°|degrees\s+)?(celsius|fahrenheit|c|f)\b|\s+(miles?|mi|feet|ft|kilometers?|km|meters|centimeters|cm)\b)?`
 const stopWords = String.raw`(?:in|by|across|for|and|where|with|on|of)`
 const statisticWords = String.raw`([a-z][\w'.-]*(?:\s+(?!${stopWords}\b)[a-z$][\w'.-]*)*?)`
 
 // "where median income is over $80k", "with population above 100k", "and density > 5000 per square mile"
-const statisticFirst = new RegExp(String.raw`\b(?:where|with|having|whose|and)\s+(?:the\s+|a\s+|an\s+)?${statisticWords}\s+(?:is\s+|are\s+|of\s+)?${comparator}\s+${number}${perSquareMile}`, 'gi')
+const statisticFirst = new RegExp(String.raw`\b(?:where|with|having|whose|and)\s+(?:the\s+|a\s+|an\s+)?${statisticWords}\s+(?:is\s+|are\s+|of\s+)?${comparator}\s+${number}${unitWords}`, 'gi')
 // "with more than 100k people", "with over 30% renters"
 const valueFirst = new RegExp(String.raw`\b(?:with|having|and)\s+${comparator}\s+${number}\s+(?:of\s+)?${statisticWords}(?=\s+${stopWords}\b|\s*[,.]|\s*$)`, 'gi')
 
 const multipliers: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 }
+
+function unitsOf(areaUnit: string | undefined, temperatureUnit: string | undefined, lengthUnit: string | undefined): UnitSettings {
+    const units: UnitSettings = {}
+    const written = areaUnit ?? lengthUnit
+    if (written !== undefined) {
+        units.useImperial = /mi|feet|ft/i.test(written)
+    }
+    if (temperatureUnit !== undefined) {
+        units.temperatureUnit = /^c/i.test(temperatureUnit) ? 'celsius' : 'fahrenheit'
+    }
+    return units
+}
 
 function operatorFor(word: string): ConditionOperator {
     return operatorWords.find(([pattern]) => pattern.test(word.toLowerCase()))![1]
@@ -46,9 +59,8 @@ export function parseConditions(query: string): { conditions: ParsedCondition[],
     for (const match of query.matchAll(statisticFirst)) {
         const [text, statistic, operator, digits] = match
         const suffix = match.at(4)
-        const perMile = match.at(5)
         found.push({
-            condition: { statistic, operator: operatorFor(operator), value: valueOf(digits, suffix), percent: /%|percent/i.test(suffix ?? ''), perSquareMile: perMile !== undefined, text },
+            condition: { statistic, operator: operatorFor(operator), value: valueOf(digits, suffix), units: unitsOf(match.at(5), match.at(6), match.at(7)), text },
             start: match.index,
             end: match.index + text.length,
         })
@@ -61,7 +73,7 @@ export function parseConditions(query: string): { conditions: ParsedCondition[],
             continue
         }
         found.push({
-            condition: { statistic, operator: operatorFor(operator), value: valueOf(digits, suffix), percent: /%|percent/i.test(suffix ?? ''), perSquareMile: false, text },
+            condition: { statistic, operator: operatorFor(operator), value: valueOf(digits, suffix), units: {}, text },
             start,
             end: start + text.length,
         })

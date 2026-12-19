@@ -1,5 +1,6 @@
 import React, { ReactNode, useRef, useState } from 'react'
 
+import { useUnitSettings } from '../../page_template/settings'
 import type { ActionOptions } from '../settings/EditMapperPanel'
 import type { MapSettings } from '../settings/utils'
 
@@ -11,6 +12,7 @@ export function DescribeMapBox({ setMapSettings }: { setMapSettings: (settings: 
     // chosen is undefined when nothing matched well enough to map
     const [result, setResult] = useState<{ description: MapDescription, chosen: StatisticChoice | undefined }>()
     const describeMap = useRef<Promise<DescribeMap>>()
+    const unitSettings = useUnitSettings()
 
     const choose = (description: MapDescription, choice: StatisticChoice): void => {
         setMapSettings(description.settings(choice), {})
@@ -25,7 +27,7 @@ export function DescribeMapBox({ setMapSettings }: { setMapSettings: (settings: 
                     e.preventDefault()
                     setLoading(true)
                     describeMap.current ??= import('./describe-map').then(module => module.loadDescribeMap())
-                    const description = (await describeMap.current)(query)
+                    const description = (await describeMap.current)(query, unitSettings)
                     setLoading(false)
                     if (description.matched) {
                         choose(description, description.choices[0])

@@ -2,6 +2,8 @@ import statistic_data_source_country from '../../data/statistic_data_source_coun
 import statistic_unit_list from '../../data/statistic_unit_list'
 import statistic_variables_info from '../../data/statistic_variables_info'
 import { rawStatsTree } from '../../data/statistics_tree'
+import { fromReaderUnits, UnitSettings } from '../../utils/quantity'
+import { UnitType, unitTypeToStoredUnit } from '../../utils/unit'
 import { mapUSSFromString } from '../settings/map-uss'
 import { defaultSettings, MapSettings } from '../settings/utils'
 
@@ -13,7 +15,7 @@ import { phrasesFor } from './stat-phrases'
 export interface StatisticChoice { varName: string, name: string }
 
 interface Statistic extends StatisticChoice {
-    unit: string
+    unit: UnitType
     category: string
     group: string
     /** null when available everywhere */
@@ -73,9 +75,6 @@ const currentnessWeight = 0.1
 // Below this best-phrase similarity, nothing matched; see the calibration in the commit that added it
 const minSimilarity = 0.6
 
-const percentUnits = /^(percentage|percentageChange|partyPct|partyChange|democraticMargin|leftMargin)/
-const squareKmPerSquareMile = 2.589988
-
 export interface MapCondition { statistic: StatisticChoice, operator: ConditionOperator, value: number, text: string }
 
 export interface MapDescription {
@@ -89,7 +88,7 @@ export interface MapDescription {
     settings: (choice: StatisticChoice) => MapSettings
 }
 
-export type DescribeMap = (query: string) => MapDescription
+export type DescribeMap = (query: string, unitSettings: UnitSettings) => MapDescription
 
 export async function loadDescribeMap(): Promise<DescribeMap> {
     const embed = await loadEmbedder()
@@ -131,7 +130,7 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
             .sort((a, b) => b.score - a.score)
     }
 
-    return (query) => {
+    return (query, unitSettings) => {
         const { conditions: parsedConditions, rest: withoutConditions } = parseConditions(query)
         const { geographies, rest } = parseGeography(withoutConditions)
         const countries = [...new Set(geographies.map(({ universe }) => countryOf(universe)))]
@@ -150,13 +149,8 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
                 unmatchedConditions.push(condition.text)
                 continue
             }
-            let value = condition.value
-            if (percentUnits.test(best.stat.unit) && (condition.percent || value > 1)) {
-                value /= 100
-            }
-            if (best.stat.unit === 'density' && condition.perSquareMile) {
-                value /= squareKmPerSquareMile
-            }
+            // Rounded so conversions show 77, not 76.99999999999979, in the filter editor
+            const value = Number(fromReaderUnits(condition.value, unitTypeToStoredUnit(best.stat.unit), { ...unitSettings, ...condition.units }).toPrecision(6))
             conditions.push({ statistic: { varName: best.stat.varName, name: best.stat.name }, operator: condition.operator, value, text: condition.text })
         }
 
