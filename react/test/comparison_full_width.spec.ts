@@ -34,7 +34,7 @@ urbanstatsFixture('narrow comparison', comparisonPage(cities.slice(0, 3)), {
     test('a narrow comparison keeps the sidebar', async ({ page }) => {
         await expect(page.locator(sidebar)).toBeVisible()
         await expect(page.locator(hamburgerMenu)).toHaveCount(0)
-        expect(await tableScrolls(page)).toBe(false)
+        await expect.poll(() => tableScrolls(page)).toBe(false)
     })
 })
 
@@ -44,7 +44,7 @@ urbanstatsFixture('wide comparison', comparisonPage(cities.slice(0, 4)), {
     test('a wide comparison goes full width without scrolling', async ({ page }) => {
         await expect(page.locator(hamburgerMenu)).toBeVisible()
         await expect(page.locator(sidebar)).toHaveCount(0)
-        expect(await tableScrolls(page)).toBe(false)
+        await expect.poll(() => tableScrolls(page)).toBe(false)
 
         await page.locator('[data-test-id=manipulation-button-delete]').nth(3).click()
 
@@ -60,7 +60,7 @@ urbanstatsFixture('very wide comparison', comparisonPage(cities), {
     test('a comparison too wide for full width scrolls', async ({ page }) => {
         await expect(page.locator(hamburgerMenu)).toBeVisible()
         await expect(page.locator(sidebar)).toHaveCount(0)
-        expect(await tableScrolls(page)).toBe(true)
+        await expect.poll(() => tableScrolls(page)).toBe(true)
     })
 })
 
