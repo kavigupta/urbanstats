@@ -156,13 +156,19 @@ export async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
-/** Rounds an element's edges to the nearest pixel, as TestCafe did for the references. `locator.screenshot()` rounds them outwards. */
+/**
+ * Rounds an element's edges to the nearest pixel, as TestCafe did for the references. `locator.screenshot()` rounds them outwards.
+ * The clip also covers content that overflows the element, as TestCafe's element screenshots did.
+ */
 async function elementClip(locator: Locator): Promise<{ x: number, y: number, width: number, height: number }> {
     await locator.scrollIntoViewIfNeeded()
     return await locator.evaluate((element) => {
         const { left, top, right, bottom } = element.getBoundingClientRect()
+        const style = getComputedStyle(element)
+        const scrollRight = left + element.scrollWidth + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)
+        const scrollBottom = top + element.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
         const [x, y] = [Math.round(left), Math.round(top)]
-        return { x, y, width: Math.round(right) - x, height: Math.round(bottom) - y }
+        return { x, y, width: Math.round(Math.max(right, scrollRight)) - x, height: Math.round(Math.max(bottom, scrollBottom)) - y }
     })
 }
 
@@ -424,4 +430,53 @@ export async function selectMainWithoutYears(page: Page): Promise<void> {
         await selectOnlyCategory(page, 'main')
         await page.locator('input[data-test-id=edit_year_2020]').click()
     })
+}
+
+export function nthEditor(page: Page, n: number): Locator {
+    return page.locator('pre[contenteditable="plaintext-only"]:not([inert] *)').nth(n)
+}
+
+/** Unlike `toHaveText`, this compares whitespace too. */
+export async function expectCode(page: Page, expected: string): Promise<void> {
+    await expect.poll(() => nthEditor(page, 0).textContent()).toBe(expected)
+}
+
+/**
+ * The editor learns of a new selection from an event that arrives after the key press or click.
+ * Playwright can act before that, and the editor then restores its old selection.
+ */
+export async function waitForSelectionChange(page: Page): Promise<void> {
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
+    // Goes around the event loop enough times for React to render the new selection
+    await waitForLoading(page)
+}
+
+export async function typeInEditor(page: Page, n: number, text: string, { clear = false } = {}): Promise<void> {
+    const editor = nthEditor(page, n)
+    await editor.click()
+    await waitForSelectionChange(page)
+    if (clear) {
+        await page.keyboard.press('Control+a')
+        await waitForSelectionChange(page)
+        await page.keyboard.press('Backspace')
+    }
+    else {
+        // Clicking a narrow editor lands the caret inside the text rather than past the end of it
+        await editor.evaluate((element) => {
+            const selection = window.getSelection()!
+            selection.selectAllChildren(element)
+            selection.collapseToEnd()
+        })
+    }
+    await waitForSelectionChange(page)
+    await page.keyboard.type(text)
+}
+
+/** Checks the selection of the first editor. */
+export async function expectSelection(page: Page, expected: { anchor: number, focus: number }): Promise<void> {
+    await expect(nthEditor(page, 0)).toBeFocused()
+    await expect.poll(() => page.evaluate(() => {
+        const selection = window.getSelection()
+        return { anchor: selection?.anchorOffset, focus: selection?.focusOffset }
+    })).toEqual(expected)
 }

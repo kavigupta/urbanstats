@@ -1,6 +1,6 @@
 import { Selector } from 'testcafe'
 
-export const editButton = Selector('[data-test-id=edit-mode-edit]')
+const editButton = Selector('[data-test-id=edit-mode-edit]')
 const doneButton = Selector('[data-test-id=edit-mode-done]')
 const filterBox = Selector('[data-test-id=edit-mode-filter]')
 
