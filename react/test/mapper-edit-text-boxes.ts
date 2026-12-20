@@ -197,6 +197,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await page.locator('.ql-editor').focus()
             await waitForSelectionChange(page)
             await page.keyboard.press('Control+a')
+            await waitForSelectionChange(page)
             // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
             await inputTextColor(page, '#00FF00')
 
@@ -205,6 +206,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await page.keyboard.press('ArrowLeft')
             await page.keyboard.type(' ')
             await page.keyboard.press('ArrowLeft')
+            await waitForSelectionChange(page)
             // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
             await inputTextColor(page, '#000000')
 
@@ -212,6 +214,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
 
             // Select everything and resize
             await page.keyboard.press('Control+a')
+            await waitForSelectionChange(page)
             await changeValue(page, '16', '24')
 
             // Accept changes and verify the "Edit Text Boxes" button is visible
