@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
 import { measuredPort, ogRenderCost, ogWorkerBundleCost, runOgWorkerForTest } from './og_worker_test_utils'
-import { target, test, waitForLoading } from './playwright_utils'
+import { test } from './playwright_utils'
 
 const article = '/article.html?longname=San Marino city, California, USA'
 // Two regions close enough to share a map, which is what makes this the expensive comparison.
@@ -17,11 +17,6 @@ const map = '/mapper.html'
  */
 test.beforeAll(async () => {
     await runOgWorkerForTest(measuredPort)
-})
-
-test.beforeEach(async ({ page }) => {
-    await page.goto(`${target}/index.html`)
-    await waitForLoading(page)
 })
 
 /** The two numbers Cloudflare checks before the Worker is allowed to run at all. */
