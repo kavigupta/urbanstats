@@ -18,14 +18,14 @@ async function scrollIntoPane(element: Locator): Promise<void> {
     })
 }
 
-urbanstatsFixture('special elections', `${target}/article.html?longname=TN-07+%282023%29%2C+USA`, {}, () => {
+urbanstatsFixture('special elections', `${target}/article.html?longname=TN-07+%282023%29%2C+USA`, { beforeEach: waitForLoading }, () => {
     test('special elections', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Election'])
         await screencap(page, testInfo)
     })
 })
 
-urbanstatsFixture('collapsed pair of representatives', `${target}/article.html?longname=02139%2C+USA`, {}, () => {
+urbanstatsFixture('collapsed pair of representatives', `${target}/article.html?longname=02139%2C+USA`, { beforeEach: waitForLoading }, () => {
     test('collapsed pair of representatives', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Election'])
         await screencap(page, testInfo)
@@ -126,7 +126,7 @@ urbanstatsFixture('even stupider table', `${target}/article.html?longname=New+Yo
     })
 })
 
-urbanstatsFixture('just representatives dark mode', `${target}/article.html?longname=02139%2C+USA&s=${justRepresentatives}`, {}, () => {
+urbanstatsFixture('just representatives dark mode', `${target}/article.html?longname=02139%2C+USA&s=${justRepresentatives}`, { beforeEach: waitForLoading }, () => {
     test('just-02139-darkmode-screenshot-download', async ({ page }, testInfo) => {
         const themeSelect = page.locator('.theme-setting select')
         // selectOption leaves the focus where it was, unlike a user choosing a theme
