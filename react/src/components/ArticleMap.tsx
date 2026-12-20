@@ -1,6 +1,6 @@
 import Color from 'color'
 import indefinite from 'indefinite'
-import React, { ReactNode, useMemo, useState } from 'react'
+import React, { ReactNode, useMemo, useRef, useState } from 'react'
 import { FullscreenControl, MapRef } from 'react-map-gl/maplibre'
 
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -69,6 +69,11 @@ function useArticleFeatures({ articleType, related, longname }: ArticleMapProps)
     const relatedCheckboxSettings = useSettings(relatedSettingsKeys(articleType))
 
     const colors = useColors()
+
+    const previousDeps = useRef<Record<string, unknown>>({})
+    const deps = { articleType, blue: colors.hueColors.blue, longname, related, relatedCheckboxSettings, settings }
+    console.warn('DEBUGDEPS changed:', Object.keys(deps).filter(key => previousDeps.current[key] !== deps[key as keyof typeof deps]).join(','))
+    previousDeps.current = deps
 
     return useMemo(() => {
         const getRelated = (key: string): NormalizeProto<IRelatedButton>[] => {
