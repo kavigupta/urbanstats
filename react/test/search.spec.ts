@@ -237,10 +237,7 @@ urbanstatsFixture('california universe page', `${sanMarinoPage}&universe=Califor
         await expect(page.locator('.maplibregl-canvas-container')).toBeAttached()
         // The article map's spinner comes and goes with the shape request, and the reference has none
         await expect.poll(() => page.locator('[data-test-id=longLoad]').evaluateAll(spinners => spinners.every(spinner => getComputedStyle(spinner).opacity === '0'))).toBe(true)
-        const dump = (label: string) => page.locator('[data-test-id=longLoad]').evaluateAll((spinners, tag) => `DEBUG ${tag} vis=${document.visibilityState} ` + JSON.stringify(spinners.map(spinner => ({ opacity: getComputedStyle(spinner).opacity, children: spinner.childElementCount, rect: spinner.getBoundingClientRect().toJSON() }))), label).then(text => { console.log(text) })
-        await dump('afterPoll')
         await screencap(page, testInfo, { wait: false })
-        await dump('afterScreencap')
     })
 
     test('subsequent loading indicator', async ({ page }, testInfo) => {
