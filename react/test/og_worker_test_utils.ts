@@ -7,13 +7,10 @@ import { gunzipSync, gzipSync } from 'zlib'
 import { execa } from 'execa'
 import { WebSocket } from 'ws'
 
-import { port as sitePort } from '../port'
+import { target } from './target'
 
 // Matches OG_PORT's default in cf-og-worker/preview.sh and ogPort's default in PageDescriptor.
 export const ogPort = 8787
-
-// Not test_utils' or playwright_utils', so that both frameworks can import this module.
-const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${sitePort()}`
 
 // For the resources test, so nothing else's requests are measured. Clear of the shared Worker's
 // inspector and the tile server.
