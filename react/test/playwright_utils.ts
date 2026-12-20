@@ -155,6 +155,10 @@ export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
 
+export async function dataValues(page: Page): Promise<string[]> {
+    return await page.locator('span[class*=testing-statistic-value]').allInnerTexts()
+}
+
 export async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }

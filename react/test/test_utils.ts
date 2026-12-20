@@ -11,7 +11,6 @@ import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
-import { editCheckbox, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 
@@ -22,12 +21,6 @@ export const getLocationWithoutSettings = ClientFunction(() => {
     url.searchParams.delete('s')
     return url.toString()
 })
-
-export function comparisonPage(locations: string[]): string {
-    const params = new URLSearchParams()
-    params.set('longnames', JSON.stringify(locations))
-    return `${target}/comparison.html?${params.toString()}`
-}
 
 export async function checkTextboxesDirect(t: TestController, txts: string[], nth: number = 0): Promise<void> {
     for (const txt of txts) {
@@ -56,15 +49,6 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     if (await hamburgerMenu.exists) {
         await t.click(hamburgerMenu)
     }
-}
-
-/** Categories, years and sources are always reachable on the edit tree; a group inside a collapsed category is not. */
-export async function checkTextboxes(t: TestController, txts: string[]): Promise<void> {
-    await withEditMode(t, async () => {
-        for (const txt of txts) {
-            await t.click(editCheckbox(txt))
-        }
-    })
 }
 
 export async function waitForQuizLoading(t: TestController): Promise<void> {
