@@ -503,8 +503,12 @@ export async function memoryUsage(page: Page): Promise<number> {
     async function sendToTarget(targetId: string, method: string): Promise<unknown> {
         const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: false })
         const reply = new Promise<Reply>((resolve, reject) => { pending.set(sessionId, { resolve, reject }) })
-        await cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id: 0, method }) })
-        const { result, error } = await reply.finally(() => pending.delete(sessionId))
+            .finally(() => pending.delete(sessionId))
+        // Together, so that a detach while the send is in flight isn't an unhandled rejection
+        const [, { result, error }] = await Promise.all([
+            cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id: 0, method }) }),
+            reply,
+        ])
         await cdp.send('Target.detachFromTarget', { sessionId })
         if (error !== undefined) {
             throw new Error(`${method}: ${error.message}`)
