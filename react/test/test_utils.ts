@@ -16,7 +16,6 @@ import { urlFromCode } from './mapper-utils'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 
 export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
-export const searchField = Selector('input').withAttribute('placeholder', 'Search Urban Stats')
 export const getLocation = ClientFunction(() => document.location.href)
 export const getLocationWithoutSettings = ClientFunction(() => {
     const url = new URL(document.location.href)
