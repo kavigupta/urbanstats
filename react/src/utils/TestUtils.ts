@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { keptByNoBasemap, urbanStatsLayerPrefix } from '../components/map-common-utils'
 
 import { elementsWithBadKeys } from './bad-keys'
-import { debugBufferEntries, Entry, makeDebugLogger } from './debug-logging'
+import { debugBufferEntries, Entry, flushDebugLog, makeDebugLogger } from './debug-logging'
 
 /**
  * Indicates whether we're e2e testing.
@@ -89,7 +89,8 @@ export class TestUtils {
         }
     }
 
-    debugLog(): Promise<Entry[]> {
+    async debugLog(): Promise<Entry[]> {
+        await flushDebugLog()
         return debugBufferEntries()
     }
 

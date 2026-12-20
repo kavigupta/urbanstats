@@ -127,7 +127,7 @@ for (const test of tests) {
                     console.warn(`::endgroup::`)
                 }
                 // The next attempt deletes these. Kept apart from them so they can't become references.
-                await Promise.all(globSync([`test_snapshots/${test}/**/*.error.png`, `{delta,changed_snapshots}/${test}/**`], { nodir: true, ignore: 'changed_snapshots/**/*.error.png' })
+                await Promise.all(globSync([`test_snapshots/${test}/**/*.error.png`, `{delta,changed_snapshots,debug_logs}/${test}/**`], { nodir: true, ignore: 'changed_snapshots/**/*.error.png' })
                     .map(file => fs.cp(file, `failed_attempts/${test}/${retries + 1}/${file}`)))
                 retries++
         }
@@ -265,7 +265,7 @@ async function playwrightFailures({ exitCode }: { exitCode: number }): Promise<n
 
 async function runTest(test: string): Promise<TestResult> {
     // Remove artifacts for test
-    await Promise.all(globSync(`{test_snapshots,delta,videos,changed_snapshots}/${test}/**`, { nodir: true }).map(file => fs.rm(file)))
+    await Promise.all(globSync(`{test_snapshots,delta,videos,changed_snapshots,debug_logs}/${test}/**`, { nodir: true }).map(file => fs.rm(file)))
 
     // Reset TOTP wait
     await setTOTPWait(test, 0)

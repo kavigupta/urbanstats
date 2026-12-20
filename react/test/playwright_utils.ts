@@ -97,6 +97,7 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
 
         if (testInfo.status !== testInfo.expectedStatus || pageErrors.length > 0 || failTestConsoleMessages.length > 0) {
             await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
+            await saveDebugLog(page, testInfo)
         }
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
@@ -110,6 +111,20 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         expect(a11yViolations).toEqual([])
     },
 })
+
+/** The log is in IndexedDB, shared by every tab of the origin, so one readable page has all of it. */
+async function saveDebugLog(page: Page, testInfo: TestInfo): Promise<void> {
+    for (const candidate of page.context().pages()) {
+        const entries = await candidate.evaluate(() => (window as unknown as TestWindow).testUtils.debugLog()).catch(() => undefined)
+        if (entries !== undefined) {
+            const file = path.join('debug_logs', path.basename(testInfo.titlePath[0], '.spec.ts'), `${testInfo.title}.txt`)
+            fs.mkdirSync(path.dirname(file), { recursive: true })
+            fs.writeFileSync(file, entries.map(entry => `${new Date(entry.time).toISOString()} ${entry.tab} [${entry.categories}] ${entry.text.replaceAll('\n', '\\n')}\n`).join(''))
+            return
+        }
+    }
+    console.warn('No page could provide the debug log')
+}
 
 /** A group of tests that each start on `url`, with local storage cleared. */
 export function urbanstatsFixture(name: string, url: string, { beforeEach }: { beforeEach?: (page: Page) => Promise<void> }, body: () => void): void {
