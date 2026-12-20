@@ -233,7 +233,7 @@ export async function screencap(
     })
 }
 
-async function download(page: Page, button: Locator): Promise<string> {
+export async function download(page: Page, button: Locator): Promise<string> {
     // Drawing a large comparison's image can take longer than actionTimeout on a busy machine
     const downloading = page.waitForEvent('download', { timeout: 0 })
     await button.click()
