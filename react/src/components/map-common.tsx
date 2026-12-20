@@ -295,11 +295,13 @@ export function PolygonFeatureCollection({ features, clickable }: { features: Ge
 
 // Geometries are keyed only on the names, so restyling doesn't reload them
 export function usePolygonFeatures(polygons: Polygon[]): { features: (GeoJSON.Feature | typeof waiting)[], geometries: (GeoJSON.Geometry | typeof waiting)[] } {
-    const namesKey = JSON.stringify(polygons.map(polygon => polygon.name))
-    const geometries = useMemo(() => promiseStream((JSON.parse(namesKey) as string[]).map(async (name) => {
+    const names = polygons.map(polygon => polygon.name)
+    const geometries = useMemo(() => promiseStream(names.map(async (name) => {
         const feature = await loadFeatureFromPossibleSymlink(name) as NormalizeProto<Feature>
         return geometry(feature)
-    }), 'polygonFeatureCollection'), [namesKey]).use()
+    }), 'polygonFeatureCollection'),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- names is a new array every render
+    [JSON.stringify(names)]).use()
 
     const features = useMemo(() => geometries.map((polygonGeometry, i) => polygonGeometry === waiting
         ? waiting
