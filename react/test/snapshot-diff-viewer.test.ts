@@ -64,10 +64,6 @@ urbanstatsFixture('snapshot diff viewer', '/index.html')
             reject: false,
             cleanup: true,
         })
-        // TEMPORARY: diagnosing pnpm-only CI slowness
-        devServer.all?.on('data', (chunk: Buffer) => {
-            process.stdout.write(chunk.toString().split('\n').map(line => `[dev-server ${new Date().toISOString()}] ${line}`).join('\n') + '\n')
-        })
         const exited = devServer.then(({ exitCode, all }) => {
             throw new Error(`Dev server exited with ${exitCode}:\n${all}`)
         })
