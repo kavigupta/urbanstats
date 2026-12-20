@@ -146,6 +146,8 @@ export class AuthenticationStateMachine {
                 debugLog(`sync triggered by ${trigger}`)
                 clearTimeout(syncTimeout)
                 syncTimeout = setTimeout(() => { this.syncProfileInBackground() }, syncDelay)
+                // Covers the delay too, so tests waiting for a sync don't see false before it starts
+                TestUtils.shared.testSyncing = true
             }
             else {
                 debugLog(`sync trigger from ${trigger} dropped, already syncing`)

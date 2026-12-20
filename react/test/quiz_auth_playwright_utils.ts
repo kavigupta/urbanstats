@@ -245,9 +245,5 @@ export function quizAuthFixture(name: string, url: string, newLocalStorage: Reco
 }
 
 export async function waitForSync(page: Page): Promise<void> {
-    // A sync starts 1s after a change, so testSyncing can still be false until then
-    await page.waitForTimeout(1500)
-    while (await page.evaluate(() => (window as unknown as TestWindow).testUtils.testSyncing)) {
-        await page.waitForTimeout(1000)
-    }
+    await expect.poll(() => page.evaluate(() => (window as unknown as TestWindow).testUtils.testSyncing), { timeout: 60_000 }).toBe(false)
 }
