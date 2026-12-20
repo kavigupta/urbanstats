@@ -2,7 +2,7 @@ import stableStringify from 'json-stable-stringify'
 import React, { ReactNode, useCallback, useMemo, useState } from 'react'
 
 import { atlasStyle } from '../components/atlas-style'
-import { MapAttribution, PolygonFeatureCollection, polygonFeatureCollection } from '../components/map-common'
+import { MapAttribution, PolygonFeatureCollection, usePolygonFeatures } from '../components/map-common'
 import { notWaiting } from '../utils/promiseStream'
 import { ICoordinate } from '../utils/protos'
 
@@ -37,12 +37,12 @@ export function SYAUMap(props: SYAUMapProps): ReactNode {
         return featureProps.countCategory0 === 1 ? `#${props.populationOrdinals[featureProps.idxIntoCentroids]}` : '?'
     }, [props.populationOrdinals])
 
-    const features = useMemo(() => polygonFeatureCollection(polysOnScreen.map(({ idxIntoCentroids, category }) => ({
+    const { features } = usePolygonFeatures(useMemo(() => polysOnScreen.map(({ idxIntoCentroids, category }) => ({
         name: props.longnames[idxIntoCentroids],
         ...atlasStyle(categoryColors[category], 0.5, false),
         weight: 2,
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only want to reload these when polys actually change
-    }))), [stableStringify(polysOnScreen), props.guessedColor, props.notGuessedColor]).use()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only want to restyle these when polys actually change
+    })), [stableStringify(polysOnScreen), props.guessedColor, props.notGuessedColor]))
 
     const readyFeatures = useMemo(() => features.filter(notWaiting), [features])
 
