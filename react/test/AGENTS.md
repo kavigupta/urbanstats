@@ -64,7 +64,7 @@ start it themselves.
 
 - `embed_worker.spec.ts` reuses a Worker already listening on 8787 and otherwise starts one, taking
   it down with the runner. Starting your own first with `npm run og-preview` saves the wait.
-- `embed_worker_resources.test.ts` starts a Worker of its own on 8797, so that nothing else's
+- `embed_worker_resources.spec.ts` starts a Worker of its own on 8797, so that nothing else's
   requests land in what it measures. It can run alongside anything using the shared one.
 - The card screenshots are the Worker's PNG itself, drawn from the vector tiles snapshotted in
   `test/assets/og-tiles` rather than from openfreemap, so openfreemap's next planet build cannot
