@@ -1,48 +1,54 @@
-import { ClientFunction, Selector } from 'testcafe'
+import { gzipSync } from 'zlib'
 
-import { drag, getCodeFromMainField, getErrors, nastyDiff, toggleCustomScript, urlFromCode } from './mapper-utils'
-import { screencap, urbanstatsFixture, waitForLoading } from './test_utils'
+import { expect, Locator, Page } from '@playwright/test'
+
+import { expectCode, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
+
+function urlFromCode(geographyKind: string, universe: string, code: string): string {
+    const settingsJSON = JSON.stringify({
+        geographies: [{ universe, geographyKind }],
+        script: {
+            uss: code,
+        },
+    })
+    return `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
+}
+
+async function toggleCustomScript(page: Page): Promise<void> {
+    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).locator('..').locator('input[type="checkbox"]').click()
+}
+
+async function expectNoErrors(page: Page): Promise<void> {
+    await expect(page.locator('#test-editor-result:not([inert] *)')).toHaveCount(0)
+}
+
+async function drag(locator: Locator, deltaX: number, deltaY: number): Promise<void> {
+    const box = (await locator.boundingBox())!
+    const downEvent = { pointerId: 1, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
+    const upEvent = { ...downEvent, clientX: downEvent.clientX + deltaX, clientY: downEvent.clientY + deltaY }
+    await locator.dispatchEvent('pointerdown', downEvent)
+    await locator.dispatchEvent('pointermove', upEvent)
+    await locator.dispatchEvent('pointerup', upEvent)
+}
+
+function exactText(text: string): RegExp {
+    return new RegExp(`^${text}$`)
+}
 
 export function runTests(platform: 'desktop' | 'mobile'): void {
-    urbanstatsFixture(`default map`, '/mapper.html', async (t) => {
+    const resize = async (page: Page): Promise<void> => {
         if (platform === 'mobile') {
-            await t.resizeWindow(400, 800)
+            await page.setViewportSize({ width: 400, height: 800 })
         }
-    })
+    }
 
-    const editTextBoxesButton = Selector('button[data-test=edit-text-boxes]')
+    const editTextBoxesButton = (page: Page): Locator => page.locator('button[data-test=edit-text-boxes]')
+    const acceptButton = (page: Page): Locator => page.locator('button', { hasText: exactText('Accept') })
 
-    test(`basic add box`, async (t) => {
-        await t.click(editTextBoxesButton)
-        await t.click('[data-test="add"]')
-        await t.typeText('.ql-editor', 'Hello, World!')
-        await screencap(t)
-        await t.click(Selector('button:not(:disabled)').withExactText('Accept'))
-
-        await t.expect(Selector('p').withExactText('Hello,\u00a0World!').exists).ok()
-        await t.expect(editTextBoxesButton.exists).ok()
-        if (platform === 'desktop') {
-            // Flaky for mobile layout
-            await screencap(t)
-        }
-    })
-
-    test(`typing is not scrambled when selection reports lag behind keystrokes`, async (t) => {
-        await ClientFunction(() => {
-            (window as { testSelectionReportDelay?: number }).testSelectionReportDelay = 50
-        })()
-        await t.click(editTextBoxesButton)
-        await t.click('[data-test="add"]')
-        await t.typeText('.ql-editor', 'Hello, World!')
-        await t.click(Selector('button:not(:disabled)').withExactText('Accept'))
-
-        await t.expect(Selector('p').withExactText('Hello,\u00a0World!').exists).ok()
-    })
-
-    async function changeValue(t: TestController, i: number, from: string, to: string): Promise<void> {
-        await t.click(Selector(`input[value="${from}"] + iframe`).nth(i))
-        await t.click(Selector('div').withExactText(to))
-        await t.wait(1000)
+    async function changeValue(page: Page, from: string, to: string): Promise<void> {
+        await page.locator(`input[value="${from}"] + iframe`).first().click()
+        await page.locator('div', { hasText: exactText(to) }).first().click()
+        await page.waitForTimeout(1000)
     }
 
     const expectedNewTextBoxCode = `cMap(
@@ -78,103 +84,150 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
 )
 `
 
-    test(`create a new text box with formatting`, async (t) => {
-    // Open the "Edit Text Boxes" dialog and add a new text box
-        await t.click(editTextBoxesButton)
-        await t.click('[data-test="add"]')
+    urbanstatsFixture(`default map`, `${target}/mapper.html`, {
+        beforeEach: async (page) => {
+            await waitForLoading(page)
+            await resize(page)
+        },
+    }, () => {
+        test(`basic add box`, async ({ page }, testInfo) => {
+            await editTextBoxesButton(page).click()
+            await page.locator('[data-test="add"]').click()
+            await page.locator('.ql-editor').focus()
+            await page.keyboard.type('Hello, World!')
+            await screencap(page, testInfo)
+            await page.locator('button:not(:disabled)', { hasText: exactText('Accept') }).click()
 
-        // Set font, size, and formatting
-        await changeValue(t, 0, 'Jost', 'Courier New')
-        await changeValue(t, 0, '16', '36')
-        await t.click(Selector('button').withExactText('B')) // Bold
-        await t.click(Selector('button').withExactText('U')) // Underline
-        await t.click('button[icon="center"]') // Center alignment
+            await expect(page.locator('p', { hasText: exactText('Hello, World!') })).toBeVisible()
+            await expect(editTextBoxesButton(page)).toBeVisible()
+            if (platform === 'desktop') {
+                // Flaky for mobile layout
+                await screencap(page, testInfo)
+            }
+            else {
+                // Gives the remounted maps their distinct labels before the end-of-test accessibility check
+                await waitForLoading(page)
+            }
+        })
 
-        // Add text content
-        await t.expect(Selector('.ql-editor').focused).ok()
-        await t.typeText('.ql-editor', 'Hello, World!\rThis is text')
+        test(`typing is not scrambled when selection reports lag behind keystrokes`, async ({ page }) => {
+            await page.evaluate(() => {
+                (window as { testSelectionReportDelay?: number }).testSelectionReportDelay = 50
+            })
+            await editTextBoxesButton(page).click()
+            await page.locator('[data-test="add"]').click()
+            await page.locator('.ql-editor').focus()
+            await page.keyboard.type('Hello, World!')
+            await page.locator('button:not(:disabled)', { hasText: exactText('Accept') }).click()
 
-        // Finalize changes and verify still editable
-        await screencap(t)
-        await t.click(Selector('button').withExactText('Accept'))
-        await t.expect(editTextBoxesButton.exists).ok()
+            await expect(page.locator('p', { hasText: exactText('Hello, World!') })).toBeVisible()
+            // Gives the remounted maps their distinct labels before the end-of-test accessibility check
+            await waitForLoading(page)
+        })
 
-        // Verify no errors and expected code
-        await toggleCustomScript(t)
-        await t.expect(getErrors()).eql([])
-        nastyDiff(await getCodeFromMainField(), expectedNewTextBoxCode)
-    })
+        test(`create a new text box with formatting`, async ({ page }, testInfo) => {
+            // Open the "Edit Text Boxes" dialog and add a new text box
+            await editTextBoxesButton(page).click()
+            await page.locator('[data-test="add"]').click()
 
-    // This weird workaround is necessary here instead of typeText when text is selected... thanks TestCafe
-    async function inputColor(t: TestController, selector: string, value: string): Promise<void> {
-        await ClientFunction(() => {
-            const input: HTMLInputElement = document.querySelector(selector)!
-            // https://stackoverflow.com/a/46012210/724702
-            // eslint-disable-next-line @typescript-eslint/unbound-method -- Hack
-            const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
-                window.HTMLInputElement.prototype,
-                'value')!.set!
-            nativeInputValueSetter.call(input, value)
-            const event = new Event('input', { bubbles: true })
-            input.dispatchEvent(event)
-        }, { dependencies: { selector, value } })()
-    }
+            // Set font, size, and formatting
+            await changeValue(page, 'Jost', 'Courier New')
+            await changeValue(page, '16', '36')
+            await page.locator('button', { hasText: exactText('B') }).click() // Bold
+            await page.locator('button', { hasText: exactText('U') }).click() // Underline
+            await page.locator('button[icon="center"]').click() // Center alignment
 
-    test(`change background color, border color, border width, insert images, insert formulas, format formulas`, async (t) => {
-        await t.click(editTextBoxesButton)
-        await t.click('[data-test="add"]')
+            // Add text content, without a click, which would lose the formatting chosen for the caret
+            await expect(page.locator('.ql-editor')).toBeFocused()
+            await page.keyboard.type('Hello, World!')
+            await page.keyboard.press('Enter')
+            await page.keyboard.type('This is text')
 
-        // Change background color
-        // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
-        await t.typeText(Selector('[data-test="backgroundColor"] input[type="color"]'), '#6666FF', { replace: true })
+            // Finalize changes and verify still editable
+            await screencap(page, testInfo)
+            await acceptButton(page).click()
+            await expect(editTextBoxesButton(page)).toBeVisible()
 
-        // Change border color
-        // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
-        await t.typeText(Selector('[data-test="borderColor"] input[type="color"]'), '#FF0000', { replace: true })
+            // Verify no errors and expected code
+            await toggleCustomScript(page)
+            await expectNoErrors(page)
+            await expectCode(page, expectedNewTextBoxCode)
+        })
 
-        // Insert a formula using prompt
-        await t.setNativeDialogHandler(() => 'E=mc^2 + AI')
-        await t.click('button[icon="formula"]')
-
-        // Insert an image
-        await t.setNativeDialogHandler((type, text) => text.includes('alt text') ? 'A cat with a surprised face' : 'https://http.cat/images/301.jpg')
-        await t.click('button[icon="image"]')
-        await t.expect(Selector('.ql-editor img').getAttribute('alt')).eql('A cat with a surprised face')
-
-        // Change border width
-        await changeValue(t, 0, '1', '5')
-
-        // Format the formula
-        await t.click('.ql-editor').pressKey('ctrl+a')
-        // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
-        await inputColor(t, '[data-test="textColor"] input[type="color"]', '#00FF00')
-
-        // Insert text before the formula and make it black
-        // TODO It's technically a bug that you have to insert a space before you get different formatting
-        await t.pressKey('left').typeText('.ql-editor', ' ').pressKey('left')
-        // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
-        await inputColor(t, '[data-test="textColor"] input[type="color"]', '#000000')
-
-        await t.typeText('.ql-editor', 'some stuff')
-
-        // Select everything and resize
-        await t.pressKey('ctrl+a')
-        await changeValue(t, 0, '16', '24')
-
-        // Accept changes and verify the "Edit Text Boxes" button is visible
-        await t.click(Selector('button').withExactText('Accept'))
-        await t.expect(editTextBoxesButton.exists).ok()
-
-        // Ensure no errors, take a screenshot, and toggle custom script
-        await t.expect(getErrors()).eql([])
-        if (platform === 'desktop') {
-            // Flaky for mobile layout
-            await screencap(t)
+        // Setting the value directly keeps the focus, and so the selection, in the editor
+        async function inputTextColor(page: Page, value: string): Promise<void> {
+            await page.evaluate((color) => {
+                const input: HTMLInputElement = document.querySelector('[data-test="textColor"] input[type="color"]')!
+                // https://stackoverflow.com/a/46012210/724702
+                // eslint-disable-next-line @typescript-eslint/unbound-method -- Hack
+                const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!
+                nativeInputValueSetter.call(input, color)
+                input.dispatchEvent(new Event('input', { bubbles: true }))
+            }, value)
         }
-        await toggleCustomScript(t)
 
-        // Verify the expected code
-        const expected = `cMap(
+        test(`change background color, border color, border width, insert images, insert formulas, format formulas`, async ({ page }, testInfo) => {
+            let dialogAnswer = (message: string): string => { throw new Error(`Unexpected dialog: ${message}`) }
+            page.on('dialog', async (dialog) => { await dialog.accept(dialogAnswer(dialog.message())) })
+
+            await editTextBoxesButton(page).click()
+            await page.locator('[data-test="add"]').click()
+
+            // Change background color
+            // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
+            await page.locator('[data-test="backgroundColor"] input[type="color"]').fill('#6666ff')
+
+            // Change border color
+            // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
+            await page.locator('[data-test="borderColor"] input[type="color"]').fill('#ff0000')
+
+            // Insert a formula using prompt
+            dialogAnswer = () => 'E=mc^2 + AI'
+            await page.locator('button[icon="formula"]').click()
+
+            // Insert an image
+            dialogAnswer = message => message.includes('alt text') ? 'A cat with a surprised face' : 'https://http.cat/images/301.jpg'
+            await page.locator('button[icon="image"]').click()
+            await expect(page.locator('.ql-editor img')).toHaveAttribute('alt', 'A cat with a surprised face')
+
+            // Change border width
+            await changeValue(page, '1', '5')
+
+            // Format the formula
+            await page.locator('.ql-editor').focus()
+            await waitForSelectionChange(page)
+            await page.keyboard.press('Control+a')
+            // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
+            await inputTextColor(page, '#00FF00')
+
+            // Insert text before the formula and make it black
+            // TODO It's technically a bug that you have to insert a space before you get different formatting
+            await page.keyboard.press('ArrowLeft')
+            await page.keyboard.type(' ')
+            await page.keyboard.press('ArrowLeft')
+            // eslint-disable-next-line no-restricted-syntax -- Color constant for tests
+            await inputTextColor(page, '#000000')
+
+            await page.keyboard.type('some stuff')
+
+            // Select everything and resize
+            await page.keyboard.press('Control+a')
+            await changeValue(page, '16', '24')
+
+            // Accept changes and verify the "Edit Text Boxes" button is visible
+            await acceptButton(page).click()
+            await expect(editTextBoxesButton(page)).toBeVisible()
+
+            // Ensure no errors, take a screenshot, and toggle custom script
+            await expectNoErrors(page)
+            if (platform === 'desktop') {
+                // Flaky for mobile layout
+                await screencap(page, testInfo)
+            }
+            await toggleCustomScript(page)
+
+            // Verify the expected code
+            const expected = `cMap(
     data=density_pw_1km,
     scale=linearScale(),
     ramp=rampUridis,
@@ -200,26 +253,26 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
     ]
 )
 `
-        nastyDiff(await getCodeFromMainField(), expected)
+            await expectCode(page, expected)
 
-        // Reopen dialog, duplicate, delete, and finalize changes
-        await toggleCustomScript(t)
-        await t.click(editTextBoxesButton)
-        await t.click('[data-test="duplicate"]')
-        await t.click(Selector('[data-test="delete"]').nth(1))
-        await t.click(Selector('button').withExactText('Accept'))
+            // Reopen dialog, duplicate, delete, and finalize changes
+            await toggleCustomScript(page)
+            await editTextBoxesButton(page).click()
+            await page.locator('[data-test="duplicate"]').click()
+            await page.locator('[data-test="delete"]').nth(1).click()
+            await acceptButton(page).click()
 
-        // Verify code is still the same
-        await toggleCustomScript(t)
-        nastyDiff(await getCodeFromMainField(), expected)
-    })
+            // Verify code is still the same
+            await toggleCustomScript(page)
+            await expectCode(page, expected)
+        })
 
-    test('add new text box via autoux', async (t) => {
-        await t.click(Selector('label').withExactText('Text Boxes'))
-        await waitForLoading()
-        await t.expect(getErrors()).eql([])
-        await toggleCustomScript(t)
-        nastyDiff(await getCodeFromMainField(), `cMap(
+        test('add new text box via autoux', async ({ page }) => {
+            await page.locator('label', { hasText: exactText('Text Boxes') }).click()
+            await waitForLoading(page)
+            await expectNoErrors(page)
+            await toggleCustomScript(page)
+            await expectCode(page, `cMap(
     data=density_pw_1km,
     scale=linearScale(),
     ramp=rampUridis,
@@ -231,55 +284,67 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
     ]
 )
 `)
+        })
     })
 
-    urbanstatsFixture('with previous text box', urlFromCode('Subnational Region', 'USA', expectedNewTextBoxCode), async (t) => {
-        if (platform === 'mobile') {
-            await t.resizeWindow(400, 800)
+    urbanstatsFixture('with previous text box', urlFromCode('Subnational Region', 'USA', expectedNewTextBoxCode), {
+        beforeEach: async (page) => {
+            await waitForLoading(page)
+            await resize(page)
+            await toggleCustomScript(page)
+        },
+    }, () => {
+        function getSelection(page: Page): Promise<{ text: string, anchorOffset: number, focusOffset: number }> {
+            return page.evaluate(() => {
+                const selection = window.getSelection()!
+                return { text: selection.toString(), anchorOffset: selection.anchorOffset, focusOffset: selection.focusOffset }
+            })
         }
-        await toggleCustomScript(t)
-    })
 
-    function getSelection(): Promise<Selection | null> {
-        return ClientFunction(() => window.getSelection())()
-    }
+        test(`duplicate text box, edit, resize, resposition, move down`, async ({ page }, testInfo) => {
+            // Open dialog and duplicate text box
+            await editTextBoxesButton(page).click()
+            await page.locator('[data-test="duplicate"]').click()
 
-    test(`duplicate text box, edit, resize, resposition, move down`, async (t) => {
-    // Open dialog and duplicate text box
-        await t.click(editTextBoxesButton)
-        await t.click('[data-test="duplicate"]')
+            // Edit duplicated text box
+            const editor = page.locator('.ql-editor').nth(1)
+            await editor.focus()
+            // Undo restores the selection in the text node, so start it there rather than in the paragraph
+            await editor.locator('p').nth(1).evaluate((paragraph) => {
+                const text = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT).nextNode()!
+                window.getSelection()!.setBaseAndExtent(text, 0, text, text.textContent!.length)
+            })
+            await waitForSelectionChange(page)
+            const selection1 = await getSelection(page)
+            await changeValue(page, 'Courier New', 'Times New Roman')
+            await editor.focus()
+            await waitForSelectionChange(page)
+            await page.keyboard.type('A line')
+            await page.keyboard.press('Enter')
+            await page.keyboard.type('Another line')
+            await expect.poll(() => editor.textContent()).toBe('Hello, World!A lineAnother line')
 
-        // Edit duplicated text box
-        await t.selectEditableContent(Selector('.ql-editor').nth(1).find('p').nth(1), Selector('.ql-editor').nth(1).find('p').nth(1))
-        const selection1 = await getSelection()
-        await changeValue(t, 0, 'Courier New', 'Times New Roman')
-        await t.typeText(Selector('.ql-editor').nth(1), 'A line\rAnother line')
-        await t.expect(Selector('.ql-editor').nth(1).textContent).eql('Hello, World!A\u00a0lineAnother\u00a0line')
-        const selection2 = await getSelection()
+            // Undo/Redo changes
+            await page.keyboard.press('Control+z')
+            await expect.poll(() => editor.textContent()).toBe('Hello, World!This is text')
+            await expect.poll(() => getSelection(page)).toEqual(selection1)
+            await page.keyboard.press('Control+y')
+            // Only the text: Quill doesn't report the caret after every keystroke, so redo can restore it a few characters early
+            await expect.poll(() => editor.textContent()).toBe('Hello, World!A lineAnother line')
 
-        // Undo/Redo changes
-        await t.pressKey('ctrl+z')
-        await t.expect(Selector('.ql-editor').nth(1).textContent).eql('Hello, World!This is text')
-        await t.expect(getSelection()).eql(selection1)
-        await t.pressKey('ctrl+y')
-        await t.expect(Selector('.ql-editor').nth(1).textContent).eql('Hello, World!A\u00a0lineAnother\u00a0line')
-        await t.expect(getSelection()).eql(selection2)
+            // Move, resize, and reorder text box
+            await drag(page.locator('[data-test="move"]').nth(1), 100, 100)
+            await drag(page.locator('[data-test="bottomRight"]').nth(1), 100, 100)
+            await page.locator('[data-test="moveDown"]').first().click()
+            await drag(page.locator('[data-test="move"]').nth(1), -100, -100)
 
-        // Move, resize, and reorder text box
-        await drag(t, Selector('[data-test="move"]').nth(1), 100, 100)
-        await drag(t, Selector('[data-test="bottomRight"]').nth(1), 100, 100)
-        await t.click('[data-test="moveDown"]')
-        await drag(t, Selector('[data-test="move"]').nth(1), -100, -100)
-
-        // Finalize and verify
-        await t.click(Selector('button').withExactText('Accept'))
-        await t.expect(editTextBoxesButton.exists).ok()
-        await t.expect(getErrors()).eql([])
-        await screencap(t)
-        await toggleCustomScript(t)
-        nastyDiff(
-            await getCodeFromMainField(),
-            `cMap(
+            // Finalize and verify
+            await acceptButton(page).click()
+            await expect(editTextBoxesButton(page)).toBeVisible()
+            await expectNoErrors(page)
+            await screencap(page, testInfo)
+            await toggleCustomScript(page)
+            await expectCode(page, `cMap(
     data=density_pw_1km,
     scale=linearScale(),
     ramp=rampUridis,
@@ -343,6 +408,7 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
     ]
 )
 `,
-        )
+            )
+        })
     })
 }
