@@ -34,8 +34,8 @@ async function expectResult(page: Page, expected: string): Promise<void> {
 
 async function checkCode(page: Page, testInfo: TestInfo, code: string, expected: string): Promise<void> {
     await typeInEditor(page, 0, code)
-    await screencap(page, testInfo, { locator: page.locator('#test-editor-panel') })
     await expectResult(page, expected)
+    await screencap(page, testInfo, { locator: page.locator('#test-editor-panel') })
 }
 
 async function expectSelectionIsNthEditor(page: Page, index: number | null): Promise<void> {
