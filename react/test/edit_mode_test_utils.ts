@@ -27,12 +27,6 @@ export async function withEditMode<T>(t: TestController, block: () => Promise<T>
 }
 
 /**
- * The `data-test-id` prefix each kind of edit-tree checkbox carries. Sources use a space
- * because their id embeds the category and source names.
- */
-export const editCheckboxPrefixes = { category: 'edit_category_', year: 'edit_year_', source: 'edit_source ' } as const
-
-/**
  * Rows that point at another row's checkbox with `for` are excluded, since a group's
  * statistics repeat text (a year, a source) that also names a checkbox of its own further up.
  */
