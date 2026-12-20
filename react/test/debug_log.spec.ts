@@ -34,4 +34,11 @@ urbanstatsFixture('debug log', `${target}/`, {}, () => {
         const pageTab = executed!.tab.slice(0, -'/search'.length)
         expect(lines.some(({ tab, text }) => tab === pageTab && text.startsWith('Requested new search worker'))).toBe(true)
     })
+
+    test('temporary failure to check the debug_logs artifact', async ({ page }) => {
+        const searchField = page.getByPlaceholder('Search Urban Stats')
+        await searchField.fill('Pasadena')
+        await waitForSelectedSearchResult(page)
+        expect(1).toBe(2)
+    })
 })
