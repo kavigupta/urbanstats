@@ -1,12 +1,17 @@
 import { expect, Page } from '@playwright/test'
 
+import type { TestWindow } from '../src/utils/TestUtils'
+
 import { editButton } from './edit_mode_test_template'
-import { comparisonPage, target, test, urbanstatsFixture } from './playwright_utils'
+import { comparisonPage, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 import { quizFixture } from './quiz_playwright_utils'
 
 async function idleUsage(page: Page): Promise<{ infiniteAnimations: string[], animationFrames: number, taskMs: number }> {
     const cdpSession = await page.context().newCDPSession(page)
     await cdpSession.send('Performance.enable')
+    await waitForLoading(page)
+    // CI's software WebGL can still be drawing the basemap 5 seconds after load
+    await page.waitForFunction(() => Array.from((window as unknown as TestWindow).testUtils.maps.values()).every(map => map.loaded()))
     await page.waitForTimeout(5000) // Wait for page to load + stabilize
 
     await page.evaluate(() => {
