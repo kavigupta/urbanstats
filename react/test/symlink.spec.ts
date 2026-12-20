@@ -1,12 +1,11 @@
-import { screencap, urbanstatsFixture, target, getLocationWithoutSettings } from './test_utils'
+import { expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture } from './playwright_utils'
 
-function symlinkTest(name: string, link: string, expected?: string): void {
-    expected ??= link
-    urbanstatsFixture(name, link)
-
-    test(name, async (t) => {
-        await screencap(t)
-        await t.expect(getLocationWithoutSettings()).eql(`${target}${expected}`)
+function symlinkTest(name: string, link: string, expected: string): void {
+    urbanstatsFixture(name, `${target}${link}`, {}, () => {
+        test(name, async ({ page }, testInfo) => {
+            await screencap(page, testInfo)
+            await expectLocationWithoutSettings(page, `${target}${expected}`)
+        })
     })
 }
 
