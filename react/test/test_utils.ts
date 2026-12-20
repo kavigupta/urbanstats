@@ -10,13 +10,12 @@ import { ClientFunction, Selector } from 'testcafe'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
-import { editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
+import { editCheckbox, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 import { target as sharedTarget } from './target'
 
 export const target = sharedTarget
-export const searchField = Selector('input').withAttribute('placeholder', 'Search Urban Stats')
 export const getLocation = ClientFunction(() => document.location.href)
 export const getLocationWithoutSettings = ClientFunction(() => {
     const url = new URL(document.location.href)
@@ -47,7 +46,7 @@ export async function checkTextboxesDirect(t: TestController, txts: string[], nt
         })
     }
 }
-export const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
+const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
 
 export async function withHamburgerMenu(t: TestController, block: () => Promise<void>): Promise<void> {
     if (await hamburgerMenu.exists) {
@@ -66,53 +65,6 @@ export async function checkTextboxes(t: TestController, txts: string[]): Promise
             await t.click(editCheckbox(txt))
         }
     })
-}
-
-async function checkUncheckedStatBoxes(t: TestController): Promise<boolean> {
-    const { category, year, source } = editCheckboxPrefixes
-    let checkedAny = false
-    for (const prefix of [category, year, source]) {
-        for (const check of await arrayFromSelector(Selector(`input[data-test-id^="${prefix}"]`))) {
-            // Forced-on sources are disabled, and clicking a checked category would cycle it off.
-            if (!await check.checked && !await check.hasAttribute('disabled')) {
-                await t.click(check)
-                checkedAny = true
-            }
-        }
-    }
-    return checkedAny
-}
-
-export async function checkAllCategoryBoxes(t: TestController): Promise<void> {
-    await withEditMode(t, async () => {
-        // Enabling a category can reveal years and sources that only its statistics have,
-        // so keep passing over them until nothing is left unchecked.
-        for (let pass = 0; pass < 5; pass++) {
-            if (!await checkUncheckedStatBoxes(t)) {
-                break
-            }
-        }
-    })
-    // The appearance settings, which are still in the sidebar. The years and sources are there
-    // too, so this skips whatever the pass above already turned on rather than undoing it.
-    await withHamburgerMenu(t, async () => {
-        const checkboxes = Selector('div.checkbox-setting:not([inert] *)')
-            .filter((node) => {
-                const label = node.querySelector('label')!.innerText
-                return (
-                    label !== 'Use Imperial Units'
-                    && label !== 'Include Historical Districts'
-                    && label !== 'Simple Ordinals'
-                )
-            }).find('input')
-        for (let i = 0; i < await checkboxes.count; i++) {
-            if (!await checkboxes.nth(i).checked) {
-                await t.click(checkboxes.nth(i))
-            }
-        }
-    })
-    // reload
-    await safeReload(t)
 }
 
 export async function waitForQuizLoading(t: TestController): Promise<void> {
@@ -263,7 +215,7 @@ function saveSnapshot(t: TestController, relativePath: string, contents: Buffer 
     fs.writeFileSync(dest, contents)
 }
 
-export function saveImage(t: TestController, image: Buffer): void {
+function saveImage(t: TestController, image: Buffer): void {
     saveSnapshot(t, screenshotPath(t), image)
 }
 
@@ -461,10 +413,6 @@ export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Pr
             }
         }
     }
-}
-
-async function arrayFromSelector(selector: Selector): Promise<Selector[]> {
-    return Array.from({ length: await selector.count }, (_, n) => selector.nth(n))
 }
 
 export function pageDescriptorKind(): Promise<string | undefined> {

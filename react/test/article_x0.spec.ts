@@ -193,8 +193,8 @@ urbanstatsFixture('lr overall', `${target}/article.html?longname=Nairobi+%28Cent
         await expect(prevOverallCompactness).toBeDisabled()
         // check that prevOverallCompactness does nothing when clicked
         await prevOverallCompactness.click({ force: true })
-        await expectLocationWithoutSettings(page, `${target}/article.html?longname=Nairobi+%28Center%29+5MPC%2C+Kenya`)
         await waitForLoading(page)
+        await expectLocationWithoutSettings(page, `${target}/article.html?longname=Nairobi+%28Center%29+5MPC%2C+Kenya`)
 
         await nextOverallCompactness.click()
         await expectLocationWithoutSettings(page, `${target}/article.html?longname=Singapore+%28Center%29+5MPC%2C+Singapore`)
@@ -211,8 +211,8 @@ urbanstatsFixture('lr overall', `${target}/article.html?longname=Nairobi+%28Cent
         await expect(nextOverallCompactness).toBeDisabled()
         // check that nextOverallCompactness does nothing when clicked
         await nextOverallCompactness.click({ force: true })
-        await expectLocationWithoutSettings(page, `${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt`)
         await waitForLoading(page)
+        await expectLocationWithoutSettings(page, `${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt`)
         // check that prevOverallCompactness is enabled
         await expect(prevOverallCompactness).toBeEnabled()
         await prevOverallCompactness.click()

@@ -210,6 +210,7 @@ urbanstatsFixture(
             await withEditMode(page, async () => {
                 await page.locator('[data-test-id="edit_source Population GHSL"]').click({ force: true })
             })
+            await waitForLoading(page)
             expect(page.url()).toBe(ghslLocation)
         })
 

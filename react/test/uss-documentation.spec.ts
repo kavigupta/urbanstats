@@ -33,16 +33,16 @@ async function waitForSelectionChange(page: Page): Promise<void> {
 
 urbanstatsFixture('uss documentation', `${target}/uss-documentation.html`, { beforeEach: waitForLoading }, () => {
     test('undo is scoped by editor', async ({ page }) => {
-        const placeholder = 'Enter Urban Stats Script'
+        const placeholder = 'Enter Urban Stats Script\n'
         const result = page.locator('#test-editor-panel').first().locator('#test-editor-result')
         // Results rerender the editor and reset its selection, which can race with the next key or click
         const expectOriginal = async (): Promise<void> => {
-            await expect(nthEditor(page, 0)).not.toHaveText(placeholder)
+            await expect.poll(() => nthEditor(page, 0).textContent()).not.toBe(placeholder)
             await expect(result).toHaveText('22')
             await waitForSelectionChange(page)
         }
         const expectCleared = async (): Promise<void> => {
-            await expect(nthEditor(page, 0)).toHaveText(placeholder)
+            await expect.poll(() => nthEditor(page, 0).textContent()).toBe(placeholder)
             await expect(result).toHaveText('null')
             await waitForSelectionChange(page)
         }

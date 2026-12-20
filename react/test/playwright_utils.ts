@@ -58,10 +58,18 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         failTestConsoleMessagesByPage.set(page, failTestConsoleMessages)
         const pageErrors: Error[] = []
 
-        page.on('console', (message) => {
+        // The context rather than the page, so that tabs the page opens are checked too
+        page.context().on('console', (message) => {
             if (message.text().includes('[failtest]')) {
                 failTestConsoleMessages.push(message.text())
             }
+        })
+        page.context().on('weberror', (webError) => {
+            if (!webError.page()?.url().includes('google.com') && !allowedPageErrors.some(allowed => webError.error().message.includes(allowed))) {
+                pageErrors.push(webError.error())
+            }
+        })
+        page.on('console', (message) => {
             let text: string
             switch (message.type()) {
                 case 'error':
@@ -74,11 +82,6 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
                     text = message.text()
             }
             console.warn(chalkTemplate`{gray ${new Date().toISOString()} From Browser:} ${text}`)
-        })
-        page.on('pageerror', (error) => {
-            if (!page.url().includes('google.com') && !allowedPageErrors.some(allowed => error.message.includes(allowed))) {
-                pageErrors.push(error)
-            }
         })
         page.on('requestfailed', (request) => {
             const errorText = request.failure()?.errorText
@@ -135,6 +138,11 @@ export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buf
     const dest = path.join(snapshotsFolder(testInfo), fileName)
     fs.mkdirSync(path.dirname(dest), { recursive: true })
     fs.writeFileSync(dest, contents)
+}
+
+/** Saves an image that isn't a screenshot under the name the next screenshot would take. */
+export function saveImage(testInfo: TestInfo, image: Buffer): void {
+    saveSnapshot(testInfo, path.basename(screenshotPath(testInfo)), image)
 }
 
 export async function saveHistogram(page: Page, testInfo: TestInfo, name: string): Promise<void> {
@@ -229,7 +237,7 @@ export async function screencap(
     })
 }
 
-async function download(page: Page, button: Locator): Promise<string> {
+export async function download(page: Page, button: Locator): Promise<string> {
     // Drawing a large comparison's image can take longer than actionTimeout on a busy machine
     const downloading = page.waitForEvent('download', { timeout: 0 })
     await button.click()

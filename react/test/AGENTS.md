@@ -62,7 +62,7 @@ running dev server and your `changed_snapshots` alone.
 These are the exception to the rule above: they need a second server, the embed Worker, and they
 start it themselves.
 
-- `embed_worker.test.ts` reuses a Worker already listening on 8787 and otherwise starts one, taking
+- `embed_worker.spec.ts` reuses a Worker already listening on 8787 and otherwise starts one, taking
   it down with the runner. Starting your own first with `npm run og-preview` saves the wait.
 - `embed_worker_resources.test.ts` starts a Worker of its own on 8797, so that nothing else's
   requests land in what it measures. It can run alongside anything using the shared one.
