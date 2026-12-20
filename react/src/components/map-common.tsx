@@ -12,7 +12,7 @@ import { TestUtils } from '../utils/TestUtils'
 import { makeDebugLogger } from '../utils/debug-logging'
 import { assert } from '../utils/defensive'
 import { geometry } from '../utils/geometry'
-import { promiseStream, waiting } from '../utils/promiseStream'
+import { notWaiting, promiseStream, waiting } from '../utils/promiseStream'
 import { Feature } from '../utils/protos'
 import { loadFeatureFromPossibleSymlink } from '../utils/symlinks'
 import { NormalizeProto } from '../utils/types'
@@ -163,25 +163,27 @@ function SynchronizeMapWithScreenshots(): ReactNode {
 export const CommonMaplibreMap = React.forwardRef(CommonMaplibreMapImpl)
 
 // We don't use refs on these to avoid races, as the mapRef may be assigned after the feature has loaded
-export function useZoomFirstFeature(mapRef: MapRef | null, features: (GeoJSON.Feature | typeof waiting)[]): void {
-    const firstFeature = features.length > 0 ? features[0] : undefined
+// Geometries rather than features, so that restyling doesn't reset the user's pan/zoom
+export function useZoomFirstFeature(mapRef: MapRef | null, geometries: (GeoJSON.Geometry | typeof waiting)[]): void {
+    const firstGeometry = geometries.length > 0 ? geometries[0] : undefined
 
     useEffect(() => {
-        if (firstFeature === undefined || firstFeature === waiting) {
+        if (firstGeometry === undefined || firstGeometry === waiting) {
             return
         }
-        mapRef?.fitBounds(boundingBox(firstFeature.geometry), { animate: false, padding: defaultMapPadding })
-    }, [mapRef, firstFeature]) // Don't depend on all features or we keep zooming as they load
+        mapRef?.fitBounds(boundingBox(firstGeometry), { animate: false, padding: defaultMapPadding })
+    }, [mapRef, firstGeometry]) // Don't depend on all features or we keep zooming as they load
 }
 
-export function useZoomAllFeatures(mapRef: MapRef | null, features: (GeoJSON.Feature | typeof waiting)[], readyFeatures: GeoJSON.Feature[]): void {
+export function useZoomAllFeatures(mapRef: MapRef | null, geometries: (GeoJSON.Geometry | typeof waiting)[]): void {
     useEffect(() => {
-        if (readyFeatures.length < features.length) {
+        const readyGeometries = geometries.filter(notWaiting)
+        if (readyGeometries.length < geometries.length) {
             return
         }
         // Only zoom once all features are ready
-        mapRef?.fitBounds(extendBoxes(readyFeatures.map(f => boundingBox(f.geometry))), { animate: false, padding: defaultMapPadding })
-    }, [mapRef, features, readyFeatures])
+        mapRef?.fitBounds(extendBoxes(readyGeometries.map(boundingBox)), { animate: false, padding: defaultMapPadding })
+    }, [mapRef, geometries])
 }
 
 export interface Polygon {
@@ -291,18 +293,25 @@ export function PolygonFeatureCollection({ features, clickable }: { features: Ge
     )
 }
 
-async function polygonGeojson(polygon: Polygon): Promise<GeoJSON.Feature> {
-    const feature = await loadFeatureFromPossibleSymlink(polygon.name) as NormalizeProto<Feature>
-    return {
-        type: 'Feature' as const,
-        properties: polygon,
-        geometry: geometry(feature),
-    }
-}
+// Geometries are keyed only on the names, so restyling doesn't reload them
+export function usePolygonFeatures(polygons: Polygon[]): { features: (GeoJSON.Feature | typeof waiting)[], geometries: (GeoJSON.Geometry | typeof waiting)[] } {
+    const names = polygons.map(polygon => polygon.name)
+    const geometries = useMemo(() => promiseStream(names.map(async (name) => {
+        const feature = await loadFeatureFromPossibleSymlink(name) as NormalizeProto<Feature>
+        return geometry(feature)
+    }), 'polygonFeatureCollection'),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- names is a new array every render
+    [JSON.stringify(names)]).use()
 
-export function polygonFeatureCollection(polygons: Polygon[]): { use: () => (GeoJSON.Feature | typeof waiting)[] } {
-    const result = promiseStream(polygons.map(polygonGeojson), 'polygonFeatureCollection')
-    return result
+    const features = useMemo(() => geometries.map((polygonGeometry, i) => polygonGeometry === waiting
+        ? waiting
+        : {
+                type: 'Feature' as const,
+                properties: polygons[i],
+                geometry: polygonGeometry,
+            }), [geometries, polygons])
+
+    return { features, geometries }
 }
 
 async function waitForMapLoadedOrRemoved(map: MapRef): Promise<void> {
