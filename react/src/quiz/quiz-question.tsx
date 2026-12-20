@@ -6,7 +6,7 @@ import { isFirefox } from 'react-device-detect'
 import { FullscreenControl, MapRef } from 'react-map-gl/maplibre'
 
 import { atlasStyle } from '../components/atlas-style'
-import { CommonMaplibreMap, CustomAttributionControlComponent, PolygonFeatureCollection, polygonFeatureCollection, useZoomFirstFeature } from '../components/map-common'
+import { CommonMaplibreMap, CustomAttributionControlComponent, PolygonFeatureCollection, usePolygonFeatures, useZoomFirstFeature } from '../components/map-common'
 import { RelativeLoader } from '../navigation/loading'
 import { useColors } from '../page_template/colors'
 import { withButtonRole } from '../utils/a11y'
@@ -26,18 +26,16 @@ interface MapProps {
 function Map({ longname, color, attribution }: MapProps): ReactNode {
     const [mapRef, setMapRef] = useState<MapRef | null>(null)
 
-    const features = useMemo(() => polygonFeatureCollection(
-        [
-            {
-                name: longname,
-                ...atlasStyle(color, 0.25, true),
-            },
-        ],
-    ), [longname, color]).use()
+    const { features, geometries } = usePolygonFeatures(useMemo(() => [
+        {
+            name: longname,
+            ...atlasStyle(color, 0.25, true),
+        },
+    ], [longname, color]))
 
     const readyFeatures = useMemo(() => features.filter(notWaiting), [features])
 
-    useZoomFirstFeature(mapRef, features)
+    useZoomFirstFeature(mapRef, geometries)
 
     const firstFeatureWaiting = features.length > 0 && features[0] === waiting
 
