@@ -230,17 +230,6 @@ urbanstatsFixture('california universe page', `${sanMarinoPage}&universe=Califor
         })
         // The page makes the HEAD request as it loads
         await page.reload()
-        await page.evaluate(() => {
-            let counter = 0
-            let last = ''
-            setInterval(() => {
-                const state = JSON.stringify({ href: location.href, maps: document.querySelectorAll('.maplibregl-map').length, loaders: Array.from(document.querySelectorAll('[data-test-id=longLoad]')).map((loader) => { const tagged = loader as unknown as { dbgId?: number }; tagged.dbgId ??= counter++; return [tagged.dbgId, getComputedStyle(loader).opacity, loader.childElementCount] }) })
-                if (state !== last) {
-                    last = state
-                    console.warn(`DEBUGSTATE ${Math.round(performance.now())} ${state}`)
-                }
-            }, 20)
-        })
         await waitForLoading(page)
         await searchField(page).fill('parkland by city')
         await expect(page.locator('[data-test-id=search-load-dropdown]')).toHaveText('Building index: No cache key: Loading search index from network...')
@@ -248,7 +237,10 @@ urbanstatsFixture('california universe page', `${sanMarinoPage}&universe=Califor
         await expect(page.locator('.maplibregl-canvas-container')).toBeAttached()
         // The article map's spinner comes and goes with the shape request, and the reference has none
         await expect.poll(() => page.locator('[data-test-id=longLoad]').evaluateAll(spinners => spinners.every(spinner => getComputedStyle(spinner).opacity === '0'))).toBe(true)
+        const dump = (label: string) => page.locator('[data-test-id=longLoad]').evaluateAll((spinners, tag) => `DEBUG ${tag} vis=${document.visibilityState} ` + JSON.stringify(spinners.map(spinner => ({ opacity: getComputedStyle(spinner).opacity, children: spinner.childElementCount, rect: spinner.getBoundingClientRect().toJSON() }))), label).then(text => { console.log(text) })
+        await dump('afterPoll')
         await screencap(page, testInfo, { wait: false })
+        await dump('afterScreencap')
     })
 
     test('subsequent loading indicator', async ({ page }, testInfo) => {
