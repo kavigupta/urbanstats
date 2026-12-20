@@ -57,16 +57,25 @@ urbanstatsFixture('snapshot diff viewer', '/index.html')
         await fs.writeFile(path.join(siteDir, 'snapshot-diff-viewer.html'), await (await fetch(`${target}/snapshot-diff-viewer.html`)).text())
         const port = await freePort()
         devServerUrl = `http://localhost:${port}`
+        // TEMPORARY: diagnosing pnpm-only CI slowness
+        const lagProbe = path.join(tempDir, 'lag.cjs')
+        await fs.writeFile(lagProbe, `let last = Date.now()
+setInterval(() => {
+    const now = Date.now()
+    if (now - last > 400) process.stderr.write(\`[lag pid=\${process.pid} \${process.argv[1]}] blocked \${now - last - 100}ms\\n\`)
+    last = now
+}, 100).unref()
+`)
         // Not through npx, whose signal handling leaves rspack running after kill()
         devServer = execa('rspack', ['serve', '--mode=development', '--env', `directory=${siteDir}`, '--env', `snapshotsRoot=${runRoot}`, '--output-path', path.join(siteDir, 'scripts')], {
-            env: { PORT: port.toString(), NODE_ENV: 'development' },
+            env: { PORT: port.toString(), NODE_ENV: 'development', NODE_OPTIONS: `--require ${lagProbe}` },
             all: true,
             reject: false,
             cleanup: true,
         })
         // TEMPORARY: diagnosing pnpm-only CI slowness
         devServer.all?.on('data', (chunk: Buffer) => {
-            process.stdout.write(chunk.toString().split('\n').map(line => `[dev-server ${new Date().toISOString()}] ${line}`).join('\n') + '\n')
+            process.stdout.write(`${chunk.toString().split('\n').map(line => `[dev-server ${new Date().toISOString()}] ${line}`).join('\n')}\n`)
         })
         const exited = devServer.then(({ exitCode, all }) => {
             throw new Error(`Dev server exited with ${exitCode}:\n${all}`)
