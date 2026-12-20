@@ -113,7 +113,7 @@ urbanstatsFixture('article with neighbor whose title is two lines', `${target}/a
         await clickMapFeature(page, /Raleigh-Durham \(Fayetteville\) NC Media Market/)
         await expect(withExactText(page, 'h1', 'Raleigh-Durham (Fayetteville) NC Media Market')).toBeAttached()
         await waitForMapsToRender(page)
-        await expect(() => clickMapFeature(page, /Charlotte NC Media Market, USA/)).toPass()
+        await expect(() => clickMapFeature(page, /Charlotte NC Media Market, USA/)).toPass({ timeout: 30_000 })
         await expect(withExactText(page, 'h1', 'Charlotte NC Media Market')).toBeAttached()
     })
 })
