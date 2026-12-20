@@ -15,17 +15,19 @@ const keyMapping = new Map<string, string>(Object.entries({
     '␃': 'End',
 }))
 
-// Plain text goes in as one input event per run, as fast as TestCafe's typing, which the undo chunking tests rely on
+// One input event per character, like TestCafe's CDP char events. The undo chunking tests need a run of them sent without waiting on each.
 async function typeTextWithKeys(page: Page, inputText: string): Promise<void> {
+    const cdp = await page.context().newCDPSession(page)
     for (const part of inputText.split(new RegExp(`([${[...keyMapping.keys()].join('')}])`))) {
         const key = keyMapping.get(part)
         if (key !== undefined) {
             await page.keyboard.press(key)
         }
-        else if (part !== '') {
-            await page.keyboard.insertText(part)
+        else {
+            await Promise.all(Array.from(part, char => cdp.send('Input.insertText', { text: char })))
         }
     }
+    await cdp.detach()
 }
 
 async function expectResult(page: Page, expected: string): Promise<void> {
