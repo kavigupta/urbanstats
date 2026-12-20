@@ -93,3 +93,8 @@ export function makeDebugLogger(...categories: [Key, ...Key[]]): (...args: unkno
         }
     }
 }
+
+if (typeof window !== 'undefined') {
+    // The path only, since the query of a sign in callback holds an authorization code
+    makeDebugLogger('quizAuth')(`tab started at ${location.pathname}`)
+}
