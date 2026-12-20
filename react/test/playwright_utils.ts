@@ -491,19 +491,20 @@ export async function memoryUsage(page: Page): Promise<number> {
     await page.waitForTimeout(5000) // Wait for page to load + stabilize
 
     // Playwright's sessions can't address a worker, so this uses the non-flattened target protocol
-    let nextId = 0
-    const replies = new Map<number, (reply: { result?: unknown, error?: { message: string } }) => void>()
-    cdp.on('Target.receivedMessageFromTarget', ({ message }) => {
-        const reply = JSON.parse(message) as { id: number, result?: unknown, error?: { message: string } }
-        replies.get(reply.id)?.(reply)
-        replies.delete(reply.id)
+    interface Reply { result?: unknown, error?: { message: string } }
+    const pending = new Map<string, { resolve: (reply: Reply) => void, reject: (error: Error) => void }>()
+    cdp.on('Target.receivedMessageFromTarget', ({ sessionId, message }) => {
+        pending.get(sessionId)?.resolve(JSON.parse(message) as Reply)
+    })
+    // A worker can exit before it replies
+    cdp.on('Target.detachedFromTarget', ({ sessionId }) => {
+        pending.get(sessionId)?.reject(new Error('Target detached before replying'))
     })
     async function sendToTarget(targetId: string, method: string): Promise<unknown> {
         const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: false })
-        const id = nextId++
-        const reply = new Promise<{ result?: unknown, error?: { message: string } }>((resolve) => { replies.set(id, resolve) })
-        await cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id, method }) })
-        const { result, error } = await reply
+        const reply = new Promise<Reply>((resolve, reject) => { pending.set(sessionId, { resolve, reject }) })
+        await cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id: 0, method }) })
+        const { result, error } = await reply.finally(() => pending.delete(sessionId))
         await cdp.send('Target.detachFromTarget', { sessionId })
         if (error !== undefined) {
             throw new Error(`${method}: ${error.message}`)
