@@ -102,9 +102,10 @@ quizAuthFixture('no state', `${target}/quiz.html#enableAuth=true`, {}, () => {
         await goto(page, `${target}/quiz.html#date=650`)
         await clickButtons(page, ['a', 'a', 'a', 'a', 'a']) // 3 / 5
         await addFriend(page, 'Alice', '0a')
-        await expect(friends(page)).toHaveText([
+        // toHaveText would treat the non-breaking spaces as ordinary ones
+        await expect.poll(() => friends(page).allTextContents()).toEqual([
             'YounynyyCopy Link',
-            'AliceAsk Alice to add youRemove',
+            'AliceAsk\u00a0Alice\u00a0to add youRemove',
         ])
 
         // But Bob completes the quiz, adds charlie
