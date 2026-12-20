@@ -169,7 +169,11 @@ async function elementClip(locator: Locator): Promise<{ x: number, y: number, wi
         const { left, top, right, bottom } = element.getBoundingClientRect()
         const style = getComputedStyle(element)
         const scrollRight = left + element.scrollWidth + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)
-        const scrollBottom = top + element.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+        let scrollBottom = top + element.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+        if (style.overflowY === 'scroll') {
+            // TestCafe cropped a scrolling pane's overflow at the bottom of the window
+            scrollBottom = Math.min(scrollBottom, window.innerHeight)
+        }
         const [x, y] = [Math.round(left), Math.round(top)]
         return { x, y, width: Math.round(Math.max(right, scrollRight)) - x, height: Math.round(Math.max(bottom, scrollBottom)) - y }
     })
