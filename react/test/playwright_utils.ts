@@ -141,6 +141,11 @@ export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buf
     fs.writeFileSync(dest, contents)
 }
 
+/** Saves an image that isn't a screenshot under the name the next screenshot would take. */
+export function saveImage(testInfo: TestInfo, image: Buffer): void {
+    saveSnapshot(testInfo, path.basename(screenshotPath(testInfo)), image)
+}
+
 export async function saveHistogram(page: Page, testInfo: TestInfo, name: string): Promise<void> {
     const output = await page.locator('.histogram-svg-panel').first().innerHTML()
     saveSnapshot(testInfo, `${name}.xml.gz`, gzipSync(xmlFormat(output)))

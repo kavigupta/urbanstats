@@ -215,7 +215,7 @@ function saveSnapshot(t: TestController, relativePath: string, contents: Buffer 
     fs.writeFileSync(dest, contents)
 }
 
-export function saveImage(t: TestController, image: Buffer): void {
+function saveImage(t: TestController, image: Buffer): void {
     saveSnapshot(t, screenshotPath(t), image)
 }
 
