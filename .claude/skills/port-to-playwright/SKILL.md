@@ -107,7 +107,8 @@ npm run unused-exports
 
 Before pushing, commit and run the `claude-review` skill, which gives the same review as the bot in a
 fresh subagent. For a stacked port, pass `origin/<branch below>` as its argument. Fix what holds up and
-run it again until it says LGTM.
+run it again, until it says LGTM or only raises findings you have already checked and rejected, for at
+most three rounds. Mention the rejected findings and why in the PR description.
 
 Commit, push and open a draft PR without asking. Running this skill is the go-ahead for that and for
 pushing later fixes to the same branch, but not for marking the PR ready or merging it.
