@@ -65,8 +65,9 @@ Review the diff for code quality and best practices, potential bugs, performance
 coverage, as well as the items above. Be constructive and helpful.
 
 Each finding is about specific lines in the new version of a file: a path, the first and last line
-it covers (`start_line` and `line`, leaving out `start_line` for a single line), and a comment. When suggesting a concrete code change, put the
-replacement in a GitHub suggestion block instead of a plain code block:
+it covers (`start_line` and `line`, leaving out `start_line` for a single line), and a
+comment. When suggesting a concrete code change, put the replacement in a GitHub suggestion block
+instead of a plain code block:
 
 ````suggestion
 replacement line(s) here
