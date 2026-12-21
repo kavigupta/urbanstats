@@ -35,7 +35,8 @@ export async function clickButtons(page: Page, whichs: ('a' | 'b')[]): Promise<v
     for (const which of whichs) {
         // The quiz ignores clicks until the next question has loaded
         await waitForLoading(page)
-        await page.locator(`#quiz-answer-button-${which}`).click()
+        // Retrostat also shows the two questions being compared, whose buttons reuse these ids
+        await page.locator(`#quiz-answer-button-${which}`).first().click()
     }
 }
 
