@@ -2,29 +2,12 @@ import fs from 'fs/promises'
 import { gzipSync } from 'zlib'
 
 import { expect, Locator, Page } from '@playwright/test'
-import { execa } from 'execa'
 
-import { download, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { clickButtons, quizScreencap, replaceLocalStorage, runQuery, safeClearLocalStorage, safeReload } from './quiz_playwright_utils'
-import { exampleQuizHistory, quizBackendPort, quizDatabase, runForTest } from './quiz_test_shared'
+import { download, screencap, target, test, waitForLoading } from './playwright_utils'
+import { clickButtons, mockClipboard, quizScreencap, runQuery, safeClearLocalStorage, safeReload, seededQuizFixture } from './quiz_playwright_utils'
+import { exampleQuizHistory, quizBackendPort } from './quiz_test_shared'
 
 type Platform = 'desktop' | 'mobile'
-
-/** Each test starts with a quiz database made from `sqlStatements`. */
-function seededQuizFixture(name: string, url: string, newLocalStorage: Record<string, string>, sqlStatements: string, platform: Platform, body: () => void): void {
-    urbanstatsFixture(name, url, {
-        beforeEach: async (page) => {
-            await fs.rm(quizDatabase, { force: true })
-            await execa('sqlite3', [quizDatabase], { input: sqlStatements })
-            await runForTest()
-            await replaceLocalStorage(page, newLocalStorage)
-            if (platform === 'mobile') {
-                await page.setViewportSize({ width: 400, height: 800 })
-            }
-            await waitForLoading(page)
-        },
-    }, body)
-}
 
 function juxtastatTable(): Promise<string> {
     return runQuery('SELECT user, day, corrects from JuxtaStatIndividualStats')
@@ -63,19 +46,6 @@ function buttonWithText(page: Page, text: string): Locator {
 
 function nextQuizLink(page: Page): Locator {
     return page.locator('a', { hasText: /^Next Quiz$/ })
-}
-
-/** Returns the texts written to the clipboard from now on. */
-async function mockClipboard(page: Page): Promise<() => Promise<string[]>> {
-    const calls = await page.evaluateHandle(() => {
-        const writes: string[] = []
-        navigator.clipboard.writeText = (text) => {
-            writes.push(text)
-            return Promise.resolve()
-        }
-        return writes
-    })
-    return () => calls.jsonValue()
 }
 
 async function copyShareLink(page: Page): Promise<string> {
