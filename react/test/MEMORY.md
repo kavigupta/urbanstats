@@ -27,6 +27,10 @@ It builds each ref in a throwaway worktree, serves the bundle over the site fold
 is optional and defaults to the working tree; `--keep` leaves the builds and test logs behind. It
 picks its own ports, so it neither collides with a dev server nor needs `direnv exec .`.
 
+Both refs must be from after the pnpm migration. An older ref's `rspack.config.js` excludes
+maplibre-gl from swc by its `node_modules` symlink path, which misses pnpm's real path, so its
+bundle compiles maplibre-gl differently and the numbers won't compare.
+
 To see what CI measured, the `bytes:` line is in the job log:
 
 ```
