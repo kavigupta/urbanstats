@@ -11,7 +11,7 @@ import { persistentClient } from '../utils/urbanstats-persistent-client'
 import { useObserverSets } from '../utils/useObserverSets'
 
 import { QuizModel } from './quiz'
-import { AuthenticationError, localProfileKey, syncWithGoogleDrive } from './sync'
+import { AuthenticationError, syncWithGoogleDrive } from './sync'
 
 const tokenSchema = z.object({
     accessToken: z.string(),
@@ -118,10 +118,7 @@ export class AuthenticationStateMachine {
     }
     /* eslint-enable react-hooks/rules-of-hooks */
 
-    // More than one can run at once, e.g. completeSignIn's alongside a background one
-    private activeSyncs = 0
-    private syncTimeout: ReturnType<typeof setTimeout> | undefined
-    private syncAgain = false
+    private isSyncing = false
 
     private constructor() {
         const loaded = loadState()
@@ -141,14 +138,17 @@ export class AuthenticationStateMachine {
 
         this.syncEmailAssociationInBackground()
 
+        let syncTimeout: ReturnType<typeof setTimeout> | undefined
+        const syncDelay = 1000
+
         const observer = (trigger: string) => (): void => {
-            if (this.activeSyncs === 0) {
+            if (!this.isSyncing) {
                 debugLog(`sync triggered by ${trigger}`)
-                this.scheduleSync()
+                clearTimeout(syncTimeout)
+                syncTimeout = setTimeout(() => { this.syncProfileInBackground() }, syncDelay)
             }
             else {
-                debugLog(`sync trigger from ${trigger} deferred until the current sync finishes`)
-                this.syncAgain = true
+                debugLog(`sync trigger from ${trigger} dropped, already syncing`)
             }
         }
 
@@ -158,16 +158,6 @@ export class AuthenticationStateMachine {
         window.addEventListener('focus', observer('window focus'))
 
         this.syncProfileInBackground()
-    }
-
-    private scheduleSync(): void {
-        clearTimeout(this.syncTimeout)
-        this.syncTimeout = setTimeout(() => {
-            this.syncTimeout = undefined
-            this.syncProfileInBackground()
-        }, 1000)
-        // Covers the delay too, so tests waiting for a sync don't see false before it starts
-        TestUtils.shared.testSyncing = true
     }
 
     private syncProfileInBackground(): void {
@@ -183,15 +173,14 @@ export class AuthenticationStateMachine {
     }
 
     private async syncProfile(token?: string): Promise<void> {
-        this.activeSyncs++
         TestUtils.shared.testSyncing = true
-        let synced: string | undefined
         try {
             token ??= await this.getAccessToken()
             if (token === undefined) {
                 return
             }
-            synced = await syncWithGoogleDrive(token)
+            this.isSyncing = true
+            await syncWithGoogleDrive(token)
         }
         catch (e) {
             if (e instanceof AuthenticationError) {
@@ -201,15 +190,8 @@ export class AuthenticationStateMachine {
             throw e
         }
         finally {
-            this.activeSyncs--
-            if (this.activeSyncs === 0) {
-                // The sync's own merge also triggers the observers, so only resync if the profile changed since
-                if (this.syncAgain && localProfileKey() !== synced) {
-                    this.scheduleSync()
-                }
-                this.syncAgain = false
-            }
-            TestUtils.shared.testSyncing = this.activeSyncs > 0 || this.syncTimeout !== undefined
+            this.isSyncing = false
+            TestUtils.shared.testSyncing = false
         }
     }
 

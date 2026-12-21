@@ -13,24 +13,18 @@ const debugLog = makeDebugLogger('quizAuth')
 
 export class AuthenticationError extends Error {}
 
-// Returns the synced profile, to compare against `localProfileKey` later
-export async function syncWithGoogleDrive(token: string): Promise<string | undefined> {
+export async function syncWithGoogleDrive(token: string): Promise<void> {
     const { fileId, profile: remoteProfile } = await getProfileFile(token)
     const localProfile = getLocalProfile()
     if (stableStringify(remoteProfile) === stableStringify(localProfile)) {
         debugLog('sync: profiles already match')
-        return stableStringify(localProfile)
+        return
     }
     const mergedProfile = mergeProfiles(localProfile, remoteProfile)
     debugLog(`sync: merged days local=${Object.keys(localProfile.quiz_history).length} remote=${Object.keys(remoteProfile.quiz_history).length} merged=${Object.keys(mergedProfile.quiz_history).length}, friends local=${localProfile.friends.length} remote=${remoteProfile.friends.length} merged=${mergedProfile.friends.length}`)
     QuizModel.shared.history.value = mergedProfile.quiz_history
     QuizModel.shared.friends.value = mergedProfile.friends
     await uploadProfile(token, mergedProfile, fileId)
-    return stableStringify(mergedProfile)
-}
-
-export function localProfileKey(): string | undefined {
-    return stableStringify(getLocalProfile())
 }
 
 const syncProfileSchema = z.object({
