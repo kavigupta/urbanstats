@@ -34,6 +34,8 @@ quizFixture('buttons to other quizzes on juxta completion', `${target}/quiz.html
         await expect(retroButton).toHaveCount(0)
 
         await infiniteButton.click()
+        await expect(page).toHaveURL(/\/quiz\.html#mode=infinite/)
+        await expect(page.locator('#quiz-answer-button-a').first()).toBeVisible()
 
         // Eventually fail the infinite quiz
         for (let i = 0; i < 100; i++) {
