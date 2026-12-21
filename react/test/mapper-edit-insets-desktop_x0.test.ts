@@ -1,7 +1,8 @@
 import { ClientFunction, Selector } from 'testcafe'
 
 import { runTests } from './mapper-edit-insets'
-import { drag, editInsetsButton, getErrors, handle, map, numMaps, overlappingInsetsCode, toggleCustomScript, urlFromCode } from './mapper-utils'
+import { drag, editInsetsButton, getErrors, handle, map, numMaps, toggleCustomScript, urlFromCode } from './mapper-utils'
+import { overlappingInsetsCode } from './mapper_test_shared'
 import { downloadImage, urbanstatsFixture, waitForMapsToRender, wheel } from './test_utils'
 
 runTests('desktop', 0, 2)

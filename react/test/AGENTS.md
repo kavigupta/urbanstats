@@ -62,9 +62,9 @@ running dev server and your `changed_snapshots` alone.
 These are the exception to the rule above: they need a second server, the embed Worker, and they
 start it themselves.
 
-- `embed_worker.test.ts` reuses a Worker already listening on 8787 and otherwise starts one, taking
+- `embed_worker.spec.ts` reuses a Worker already listening on 8787 and otherwise starts one, taking
   it down with the runner. Starting your own first with `npm run og-preview` saves the wait.
-- `embed_worker_resources.test.ts` starts a Worker of its own on 8797, so that nothing else's
+- `embed_worker_resources.spec.ts` starts a Worker of its own on 8797, so that nothing else's
   requests land in what it measures. It can run alongside anything using the shared one.
 - The card screenshots are the Worker's PNG itself, drawn from the vector tiles snapshotted in
   `test/assets/og-tiles` rather than from openfreemap, so openfreemap's next planet build cannot
@@ -90,7 +90,7 @@ regenerating references, and the caveats on each.
 
 ## The memory tests
 
-`memory_*.test.ts` need `--docker=ci` and a production bundle, and the ceiling they assert fails
+The `memory_*` tests need `--docker=ci` and a production bundle, and the ceiling they assert fails
 locally whatever the code does — read [MEMORY.md](MEMORY.md) before touching one.
 `npm run test:memory-ab -- --site=<site-folder> --test=<test> --base=<ref> --head=<ref>` measures
 two refs and prints the delta.

@@ -35,9 +35,7 @@ async function build(ref: string | undefined, out: string): Promise<void> {
     if (ref !== undefined) {
         const worktree = path.join(work, `src-${out}`)
         await execa('git', ['worktree', 'add', '--detach', worktree, ref])
-        // A copy, not a symlink: rspack resolves through symlinks, and the real path then misses
-        // the config's `exclude` for maplibre-gl, which builds it differently from the CI's bundle
-        await copyTree(path.join(react, 'node_modules'), path.join(worktree, 'react', 'node_modules'))
+        await fs.symlink(path.join(react, 'node_modules'), path.join(worktree, 'react', 'node_modules'))
         src = path.join(worktree, 'react')
     }
     await execa('npx', ['rspack', '--mode=production', '--output-path', path.join(work, out)], {
@@ -46,15 +44,6 @@ async function build(ref: string | undefined, out: string): Promise<void> {
         stdout: process.stderr,
         stderr: process.stderr,
     })
-}
-
-/** Cheap where the filesystem can clone or reflink, a real copy where it can't. */
-async function copyTree(from: string, to: string): Promise<void> {
-    const clone = process.platform === 'darwin' ? ['-Rc'] : ['-R', '--reflink=auto']
-    const result = await execa('cp', [...clone, from, to], { reject: false })
-    if (result.exitCode !== 0) {
-        await execa('cp', ['-R', from, to])
-    }
 }
 
 async function measure(out: string): Promise<number> {

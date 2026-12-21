@@ -7,28 +7,15 @@ import type { Protocol } from 'devtools-protocol'
 import downloadsFolder from 'downloads-folder'
 import { ClientFunction, Selector } from 'testcafe'
 
-import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
-import { editCheckbox, withEditMode } from './edit_mode_test_utils'
 import { urlFromCode } from './mapper-utils'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
+import { target as sharedTarget } from './target'
 
-export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
-export const searchField = Selector('input').withAttribute('placeholder', 'Search Urban Stats')
+export const target = sharedTarget
 export const getLocation = ClientFunction(() => document.location.href)
-export const getLocationWithoutSettings = ClientFunction(() => {
-    const url = new URL(document.location.href)
-    url.searchParams.delete('s')
-    return url.toString()
-})
-
-export function comparisonPage(locations: string[]): string {
-    const params = new URLSearchParams()
-    params.set('longnames', JSON.stringify(locations))
-    return `${target}/comparison.html?${params.toString()}`
-}
 
 export async function checkTextboxesDirect(t: TestController, txts: string[], nth: number = 0): Promise<void> {
     for (const txt of txts) {
@@ -57,15 +44,6 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     if (await hamburgerMenu.exists) {
         await t.click(hamburgerMenu)
     }
-}
-
-/** Categories, years and sources are always reachable on the edit tree; a group inside a collapsed category is not. */
-export async function checkTextboxes(t: TestController, txts: string[]): Promise<void> {
-    await withEditMode(t, async () => {
-        for (const txt of txts) {
-            await t.click(editCheckbox(txt))
-        }
-    })
 }
 
 export async function waitForQuizLoading(t: TestController): Promise<void> {
@@ -212,7 +190,7 @@ function saveSnapshot(t: TestController, relativePath: string, contents: Buffer 
     fs.writeFileSync(dest, contents)
 }
 
-export function saveImage(t: TestController, image: Buffer): void {
+function saveImage(t: TestController, image: Buffer): void {
     saveSnapshot(t, screenshotPath(t), image)
 }
 
@@ -414,16 +392,6 @@ export async function safeReload(t: TestController): Promise<void> {
     await flaky(t, async () => {
         await waitForLoading() // This is flaky since the page can unload while it's running
     })
-}
-
-// The search worker can take longer than the default 5s when another lane shares the runner's CPUs
-const searchResultsTimeout = { timeout: 20_000 }
-
-export async function waitForSelectedSearchResult(t: TestController): Promise<string> {
-    await waitForLoading()
-    const selectedSearchResult = Selector('[data-test-id=selected-search-result]')
-    await t.expect(selectedSearchResult.exists).ok(searchResultsTimeout)
-    return await selectedSearchResult.textContent
 }
 
 export async function clickMapFeature(r: RegExp): Promise<void> {
