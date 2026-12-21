@@ -12,7 +12,7 @@ const authenticatesSomethingElse = '/juxtastat/associate_email'
 // eslint-disable-next-line no-restricted-syntax -- Using the window location
 const { hostname, port } = window.location
 
-export const persistentClient = createClient<paths>({ baseUrl: hostname === 'urbanstats.org' ? 'https://persistent.urbanstats.org' : `http://${hostname}:${persistentPort(Number(port))}`, async fetch(input) {
+export const persistentClient = createClient<paths>({ baseUrl: hostname === 'urbanstats.org' ? 'https://persistent.urbanstats.org' : `http://${hostname}:${persistentPort(Number(port || 8000))}`, async fetch(input) {
     const response = await globalThis.fetch(input)
     // A 401 here means the server holds a different secure id for our persistent id, so someone
     // else is playing as us. Requests without our identity headers can't tell.

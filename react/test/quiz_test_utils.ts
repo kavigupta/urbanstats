@@ -42,7 +42,7 @@ export function quizFixture(
         const tempfile = `${tempfileName()}.sql`
         // Delete the database and recreate it with the given SQL statements
         writeFileSync(tempfile, sqlStatements)
-        await promisify(exec)(`rm -f ${quizDatabase}; sqlite3 ${quizDatabase} < ${tempfile}`)
+        await promisify(exec)(`rm -f '${quizDatabase}'; sqlite3 '${quizDatabase}' < ${tempfile}`)
         await runForTest()
         await safeClearLocalStorage(t)
         await t.eval(() => {

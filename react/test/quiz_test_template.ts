@@ -13,7 +13,7 @@ export async function runQuery(t: TestController, query: string): Promise<string
     // dump given query to a string
     // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
     // server happens to be holding the write lock.
-    const commandLine = `sqlite3 -cmd ".timeout 10000" ${quizDatabase} "${query}"`
+    const commandLine = `sqlite3 -cmd ".timeout 10000" '${quizDatabase}' "${query}"`
     await t.wait(500)
     const result = await promisify(exec)(commandLine)
     return result.stdout
