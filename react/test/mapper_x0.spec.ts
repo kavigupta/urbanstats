@@ -27,9 +27,9 @@ async function toggleCustomScript(page: Page): Promise<void> {
     await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).locator('..').locator('input[type="checkbox"]').click()
 }
 
-function testCode(geographyKind: string, universe: string, code: string, name: string): void {
+function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string): void {
     urbanstatsFixture(name, urlFromCode(geographyKind, universe, code), { beforeEach: waitForLoading }, () => {
-        test(name, async ({ page }, testInfo) => {
+        testFn(name, async ({ page }, testInfo) => {
             await expectCodeInMainField(page, code)
             await expectNoErrors(page)
             await toggleCustomScript(page)
@@ -67,7 +67,7 @@ cMap(
 )
 `
 
-testCode('County', 'USA', codeFiltered, 'code-filtered')
+testCode(test, 'County', 'USA', codeFiltered, 'code-filtered')
 
 const withOutline = `
 cMap(
@@ -79,7 +79,7 @@ cMap(
 )
 `
 
-testCode('County', 'USA', withOutline, 'with-outline')
+testCode(test, 'County', 'USA', withOutline, 'with-outline')
 
 const indiaEg = `
 cMap(
@@ -90,13 +90,13 @@ cMap(
 )
 `
 
-testCode('Urban Center', 'India', indiaEg, 'india-eg')
+testCode(test, 'Urban Center', 'India', indiaEg, 'india-eg')
 
 const pointMap = `
 pMap(data=hilliness, scale=linearScale(), ramp=rampUridis, basemap=noBasemap())
 `
 
-testCode('Urban Center', 'USA', pointMap, 'point-map')
+testCode(test, 'Urban Center', 'USA', pointMap, 'point-map')
 
 const cMapWithGlobalOpacity = `
 cMap(
@@ -112,7 +112,7 @@ cMap(
 )
 `
 
-testCode('County', 'USA', cMapWithGlobalOpacity, 'cmap-global-opacity')
+testCode(test, 'County', 'USA', cMapWithGlobalOpacity, 'cmap-global-opacity')
 
 const pMapWithGlobalOpacity = `
 pMap(
@@ -128,7 +128,7 @@ pMap(
 )
 `
 
-testCode('Urban Center', 'USA', pMapWithGlobalOpacity, 'pmap-global-opacity')
+testCode(test, 'Urban Center', 'USA', pMapWithGlobalOpacity, 'pmap-global-opacity')
 
 const cMapRGBWithGlobalOpacity = `
 cMapRGB(
@@ -141,7 +141,7 @@ cMapRGB(
 )
 `
 
-testCode('County', 'USA', cMapRGBWithGlobalOpacity, 'cmaprgb-global-opacity')
+testCode(test, 'County', 'USA', cMapRGBWithGlobalOpacity, 'cmaprgb-global-opacity')
 
 const cMapRGBWithAlphaChannel = `
 cMapRGB(
@@ -154,4 +154,4 @@ cMapRGB(
 )
 `
 
-testCode('County', 'USA', cMapRGBWithAlphaChannel, 'cmaprgb-alpha-channel')
+testCode(test, 'County', 'USA', cMapRGBWithAlphaChannel, 'cmaprgb-alpha-channel')
