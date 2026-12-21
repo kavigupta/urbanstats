@@ -3,7 +3,7 @@ import React, { ReactNode, useContext } from 'react'
 import { Navigator } from '../navigation/Navigator'
 import { useColors } from '../page_template/colors'
 import { assert } from '../utils/defensive'
-import { useHeaderTextClass } from '../utils/responsive'
+import { useHeaderTextClass, useMobileLayout } from '../utils/responsive'
 
 export interface CreditTile {
     // Unique across all tiles, not just siblings
@@ -24,7 +24,7 @@ export class CreditTileIndex {
     // Shortest path from a root, ending with the tile itself
     private readonly pathById = new Map<string, CreditTile[]>()
 
-    constructor(roots: CreditTile[]) {
+    constructor(readonly roots: CreditTile[]) {
         const seen = new Set<CreditTile>()
         let frontier = roots.map(root => [root])
         while (frontier.length > 0) {
@@ -82,28 +82,44 @@ export function EmbeddedCreditTile(props: { tile: CreditTile }): ReactNode {
     )
 }
 
-export function CreditTilePage(props: { path: CreditTile[] }): ReactNode {
+function CreditTileNavLevel(props: { siblings: CreditTile[], path: CreditTile[], depth: number }): ReactNode {
+    const colors = useColors()
+    const step = props.path[props.depth]
+    return (
+        <ul style={{ listStyleType: 'none', paddingLeft: '1em', margin: 0 }}>
+            {props.siblings.map(sibling => (
+                <li key={sibling.id} style={{ margin: '0.3em 0' }}>
+                    {sibling === props.path[props.path.length - 1]
+                        ? <b aria-current="page">{sibling.title}</b>
+                        : <TileLink tile={sibling} style={{ color: colors.textMain }}>{sibling.title}</TileLink>}
+                    {sibling === step && props.depth + 1 < props.path.length && (
+                        <CreditTileNavLevel siblings={step.children} path={props.path} depth={props.depth + 1} />
+                    )}
+                </li>
+            ))}
+        </ul>
+    )
+}
+
+export function CreditTilePage(props: { roots: CreditTile[], path: CreditTile[] }): ReactNode {
     const nav = useContext(Navigator.Context)
     const colors = useColors()
     const textHeaderClass = useHeaderTextClass()
+    const mobileLayout = useMobileLayout()
     const tile = props.path[props.path.length - 1]
-    const breadcrumbStyle = { color: colors.textMain }
     return (
-        <div className="serif">
-            <div className={textHeaderClass}>{tile.title}</div>
-            <nav aria-label="Breadcrumbs" style={{ margin: '8px 0 20px' }}>
-                <a style={breadcrumbStyle} {...nav.link({ kind: 'dataCredit', hash: '' }, { scroll: { kind: 'position', top: 0 } })}>
+        <div className="serif" style={{ display: 'flex', flexDirection: mobileLayout ? 'column' : 'row', gap: '2em' }}>
+            <nav aria-label="Data credits" style={{ flex: mobileLayout ? undefined : '0 0 14em', marginTop: '1em' }}>
+                <a style={{ color: colors.textMain }} {...nav.link({ kind: 'dataCredit', hash: '' }, { scroll: { kind: 'position', top: 0 } })}>
                     All credits
                 </a>
-                {props.path.map(step => (
-                    <React.Fragment key={step.id}>
-                        {' › '}
-                        {step === tile ? step.title : <TileLink tile={step} style={breadcrumbStyle}>{step.title}</TileLink>}
-                    </React.Fragment>
-                ))}
+                <CreditTileNavLevel siblings={props.roots} path={props.path} depth={0} />
             </nav>
-            {tile.body}
-            {tile.children.map(child => <EmbeddedCreditTile key={child.id} tile={child} />)}
+            <div style={{ flex: 1, minWidth: 0 }}>
+                <div className={textHeaderClass}>{tile.title}</div>
+                {tile.body}
+                {tile.children.map(child => <EmbeddedCreditTile key={child.id} tile={child} />)}
+            </div>
         </div>
     )
 }

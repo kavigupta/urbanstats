@@ -31,6 +31,15 @@ test('a type that shares its credits embeds the tile for all of them', async (t)
     await t.expect(Selector('h2').withExactText('CCD').exists).ok()
 })
 
+test('the side nav lists the siblings of each tile on the path', async (t) => {
+    const creditNav = Selector('nav').withAttribute('aria-label', 'Data credits')
+    await t.expect(creditNav.find('[aria-current="page"]').withExactText('City').exists).ok()
+    await t.expect(creditNav.find('a').withExactText('County').exists).ok()
+    await t.expect(creditNav.find('a').withExactText('US Census Cartographic Boundaries').exists).ok()
+    await t.expect(creditNav.find('a').withExactText('Urban Center').exists).ok()
+    await screencap(t)
+})
+
 urbanstatsFixture('credit tiles', `${target}/data-credit.html`)
 
 test('the main credit page embeds the region boundaries tile', async (t) => {
@@ -41,7 +50,7 @@ test('the main credit page embeds the region boundaries tile', async (t) => {
 
 urbanstatsFixture('credit tile page', `${target}/data-credit.html?tile=urban-center`)
 
-test('credit tile pages link back through breadcrumbs', async (t) => {
+test('credit tile pages link back through the side nav', async (t) => {
     await t.click(Selector('nav a').withExactText('Region Boundaries'))
     await t.expect(getLocation()).eql(`${target}/data-credit.html?tile=region-boundaries`)
     await screencap(t)

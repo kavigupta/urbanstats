@@ -83,7 +83,7 @@ export function DataCreditPanel(props: { tilePath: CreditTile[] | undefined }): 
     if (props.tilePath !== undefined) {
         return (
             <PageTemplate>
-                <CreditTilePage path={props.tilePath} />
+                <CreditTilePage roots={creditTileIndex.roots} path={props.tilePath} />
             </PageTemplate>
         )
     }
