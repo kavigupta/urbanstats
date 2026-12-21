@@ -9,7 +9,7 @@ import { exampleQuizHistory, quizBackendPort, quizDatabase } from './quiz_test_s
 import { clickButton, clickButtons, quizFixture, quizScreencap, tempfileName, withMockedClipboard } from './quiz_test_utils'
 import { target, safeReload, screencap, safeClearLocalStorage, waitForDownload, withInterceptedRequests } from './test_utils'
 
-export async function runQuery(t: TestController, query: string): Promise<string> {
+async function runQuery(t: TestController, query: string): Promise<string> {
     // dump given query to a string
     // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
     // server happens to be holding the write lock.
