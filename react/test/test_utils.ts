@@ -420,7 +420,7 @@ export async function clickMapFeature(r: RegExp): Promise<void> {
     }, { dependencies: { r } })()
 }
 
-export function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
+function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
     // https://issues.chromium.org/issues/406821212#comment2
     return new Proxy(cdpSession, {
         get(s, prop: keyof Object) {
