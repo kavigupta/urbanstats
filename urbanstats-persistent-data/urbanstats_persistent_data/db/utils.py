@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from enum import Enum
 
@@ -21,7 +22,9 @@ class DbSession:
 
     def __init__(self) -> None:
         self.conn = sqlite3.connect(
-            "db.sqlite3", check_same_thread=False, isolation_level=None
+            os.environ.get("URBANSTATS_PERSISTENT_DB", "db.sqlite3"),
+            check_same_thread=False,
+            isolation_level=None,
         )
         self.c = self.conn.cursor()
         _create_tables(self)

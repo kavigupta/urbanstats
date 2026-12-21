@@ -35,4 +35,23 @@ urbanstatsFixture('text box typing', `${target}/mapper.html`, {}, () => {
 
         await expect(page.locator('.ql-editor')).toHaveText('HelXYlo')
     })
+
+    test('redo puts the caret where typing left it', async ({ page }) => {
+        const editor = page.locator('.ql-editor')
+        await page.locator('button[data-test=edit-text-boxes]').click()
+        await page.locator('[data-test="add"]').click()
+        await expect(editor).toBeFocused()
+        // Past the undo chunking, so that undo keeps the box
+        await page.waitForTimeout(1100)
+        await page.keyboard.type('Hello World')
+        // Twice, since a wrong caret that the first redo saves to the undo stack shows up on the second
+        for (let i = 0; i < 2; i++) {
+            await page.keyboard.press('Control+z')
+            await expect(editor).toHaveText('')
+            await page.keyboard.press('Control+y')
+            await expect(editor).toHaveText('Hello World')
+        }
+        await page.keyboard.type('!')
+        await expect(editor).toHaveText('Hello World!')
+    })
 })

@@ -4,7 +4,7 @@ import { promisify } from 'util'
 
 import { ClientFunction, Selector } from 'testcafe'
 
-import { runForTest } from './quiz_test_shared'
+import { quizDatabase, runForTest } from './quiz_test_shared'
 import { safeClearLocalStorage, safeReload, screencap, target, urbanstatsFixture, waitForQuizLoading } from './test_utils'
 
 export async function quizScreencap(t: TestController): Promise<void> {
@@ -42,7 +42,7 @@ export function quizFixture(
         const tempfile = `${tempfileName()}.sql`
         // Delete the database and recreate it with the given SQL statements
         writeFileSync(tempfile, sqlStatements)
-        await promisify(exec)(`cd ../urbanstats-persistent-data; rm db.sqlite3; cat ${tempfile} | sqlite3 db.sqlite3; cd -`)
+        await promisify(exec)(`rm -f '${quizDatabase}'; sqlite3 '${quizDatabase}' < ${tempfile}`)
         await runForTest()
         await safeClearLocalStorage(t)
         await t.eval(() => {

@@ -64,6 +64,7 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
     // onSelectionChange calls are deferred, so the `selection` prop can lag Quill's caret. It goes into Quill only when it differs from what was last reported or set.
     // The effects below are layout effects so that no keystroke or report can come between a render and its effects.
     const syncedSelectionRef = useRef<Range | null>(null)
+    const applyingContentRef = useRef(false)
 
     useLayoutEffect(() => {
         onTextChangeRef.current = onTextChange
@@ -159,11 +160,11 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
                 case 'selection-change':
                     {
                         const [range, , source] = args as [Range | null, Range | null, EmitterSource]
-                        if (source !== 'api') {
-                            setTimeout(() => {
+                        if (source !== 'api' && !applyingContentRef.current) {
+                            queueMicrotask(() => {
                                 syncedSelectionRef.current = range
                                 onSelectionChangeRef.current(range)
-                            }, (window as { testSelectionReportDelay?: number }).testSelectionReportDelay) // Quill sends selection events before text events, this setTimeout ensures they don't clobber the selection state in the undo stack
+                            }) // Quill sends some selection events before their text events. A microtask reports them after the text event but before the next keystroke or undo.
                         }
                     }
                     break
@@ -181,7 +182,16 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
     }, [editable, quillRef])
 
     useLayoutEffect(() => {
-        quillRef.current?.updateContents(quillRef.current.getContents().diff(content), 'api')
+        // Quill reports where applying the content leaves its caret, but the effect below sets the caret that goes with the content
+        const quill = quillRef.current
+        if (quill === undefined) return
+        applyingContentRef.current = true
+        try {
+            quill.updateContents(quill.getContents().diff(content), 'api')
+        }
+        finally {
+            applyingContentRef.current = false
+        }
     }, [content, quillRef])
 
     useLayoutEffect(() => {
