@@ -20,5 +20,5 @@
         "allowJs": true,
         "checkJs": false
     },
-    "exclude": ["*.mjs", "*.js"]
+    "exclude": ["*.mjs", "*.js", "node_modules"]
 }

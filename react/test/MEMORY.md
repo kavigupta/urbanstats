@@ -1,6 +1,6 @@
 # Memory tests
 
-`memory_*.test.ts` assert a ceiling on the heap a page still holds after some navigation.
+The `memory_*` tests assert a ceiling on the heap a page still holds after some navigation.
 `memoryUsage` prints the CDP target table it added up, so every run leaves a `bytes:` line in
 the log whether or not the assertion passed.
 
@@ -26,6 +26,10 @@ It builds each ref in a throwaway worktree, serves the bundle over the site fold
 `create_website.py --target scripts` would have, and prints both numbers and the delta. `--head`
 is optional and defaults to the working tree; `--keep` leaves the builds and test logs behind. It
 picks its own ports, so it neither collides with a dev server nor needs `direnv exec .`.
+
+Both refs must be from after the pnpm migration. An older ref's `rspack.config.js` excludes
+maplibre-gl from swc by its `node_modules` symlink path, which misses pnpm's real path, so its
+bundle compiles maplibre-gl differently and the numbers won't compare.
 
 To see what CI measured, the `bytes:` line is in the job log:
 

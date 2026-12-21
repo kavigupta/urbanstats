@@ -85,5 +85,5 @@ Write each option in its `--flag value` form. `zodcli` drops everything after a 
 
 # Memory tests
 
-`memory_*.test.ts` measure rather than pass, and take a setup of their own. See
+The `memory_*` tests measure rather than pass, and take a setup of their own. See
 [MEMORY.md](MEMORY.md).
