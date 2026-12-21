@@ -4,7 +4,11 @@ from urbanstats.geometry.shapefiles.load_canada_shapefile import (
     pruid_to_province,
 )
 from urbanstats.geometry.shapefiles.row_functions import Constant, Lookup, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.shapefiles.canadian_cma import (
     canadian_census_kwargs,
 )
@@ -37,9 +41,13 @@ CANADIAN_DISTRICTS = make_shapefile(
     additional_columns_computer={"scgc": column("FEDUID")},
     **canadian_census_kwargs("CA Riding", "Political"),
     abbreviation="RDNG",
-    data_credit=dict(
-        linkText="Canadian Census",
-        link="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lfed000a21a_e.zip",
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=dict(
+                linkText="Canadian Census",
+                link="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lfed000a21a_e.zip",
+            )
+        )
     ),
     include_in_syau=True,
     wikidata_sourcer=SimpleWikidataSourcer("wdt:P4565", "scgc"),

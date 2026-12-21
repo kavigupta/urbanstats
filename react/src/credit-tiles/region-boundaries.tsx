@@ -1,13 +1,14 @@
 import React, { ReactNode } from 'react'
 
 import shapefile_data_credit from '../data/shapefile_data_credit'
+import { pluralize } from '../utils/text'
 
 import { CreditTile, creditTileSlug } from './tile'
 
-type DataCredit = (typeof shapefile_data_credit)[number]['dataCredits'][number]
+type ExternalSource = (typeof shapefile_data_credit)[number]['externalSources'][number]
 
-function DataCredits(props: { credits: DataCredit[] }): ReactNode {
-    return props.credits.map(({ text, linkText, link }, i) => (
+function ExternalSources(props: { sources: ExternalSource[] }): ReactNode {
+    return props.sources.map(({ text, linkText, link }, i) => (
         <div key={i} style={{ marginBottom: '1em' }}>
             <b><a href={link}>{linkText}</a></b>
             {text !== null && <div dangerouslySetInnerHTML={{ __html: text }} />}
@@ -15,11 +16,14 @@ function DataCredits(props: { credits: DataCredit[] }): ReactNode {
     ))
 }
 
-function DataFrom(props: { credits: DataCredit[] }): ReactNode {
+function DataFrom(props: { sources: ExternalSource[] }): ReactNode {
+    if (props.sources.length === 0) {
+        return null
+    }
     return (
         <p>
             {'Data from: '}
-            {props.credits.map(({ linkText, link }, i) => (
+            {props.sources.map(({ linkText, link }, i) => (
                 <React.Fragment key={i}>
                     {i > 0 && ', '}
                     <a href={link}>{linkText}</a>
@@ -30,33 +34,41 @@ function DataFrom(props: { credits: DataCredit[] }): ReactNode {
     )
 }
 
-function groupTile({ title, description, names, dataCredits }: (typeof shapefile_data_credit)[number]): CreditTile {
-    const descriptionLine = description !== null && <p>{description}</p>
+function textLine(text: string | null): ReactNode {
+    return text !== null && <p>{text}</p>
+}
+
+function groupTile({ title, description, names, externalSources }: (typeof shapefile_data_credit)[number]): CreditTile {
+    const descriptionLine = description !== null && <p dangerouslySetInnerHTML={{ __html: description }} />
     const group: CreditTile = {
         id: creditTileSlug(title),
         title,
         summary: (
             <>
                 {descriptionLine}
-                <DataFrom credits={dataCredits} />
+                <DataFrom sources={externalSources} />
             </>
         ),
         body: (
             <>
+                {names.length === 1 && textLine(names[0].text)}
                 {descriptionLine}
-                <DataCredits credits={dataCredits} />
+                <ExternalSources sources={externalSources} />
             </>
         ),
         children: [],
+        childrenHeading: null,
     }
     if (names.length > 1) {
-        group.children = names.map(name => ({
+        group.children = names.map(({ name, text }) => ({
             id: creditTileSlug(name),
             title: name,
-            summary: null,
-            body: null,
+            summary: textLine(text),
+            body: textLine(text),
             children: [group],
+            childrenHeading: `${pluralize(name)} are sourced from`,
         }))
+        group.childrenHeading = `${title} are used in`
     }
     return group
 }
@@ -74,4 +86,5 @@ export const regionBoundariesCreditTile: CreditTile = {
     summary: regionBoundariesDescription,
     body: regionBoundariesDescription,
     children: shapefile_data_credit.map(groupTile),
+    childrenHeading: null,
 }

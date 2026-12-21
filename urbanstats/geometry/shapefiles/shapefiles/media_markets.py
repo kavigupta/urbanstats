@@ -1,5 +1,9 @@
 from urbanstats.geometry.shapefiles.row_functions import column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
 
@@ -19,9 +23,13 @@ MEDIA_MARKETS = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="MMAR",
-    data_credit=dict(
-        linkText="Kenneth C Black",
-        link="https://datablends.us/2021/01/14/a-useful-dma-shapefile-for-tableau-and-alteryx/",
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=dict(
+                linkText="Kenneth C Black",
+                link="https://datablends.us/2021/01/14/a-useful-dma-shapefile-for-tableau-and-alteryx/",
+            )
+        )
     ),
     include_in_syau=True,
     wikidata_sourcer=None,

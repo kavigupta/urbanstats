@@ -13,7 +13,11 @@ from urbanstats.data.wikipedia.congressional_wikidata import (
 )
 from urbanstats.geometry.districts import consistent_district_padding
 from urbanstats.geometry.shapefiles.row_functions import RowFunction, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.geometry.temporal_stacking import collapse_unchanged
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
@@ -293,7 +297,7 @@ class DistrictShortname(RowFunction):
         return dist_name
 
 
-def data_credit_for_redistricting(file_name):
+def external_sources_for_redistricting(file_name):
     result = []
     for year, redistricted in all_redistricting.items():
         if file_name in redistricted:
@@ -317,7 +321,7 @@ def districts(
     *,
     abbreviation,
     overrides=None,
-    data_credit,
+    external_source,
     minimum_district_length,
     does_overlap_self,
     special_data_sources=(),
@@ -345,7 +349,12 @@ def districts(
         source_countries=InCountry("USA"),
         special_data_sources=special_data_sources,
         abbreviation=abbreviation,
-        data_credit=[data_credit] + data_credit_for_redistricting(file_name),
+        data_credit=DataCredit(
+            internal_source=InternalSource(
+                external_sources=[external_source]
+                + external_sources_for_redistricting(file_name)
+            )
+        ),
         start_date=column("start_date"),
         end_date=column("end_date"),
         start_date_overall=2023,
@@ -360,7 +369,7 @@ CONGRESSIONAL_DISTRICTS = districts(
     "Congressional District",
     "",
     abbreviation="CONG",
-    data_credit=dict(
+    external_source=dict(
         linkText="US Census",
         link="https://www2.census.gov/geo/tiger/TIGER_RD18/LAYER/CD",
     ),
@@ -383,7 +392,7 @@ district_shapefiles = dict(
             "PA-HD001 (2023), USA": ["Pennsylvania, USA"],
             "RI-HD75 (2023), USA": ["Rhode Island, USA"],
         },
-        data_credit=dict(
+        external_source=dict(
             linkText="US Census",
             link="https://www2.census.gov/geo/tiger/TIGER2018/SLDL/",
         ),
@@ -397,7 +406,7 @@ district_shapefiles = dict(
         "SD",
         abbreviation="STSD",
         overrides={"HI-SD25 (2023), USA": ["Hawaii, USA"]},
-        data_credit=dict(
+        external_source=dict(
             linkText="US Census",
             link="https://www2.census.gov/geo/tiger/TIGER2018/SLDU/",
         ),

@@ -3,7 +3,11 @@ import pandas as pd
 from permacache import permacache
 
 from urbanstats.geometry.shapefiles.row_functions import IndexLabel
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
 
@@ -40,9 +44,13 @@ USDA_COUNTY_TYPE = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="USDA",
-    data_credit=dict(
-        linkText="USDA",
-        link="https://www.ers.usda.gov/data-products/county-typology-codes/",
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=dict(
+                linkText="USDA",
+                link="https://www.ers.usda.gov/data-products/county-typology-codes/",
+            )
+        )
     ),
     include_in_syau=True,
     special_data_sources=["composed_of_counties"],

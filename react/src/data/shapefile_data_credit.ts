@@ -1,39 +1,41 @@
-const value: {title: string, description: string | null, names: string[], dataCredits: {text: string | null, linkText: string, link: string}[]}[] = [
+const value: {title: string, description: string | null, names: {name: string, text: string | null}[], externalSources: {text: string | null, linkText: string, link: string}[]}[] = [
     {
         "title": "World Administrative Divisions",
-        "description": "We begin with an international subnational shapefile, with states/provinces/territories for USA and Canada taken from their respective censuses.",
+        "description": "We begin with an international subnational shapefile from <a href=\"https://hub.arcgis.com/datasets/esri::world-administrative-divisions/explore?location=41.502196%2C25.823236%2C6.69\">ESRI</a>, with states/territories for the US taken from its <a href=\"https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html\">Census</a> and provinces/territories for Canada taken from its <a href=\"https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lpr_000a21a_e.zip\">Census</a>.",
         "names": [
-            "Continent",
-            "Country",
-            "Subnational Region"
-        ],
-        "dataCredits": [
             {
-                "text": "Countries and continents are created by merging subnational regions.",
-                "linkText": "ESRI",
-                "link": "https://hub.arcgis.com/datasets/esri::world-administrative-divisions/explore?location=41.502196%2C25.823236%2C6.69"
+                "name": "Continent",
+                "text": null
             },
             {
-                "text": null,
-                "linkText": "US Census",
-                "link": "https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html"
+                "name": "Country",
+                "text": "Countries are created by combining subnational regions. We use a definition of a country arising from the dataset; and do not endorse any political implications that arise."
             },
             {
-                "text": null,
-                "linkText": "Canadian Census",
-                "link": "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lpr_000a21a_e.zip"
+                "name": "Subnational Region",
+                "text": null
             }
-        ]
+        ],
+        "externalSources": []
     },
     {
         "title": "US Census Cartographic Boundaries",
         "description": null,
         "names": [
-            "County",
-            "City",
-            "CCD"
+            {
+                "name": "County",
+                "text": null
+            },
+            {
+                "name": "City",
+                "text": null
+            },
+            {
+                "name": "CCD",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "US Census",
@@ -45,9 +47,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Urban Center",
         "description": null,
         "names": [
-            "Urban Center"
+            {
+                "name": "Urban Center",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": "We filtered this dataset for urban centers with a quality code (QA2_1V) of 1, indicating a true positive, and which are named.",
                 "linkText": "GHSL",
@@ -59,9 +64,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Metropolitan Cluster",
         "description": null,
         "names": [
-            "Metropolitan Cluster"
+            {
+                "name": "Metropolitan Cluster",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": "\n        Taylor computed metropolitan clusters as follows:\n        <ol>\n        <li>\n            A cell (3&quot;x3&quot; area in the GHS-POP grid) is initially designated as urban if it has:\n            <ul>\n            <li>at least 20% built area, or</li>\n            <li>at least 10% built area, and at least 1000/km<sup>2</sup> population density.</li>\n            </ul>\n            Each diagonal-contiguous set of urban cells forms an urban sector.\n        </li>\n        <li>\n            We then merge sectors into clusters in multiple stages:\n            <ul>\n            <li>sectors of any size with gaps under 300m are merged.</li>\n            <li>sectors of at least 10000 population and with gaps under 1 km are merged.</li>\n            <li>sectors of population A, B and with a gap under (min(pop(A), 50000) + min(pop(B), 50000))/20000 km are merged, if the gap contains no cells that have nonzero population or built surface that are not directly adjacent to the two sectors.</li>\n            <li>sectors of under 10000 population at this stage are excluded; the remaining sectors are combined with the cells within 150m of their boundaries, and any now-overlapping sectors are merged.</li>\n            <li>any holes in the sectors are filled, forming clusters.</li>\n        </li>\n        <li>\n            A cluster is metropolitan if it has a population of at least 50000 and contains a core, and micropolitan otherwise. A core is a diagonal-contiguous set of cells which are either:\n            <ul>\n            <li>all at least 10% built area and at least 2500/km<sup>2</sup> population density, with a total population of 5000, or</li>\n            <li>all at least 5000/km<sup>2</sup> population density, with a total population of 1000.</li>\n            </ul>\n        </li>\n        </ol>\n        <p>\n        for efficiency, distances are computed taxicab on a diagonal grid; the overall effect of this is probably negligible.\n        </p>\n        <p>\n        Clusters with an area of less than 0.5 km<sup>2</sup> are excluded.\n        </p>\n\n        <p>\n        Names are assigned from datasets OSM, GeoNames cities, and Wikidata. In each case,\n        a name is assigned to a cluster if either it is within the cluster, or the cluster is\n        uniquely within a square of either 1&apos; by 1&apos; or 5&apos; by 5&apos; centered on the name.\n        </p>\n\n        <p>\n        For each of these 3 datasets, we first see if any names are assigned to the cluster. If so,\n        we prune all names with population less than half the largest, deduplicate the names for\n        ones that are similar, and then prune to at most 3 names, then hyphenate the names together.\n        If not, we move to the following dataset and repeat the process.\n        </p>\n\n        <p>\n        if no names are assigned, the cluster is named after its centroid coordinates,\n        with a parenthetical containing other geonames that map to the cluster. These\n        parenthetical names should not be treated as official names.\n        </p>\n        ",
                 "linkText": "Taylor (Elpis)",
@@ -73,9 +81,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "CA Census Division",
         "description": null,
         "names": [
-            "CA Census Division"
+            {
+                "name": "CA Census Division",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Canadian Census",
@@ -87,9 +98,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "CA Population Center",
         "description": null,
         "names": [
-            "CA Population Center"
+            {
+                "name": "CA Population Center",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Canadian Census",
@@ -101,17 +115,44 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Australian Census",
         "description": null,
         "names": [
-            "AU LGA",
-            "AU Suburb",
-            "AU Significant Urban Area",
-            "AU SA2",
-            "AU UCL",
-            "AU Postcode",
-            "AU Federal Electorate",
-            "AU State Lower House District",
-            "AU State Upper House Region"
+            {
+                "name": "AU LGA",
+                "text": null
+            },
+            {
+                "name": "AU Suburb",
+                "text": null
+            },
+            {
+                "name": "AU Significant Urban Area",
+                "text": null
+            },
+            {
+                "name": "AU SA2",
+                "text": null
+            },
+            {
+                "name": "AU UCL",
+                "text": null
+            },
+            {
+                "name": "AU Postcode",
+                "text": null
+            },
+            {
+                "name": "AU Federal Electorate",
+                "text": null
+            },
+            {
+                "name": "AU State Lower House District",
+                "text": null
+            },
+            {
+                "name": "AU State Upper House Region",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Australian Bureau of Statistics",
@@ -123,16 +164,40 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "US Census Boundary Files",
         "description": null,
         "names": [
-            "CSA",
-            "MSA",
-            "Urban Area",
-            "ZIP",
-            "Native Area",
-            "Native Statistical Area",
-            "Native Subdivision",
-            "School District"
+            {
+                "name": "CSA",
+                "text": null
+            },
+            {
+                "name": "MSA",
+                "text": null
+            },
+            {
+                "name": "Urban Area",
+                "text": null
+            },
+            {
+                "name": "ZIP",
+                "text": null
+            },
+            {
+                "name": "Native Area",
+                "text": null
+            },
+            {
+                "name": "Native Statistical Area",
+                "text": null
+            },
+            {
+                "name": "Native Subdivision",
+                "text": null
+            },
+            {
+                "name": "School District",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "US Census",
@@ -144,9 +209,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "CA CMA",
         "description": null,
         "names": [
-            "CA CMA"
+            {
+                "name": "CA CMA",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Canadian Census",
@@ -158,9 +226,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "CA Census Subdivision",
         "description": null,
         "names": [
-            "CA Census Subdivision"
+            {
+                "name": "CA Census Subdivision",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Canadian Census",
@@ -172,9 +243,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Neighborhood",
         "description": null,
         "names": [
-            "Neighborhood"
+            {
+                "name": "Neighborhood",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Zillow",
@@ -186,32 +260,104 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Historical Congressional Districts",
         "description": null,
         "names": [
-            "Congressional District (1780s)",
-            "Congressional District (1790s)",
-            "Congressional District (1800s)",
-            "Congressional District (1810s)",
-            "Congressional District (1820s)",
-            "Congressional District (1830s)",
-            "Congressional District (1840s)",
-            "Congressional District (1850s)",
-            "Congressional District (1860s)",
-            "Congressional District (1870s)",
-            "Congressional District (1880s)",
-            "Congressional District (1890s)",
-            "Congressional District (1900s)",
-            "Congressional District (1910s)",
-            "Congressional District (1920s)",
-            "Congressional District (1930s)",
-            "Congressional District (1940s)",
-            "Congressional District (1950s)",
-            "Congressional District (1960s)",
-            "Congressional District (1970s)",
-            "Congressional District (1980s)",
-            "Congressional District (1990s)",
-            "Congressional District (2000s)",
-            "Congressional District (2010s)"
+            {
+                "name": "Congressional District (1780s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1790s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1800s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1810s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1820s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1830s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1840s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1850s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1860s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1870s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1880s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1890s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1900s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1910s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1920s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1930s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1940s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1950s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1960s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1970s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1980s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (1990s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (2000s)",
+                "text": null
+            },
+            {
+                "name": "Congressional District (2010s)",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": "We adapt Jeffrey B. Lewis, Brandon DeVine, and Lincoln Pritcher with Kenneth C. Martis to unclip the coastlines.",
                 "linkText": "Explanation of unclipping, and changes",
@@ -223,9 +369,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Congressional District (2020s)",
         "description": null,
         "names": [
-            "Congressional District (2020s)"
+            {
+                "name": "Congressional District (2020s)",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": "2020s data is from the US Census Bureau.",
                 "linkText": "US Census",
@@ -237,9 +386,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "State House District",
         "description": null,
         "names": [
-            "State House District"
+            {
+                "name": "State House District",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "US Census",
@@ -296,9 +448,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "State Senate District",
         "description": null,
         "names": [
-            "State Senate District"
+            {
+                "name": "State Senate District",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "US Census",
@@ -350,9 +505,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Congressional District",
         "description": null,
         "names": [
-            "Congressional District"
+            {
+                "name": "Congressional District",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "US Census",
@@ -434,9 +592,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "County Cross CD",
         "description": null,
         "names": [
-            "County Cross CD"
+            {
+                "name": "County Cross CD",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": "We take the intersection of the county and congressional district shapefiles.",
                 "linkText": "US Census",
@@ -448,9 +609,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "CA Riding",
         "description": null,
         "names": [
-            "CA Riding"
+            {
+                "name": "CA Riding",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Canadian Census",
@@ -462,10 +626,16 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Federal Court Jurisdictions",
         "description": null,
         "names": [
-            "Judicial Circuit",
-            "Judicial District"
+            {
+                "name": "Judicial Circuit",
+                "text": null
+            },
+            {
+                "name": "Judicial District",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Homeland Infrastructure Foundation-Level Data (HIFLD)",
@@ -477,9 +647,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Media Market",
         "description": null,
         "names": [
-            "Media Market"
+            {
+                "name": "Media Market",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "Kenneth C Black",
@@ -491,9 +664,12 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "USDA County Type",
         "description": null,
         "names": [
-            "USDA County Type"
+            {
+                "name": "USDA County Type",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "USDA",
@@ -505,10 +681,16 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Dartmouth Atlas",
         "description": null,
         "names": [
-            "Hospital Referral Region",
-            "Hospital Service Area"
+            {
+                "name": "Hospital Referral Region",
+                "text": null
+            },
+            {
+                "name": "Hospital Service Area",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": null,
                 "linkText": "the Dartmouth Atlas (minor errors fixed by us)",
@@ -520,16 +702,40 @@ const value: {title: string, description: string | null, names: string[], dataCr
         "title": "Person Circles",
         "description": null,
         "names": [
-            "1B Person Circle",
-            "500M Person Circle",
-            "200M Person Circle",
-            "100M Person Circle",
-            "50M Person Circle",
-            "20M Person Circle",
-            "10M Person Circle",
-            "5M Person Circle"
+            {
+                "name": "1B Person Circle",
+                "text": null
+            },
+            {
+                "name": "500M Person Circle",
+                "text": null
+            },
+            {
+                "name": "200M Person Circle",
+                "text": null
+            },
+            {
+                "name": "100M Person Circle",
+                "text": null
+            },
+            {
+                "name": "50M Person Circle",
+                "text": null
+            },
+            {
+                "name": "20M Person Circle",
+                "text": null
+            },
+            {
+                "name": "10M Person Circle",
+                "text": null
+            },
+            {
+                "name": "5M Person Circle",
+                "text": null
+            }
         ],
-        "dataCredits": [
+        "externalSources": [
             {
                 "text": "The population circles were defined using the GHS-POP dataset, using an algorithm hand-coded for the purpose of this website",
                 "linkText": "Detailed maps and JSON files",

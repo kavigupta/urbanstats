@@ -10,7 +10,11 @@ from urbanstats.geometry.shapefiles.row_functions import (
     RowFunction,
     column,
 )
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import australia_domestic_provider
 
@@ -193,10 +197,14 @@ def abs_shapefile(
         universe_provider=australia_domestic_provider(),
         source_countries=InCountry("Australia"),
         abbreviation=abbreviation,
-        data_credit_title="Australian Census",
-        data_credit=dict(
-            linkText="Australian Bureau of Statistics",
-            link="https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/access-and-downloads/digital-boundary-files",  # pylint: disable=line-too-long
+        data_credit=DataCredit(
+            internal_source=InternalSource(
+                external_sources=dict(
+                    linkText="Australian Bureau of Statistics",
+                    link="https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/access-and-downloads/digital-boundary-files",  # pylint: disable=line-too-long
+                ),
+                title="Australian Census",
+            )
         ),
         include_in_syau=include_in_syau,
         wikidata_sourcer=ASGS_2021_ID if in_wikidata else None,

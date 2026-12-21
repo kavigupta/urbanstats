@@ -4,8 +4,11 @@ from attr import dataclass
 
 from urbanstats.data.wikipedia.wikidata import query_sparlql
 from urbanstats.data.wikipedia.wikidata_sourcer import WikidataSourcer
+from urbanstats.geometry.shapefiles.census_internal_sources import (
+    US_CENSUS_CARTOGRAPHIC_BOUNDARIES,
+)
 from urbanstats.geometry.shapefiles.row_functions import column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, make_shapefile
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
 
@@ -42,11 +45,7 @@ CCDs = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="CCD",
-    data_credit_title="US Census Cartographic Boundaries",
-    data_credit=dict(
-        linkText="US Census",
-        link="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html",
-    ),
+    data_credit=DataCredit(internal_source=US_CENSUS_CARTOGRAPHIC_BOUNDARIES),
     include_in_syau=True,
     intermediate_computation_columns=["STATEFP", "COUSUBFP"],
     wikidata_sourcer=CCDWikidataSourcer(),

@@ -14,6 +14,7 @@ export interface CreditTile {
     body: ReactNode
     // May lead back to an ancestor
     children: CreditTile[]
+    childrenHeading: string | null
 }
 
 export function creditTileSlug(name: string): string {
@@ -118,6 +119,7 @@ export function CreditTilePage(props: { roots: CreditTile[], path: CreditTile[] 
             <div style={{ flex: 1, minWidth: 0 }}>
                 <div className={textHeaderClass}>{tile.title}</div>
                 {tile.body}
+                {tile.childrenHeading !== null && <h1>{tile.childrenHeading}</h1>}
                 {tile.children.map(child => <EmbeddedCreditTile key={child.id} tile={child} />)}
             </div>
         </div>

@@ -1,4 +1,5 @@
 from urbanstats.geometry.shapefiles.cross_source_borders import CrossSourceBorders
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, InternalSource
 from urbanstats.geometry.shapefiles.shapefiles.urban_centers import (
     create_urban_center_like_shapefile,
 )
@@ -25,8 +26,10 @@ METROPOLITAN_CLUSTERS = create_urban_center_like_shapefile(
         alternative_geography_types=["Urban Area", "CA Population Center"],
     ),
     abbreviation="METC",
-    data_credit=dict(
-        text="""
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=dict(
+                text="""
         Taylor computed metropolitan clusters as follows:
         <ol>
         <li>
@@ -80,8 +83,10 @@ METROPOLITAN_CLUSTERS = create_urban_center_like_shapefile(
         parenthetical names should not be treated as official names.
         </p>
         """,
-        linkText="Taylor (Elpis)",
-        link="https://bsky.app/profile/elpis.bsky.social",
+                linkText="Taylor (Elpis)",
+                link="https://bsky.app/profile/elpis.bsky.social",
+            )
+        )
     ),
     wikidata_sourcer=None,
 )

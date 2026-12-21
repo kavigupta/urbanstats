@@ -9,7 +9,11 @@ from urbanstats.data.wikipedia.congressional_wikidata import (
     CongressionalDistrictWikidataSourcer,
 )
 from urbanstats.geometry.shapefiles.row_functions import RowFunction, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.shapefiles.districts import load_shapefile
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
@@ -106,12 +110,16 @@ HISTORICAL_CONGRESSIONALs = {
         universe_provider=us_domestic_provider(),
         source_countries=InCountry("USA"),
         special_data_sources=["congressional_representatives"],
-        data_credit_title="Historical Congressional Districts",
-        data_credit=dict(
-            text="We adapt Jeffrey B. Lewis, Brandon DeVine, and Lincoln Pritcher with Kenneth C. Martis"
-            " to unclip the coastlines.",
-            linkText="Explanation of unclipping, and changes",
-            link="https://github.com/kavigupta/historical-congressional-unclipped",
+        data_credit=DataCredit(
+            internal_source=InternalSource(
+                external_sources=dict(
+                    text="We adapt Jeffrey B. Lewis, Brandon DeVine, and Lincoln Pritcher with Kenneth C. Martis"
+                    " to unclip the coastlines.",
+                    linkText="Explanation of unclipping, and changes",
+                    link="https://github.com/kavigupta/historical-congressional-unclipped",
+                ),
+                title="Historical Congressional Districts",
+            )
         ),
         start_date=CongressYear(column("start")),
         end_date=CongressYear(column("end")) + 1,
@@ -142,10 +150,14 @@ HISTORICAL_CONGRESSIONALs["historical_congressional_2020"] = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     special_data_sources=["congressional_representatives"],
-    data_credit=dict(
-        text="2020s data is from the US Census Bureau.",
-        linkText="US Census",
-        link="https://www2.census.gov/geo/tiger/TIGER2020/CD/",
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=dict(
+                text="2020s data is from the US Census Bureau.",
+                linkText="US Census",
+                link="https://www2.census.gov/geo/tiger/TIGER2020/CD/",
+            )
+        )
     ),
     start_date=column("start_date"),
     end_date=column("end_date"),

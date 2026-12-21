@@ -5,8 +5,11 @@ from dataclasses import dataclass
 import geopandas as gpd
 from permacache import permacache
 
+from urbanstats.geometry.shapefiles.census_internal_sources import (
+    US_CENSUS_BOUNDARY_FILES,
+)
 from urbanstats.geometry.shapefiles.row_functions import RowFunction, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, make_shapefile
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
 
@@ -39,11 +42,7 @@ NATIVE_AREAS = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="NAAR",
-    data_credit_title="US Census Boundary Files",
-    data_credit=dict(
-        linkText="US Census",
-        link="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
-    ),
+    data_credit=DataCredit(internal_source=US_CENSUS_BOUNDARY_FILES),
     include_in_syau=True,
     wikidata_sourcer=None,
     special_data_sources=["congressional_representatives_indirect"],
@@ -61,11 +60,7 @@ NATIVE_STATISTICAL_AREAS = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="NASA",
-    data_credit_title="US Census Boundary Files",
-    data_credit=dict(
-        linkText="US Census",
-        link="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
-    ),
+    data_credit=DataCredit(internal_source=US_CENSUS_BOUNDARY_FILES),
     include_in_syau=True,
     wikidata_sourcer=None,
     special_data_sources=["congressional_representatives_indirect"],
@@ -86,11 +81,7 @@ NATIVE_SUBDIVISIONS = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="NASD",
-    data_credit_title="US Census Boundary Files",
-    data_credit=dict(
-        linkText="US Census",
-        link="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
-    ),
+    data_credit=DataCredit(internal_source=US_CENSUS_BOUNDARY_FILES),
     include_in_syau=True,
     wikidata_sourcer=None,
     special_data_sources=["congressional_representatives_indirect"],

@@ -3,7 +3,11 @@ from permacache import permacache, stable_hash
 
 from urbanstats.geometry.shapefiles.load_canada_shapefile import load_canadian_shapefile
 from urbanstats.geometry.shapefiles.row_functions import column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.shapefiles.canadian_cma import (
     ProvinceAbbreviations,
     canadian_census_kwargs,
@@ -54,9 +58,13 @@ CANADIAN_CENSUS_POPULATION_CENTERS = make_shapefile(
     + ", Canada",
     **canadian_census_kwargs("CA Population Center", "US Subdivision"),
     abbreviation="PC",
-    data_credit=dict(
-        linkText="Canadian Census",
-        link="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lpc_000a21a_e.zip",
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=dict(
+                linkText="Canadian Census",
+                link="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lpc_000a21a_e.zip",
+            )
+        )
     ),
     include_in_syau=True,
     wikidata_sourcer=None,

@@ -84,14 +84,28 @@ class Naming:
 
 
 @attr.s(frozen=True)
+class InternalSource:
+    # dict(linkText, link, text) or a list of them; text is optional
+    external_sources = attr.ib()
+    # Shapefiles with the same title share a credits page, so must share the whole InternalSource;
+    # defaults to the type name
+    title = attr.ib(default=None)
+    # HTML, so it can link to the sources it mentions instead of listing them
+    description = attr.ib(default=None)
+
+
+@attr.s(frozen=True)
+class DataCredit:
+    internal_source = attr.ib()
+    # Specific to this shapefile, unlike everything in internal_source
+    text = attr.ib(default=None)
+
+
+@attr.s(frozen=True)
 class Metadata:
     meta = attr.ib()
     abbreviation = attr.ib()
     data_credit = attr.ib()
-    # Shapefiles with the same title share a credits page; defaults to the type name
-    data_credit_title = attr.ib()
-    # Shown before the list of sources, and the same across shapefiles with the same title
-    data_credit_description = attr.ib()
     include_in_syau = attr.ib()
     wikidata_sourcer = attr.ib()
 
@@ -346,8 +360,6 @@ def make_shapefile(
     data_credit,
     include_in_syau,
     wikidata_sourcer,
-    data_credit_title=None,
-    data_credit_description=None,
     disambiguate_with=None,
     start_date=None,
     start_date_overall=-float("inf"),
@@ -396,8 +408,6 @@ def make_shapefile(
             meta=meta,
             abbreviation=abbreviation,
             data_credit=data_credit,
-            data_credit_title=data_credit_title,
-            data_credit_description=data_credit_description,
             include_in_syau=include_in_syau,
             wikidata_sourcer=wikidata_sourcer,
         ),
@@ -426,20 +436,24 @@ def compute_data_credits(ordered_shapefiles):
     groups = {}
     for sf in ordered_shapefiles:
         name = sf.metadata.meta["type"]
-        title = sf.metadata.data_credit_title
-        if title is None:
-            title = name
-        credit = sf.metadata.data_credit
-        cs = credit if isinstance(credit, list) else [credit]
-        cs = [{"text": None, **u} for u in cs]
-        description = sf.metadata.data_credit_description
+        internal = sf.metadata.data_credit.internal_source
+        title = name if internal.title is None else internal.title
+        external = internal.external_sources
         group = groups.setdefault(
             title,
-            dict(title=title, description=description, names=[], dataCredits=cs),
+            dict(
+                internal=internal,
+                title=title,
+                description=internal.description,
+                names=[],
+                externalSources=[
+                    {"text": None, **u}
+                    for u in (external if isinstance(external, list) else [external])
+                ],
+            ),
         )
-        assert group["dataCredits"] == cs, f"{title} has differing data credits"
-        assert (
-            group["description"] == description
-        ), f"{title} has differing descriptions"
-        group["names"].append(name)
-    return list(groups.values())
+        assert group["internal"] == internal, f"{title} has differing internal sources"
+        group["names"].append(dict(name=name, text=sf.metadata.data_credit.text))
+    return [
+        {k: v for k, v in group.items() if k != "internal"} for group in groups.values()
+    ]

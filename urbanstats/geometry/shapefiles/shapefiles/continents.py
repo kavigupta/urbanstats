@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from urbanstats.geometry.shapefiles.row_functions import column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, make_shapefile
 from urbanstats.geometry.shapefiles.shapefiles.countries import COUNTRIES
 from urbanstats.special_cases.country import continents
 from urbanstats.universe.universe_provider.combined_universe_provider import (
@@ -45,9 +45,9 @@ CONTINENTS = make_shapefile(
         [ConstantUniverseProvider(["world"]), SelfUniverseProvider()]
     ),
     abbreviation="CONT",
-    data_credit_title=COUNTRIES.metadata.data_credit_title,
-    data_credit_description=COUNTRIES.metadata.data_credit_description,
-    data_credit=COUNTRIES.metadata.data_credit,
+    data_credit=DataCredit(
+        internal_source=COUNTRIES.metadata.data_credit.internal_source
+    ),
     include_in_syau=True,
     wikidata_sourcer=ContinentsWikidataSourcer(),
 )

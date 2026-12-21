@@ -1,7 +1,11 @@
 import attr
 
 from urbanstats.geometry.shapefiles.cross_source_borders import CrossSourceBorders
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.shapefiles.subnational_regions import (
     SUBNATIONAL_REGIONS,
 )
@@ -90,11 +94,15 @@ URBAN_CENTERS = create_urban_center_like_shapefile(
         alternative_geography_types=["Urban Area", "CA Population Center"],
     ),
     abbreviation="URBC",
-    data_credit=dict(
-        text="We filtered this dataset for urban centers with a quality code (QA2_1V) of 1, indicating a true"
-        " positive, and which are named.",
-        linkText="GHSL",
-        link="https://human-settlement.emergency.copernicus.eu/ghs_stat_ucdb2015mt_r2019a.php",
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=dict(
+                text="We filtered this dataset for urban centers with a quality code (QA2_1V) of 1, indicating a true"
+                " positive, and which are named.",
+                linkText="GHSL",
+                link="https://human-settlement.emergency.copernicus.eu/ghs_stat_ucdb2015mt_r2019a.php",
+            )
+        )
     ),
     wikidata_sourcer=None,
 )

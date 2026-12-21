@@ -5,7 +5,11 @@ import us
 from urbanstats.data.wikipedia.wikidata_sourcer import SimpleWikidataSourcer
 from urbanstats.geometry.shapefiles.cross_source_borders import CrossSourceBorders
 from urbanstats.geometry.shapefiles.row_functions import RowFunction, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.source_countries import ContainedWithinCountries
 from urbanstats.special_cases.country import subnational_regions
 from urbanstats.special_cases.country_names import iso_to_country
@@ -99,26 +103,20 @@ SUBNATIONAL_REGIONS = make_shapefile(
     ),
     cross_source_borders=CrossSourceBorders(can_straddle=False),
     abbreviation="SUBN",
-    data_credit_title="World Administrative Divisions",
-    data_credit_description=(
-        "We begin with an international subnational shapefile, with states/provinces/territories"
-        " for USA and Canada taken from their respective censuses."
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=[],
+            title="World Administrative Divisions",
+            description=(
+                "We begin with an international subnational shapefile from"
+                ' <a href="https://hub.arcgis.com/datasets/esri::world-administrative-divisions/explore?location=41.502196%2C25.823236%2C6.69">ESRI</a>,'  # pylint: disable=line-too-long
+                " with states/territories for the US taken from its"
+                ' <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html">Census</a>'
+                " and provinces/territories for Canada taken from its"
+                ' <a href="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lpr_000a21a_e.zip">Census</a>.'  # pylint: disable=line-too-long
+            ),
+        )
     ),
-    data_credit=[
-        dict(
-            text="Countries and continents are created by merging subnational regions.",
-            linkText="ESRI",
-            link="https://hub.arcgis.com/datasets/esri::world-administrative-divisions/explore?location=41.502196%2C25.823236%2C6.69",
-        ),
-        dict(
-            linkText="US Census",
-            link="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
-        ),
-        dict(
-            linkText="Canadian Census",
-            link="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lpr_000a21a_e.zip",
-        ),
-    ],
     include_in_syau=True,
     wikidata_sourcer=SimpleWikidataSourcer("wdt:P300", "iso"),
 )
