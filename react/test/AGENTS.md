@@ -84,12 +84,13 @@ test against the wrong site (or fail to connect) unless you go through
 
 ## The quiz tests
 
-The quiz tests start their own backend (`urbanstats-persistent-data`) on `$PORT + 46579` (so `PORT` must be at most 18956), so
+The quiz tests start their own backend (`urbanstats-persistent-data`) on `$PORT + 46579`, so
 54579 for the default 8000, with its database in `urbanstats-persistent-data/test-$PORT.sqlite3`,
 and stop it when the run ends. The site works out the same backend port from the port it is
 served on, so runs on different site ports get separate backends and databases and can run at
-the same time. Don't start a backend yourself: a run reuses whatever is already listening on its
-backend port, and one started any other way is reading a different database.
+the same time. `PORT` can be at most 18956, since the backend port can't pass 65535. Don't start
+a backend yourself: a run reuses whatever is already listening on its backend port, and one
+started any other way is reading a different database.
 
 ## Other flags
 
