@@ -96,6 +96,8 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         await runTest(page)
 
         if (testInfo.status !== testInfo.expectedStatus || pageErrors.length > 0 || failTestConsoleMessages.length > 0) {
+            // First, since the screenshot throws if the page has closed
+            await saveDebugLog(page, testInfo)
             await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
         }
         expect(pageErrors).toEqual([])
@@ -110,6 +112,21 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         expect(a11yViolations).toEqual([])
     },
 })
+
+/** The log is in IndexedDB, shared by every tab of the origin. Each page flushes its own writes, so the last read has every page's. */
+async function saveDebugLog(page: Page, testInfo: TestInfo): Promise<void> {
+    let text: string | undefined
+    for (const candidate of page.context().pages()) {
+        text = await candidate.evaluate(() => (window as unknown as TestWindow).testUtils.debugLogText()).catch(() => text)
+    }
+    if (text === undefined) {
+        console.warn('No page could provide the debug log')
+        return
+    }
+    const file = path.join('debug_logs', path.basename(testInfo.titlePath[0], '.spec.ts'), `${testInfo.title}.txt`)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, text)
+}
 
 /** A group of tests that each start on `url`, with local storage cleared. */
 export function urbanstatsFixture(name: string, url: string, { beforeEach }: { beforeEach?: (page: Page) => Promise<void> }, body: () => void): void {
