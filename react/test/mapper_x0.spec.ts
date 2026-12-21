@@ -1,12 +1,10 @@
-import fs from 'fs'
-
 import { expect, Page } from '@playwright/test'
 
 import { urlFromCode } from './mapper_test_shared'
-import { download, expectNoErrors, saveImage, screencap, test, toggleCustomScript, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
+import { downloadPNG, expectNoErrors, mainCode, screencap, test, toggleCustomScript, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 async function expectCodeInMainField(page: Page, code: string): Promise<void> {
-    await expect.poll(async () => (await page.locator('#test-editor-body').textContent())?.trim()).toBe(code.trim())
+    await expect.poll(async () => (await mainCode(page).textContent())?.trim()).toBe(code.trim())
 }
 
 function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string): void {
@@ -30,9 +28,7 @@ function testCode(testFn: typeof test.only, geographyKind: string, universe: str
             // back to custom mode
             await expectCodeInMainField(page, code)
             await screencap(page, testInfo, { removeEntireMap: false })
-            await waitForLoading(page)
-            await waitForMapsToRender(page)
-            saveImage(testInfo, fs.readFileSync(await download(page, page.locator('button:not(:disabled)', { hasText: /^Export as PNG$/ }))))
+            await downloadPNG(page, testInfo)
         })
     })
 }
