@@ -1,21 +1,16 @@
-import { text } from 'stream/consumers'
-import { createGunzip } from 'zlib'
+import { gunzipSync } from 'zlib'
 
-import { Selector } from 'testcafe'
+import { APIRequestContext, expect } from '@playwright/test'
 
 import { DefaultMap } from '../src/utils/DefaultMap'
 
-import { pageDescriptorKind, target, urbanstatsFixture, waitForLoading } from './test_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
-async function request(t: TestController, url: string): Promise<string> {
-    const response = await t.request(url, { rawResponse: true, headers: { 'Accept-Encoding': 'gzip' } })
-    return await text((response.body as IncomingMessage).pipe(createGunzip()))
-}
-
-export async function loadSitemap(t: TestController): Promise<string[]> {
-    const robots = await request(t, `${target}/robots.txt`)
+export async function loadSitemap(request: APIRequestContext): Promise<string[]> {
+    // The server gzips robots.txt with a Content-Encoding the client undoes, but the sitemaps are .gz files
+    const robots = await (await request.get(`${target}/robots.txt`)).text()
     const sitemapUrls = Array.from(robots.matchAll(/Sitemap: (.+)/g)).map(matches => matches[1])
-    const sitemapsContents = await Promise.all(sitemapUrls.map(sitemapUrl => request(t, sitemapUrl.replaceAll('https://urbanstats.org', target))))
+    const sitemapsContents = await Promise.all(sitemapUrls.map(async sitemapUrl => gunzipSync(await (await request.get(sitemapUrl.replaceAll('https://urbanstats.org', target))).body()).toString()))
     const sitemapContents = sitemapsContents.flatMap(string => string.replaceAll('https://urbanstats.org', target).split('\n'))
     console.warn(`Sitemap has ${sitemapContents.length} entries`)
     return sitemapContents
@@ -23,39 +18,43 @@ export async function loadSitemap(t: TestController): Promise<string[]> {
 
 // Each shard samples independently and then visits its share, so the number of pages
 // visited per run stays the same as when this was one test.
-export function visitSitemapLinks(shard: number, numShards: number): void {
-    urbanstatsFixture(`sitemap links ${shard}`, target)
+export function visitSitemapLinks(testFn: typeof test.only, shard: number, numShards: number): void {
+    urbanstatsFixture(`sitemap links ${shard}`, target, {}, () => {
+        testFn(`can visit sitemap links ${shard}`, async ({ page, request }) => {
+            // Each shard takes 2-4 minutes, close to the default limit
+            test.setTimeout(600_000)
+            // Visit at least 10 of each base url
+            // Meant to be random so our test starts flaking if some links are bad
 
-    test(`can visit sitemap links ${shard}`, async (t) => {
-        // Visit at least 10 of each base url
-        // Meant to be random so our test starts flaking if some links are bad
-
-        const sitemap = await loadSitemap(t)
-        const byBase = new DefaultMap<string, string[]>(() => [])
-        for (const url of sitemap) {
-            const base = url.split('?')[0]
-            byBase.get(base).push(url)
-        }
-
-        const visitUrls: string[] = []
-        const numToSample = 90
-        for (const urls of byBase.values()) {
-            for (let sampled = 0; sampled < numToSample && urls.length > 0; sampled++) {
-                const index = Math.floor(Math.random() * urls.length)
-                visitUrls.push(urls[index])
-                urls.splice(index, 1)
+            const sitemap = await loadSitemap(request)
+            const byBase = new DefaultMap<string, string[]>(() => [])
+            for (const url of sitemap) {
+                const base = url.split('?')[0]
+                byBase.get(base).push(url)
             }
-        }
 
-        for (const [index, url] of visitUrls.entries()) {
-            if (index % numShards !== shard) {
-                continue
+            const visitUrls: string[] = []
+            const numToSample = 90
+            for (const urls of byBase.values()) {
+                for (let sampled = 0; sampled < numToSample && urls.length > 0; sampled++) {
+                    const index = Math.floor(Math.random() * urls.length)
+                    visitUrls.push(urls[index])
+                    urls.splice(index, 1)
+                }
             }
-            console.warn(url)
-            await t.navigateTo(url)
-            await waitForLoading()
-            await t.expect(pageDescriptorKind()).notEql('error')
-            await t.expect(Selector('[data-test-id=article-warning]').exists).notOk()
-        }
+
+            for (const [index, url] of visitUrls.entries()) {
+                if (index % numShards !== shard) {
+                    continue
+                }
+                console.warn(url)
+                await page.goto(url)
+                await waitForLoading(page)
+                const descriptorKind = page.locator('#pageState_current_descriptor_kind')
+                await expect(descriptorKind).toBeAttached()
+                await expect(descriptorKind).not.toHaveValue('error')
+                await expect(page.locator('[data-test-id=article-warning]')).toHaveCount(0)
+            }
+        })
     })
 }
