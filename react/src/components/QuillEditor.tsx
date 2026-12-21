@@ -183,9 +183,15 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
 
     useLayoutEffect(() => {
         // Quill reports where applying the content leaves its caret, but the effect below sets the caret that goes with the content
+        const quill = quillRef.current
+        if (quill === undefined) return
         applyingContentRef.current = true
-        quillRef.current?.updateContents(quillRef.current.getContents().diff(content), 'api')
-        applyingContentRef.current = false
+        try {
+            quill.updateContents(quill.getContents().diff(content), 'api')
+        }
+        finally {
+            applyingContentRef.current = false
+        }
     }, [content, quillRef])
 
     useLayoutEffect(() => {
