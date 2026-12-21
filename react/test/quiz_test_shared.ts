@@ -10,6 +10,9 @@ export const quizBackendPort = persistentPort(port())
 export const quizDatabase = path.resolve(`../urbanstats-persistent-data/test-${port()}.sqlite3`)
 
 export async function runForTest(): Promise<void> {
+    if (quizBackendPort > 65535) {
+        throw new Error(`PORT=${port()} puts the quiz backend on ${quizBackendPort}, which doesn't exist. Use a site port up to 18956.`)
+    }
     if (!(await isServerAvailable())) {
         console.warn(`No quiz server found on port ${quizBackendPort}. Starting new quiz server...`)
         // The script execs uvicorn, so cleanup kills the server itself
