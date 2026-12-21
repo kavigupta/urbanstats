@@ -427,16 +427,6 @@ export async function safeReload(t: TestController): Promise<void> {
     })
 }
 
-// The search worker can take longer than the default 5s when another lane shares the runner's CPUs
-const searchResultsTimeout = { timeout: 20_000 }
-
-export async function waitForSelectedSearchResult(t: TestController): Promise<string> {
-    await waitForLoading()
-    const selectedSearchResult = Selector('[data-test-id=selected-search-result]')
-    await t.expect(selectedSearchResult.exists).ok(searchResultsTimeout)
-    return await selectedSearchResult.textContent
-}
-
 export async function clickMapFeature(r: RegExp): Promise<void> {
     return ClientFunction(() => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {

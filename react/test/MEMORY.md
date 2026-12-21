@@ -1,6 +1,6 @@
 # Memory tests
 
-`memory_*.test.ts` assert a ceiling on the heap a page still holds after some navigation.
+The `memory_*` tests assert a ceiling on the heap a page still holds after some navigation.
 `memoryUsage` prints the CDP target table it added up, so every run leaves a `bytes:` line in
 the log whether or not the assertion passed.
 

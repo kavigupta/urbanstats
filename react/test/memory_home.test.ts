@@ -1,4 +1,5 @@
-import { homePageSize, memoryUsage } from './memory_test_utils'
+import { homePageSize } from './memory_limits'
+import { memoryUsage } from './memory_test_utils'
 import { urbanstatsFixture } from './test_utils'
 
 urbanstatsFixture('home page', '/')

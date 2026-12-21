@@ -4,6 +4,7 @@ import { gzipSync } from 'zlib'
 
 import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
+import type { Protocol } from 'devtools-protocol'
 import xmlFormat from 'xml-formatter'
 
 import type { TestWindow } from '../src/utils/TestUtils'
@@ -481,4 +482,62 @@ export async function expectSelection(page: Page, expected: { anchor: number, fo
         const selection = window.getSelection()
         return { anchor: selection?.anchorOffset, focus: selection?.focusOffset }
     })).toEqual(expected)
+}
+
+// Since memory accumulates across tests, each memory test must be in its own file
+export async function memoryUsage(page: Page): Promise<number> {
+    const cdp = await page.context().newCDPSession(page)
+    await page.waitForTimeout(5000) // Wait for page to load + stabilize
+
+    // Playwright's sessions can't address a worker, so this uses the non-flattened target protocol
+    interface Reply { result?: unknown, error?: { message: string } }
+    const pending = new Map<string, { resolve: (reply: Reply) => void, reject: (error: Error) => void }>()
+    cdp.on('Target.receivedMessageFromTarget', ({ sessionId, message }) => {
+        pending.get(sessionId)?.resolve(JSON.parse(message) as Reply)
+    })
+    // A worker can exit before it replies
+    cdp.on('Target.detachedFromTarget', ({ sessionId }) => {
+        pending.get(sessionId)?.reject(new Error('Target detached before replying'))
+    })
+    async function sendToTarget(targetId: string, method: string): Promise<unknown> {
+        const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: false })
+        const reply = new Promise<Reply>((resolve, reject) => { pending.set(sessionId, { resolve, reject }) })
+            .finally(() => pending.delete(sessionId))
+        // Together, so that a detach while the send is in flight isn't an unhandled rejection
+        const [, { result, error }] = await Promise.all([
+            cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id: 0, method }) }),
+            reply,
+        ])
+        await cdp.send('Target.detachFromTarget', { sessionId })
+        if (error !== undefined) {
+            throw new Error(`${method}: ${error.message}`)
+        }
+        return result
+    }
+
+    // The browser's own UI has targets too
+    const { browserContextId } = (await cdp.send('Target.getTargetInfo')).targetInfo
+    const pageTargets = async (): Promise<Protocol.Target.TargetInfo[]> =>
+        (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId)
+
+    for (const targetInfo of await pageTargets()) {
+        await sendToTarget(targetInfo.targetId, 'HeapProfiler.collectGarbage')
+    }
+
+    // Wait for garbage collection
+    await page.waitForTimeout(1000)
+
+    let bytesUsed = 0
+    const targetsWithMemory: (Protocol.Target.TargetInfo & { bytes: number })[] = []
+
+    // Targets may be cleaned up as the result of garbage collection
+    for (const targetInfo of await pageTargets()) {
+        const { usedSize } = await sendToTarget(targetInfo.targetId, 'Runtime.getHeapUsage') as Protocol.Runtime.GetHeapUsageResponse
+        targetsWithMemory.push({ ...targetInfo, bytes: usedSize })
+        bytesUsed += usedSize
+    }
+
+    await cdp.detach()
+    console.warn([...targetsWithMemory, bytesUsed])
+    return bytesUsed
 }
