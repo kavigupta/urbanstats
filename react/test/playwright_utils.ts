@@ -103,10 +103,6 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
 
-        // Until the mapper loads, its maps share one label, which fails the duplicate-landmark check
-        if (page.url().startsWith(target)) {
-            await waitForLoading(page)
-        }
         await checkA11y(page, 'end of test')
         console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
         if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
