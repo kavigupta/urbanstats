@@ -1,30 +1,12 @@
 import fs from 'fs'
-import { gzipSync } from 'zlib'
 
 import { expect, Page } from '@playwright/test'
 
-import { download, saveImage, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
-
-function urlFromCode(geographyKind: string, universe: string, code: string): string {
-    const settingsJSON = JSON.stringify({
-        geographies: [{ universe, geographyKind }],
-        script: {
-            uss: code,
-        },
-    })
-    return `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
-}
+import { urlFromCode } from './mapper_test_shared'
+import { download, expectNoErrors, saveImage, screencap, test, toggleCustomScript, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
 
 async function expectCodeInMainField(page: Page, code: string): Promise<void> {
     await expect.poll(async () => (await page.locator('#test-editor-body').textContent())?.trim()).toBe(code.trim())
-}
-
-async function expectNoErrors(page: Page): Promise<void> {
-    await expect(page.locator('#test-editor-result:not([inert] *)')).toHaveCount(0)
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).locator('..').locator('input[type="checkbox"]').click()
 }
 
 function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string): void {
