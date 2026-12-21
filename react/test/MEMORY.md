@@ -43,8 +43,8 @@ regression: the ceilings are tight, and the TestCafe `memory_mapper_leak` once s
 its 66MB limit. CI's home, search and article readings vary by about 0.1MB between runs, but
 `memory_mapper`'s by up to 30MB. A page heap read under TestCafe is about 2.5MB larger than the
 same page under Playwright, since TestCafe injected its scripts into every page, so compare
-against TestCafe-era logs with that offset. The ceilings were lowered to match when the last
-memory test moved to Playwright.
+against TestCafe-era logs with that offset. `homePageSize` and the `memory_mapper_leak` ceiling
+were lowered to match when the last memory test moved to Playwright.
 
 To tell a leak from a page that is simply bigger now, delete the navigation the test does
 before the assertion and measure both refs again. A delta that survives that is steady-state
