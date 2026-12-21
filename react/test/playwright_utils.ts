@@ -517,6 +517,10 @@ export function getInput(page: Page, value: string, nth = 0): Locator {
     return page.locator(`input[value="${value}"]:not([inert] *)`).nth(nth)
 }
 
+export function linkWithExactText(page: Page, text: string): Locator {
+    return page.locator('a', { hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
+}
+
 export async function replaceInput(page: Page, original: string, replacement: string, nth = 0): Promise<void> {
     const input = getInput(page, original, nth)
     // `fill` alone would leave the mouse where it was, and the options menu highlights the option it opens under
