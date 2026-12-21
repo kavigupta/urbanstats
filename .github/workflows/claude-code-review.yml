@@ -43,18 +43,11 @@ jobs:
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
 
-            Read CLAUDE.md for project conventions and .github/code-review-guidelines.md for what to flag. Then run `gh pr diff` to get the full diff, and review it for:
-            - Code quality and best practices
-            - Potential bugs or issues
-            - Performance considerations
-            - Security concerns
-            - Test coverage
-
-            Be constructive and helpful in your feedback. Only comment on things that are actually problematic — don't leave praise-only or nitpick comments.
+            Read CLAUDE.md for project conventions and .github/code-review-guidelines.md for what to flag and how to write the review. Then run `gh pr diff` to get the full diff, and review it.
 
             Post your review as inline comments on specific lines using `gh api`. First write the request body to a JSON file, then pass it with --input. For example:
 
-            1. Write a file called `review.json` with this structure:
+            1. Write a file called `review.json` with this structure, with one entry in `comments` per finding:
             ```json
             {
               "event": "COMMENT",
@@ -64,22 +57,12 @@ jobs:
               ]
             }
             ```
-            Only include content in `body` if there is an overarching issue with the PR. Do not summarize other comments. Do not provide praise.
-            If there are no comments, `body` should be "LGTM" to confirm that the review has run.
-
-            When suggesting a concrete code change, use a GitHub suggestion block in the comment body instead of a plain code block. Suggestion blocks use the exact line(s) being replaced, so the reviewer can apply them with one click. The format is:
-            ````suggestion
-            replacement line(s) here
-            ````
-            The suggestion must cover exactly the lines spanned by `start_line` to `line` in the comment. If the fix spans multiple lines, set `start_line` to the first affected line and `line` to the last. Only use a suggestion block when you can provide a complete, correct replacement — if the fix requires broader context or is ambiguous, use a plain explanation instead.
+            `body` is the review's summary. If there are no findings, `comments` is empty and `body` is "LGTM".
 
             2. Then submit it:
             ```
             gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number || github.event.issue.number }}/reviews --input review.json
             ```
-
-            Each comment should specify the file path, line number (from the new version of the file), and your feedback.
-            If there are no issues worth commenting on, post a single PR comment: "LGTM".
 
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # or https://code.claude.com/docs/en/cli-reference for available options
