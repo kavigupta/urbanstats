@@ -59,6 +59,7 @@ function formatArg(arg: unknown): string {
 }
 
 export async function debugBufferEntries(): Promise<Entry[]> {
+    await flushDebugLog()
     return (await getDb()).getAll('entries')
 }
 
