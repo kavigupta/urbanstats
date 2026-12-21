@@ -11,7 +11,7 @@ import { persistentClient } from '../utils/urbanstats-persistent-client'
 import { useObserverSets } from '../utils/useObserverSets'
 
 import { QuizModel } from './quiz'
-import { AuthenticationError, syncWithGoogleDrive } from './sync'
+import { AuthenticationError, localProfileKey, syncWithGoogleDrive } from './sync'
 
 const tokenSchema = z.object({
     accessToken: z.string(),
@@ -183,13 +183,14 @@ export class AuthenticationStateMachine {
 
     private async syncProfile(token?: string): Promise<void> {
         TestUtils.shared.testSyncing = true
+        let synced: string | undefined
         try {
             token ??= await this.getAccessToken()
             if (token === undefined) {
                 return
             }
             this.isSyncing = true
-            await syncWithGoogleDrive(token)
+            synced = await syncWithGoogleDrive(token)
         }
         catch (e) {
             if (e instanceof AuthenticationError) {
@@ -200,10 +201,11 @@ export class AuthenticationStateMachine {
         }
         finally {
             this.isSyncing = false
-            if (this.syncAgain) {
-                this.syncAgain = false
+            // The sync's own merge also triggers the observers, so only resync if the profile changed since
+            if (this.syncAgain && localProfileKey() !== synced) {
                 this.scheduleSync()
             }
+            this.syncAgain = false
             TestUtils.shared.testSyncing = this.syncTimeout !== undefined
         }
     }
