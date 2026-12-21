@@ -464,6 +464,10 @@ export function nthEditor(page: Page, n: number): Locator {
     return page.locator('pre[contenteditable="plaintext-only"]:not([inert] *)').nth(n)
 }
 
+export function errors(page: Page): Locator {
+    return page.locator('#test-editor-result:not([inert] *)')
+}
+
 /** Unlike `toHaveText`, this compares whitespace too. */
 export async function expectCode(page: Page, expected: string): Promise<void> {
     await expect.poll(() => nthEditor(page, 0).textContent()).toBe(expected)
@@ -532,10 +536,6 @@ export async function toggleCustomScript(page: Page): Promise<void> {
 
 export function mainCode(page: Page): Locator {
     return page.locator('#test-editor-body')
-}
-
-export function errors(page: Page): Locator {
-    return page.locator('#test-editor-result:not([inert] *)')
 }
 
 export async function expectNoErrors(page: Page): Promise<void> {
