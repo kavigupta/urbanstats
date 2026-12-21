@@ -11,7 +11,7 @@ import { exampleQuizHistory, quizBackendPort, quizDatabase, runForTest } from '.
 type Platform = 'desktop' | 'mobile'
 
 /** Each test starts with a quiz database made from `sqlStatements`. */
-function quizFixture(name: string, url: string, newLocalStorage: Record<string, string>, sqlStatements: string, platform: Platform, body: () => void): void {
+function seededQuizFixture(name: string, url: string, newLocalStorage: Record<string, string>, sqlStatements: string, platform: Platform, body: () => void): void {
     urbanstatsFixture(name, url, {
         beforeEach: async (page) => {
             await fs.rm(quizDatabase, { force: true })
@@ -104,7 +104,7 @@ function customQuizURL(quiz: object): string {
 }
 
 export function quizTest(testFn: typeof test.only, { platform }: { platform: Platform }): void {
-    quizFixture(
+    seededQuizFixture(
         'quiz clickthrough test on empty background',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007' },
@@ -129,7 +129,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture(
+    seededQuizFixture(
         'report old quiz results too',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', secure_id: '00000003', quiz_history: JSON.stringify(exampleQuizHistory(87, 90)) },
@@ -170,7 +170,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture(
+    seededQuizFixture(
         'trust on first use',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', secure_id: '00000003', quiz_history: JSON.stringify(exampleQuizHistory(87, 90)) },
@@ -190,7 +190,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture(
+    seededQuizFixture(
         'auth failure',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', secure_id: '00000003', quiz_history: JSON.stringify(exampleQuizHistory(87, 90)) },
@@ -216,7 +216,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture(
+    seededQuizFixture(
         'do not report stale quiz results',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', quiz_history: JSON.stringify(exampleQuizHistory(87, 92)) },
@@ -244,7 +244,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture(
+    seededQuizFixture(
         'do not report incomplete quiz results',
         `${target}/quiz.html#date=99`,
         {
@@ -272,7 +272,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
 
     const otherUsers = `${Array.from(Array(29).keys()).map(i => `${i + 30}|99|101`).join('\n')}\n`
 
-    quizFixture(
+    seededQuizFixture(
         'percentage correct test',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007' },
@@ -336,7 +336,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         return d
     }
 
-    quizFixture(
+    seededQuizFixture(
         'new user',
         `${target}/quiz.html#date=99`,
         {},
@@ -357,7 +357,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture(
+    seededQuizFixture(
         'retrostat',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', quiz_history: JSON.stringify(exampleQuizHistory(87, 93, 27, 33)) },
@@ -402,7 +402,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture(
+    seededQuizFixture(
         'quiz result test',
         `${target}/quiz.html#date=100`,
         { quiz_history: JSON.stringify(exampleQuizHistory(2, 100)) },
@@ -421,7 +421,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture(
+    seededQuizFixture(
         'several quiz results',
         `${target}/quiz.html#date=90`,
         {
@@ -475,7 +475,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
         },
     )
 
-    quizFixture('custom quiz long names', customQuizURL({
+    seededQuizFixture('custom quiz long names', customQuizURL({
         name: 'long names',
         questions: [
             {
@@ -541,7 +541,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         ],
     }
 
-    quizFixture('export quiz progress', `${target}/quiz.html#date=90`,
+    seededQuizFixture('export quiz progress', `${target}/quiz.html#date=90`,
         {
             quiz_history: JSON.stringify({
                 90: {
@@ -575,7 +575,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         },
     )
 
-    quizFixture('import quiz progress', `${target}/quiz.html#date=90`,
+    seededQuizFixture('import quiz progress', `${target}/quiz.html#date=90`,
         {
             quiz_history: JSON.stringify({
                 91: {
@@ -734,7 +734,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         quiz_friends: [],
     }
 
-    quizFixture('import quiz progress with numbers', `${target}/quiz.html#date=90`,
+    seededQuizFixture('import quiz progress with numbers', `${target}/quiz.html#date=90`,
         {},
         '',
         platform,
@@ -746,7 +746,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         },
     )
 
-    quizFixture('completed juxta 468', `${target}/quiz.html#date=468`,
+    seededQuizFixture('completed juxta 468', `${target}/quiz.html#date=468`,
         {
             quiz_history: JSON.stringify({
                 468: {
@@ -772,7 +772,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         },
     )
 
-    quizFixture('current juxta', `${target}/quiz.html`, {}, '', platform, () => {
+    seededQuizFixture('current juxta', `${target}/quiz.html`, {}, '', platform, () => {
         testFn('share link current juxta', async ({ page }) => {
             await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
             // Emoji are double length
@@ -782,7 +782,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
 
     const debugTime = 25
 
-    quizFixture(`current juxta ending in ${debugTime}s`, `${target}/quiz.html`, {
+    seededQuizFixture(`current juxta ending in ${debugTime}s`, `${target}/quiz.html`, {
         debug_quiz_transition: `${debugTime * 1000}`,
     }, '', platform, () => {
         testFn('next quiz button when quiz ends', async ({ page }) => {
@@ -796,7 +796,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         })
     })
 
-    quizFixture('current retro', `${target}/quiz.html#mode=retro`, {}, '', platform, () => {
+    seededQuizFixture('current retro', `${target}/quiz.html#mode=retro`, {}, '', platform, () => {
         testFn('share link current retro', async ({ page }) => {
             await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
             // Emoji are double length
@@ -860,7 +860,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         ],
     }
 
-    quizFixture('custom quiz', customQuizURL(quiz5Q), {}, `
+    seededQuizFixture('custom quiz', customQuizURL(quiz5Q), {}, `
     CREATE TABLE IF NOT EXISTS JuxtaStatIndividualStats
         (user integer, day integer, corrects integer, time integer, PRIMARY KEY (user, day));
 
@@ -939,7 +939,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         ],
     }
 
-    quizFixture('custom quiz 3q', customQuizURL(quiz3Q), {}, '', platform, () => {
+    seededQuizFixture('custom quiz 3q', customQuizURL(quiz3Q), {}, '', platform, () => {
         testFn('custom-quiz-3q', async ({ page }, testInfo) => {
             await screencap(page, testInfo)
             await clickButtons(page, ['a', 'b'])
@@ -1066,7 +1066,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
         ],
     }
 
-    quizFixture('custom quiz 11q', customQuizURL(quiz11Q), {}, '', platform, () => {
+    seededQuizFixture('custom quiz 11q', customQuizURL(quiz11Q), {}, '', platform, () => {
         testFn('custom-quiz-11q', async ({ page }, testInfo) => {
             await screencap(page, testInfo)
             await clickButtons(page, ['a', 'b', 'a', 'b', 'a', 'b', 'a', 'b', 'a', 'b'])
