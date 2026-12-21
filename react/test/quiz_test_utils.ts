@@ -24,7 +24,7 @@ export async function clickButtons(t: TestController, whichs: string[]): Promise
 }
 // click the kth button with id quiz-answer-button-$which
 
-export async function clickButton(t: TestController, which: string): Promise<TestControllerPromise> {
+async function clickButton(t: TestController, which: string): Promise<TestControllerPromise> {
     await waitForQuizLoading(t)
     return t.click(Selector('div').withAttribute('id', `quiz-answer-button-${which}`))
 }
@@ -69,20 +69,6 @@ export function quizFixture(
 
 export function tempfileName(): string {
     return `/tmp/quiz_test_${Math.floor(Math.random() * 1000000)}`
-}
-
-export async function withMockedClipboard(t: TestController, runner: () => Promise<void>): Promise<string[]> {
-    await t.eval(() => {
-        const mock: ((text: string) => Promise<void>) & { calls: string[] } = function (text: string) {
-            mock.calls.push(text)
-            return Promise.resolve()
-        }
-        mock.calls = []
-        navigator.clipboard.writeText = mock
-    })
-    await runner()
-    const calls = await t.eval(() => (navigator.clipboard.writeText as unknown as { calls: string[] }).calls) as string[]
-    return calls
 }
 
 export const friendsText = ClientFunction<string[], []>(() => {
