@@ -14,8 +14,6 @@ const divWithExactText = (page: Page, text: string): Locator => page.locator('di
 async function rename(page: Page, nth: number, name: string): Promise<void> {
     const field = page.locator('span.editable_content').nth(nth)
     await field.click()
-    // The field's select-on-focus timer throws if it fires after an error message has remounted the field
-    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)))
     await field.fill(name)
     await field.press('Enter')
 }
