@@ -11,7 +11,8 @@ import { persistentClient } from '../utils/urbanstats-persistent-client'
 import { useObserverSets } from '../utils/useObserverSets'
 
 import { QuizModel } from './quiz'
-import { AuthenticationError, syncWithGoogleDrive } from './sync'
+import { AuthenticationError, localProfileKey, syncWithGoogleDrive } from './sync'
+import { SyncScheduler } from './sync-scheduler'
 
 const tokenSchema = z.object({
     accessToken: z.string(),
@@ -118,7 +119,9 @@ export class AuthenticationStateMachine {
     }
     /* eslint-enable react-hooks/rules-of-hooks */
 
-    private isSyncing = false
+    private syncScheduler = new SyncScheduler(1000, () => { this.syncProfileInBackground() }, localProfileKey, (busy) => {
+        TestUtils.shared.testSyncing = busy
+    })
 
     private constructor() {
         const loaded = loadState()
@@ -138,18 +141,8 @@ export class AuthenticationStateMachine {
 
         this.syncEmailAssociationInBackground()
 
-        let syncTimeout: ReturnType<typeof setTimeout> | undefined
-        const syncDelay = 1000
-
         const observer = (trigger: string) => (): void => {
-            if (!this.isSyncing) {
-                debugLog(`sync triggered by ${trigger}`)
-                clearTimeout(syncTimeout)
-                syncTimeout = setTimeout(() => { this.syncProfileInBackground() }, syncDelay)
-            }
-            else {
-                debugLog(`sync trigger from ${trigger} dropped, already syncing`)
-            }
+            this.syncScheduler.changed(trigger)
         }
 
         QuizModel.shared.history.observers.add(observer('history'))
@@ -173,26 +166,22 @@ export class AuthenticationStateMachine {
     }
 
     private async syncProfile(token?: string): Promise<void> {
-        TestUtils.shared.testSyncing = true
-        try {
-            token ??= await this.getAccessToken()
-            if (token === undefined) {
-                return
+        await this.syncScheduler.run(async () => {
+            try {
+                token ??= await this.getAccessToken()
+                if (token === undefined) {
+                    return undefined
+                }
+                return await syncWithGoogleDrive(token)
             }
-            this.isSyncing = true
-            await syncWithGoogleDrive(token)
-        }
-        catch (e) {
-            if (e instanceof AuthenticationError) {
-                debugLog('syncProfile: Drive rejected the token', e.message)
-                this.authenticationError()
+            catch (e) {
+                if (e instanceof AuthenticationError) {
+                    debugLog('syncProfile: Drive rejected the token', e.message)
+                    this.authenticationError()
+                }
+                throw e
             }
-            throw e
-        }
-        finally {
-            this.isSyncing = false
-            TestUtils.shared.testSyncing = false
-        }
+        })
     }
 
     private async syncEmailAssociation(): Promise<void> {
