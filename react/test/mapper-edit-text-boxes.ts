@@ -42,6 +42,11 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
         }
     }
 
+    // Accepting the editor or toggling the custom script remounts the maps, which only get distinct labels for the accessibility check once they load
+    test.afterEach(async ({ page }) => {
+        await waitForLoading(page)
+    })
+
     const editTextBoxesButton = (page: Page): Locator => page.locator('button[data-test=edit-text-boxes]')
     const acceptButton = (page: Page): Locator => page.locator('button', { hasText: exactText('Accept') })
 
@@ -104,10 +109,6 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
                 // Flaky for mobile layout
                 await screencap(page, testInfo)
             }
-            else {
-                // Gives the remounted maps their distinct labels before the end-of-test accessibility check
-                await waitForLoading(page)
-            }
         })
 
         test(`typing is not scrambled when selection reports lag behind keystrokes`, async ({ page }) => {
@@ -121,8 +122,6 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await page.locator('button:not(:disabled)', { hasText: exactText('Accept') }).click()
 
             await expect(page.locator('p', { hasText: exactText('Hello, World!') })).toBeVisible()
-            // Gives the remounted maps their distinct labels before the end-of-test accessibility check
-            await waitForLoading(page)
         })
 
         test(`create a new text box with formatting`, async ({ page }, testInfo) => {
