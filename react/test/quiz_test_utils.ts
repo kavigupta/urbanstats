@@ -24,7 +24,7 @@ export async function clickButtons(t: TestController, whichs: string[]): Promise
 }
 // click the kth button with id quiz-answer-button-$which
 
-export async function clickButton(t: TestController, which: string): Promise<TestControllerPromise> {
+async function clickButton(t: TestController, which: string): Promise<TestControllerPromise> {
     await waitForQuizLoading(t)
     return t.click(Selector('div').withAttribute('id', `quiz-answer-button-${which}`))
 }
@@ -65,6 +65,15 @@ export function quizFixture(
         }
         await beforeEach?.(t)
     }, { afterEach })
+}
+
+export async function runQuery(t: TestController, query: string): Promise<string> {
+    // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
+    // server happens to be holding the write lock.
+    const commandLine = `sqlite3 -cmd ".timeout 10000" '${quizDatabase}' "${query}"`
+    await t.wait(500)
+    const result = await promisify(exec)(commandLine)
+    return result.stdout
 }
 
 export function tempfileName(): string {
