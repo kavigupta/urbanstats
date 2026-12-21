@@ -3,6 +3,7 @@ import fs from 'fs/promises'
 import { promisify } from 'util'
 
 import { expect, Page, TestInfo } from '@playwright/test'
+import { execa } from 'execa'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
@@ -22,11 +23,21 @@ export async function replaceLocalStorage(page: Page, newLocalStorage: Record<st
 
 /** Each test starts with an empty quiz database. */
 export function quizFixture(name: string, url: string, newLocalStorage: Record<string, string>, body: () => void): void {
+    seededQuizFixture(name, url, newLocalStorage, '', 'desktop', body)
+}
+
+/** Each test starts with a quiz database made from `sqlStatements`. */
+export function seededQuizFixture(name: string, url: string, newLocalStorage: Record<string, string>, sqlStatements: string, platform: 'desktop' | 'mobile', body: () => void): void {
     urbanstatsFixture(name, url, {
         beforeEach: async (page) => {
             await fs.rm(quizDatabase, { force: true })
+            await execa('sqlite3', [quizDatabase], { input: sqlStatements })
             await runForTest()
             await replaceLocalStorage(page, newLocalStorage)
+            if (platform === 'mobile') {
+                await page.setViewportSize({ width: 400, height: 800 })
+            }
+            await waitForLoading(page)
         },
     }, body)
 }
@@ -43,6 +54,19 @@ export async function clickButtons(page: Page, whichs: ('a' | 'b')[]): Promise<v
 export async function quizScreencap(page: Page, testInfo: TestInfo, options: { suffix: string }): Promise<void> {
     await page.evaluate(() => { document.getElementById('quiz-timer')?.remove() })
     await screencap(page, testInfo, options)
+}
+
+/** Returns a function that reads the texts written to the clipboard since this call. */
+export async function mockClipboard(page: Page): Promise<() => Promise<string[]>> {
+    const calls = await page.evaluateHandle(() => {
+        const texts: string[] = []
+        navigator.clipboard.writeText = (text) => {
+            texts.push(text)
+            return Promise.resolve()
+        }
+        return texts
+    })
+    return () => calls.jsonValue()
 }
 
 export async function safeReload(page: Page): Promise<void> {

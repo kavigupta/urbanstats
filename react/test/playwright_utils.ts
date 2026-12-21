@@ -21,6 +21,10 @@ export function comparisonPage(locations: string[]): string {
     return `${target}/comparison.html?${params.toString()}`
 }
 
+export function createUSSStatisticsPage(uss: string, start = 1, amount = 20, universe = 'California, USA', articleType = 'County'): string {
+    return `${target}/statistic.html?uss=${encodeURIComponent(uss)}&article_type=${encodeURIComponent(articleType)}&start=${start}&amount=${amount}&universe=${encodeURIComponent(universe)}`
+}
+
 let screenshotNumber = 0
 
 const failTestConsoleMessagesByPage = new WeakMap<Page, string[]>()
@@ -307,6 +311,16 @@ export async function clickMapFeature(page: Page, feature: RegExp): Promise<void
     }, feature)
 }
 
+// dnd-kit listens for pointer events, which Playwright's dragTo doesn't produce
+export async function drag(page: Page, from: Locator, to: Locator): Promise<void> {
+    const fromBox = (await from.boundingBox())!
+    const toBox = (await to.boundingBox())!
+    await page.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(toBox.x + toBox.width / 2, toBox.y + toBox.height / 2, { steps: 10 })
+    await page.mouse.up()
+}
+
 export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await waitForLoading(page)
     // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
@@ -464,6 +478,10 @@ export function nthEditor(page: Page, n: number): Locator {
     return page.locator('pre[contenteditable="plaintext-only"]:not([inert] *)').nth(n)
 }
 
+export function errors(page: Page): Locator {
+    return page.locator('#test-editor-result:not([inert] *)')
+}
+
 /** Unlike `toHaveText`, this compares whitespace too. */
 export async function expectCode(page: Page, expected: string): Promise<void> {
     await expect.poll(() => nthEditor(page, 0).textContent()).toBe(expected)
@@ -511,6 +529,10 @@ export async function expectSelection(page: Page, expected: { anchor: number, fo
 
 export function getInput(page: Page, value: string, nth = 0): Locator {
     return page.locator(`input[value="${value}"]:not([inert] *)`).nth(nth)
+}
+
+export function linkWithExactText(page: Page, text: string): Locator {
+    return page.locator('a', { hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
 }
 
 export async function replaceInput(page: Page, original: string, replacement: string, nth = 0): Promise<void> {
