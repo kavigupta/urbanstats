@@ -40,8 +40,11 @@ function archiveTest(testFn: typeof test.only, name: string, keys: [string, stri
             const hashFor = (key: string): string => `#${key.startsWith('W') ? 'mode=retro&' : ''}date=${key.replaceAll('W', '')}`
             await link(page, 'Next Quiz').click()
             await expect.poll(() => hash(page)).toBe(hashFor(keys[2]))
+            // The URL changes before the page does, and the old page's Previous Quiz link goes elsewhere
+            await waitForLoading(page)
             await link(page, 'Previous Quiz').click()
             await expect.poll(() => hash(page)).toBe(hashFor(keys[1]))
+            await waitForLoading(page)
 
             await link(page, 'Archive').click()
             await expect.poll(() => hash(page)).toBe(`#mode=archive&date=${keys[1]}`)
