@@ -552,3 +552,16 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     console.warn([...targetsWithMemory, bytesUsed])
     return bytesUsed
 }
+
+export function getInput(page: Page, value: string, nth = 0): Locator {
+    return page.locator(`input[value="${value}"]:not([inert] *)`).nth(nth)
+}
+
+export async function replaceInput(page: Page, original: string, replacement: string, nth = 0): Promise<void> {
+    const input = getInput(page, original, nth)
+    // `fill` alone would leave the mouse where it was, and the options menu highlights the option it opens under
+    await input.click()
+    await input.fill(replacement)
+    // Not `input.press`, since the input no longer has the original value
+    await page.keyboard.press('Enter')
+}

@@ -1,13 +1,6 @@
-import { expect, Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 
-import { memoryUsage, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-
-async function replaceInput(page: Page, original: string, replacement: string): Promise<void> {
-    const input = page.locator(`input:not([inert] *)[value=${JSON.stringify(original)}]`).first()
-    await input.click()
-    await input.fill(replacement)
-    await page.keyboard.press('Enter')
-}
+import { memoryUsage, replaceInput, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoading }, () => {
     test('USA zip and back', async ({ page }) => {

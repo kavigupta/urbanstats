@@ -5,9 +5,9 @@ The `memory_*` tests assert a ceiling on the heap a page still holds after some 
 the log whether or not the assertion passed.
 
 Read that number rather than pass/fail. A local run sits well above CI's — 77MB against CI's
-64.5MB for the same commit — because CI proxies the deployed data and a local site folder is
-its own `--mode dev` build, so the ceiling fails locally either way. Only the delta between
-two builds measured the same way means anything.
+64.5MB for the same commit of the TestCafe `memory_mapper_leak` — because CI proxies the
+deployed data and a local site folder is its own `--mode dev` build, so the ceiling fails locally
+either way. Only the delta between two builds measured the same way means anything.
 
 Two things have to match CI or the delta disappears:
 
@@ -39,12 +39,14 @@ grep -n 'bytes:' /tmp/job.log
 ```
 
 Worth pulling the same line from a few recent `main` runs before treating a number as a
-regression: the ceilings are tight, and `memory_mapper_leak` once sat at 65.3MB under a 66MB
-limit.
+regression: the ceilings are tight, and the TestCafe `memory_mapper_leak` once sat at 65.3MB under
+its 66MB limit. The Playwright port measures about 3MB less, since no TestCafe scripts are injected
+into the page.
 
 To tell a leak from a page that is simply bigger now, delete the navigation the test does
 before the assertion and measure both refs again. A delta that survives that is steady-state
 growth, not something the page failed to release.
 
-`Error: No target with given id found` is a flake, not a result: `memoryUsage` attaches to every
-target in turn, and the USS worker's 10s idle timer can retire one mid-enumeration. Run it again.
+`Error: No target with given id found` (TestCafe) or `Target detached before replying`
+(Playwright) is a flake, not a result: `memoryUsage` attaches to every target in turn, and the USS
+worker's 10s idle timer can retire one mid-enumeration. Run it again.
