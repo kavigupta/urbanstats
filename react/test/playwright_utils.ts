@@ -96,8 +96,9 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         await runTest(page)
 
         if (testInfo.status !== testInfo.expectedStatus || pageErrors.length > 0 || failTestConsoleMessages.length > 0) {
-            await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
+            // First, since the screenshot throws if the page has closed
             await saveDebugLog(page, testInfo)
+            await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
         }
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
@@ -112,18 +113,19 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
     },
 })
 
-/** The log is in IndexedDB, shared by every tab of the origin, so one readable page has all of it. */
+/** The log is in IndexedDB, shared by every tab of the origin. Each page flushes its own writes, so the last read has every page's. */
 async function saveDebugLog(page: Page, testInfo: TestInfo): Promise<void> {
+    let text: string | undefined
     for (const candidate of page.context().pages()) {
-        const entries = await candidate.evaluate(() => (window as unknown as TestWindow).testUtils.debugLog()).catch(() => undefined)
-        if (entries !== undefined) {
-            const file = path.join('debug_logs', path.basename(testInfo.titlePath[0], '.spec.ts'), `${testInfo.title}.txt`)
-            fs.mkdirSync(path.dirname(file), { recursive: true })
-            fs.writeFileSync(file, entries.map(entry => `${new Date(entry.time).toISOString()} ${entry.tab} [${entry.categories}] ${entry.text.replaceAll('\n', '\\n')}\n`).join(''))
-            return
-        }
+        text = await candidate.evaluate(() => (window as unknown as TestWindow).testUtils.debugLogText()).catch(() => text)
     }
-    console.warn('No page could provide the debug log')
+    if (text === undefined) {
+        console.warn('No page could provide the debug log')
+        return
+    }
+    const file = path.join('debug_logs', path.basename(testInfo.titlePath[0], '.spec.ts'), `${testInfo.title}.txt`)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, text)
 }
 
 /** A group of tests that each start on `url`, with local storage cleared. */

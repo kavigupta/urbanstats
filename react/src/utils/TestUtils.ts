@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { keptByNoBasemap, urbanStatsLayerPrefix } from '../components/map-common-utils'
 
 import { elementsWithBadKeys } from './bad-keys'
-import { debugBufferEntries, Entry, flushDebugLog, makeDebugLogger } from './debug-logging'
+import { debugBufferEntries, debugBufferText, Entry, flushDebugLog, makeDebugLogger } from './debug-logging'
 
 /**
  * Indicates whether we're e2e testing.
@@ -92,6 +92,11 @@ export class TestUtils {
     async debugLog(): Promise<Entry[]> {
         await flushDebugLog()
         return debugBufferEntries()
+    }
+
+    async debugLogText(): Promise<string> {
+        await flushDebugLog()
+        return debugBufferText()
     }
 
     /** Software WebGL makes drawing map content costly, so tests leave it off until they need its pixels */
