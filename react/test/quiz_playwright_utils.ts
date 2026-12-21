@@ -56,15 +56,15 @@ export async function quizScreencap(page: Page, testInfo: TestInfo, options: { s
     await screencap(page, testInfo, options)
 }
 
-/** Returns the texts written to the clipboard from now on. */
+/** Returns a function that reads the texts written to the clipboard since this call. */
 export async function mockClipboard(page: Page): Promise<() => Promise<string[]>> {
     const calls = await page.evaluateHandle(() => {
-        const writes: string[] = []
+        const texts: string[] = []
         navigator.clipboard.writeText = (text) => {
-            writes.push(text)
+            texts.push(text)
             return Promise.resolve()
         }
-        return writes
+        return texts
     })
     return () => calls.jsonValue()
 }
