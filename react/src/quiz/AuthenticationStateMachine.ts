@@ -118,7 +118,8 @@ export class AuthenticationStateMachine {
     }
     /* eslint-enable react-hooks/rules-of-hooks */
 
-    private isSyncing = false
+    // More than one can run at once, e.g. completeSignIn's alongside a background one
+    private activeSyncs = 0
     private syncTimeout: ReturnType<typeof setTimeout> | undefined
     private syncAgain = false
 
@@ -141,7 +142,7 @@ export class AuthenticationStateMachine {
         this.syncEmailAssociationInBackground()
 
         const observer = (trigger: string) => (): void => {
-            if (!this.isSyncing) {
+            if (this.activeSyncs === 0) {
                 debugLog(`sync triggered by ${trigger}`)
                 this.scheduleSync()
             }
@@ -182,6 +183,7 @@ export class AuthenticationStateMachine {
     }
 
     private async syncProfile(token?: string): Promise<void> {
+        this.activeSyncs++
         TestUtils.shared.testSyncing = true
         let synced: string | undefined
         try {
@@ -189,7 +191,6 @@ export class AuthenticationStateMachine {
             if (token === undefined) {
                 return
             }
-            this.isSyncing = true
             synced = await syncWithGoogleDrive(token)
         }
         catch (e) {
@@ -200,13 +201,15 @@ export class AuthenticationStateMachine {
             throw e
         }
         finally {
-            this.isSyncing = false
-            // The sync's own merge also triggers the observers, so only resync if the profile changed since
-            if (this.syncAgain && localProfileKey() !== synced) {
-                this.scheduleSync()
+            this.activeSyncs--
+            if (this.activeSyncs === 0) {
+                // The sync's own merge also triggers the observers, so only resync if the profile changed since
+                if (this.syncAgain && localProfileKey() !== synced) {
+                    this.scheduleSync()
+                }
+                this.syncAgain = false
             }
-            this.syncAgain = false
-            TestUtils.shared.testSyncing = this.syncTimeout !== undefined
+            TestUtils.shared.testSyncing = this.activeSyncs > 0 || this.syncTimeout !== undefined
         }
     }
 
