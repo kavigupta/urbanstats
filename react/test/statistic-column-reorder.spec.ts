@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { createUSSStatisticsPage, dataValues, drag, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { createUSSStatisticsPage, dataValues, drag, test, toggleCustomScript, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -19,10 +19,6 @@ async function dragHandles(page: Page, from: number, to: number): Promise<void> 
     // The mouse can only reach handles on screen, and with the first at the top of the pane the third is too
     await dragHandle(page, 0).evaluate((handle) => { handle.scrollIntoView({ block: 'start' }) })
     await drag(page, dragHandle(page, from), dragHandle(page, to))
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).click()
 }
 
 const twoColumnUSS = `table(
