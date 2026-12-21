@@ -1,8 +1,7 @@
-import { gzipSync } from 'zlib'
-
 import { expect, Locator, Page } from '@playwright/test'
 
-import { expectCode, screencap, target, test, typeInEditor, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { urlFromCode } from './mapper_test_shared'
+import { checkSelector, errors, expectCode, getInput, mainCode, replaceInput, screencap, test, toggleCustomScript, typeInEditor, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const base = 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)'
 
@@ -12,19 +11,9 @@ function mapperTest(
     { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
     body: (page: Page) => Promise<void>,
 ): void {
-    const settings = JSON.stringify({ geographies: [{ universe, geographyKind: geo }], script: { uss: code } })
-    const url = `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settings).toString('base64'))}`
-    urbanstatsFixture(`quick-${code}`, url, { beforeEach: waitForLoading }, () => {
+    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
         testFn(name, ({ page }) => body(page))
     })
-}
-
-function checkSelector(page: Page, label: RegExp): Locator {
-    return page.locator('label:not([inert] *)', { hasText: label }).locator('..').locator('input[type="checkbox"]')
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await checkSelector(page, /^Enable custom script/).click()
 }
 
 async function checkTextboxesDirect(page: Page, names: string[]): Promise<void> {
@@ -37,21 +26,8 @@ async function checkTextboxesDirect(page: Page, names: string[]): Promise<void> 
     }
 }
 
-function getInput(page: Page, original: string, nth = 0): Locator {
-    return page.locator(`input:not([inert] *)[value=${JSON.stringify(original)}]`).nth(nth)
-}
-
-async function replaceInput(page: Page, original: string, newValue: string, nth = 0): Promise<void> {
-    await getInput(page, original, nth).fill(newValue)
-    await page.keyboard.press('Enter')
-}
-
-async function expectErrors(page: Page, errors: string[]): Promise<void> {
-    await expect(page.locator('#test-editor-result:not([inert] *)')).toHaveText(errors)
-}
-
-function mainCode(page: Page): Locator {
-    return page.locator('#test-editor-body')
+async function expectErrors(page: Page, expected: string[]): Promise<void> {
+    await expect(errors(page)).toHaveText(expected)
 }
 
 // Errors render as #test-editor-result, so the count inside a subtree says where one was routed

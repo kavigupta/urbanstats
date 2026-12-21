@@ -1,7 +1,8 @@
 import { ClientFunction, Selector } from 'testcafe'
 
 import { nthEditor } from './editor_test_utils'
-import { checkSelector, getCodeFromMainField, getErrors, getInput, replaceInput, toggleCustomScript, urlFromCode } from './mapper-utils'
+import { checkSelector, getCodeFromMainField, getErrors, getInput, replaceInput, toggleCustomScript } from './mapper-utils'
+import { urlFromCode } from './mapper_test_shared'
 import { checkTextboxesDirect, downloadCSV, saveString, dragHandle, getLocation, mapper, screencap, urbanstatsFixture, waitForLoading } from './test_utils'
 
 mapper(() => test)('custom ramp can be rebuilt after deleting all elements', { code: 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (t) => {

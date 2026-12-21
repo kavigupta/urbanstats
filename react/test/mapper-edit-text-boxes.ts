@@ -1,26 +1,7 @@
-import { gzipSync } from 'zlib'
-
 import { expect, Locator, Page } from '@playwright/test'
 
-import { expectCode, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
-
-function urlFromCode(geographyKind: string, universe: string, code: string): string {
-    const settingsJSON = JSON.stringify({
-        geographies: [{ universe, geographyKind }],
-        script: {
-            uss: code,
-        },
-    })
-    return `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).locator('..').locator('input[type="checkbox"]').click()
-}
-
-async function expectNoErrors(page: Page): Promise<void> {
-    await expect(page.locator('#test-editor-result:not([inert] *)')).toHaveCount(0)
-}
+import { urlFromCode } from './mapper_test_shared'
+import { expectCode, expectNoErrors, screencap, target, test, toggleCustomScript, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
 
 async function drag(locator: Locator, deltaX: number, deltaY: number): Promise<void> {
     const box = (await locator.boundingBox())!
@@ -41,11 +22,6 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await page.setViewportSize({ width: 400, height: 800 })
         }
     }
-
-    // Accepting the editor or toggling the custom script remounts the maps, which only get distinct labels for the accessibility check once they load
-    test.afterEach(async ({ page }) => {
-        await waitForLoading(page)
-    })
 
     const editTextBoxesButton = (page: Page): Locator => page.locator('button[data-test=edit-text-boxes]')
     const acceptButton = (page: Page): Locator => page.locator('button', { hasText: exactText('Accept') })

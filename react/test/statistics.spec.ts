@@ -3,7 +3,7 @@ import { parse } from 'csv-parse/sync'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { doSearch, downloadCSV, downloadImage, expectCode, expectSelection, getInput, nthEditor, replaceInput, saveSnapshot, screencap, target, test, typeInEditor, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
+import { doSearch, downloadCSV, downloadImage, errors, expectCode, expectSelection, getInput, nthEditor, replaceInput, saveSnapshot, screencap, target, test, toggleCustomScript, typeInEditor, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -74,10 +74,6 @@ async function addColumn(page: Page, query: string): Promise<void> {
     await waitForLoading(page)
 }
 
-function errors(page: Page): Locator {
-    return page.locator('#test-editor-result:not([inert] *)')
-}
-
 async function checkTextboxesDirect(page: Page, names: string[], nth = 0): Promise<void> {
     for (const name of names) {
         const checkbox = page.locator('div.checkbox-setting:not([inert] *)').getByRole('checkbox', { name, exact: true }).nth(nth)
@@ -85,10 +81,6 @@ async function checkTextboxesDirect(page: Page, names: string[], nth = 0): Promi
         await checkbox.click()
         await expect(checkbox, `Clicking ${name} did not toggle it`).toBeChecked({ checked: !wasChecked })
     }
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).click()
 }
 
 async function addVectorElement(page: Page): Promise<void> {

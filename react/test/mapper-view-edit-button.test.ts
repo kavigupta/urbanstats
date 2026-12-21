@@ -1,6 +1,7 @@
 import { ClientFunction, Selector } from 'testcafe'
 
-import { getCodeFromMainField, urlFromCode } from './mapper-utils'
+import { getCodeFromMainField } from './mapper-utils'
+import { urlFromCode } from './mapper_test_shared'
 import { getLocation, screencap, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const code = `pMap(

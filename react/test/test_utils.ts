@@ -10,7 +10,7 @@ import { ClientFunction, Selector } from 'testcafe'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
-import { urlFromCode } from './mapper-utils'
+import { urlFromCode } from './mapper_test_shared'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 import { target as sharedTarget } from './target'
 

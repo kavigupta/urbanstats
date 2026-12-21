@@ -103,6 +103,10 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
 
+        // Until the mapper loads, its maps share one label, which fails the duplicate-landmark check
+        if (page.url().startsWith(target)) {
+            await waitForLoading(page)
+        }
         await checkA11y(page, 'end of test')
         console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
         if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
@@ -520,6 +524,33 @@ export async function replaceInput(page: Page, original: string, replacement: st
     await input.fill(replacement)
     // Not `input.press`, since the input no longer has the original value
     await page.keyboard.press('Enter')
+}
+
+export function checkSelector(page: Page, label: RegExp): Locator {
+    return page.locator('label:not([inert] *)', { hasText: label }).locator('..').locator('input[type="checkbox"]')
+}
+
+export async function toggleCustomScript(page: Page): Promise<void> {
+    await checkSelector(page, /^Enable custom script/).click()
+}
+
+export function mainCode(page: Page): Locator {
+    return page.locator('#test-editor-body')
+}
+
+export function errors(page: Page): Locator {
+    return page.locator('#test-editor-result:not([inert] *)')
+}
+
+export async function expectNoErrors(page: Page): Promise<void> {
+    await expect(errors(page)).toHaveCount(0)
+}
+
+export async function downloadPNG(page: Page, testInfo: TestInfo): Promise<void> {
+    await waitForLoading(page)
+    // Map content layers are only drawn once something waits for the maps
+    await waitForMapsToRender(page)
+    saveImage(testInfo, fs.readFileSync(await download(page, page.locator('button:not(:disabled)', { hasText: /^Export as PNG$/ }))))
 }
 
 // Since memory accumulates across tests, each memory test must be in its own file
