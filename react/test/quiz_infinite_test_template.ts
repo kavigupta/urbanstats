@@ -4,7 +4,7 @@ import { globSync } from 'glob'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { screencap, target, test, waitForLoading } from './playwright_utils'
-import { clickButtons, quizFixture, quizScreencap, replaceLocalStorage, runQuery, safeReload } from './quiz_playwright_utils'
+import { clickButtons, goto, quizFixture, quizScreencap, replaceLocalStorage, runQuery, safeReload, withMockedClipboard } from './quiz_playwright_utils'
 import { runForTest } from './quiz_test_shared'
 
 type Answers = Map<string, ('a' | 'b')[]>
@@ -46,11 +46,6 @@ export async function provideAnswers(page: Page, start: number, isCorrect: boole
     const pattern = typeof isCorrect === 'string' ? isCorrect.split('').map(digit => digit === '1') : isCorrect
     const correctAnswers = answers.get(seed)!
     await clickButtons(page, pattern.map((correct, i) => correct === (correctAnswers[start + i] === 'a') ? 'a' : 'b'))
-}
-
-export async function goto(page: Page, url: string): Promise<void> {
-    await page.goto(url)
-    await waitForLoading(page)
 }
 
 async function correctIncorrect(page: Page): Promise<boolean[]> {
@@ -111,6 +106,7 @@ async function expectYourBestScores(page: Page, expected: string): Promise<void>
 
 async function clickAmount(page: Page, amount: string, nth: number): Promise<void> {
     await page.locator('.quiz-audience-statistics-displayed', { hasText: amount }).nth(nth).click()
+    await waitForLoading(page)
 }
 
 async function lives(page: Page): Promise<('Y' | 'N')[]> {
@@ -128,17 +124,9 @@ function juxtastatInfiniteTable(): Promise<string> {
 }
 
 async function copyLines(page: Page): Promise<string[]> {
-    const copies = await page.evaluateHandle(() => {
-        const calls: string[] = []
-        navigator.clipboard.writeText = (text) => {
-            calls.push(text)
-            return Promise.resolve()
-        }
-        return calls
-    })
-    await page.locator('button', { hasText: /^Copy$/ }).click()
-    await expect.poll(() => copies.evaluate(calls => calls.length)).toBe(1)
-    return (await copies.jsonValue())[0].split('\n')
+    const copies = await withMockedClipboard(page, () => page.locator('button', { hasText: /^Copy$/ }).click())
+    expect(copies).toHaveLength(1)
+    return copies[0].split('\n')
 }
 
 const friends = (page: Page): ReturnType<Page['locator']> => page.locator('.testing-friends-section')

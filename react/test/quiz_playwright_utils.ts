@@ -50,6 +50,26 @@ export async function safeReload(page: Page): Promise<void> {
     await waitForLoading(page)
 }
 
+export async function goto(page: Page, url: string): Promise<void> {
+    await page.goto(url)
+    await waitForLoading(page)
+}
+
+/** Returns what `action` copied to the clipboard, once it has copied something */
+export async function withMockedClipboard(page: Page, action: () => Promise<void>): Promise<string[]> {
+    const copies = await page.evaluateHandle(() => {
+        const calls: string[] = []
+        navigator.clipboard.writeText = (text) => {
+            calls.push(text)
+            return Promise.resolve()
+        }
+        return calls
+    })
+    await action()
+    await expect.poll(() => copies.evaluate(calls => calls.length)).toBeGreaterThan(0)
+    return copies.jsonValue()
+}
+
 export async function runQuery(query: string): Promise<string> {
     // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
     // server happens to be holding the write lock.

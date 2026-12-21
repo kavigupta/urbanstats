@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test'
 
 import { target, test } from './playwright_utils'
-import { collectCorrectAnswers, goto, provideAnswers } from './quiz_infinite_test_template'
-import { addFriend, clickButtons, createUser, quizFixture, quizScreencap, restoreUser, startingState } from './quiz_playwright_utils'
+import { collectCorrectAnswers, provideAnswers } from './quiz_infinite_test_template'
+import { addFriend, clickButtons, createUser, goto, quizFixture, quizScreencap, restoreUser, startingState } from './quiz_playwright_utils'
 
 const seeds = ['abc', 'def']
 const version = 1
