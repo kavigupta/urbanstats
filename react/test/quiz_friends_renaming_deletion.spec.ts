@@ -1,20 +1,11 @@
 import { expect, Locator, Page } from '@playwright/test'
 
 import { target, test } from './playwright_utils'
-import { friends, quizFixture, restoreUser, safeReload, setupMultipleFriends } from './quiz_playwright_utils'
+import { divWithText, friends, quizFixture, rename, restoreUser, safeReload, setupMultipleFriends } from './quiz_playwright_utils'
 
 const today = 'quiz.html#date=99'
 
 const removeButtons = (page: Page): Locator => page.getByRole('button', { name: 'Remove', exact: true })
-
-const divWithText = (page: Page, text: string): Locator => page.locator('div', { hasText: text }).first()
-
-async function rename(page: Page, nth: number, name: string): Promise<void> {
-    const field = page.locator('span.editable_content').nth(nth)
-    await field.click()
-    await field.fill(name)
-    await field.press('Enter')
-}
 
 quizFixture('friends renaming test', `${target}/${today}`, {}, () => {
     test('friends-renaming-after-deletion', async ({ page }) => {

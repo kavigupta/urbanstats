@@ -154,6 +154,15 @@ export async function setupMultipleFriends(page: Page): Promise<{ state: ReturnT
     return { state, patterns: { alice, bob, charlie, david, eve } }
 }
 
+export const divWithText = (page: Page, text: string): Locator => page.locator('div', { hasText: text }).first()
+
+export async function rename(page: Page, nth: number, name: string): Promise<void> {
+    const field = page.locator('span.editable_content').nth(nth)
+    await field.click()
+    await field.fill(name)
+    await field.press('Enter')
+}
+
 export async function addFriend(page: Page, friendName: string, friendID: string): Promise<void> {
     await page.getByPlaceholder('Friend Name').fill(friendName)
     await page.getByPlaceholder('Friend ID or Email').fill(friendID)
