@@ -47,6 +47,7 @@ quizFixture('buttons to other quizzes on juxta completion', `${target}/quiz.html
         }
 
         await expect(page.locator('#quiz-result-summary-emoji')).toBeVisible()
+        await waitForLoading(page)
         await expect(juxtaButton).toHaveCount(0)
         await expect(retroButton).toHaveCount(0)
         await expect(infiniteButton).toHaveCount(0)
