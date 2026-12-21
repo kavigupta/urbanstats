@@ -17,11 +17,6 @@ import { target as sharedTarget } from './target'
 
 export const target = sharedTarget
 export const getLocation = ClientFunction(() => document.location.href)
-export const getLocationWithoutSettings = ClientFunction(() => {
-    const url = new URL(document.location.href)
-    url.searchParams.delete('s')
-    return url.toString()
-})
 
 export function comparisonPage(locations: string[]): string {
     const params = new URLSearchParams()
