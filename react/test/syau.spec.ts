@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
 import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { safeReload } from './quiz_playwright_utils'
+import { mockClipboard, safeReload } from './quiz_playwright_utils'
 
 function syauInput(page: Page): Locator {
     return page.locator('input[id="syau-input"]')
@@ -23,16 +23,9 @@ async function expectSyauPredictions(page: Page, expected: string[]): Promise<vo
 }
 
 async function assertCopy(page: Page, expected: string[]): Promise<void> {
-    const copies = await page.evaluateHandle(() => {
-        const calls: string[] = []
-        navigator.clipboard.writeText = (text) => {
-            calls.push(text)
-            return Promise.resolve()
-        }
-        return calls
-    })
+    const copies = await mockClipboard(page)
     await page.getByRole('button', { name: 'Copy', exact: true }).click()
-    await expect.poll(() => copies.jsonValue()).toEqual(expected)
+    await expect.poll(copies).toEqual(expected)
 }
 
 async function assertText(page: Page, expected: string): Promise<void> {
