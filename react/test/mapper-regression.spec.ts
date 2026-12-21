@@ -25,9 +25,9 @@ async function toggleCustomScript(page: Page): Promise<void> {
     await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).locator('..').locator('input[type="checkbox"]').click()
 }
 
-function regressionTest(name: keyof typeof urls, code: string): void {
+function regressionTest(testFn: typeof test.only, name: keyof typeof urls, code: string): void {
     urbanstatsFixture(name, `${target}${urls[name]}`, { beforeEach: waitForLoading }, () => {
-        test(name, async ({ page }, testInfo) => {
+        testFn(name, async ({ page }, testInfo) => {
             const errors = page.locator('#test-editor-result:not([inert] *)')
             await expect(errors).toHaveCount(0)
             await downloadPNG(page, testInfo)
@@ -39,6 +39,7 @@ function regressionTest(name: keyof typeof urls, code: string): void {
 }
 
 regressionTest(
+    test,
     'somewhatComplicatedRegression',
     `regr = regression(y=commute_transit, x1=ln(density_pw_1km), weight=population);
 condition (population > 10000)
@@ -54,6 +55,7 @@ cMap(
 )
 
 regressionTest(
+    test,
     'densityPointMap',
     `pMap(
     data=density_pw_1km,
@@ -66,6 +68,7 @@ regressionTest(
 )
 
 regressionTest(
+    test,
     'rgbMap',
     `cMapRGB(
     dataR=minimum(10 * commute_transit, 1),
@@ -77,6 +80,7 @@ regressionTest(
 )
 
 regressionTest(
+    test,
     'textBoxesMap',
     `nonFilteredPopulation = sum(population);
 condition (population > 10000000)
@@ -122,6 +126,7 @@ cMap(
 `)
 
 regressionTest(
+    test,
     'textBoxesMap-corsError',
     `nonFilteredPopulation = sum(population);
 condition (population > 10000000)
@@ -164,7 +169,7 @@ cMap(
 )
 `)
 
-regressionTest('translucencyRamp', `cMap(
+regressionTest(test, 'translucencyRamp', `cMap(
     data=population,
     scale=linearScale(),
     ramp=constructRamp([{value: 0, color: rgb(1, 0, 0, a=0)}, {value: 1, color: rgb(1, 0, 0, a=1)}]),
@@ -173,7 +178,7 @@ regressionTest('translucencyRamp', `cMap(
 )
 `)
 
-regressionTest('translucentRamp', `cMap(
+regressionTest(test, 'translucentRamp', `cMap(
     data=density_pw_1km,
     scale=linearScale(),
     ramp=constructRamp([
