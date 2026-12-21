@@ -3,7 +3,7 @@ import { parse } from 'csv-parse/sync'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { doSearch, downloadCSV, downloadImage, expectCode, expectSelection, nthEditor, saveSnapshot, screencap, target, test, typeInEditor, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
+import { doSearch, downloadCSV, downloadImage, expectCode, expectSelection, getInput, nthEditor, replaceInput, saveSnapshot, screencap, target, test, typeInEditor, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -76,19 +76,6 @@ async function addColumn(page: Page, query: string): Promise<void> {
 
 function errors(page: Page): Locator {
     return page.locator('#test-editor-result:not([inert] *)')
-}
-
-function getInput(page: Page, value: string, nth = 0): Locator {
-    return page.locator(`input[value="${value}"]:not([inert] *)`).nth(nth)
-}
-
-async function replaceInput(page: Page, original: string, replacement: string, nth = 0): Promise<void> {
-    const input = getInput(page, original, nth)
-    // `fill` alone would leave the mouse where it was, and the options menu highlights the option it opens under
-    await input.click()
-    await input.fill(replacement)
-    // Not `input.press`, since the input no longer has the original value
-    await page.keyboard.press('Enter')
 }
 
 async function checkTextboxesDirect(page: Page, names: string[], nth = 0): Promise<void> {

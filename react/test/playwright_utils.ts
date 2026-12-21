@@ -4,16 +4,16 @@ import { gzipSync } from 'zlib'
 
 import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
+import type { Protocol } from 'devtools-protocol'
 import xmlFormat from 'xml-formatter'
 
-import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
+import { target as sharedTarget } from './target'
 
-// The same as test_utils.ts's, which imports TestCafe
-export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
+export const target = sharedTarget
 
 export function comparisonPage(locations: string[]): string {
     const params = new URLSearchParams()
@@ -96,6 +96,8 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         await runTest(page)
 
         if (testInfo.status !== testInfo.expectedStatus || pageErrors.length > 0 || failTestConsoleMessages.length > 0) {
+            // First, since the screenshot throws if the page has closed
+            await saveDebugLog(page, testInfo)
             await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
         }
         expect(pageErrors).toEqual([])
@@ -110,6 +112,21 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         expect(a11yViolations).toEqual([])
     },
 })
+
+/** The log is in IndexedDB, shared by every tab of the origin. Each page flushes its own writes, so the last read has every page's. */
+async function saveDebugLog(page: Page, testInfo: TestInfo): Promise<void> {
+    let text: string | undefined
+    for (const candidate of page.context().pages()) {
+        text = await candidate.evaluate(() => (window as unknown as TestWindow).testUtils.debugLogText()).catch(() => text)
+    }
+    if (text === undefined) {
+        console.warn('No page could provide the debug log')
+        return
+    }
+    const file = path.join('debug_logs', path.basename(testInfo.titlePath[0], '.spec.ts'), `${testInfo.title}.txt`)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, text)
+}
 
 /** A group of tests that each start on `url`, with local storage cleared. */
 export function urbanstatsFixture(name: string, url: string, { beforeEach }: { beforeEach?: (page: Page) => Promise<void> }, body: () => void): void {
@@ -155,6 +172,10 @@ export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
 
+export async function dataValues(page: Page): Promise<string[]> {
+    return await page.locator('span[class*=testing-statistic-value]').allInnerTexts()
+}
+
 export async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
@@ -169,7 +190,11 @@ async function elementClip(locator: Locator): Promise<{ x: number, y: number, wi
         const { left, top, right, bottom } = element.getBoundingClientRect()
         const style = getComputedStyle(element)
         const scrollRight = left + element.scrollWidth + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)
-        const scrollBottom = top + element.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+        let scrollBottom = top + element.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+        if (style.overflowY === 'scroll') {
+            // TestCafe cropped a scrolling pane's overflow at the bottom of the window
+            scrollBottom = Math.min(scrollBottom, window.innerHeight)
+        }
         const [x, y] = [Math.round(left), Math.round(top)]
         return { x, y, width: Math.round(Math.max(right, scrollRight)) - x, height: Math.round(Math.max(bottom, scrollBottom)) - y }
     })
@@ -482,4 +507,75 @@ export async function expectSelection(page: Page, expected: { anchor: number, fo
         const selection = window.getSelection()
         return { anchor: selection?.anchorOffset, focus: selection?.focusOffset }
     })).toEqual(expected)
+}
+
+export function getInput(page: Page, value: string, nth = 0): Locator {
+    return page.locator(`input[value="${value}"]:not([inert] *)`).nth(nth)
+}
+
+export async function replaceInput(page: Page, original: string, replacement: string, nth = 0): Promise<void> {
+    const input = getInput(page, original, nth)
+    // `fill` alone would leave the mouse where it was, and the options menu highlights the option it opens under
+    await input.click()
+    await input.fill(replacement)
+    // Not `input.press`, since the input no longer has the original value
+    await page.keyboard.press('Enter')
+}
+
+// Since memory accumulates across tests, each memory test must be in its own file
+export async function memoryUsage(page: Page): Promise<number> {
+    const cdp = await page.context().newCDPSession(page)
+    await page.waitForTimeout(5000) // Wait for page to load + stabilize
+
+    // Playwright's sessions can't address a worker, so this uses the non-flattened target protocol
+    interface Reply { result?: unknown, error?: { message: string } }
+    const pending = new Map<string, { resolve: (reply: Reply) => void, reject: (error: Error) => void }>()
+    cdp.on('Target.receivedMessageFromTarget', ({ sessionId, message }) => {
+        pending.get(sessionId)?.resolve(JSON.parse(message) as Reply)
+    })
+    // A worker can exit before it replies
+    cdp.on('Target.detachedFromTarget', ({ sessionId }) => {
+        pending.get(sessionId)?.reject(new Error('Target detached before replying'))
+    })
+    async function sendToTarget(targetId: string, method: string): Promise<unknown> {
+        const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: false })
+        const reply = new Promise<Reply>((resolve, reject) => { pending.set(sessionId, { resolve, reject }) })
+            .finally(() => pending.delete(sessionId))
+        // Together, so that a detach while the send is in flight isn't an unhandled rejection
+        const [, { result, error }] = await Promise.all([
+            cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id: 0, method }) }),
+            reply,
+        ])
+        await cdp.send('Target.detachFromTarget', { sessionId })
+        if (error !== undefined) {
+            throw new Error(`${method}: ${error.message}`)
+        }
+        return result
+    }
+
+    // The browser's own UI has targets too
+    const { browserContextId } = (await cdp.send('Target.getTargetInfo')).targetInfo
+    const pageTargets = async (): Promise<Protocol.Target.TargetInfo[]> =>
+        (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId)
+
+    for (const targetInfo of await pageTargets()) {
+        await sendToTarget(targetInfo.targetId, 'HeapProfiler.collectGarbage')
+    }
+
+    // Wait for garbage collection
+    await page.waitForTimeout(1000)
+
+    let bytesUsed = 0
+    const targetsWithMemory: (Protocol.Target.TargetInfo & { bytes: number })[] = []
+
+    // Targets may be cleaned up as the result of garbage collection
+    for (const targetInfo of await pageTargets()) {
+        const { usedSize } = await sendToTarget(targetInfo.targetId, 'Runtime.getHeapUsage') as Protocol.Runtime.GetHeapUsageResponse
+        targetsWithMemory.push({ ...targetInfo, bytes: usedSize })
+        bytesUsed += usedSize
+    }
+
+    await cdp.detach()
+    console.warn([...targetsWithMemory, bytesUsed])
+    return bytesUsed
 }

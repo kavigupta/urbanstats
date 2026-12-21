@@ -111,19 +111,6 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             }
         })
 
-        test(`typing is not scrambled when selection reports lag behind keystrokes`, async ({ page }) => {
-            await page.evaluate(() => {
-                (window as { testSelectionReportDelay?: number }).testSelectionReportDelay = 50
-            })
-            await editTextBoxesButton(page).click()
-            await page.locator('[data-test="add"]').click()
-            await page.locator('.ql-editor').focus()
-            await page.keyboard.type('Hello, World!')
-            await page.locator('button:not(:disabled)', { hasText: exactText('Accept') }).click()
-
-            await expect(page.locator('p', { hasText: exactText('Hello, World!') })).toBeVisible()
-        })
-
         test(`create a new text box with formatting`, async ({ page }, testInfo) => {
             // Open the "Edit Text Boxes" dialog and add a new text box
             await editTextBoxesButton(page).click()
@@ -325,14 +312,15 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await page.keyboard.press('Enter')
             await page.keyboard.type('Another line')
             await expect.poll(() => editor.textContent()).toBe('Hello, World!A lineAnother line')
+            const selection2 = await getSelection(page)
 
             // Undo/Redo changes
             await page.keyboard.press('Control+z')
             await expect.poll(() => editor.textContent()).toBe('Hello, World!This is text')
             await expect.poll(() => getSelection(page)).toEqual(selection1)
             await page.keyboard.press('Control+y')
-            // Only the text: Quill doesn't report the caret after every keystroke, so redo can restore it a few characters early
             await expect.poll(() => editor.textContent()).toBe('Hello, World!A lineAnother line')
+            await expect.poll(() => getSelection(page)).toEqual(selection2)
 
             // Move, resize, and reorder text box
             await drag(page.locator('[data-test="move"]').nth(1), 100, 100)

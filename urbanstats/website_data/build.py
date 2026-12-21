@@ -194,7 +194,9 @@ def build_react_site(site_folder: str, mode: str) -> None:
     if mode != "ci":
         # In ci, we cache the node_modules
         subprocess.run(
-            f"cd react; npm {'i' if mode == 'dev' else 'ci'}", shell=True, check=True
+            f"cd react; pnpm install{'' if mode == 'dev' else ' --frozen-lockfile'}",
+            shell=True,
+            check=True,
         )
 
     create_react_jsons()

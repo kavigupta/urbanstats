@@ -28,7 +28,7 @@ on the count.
 ## 2. Set up
 
 Work in a new worktree, on a branch made with `--no-track` from `origin/main`. Install
-`node_modules` there; `cp -Rc` from a checkout with the same `package-lock.json` is quick on a Mac.
+`node_modules` there with `pnpm install`, which links from pnpm's shared store and takes seconds.
 
 Read the diffs of `react/test/playwright_utils.ts` in the open port PRs. If the port needs to change
 the same lines, or needs a helper one of them adds, stack on that PR: branch from its branch instead
@@ -58,7 +58,7 @@ it afterwards, and say in the PR that this is how the tests were run.
 `git mv` each `<name>.test.ts` to `<name>.spec.ts`. Keep test titles exactly, because they name the
 screenshots. Use `comparison_x1.spec.ts` and `comparison_warnings.spec.ts` as models.
 
-- Don't import a module that imports TestCafe, such as `test_utils.ts` or `edit_mode_test_utils.ts`.
+- Don't import a module that imports TestCafe, such as `test_utils.ts`.
   Code both frameworks need goes in a module that imports neither.
 - Put a helper in `playwright_utils.ts` if another port needs it, and otherwise next to its use.
   Check the existing specs and the open ports for a copy first.

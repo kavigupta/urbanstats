@@ -54,7 +54,8 @@ export default env => ({
                 test: /\.m?js$/, loader: 'builtin:swc-loader',
                 resolve: { fullySpecified: false },
                 exclude: [
-                    path.resolve(import.meta.dirname, 'node_modules/maplibre-gl')
+                    // pnpm's real path, not the node_modules/maplibre-gl symlink, is what rspack matches against
+                    path.dirname(createRequire(import.meta.url).resolve('maplibre-gl/package.json'))
                 ]
             },
             {

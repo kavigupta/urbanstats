@@ -7,7 +7,9 @@ WORKDIR /urbanstats
 ENV NODE_PATH=/node_modules
 # For scripts run inside the container
 ENV PATH=/node_modules/.bin:$PATH
-COPY react/package.json react/package-lock.json /
-RUN npm ci --prefix /
+# Not corepack, since the one in Node 24 can't run pnpm 12
+RUN npm install -g pnpm@12.30.1
+COPY react/package.json react/pnpm-lock.yaml react/pnpm-workspace.yaml /
+RUN cd / && pnpm install --frozen-lockfile
 
 ENTRYPOINT ["/node_modules/.bin/tsx", "test/scripts/run-e2e-tests.ts"]

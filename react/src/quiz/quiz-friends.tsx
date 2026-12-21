@@ -5,6 +5,7 @@ import { EditableString } from '../components/editable-field'
 import { Navigator } from '../navigation/Navigator'
 import { urlFromPageDescriptor } from '../navigation/PageDescriptor'
 import { useColors } from '../page_template/colors'
+import { TestUtils } from '../utils/TestUtils'
 import { mixWithBackground } from '../utils/color'
 import { assert } from '../utils/defensive'
 import { persistentClient } from '../utils/urbanstats-persistent-client'
@@ -113,6 +114,7 @@ export function QuizFriendsPanel(props: {
 
     useEffect(() => {
         void (async () => {
+            TestUtils.shared.startLoading('QuizFriendsPanel')
             setIsLoading(true)
             setError(undefined)
             try {
@@ -153,6 +155,7 @@ export function QuizFriendsPanel(props: {
             }
             finally {
                 setIsLoading(false)
+                void TestUtils.shared.finishLoading('QuizFriendsPanel')
             }
         })()
     }, [props.quizDescriptor, props.quizFriends, user, secureID, periodsAgo])
