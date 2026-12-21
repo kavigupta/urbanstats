@@ -1,4 +1,4 @@
-import { testCode } from './mapper-utils'
+import { test, testCode } from './playwright_utils'
 
 const clusterMapBasic = `
 clusterMap(
@@ -9,7 +9,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapBasic, 'cluster-map-basic')
+testCode(test, 'County', 'USA', clusterMapBasic, 'cluster-map-basic', false)
 
 const clusterMapWeightedByArea = `
 clusterMap(
@@ -21,7 +21,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapWeightedByArea, 'cluster-map-weight-by-area')
+testCode(test, 'County', 'USA', clusterMapWeightedByArea, 'cluster-map-weight-by-area', false)
 
 const clusterMapCommuteTransitPopulation = `
 clusterMap(
@@ -33,7 +33,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapCommuteTransitPopulation, 'cluster-map-commute-transit-population')
+testCode(test, 'County', 'USA', clusterMapCommuteTransitPopulation, 'cluster-map-commute-transit-population', false)
 
 const clusterMapCommuteTransitArea = `
 clusterMap(
@@ -45,7 +45,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapCommuteTransitArea, 'cluster-map-commute-transit-area')
+testCode(test, 'County', 'USA', clusterMapCommuteTransitArea, 'cluster-map-commute-transit-area', false)
 
 const clusterMapRampBone = `
 clusterMap(
@@ -56,7 +56,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapRampBone, 'cluster-map-ramp-bone')
+testCode(test, 'County', 'USA', clusterMapRampBone, 'cluster-map-ramp-bone', false)
 
 const clusterMapRampViridis = `
 clusterMap(
@@ -67,7 +67,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapRampViridis, 'cluster-map-ramp-viridis')
+testCode(test, 'County', 'USA', clusterMapRampViridis, 'cluster-map-ramp-viridis', false)
 
 const clusterMapOpacity = `
 clusterMap(
@@ -79,7 +79,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapOpacity, 'cluster-map-opacity')
+testCode(test, 'County', 'USA', clusterMapOpacity, 'cluster-map-opacity', false)
 
 const clusterMapMaxRadius = `
 clusterMap(
@@ -91,7 +91,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapMaxRadius, 'cluster-map-max-radius')
+testCode(test, 'County', 'USA', clusterMapMaxRadius, 'cluster-map-max-radius', false)
 
 const clusterMapClusterSpacing = `
 clusterMap(
@@ -103,7 +103,7 @@ clusterMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', clusterMapClusterSpacing, 'cluster-map-cluster-spacing')
+testCode(test, 'County', 'USA', clusterMapClusterSpacing, 'cluster-map-cluster-spacing', false)
 
 const asymmetricCenterValue = `
 cMap(
@@ -112,15 +112,15 @@ cMap(
     ramp=rampUridis
 )`
 
-testCode(() => test, 'Subnational Region', 'USA', asymmetricCenterValue, 'asymmetric-center-value')
+testCode(test, 'Subnational Region', 'USA', asymmetricCenterValue, 'asymmetric-center-value', false)
 
-testCode(() => test, 'Subnational Region', 'USA', `cMap(
+testCode(test, 'Subnational Region', 'USA', `cMap(
     data=density_pw_1km,
     scale=linearScale(),
     ramp=rampUridis,
     label="Multiline\\nLabel",
     basemap=noBasemap()
-)`, 'multiline-label')
+)`, 'multiline-label', false)
 
 const negativeDefaultValue = `
 condition (white > 0.7 & density_pw_1km < 1000)
@@ -133,12 +133,12 @@ cMap(
     unit=unitDemocraticMargin
 )`
 
-testCode(() => test, 'County', 'USA', negativeDefaultValue, 'negative-default-value', true)
+testCode(test, 'County', 'USA', negativeDefaultValue, 'negative-default-value', true)
 
-testCode(() => test, 'Subnational Region', 'USA', `cMap(
+testCode(test, 'Subnational Region', 'USA', `cMap(
     data=log10(density_pw_1km),
     scale=linearScale(),
     ramp=rampUridis,
     label="log_{10}(Density)^{2}",
     basemap=noBasemap()
-)`, 'label-with-subscript-superscript')
+)`, 'label-with-subscript-superscript', false)

@@ -1,4 +1,4 @@
-import { testCode } from './mapper-utils'
+import { test, testCode } from './playwright_utils'
 
 const cMapRGBWithAlphaChannelAndGlobalOpacity = `
 cMapRGB(
@@ -12,7 +12,7 @@ cMapRGB(
 )
 `
 
-testCode(() => test, 'County', 'USA', cMapRGBWithAlphaChannelAndGlobalOpacity, 'cmaprgb-alpha-channel-and-global-opacity')
+testCode(test, 'County', 'USA', cMapRGBWithAlphaChannelAndGlobalOpacity, 'cmaprgb-alpha-channel-and-global-opacity', false)
 
 const translucentOutline = `
 cMap(
@@ -27,7 +27,7 @@ cMap(
 )
 `
 
-testCode(() => test, 'Urban Center', 'USA', translucentOutline, 'translucent-outline')
+testCode(test, 'Urban Center', 'USA', translucentOutline, 'translucent-outline', false)
 
 const codeWithRegression = `
 regr = regression(y=commute_transit, x1=ln(density_pw_1km), weight=population);
@@ -41,7 +41,7 @@ cMap(
 )
 `
 
-testCode(() => test, 'Urban Center', 'USA', codeWithRegression, 'code-with-regression', true)
+testCode(test, 'Urban Center', 'USA', codeWithRegression, 'code-with-regression', true)
 
 const codeSetCenterWithExpression = `
 cMap(
@@ -53,7 +53,7 @@ cMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', codeSetCenterWithExpression, 'code-set-center-with-expression', true)
+testCode(test, 'County', 'USA', codeSetCenterWithExpression, 'code-set-center-with-expression', true)
 
 const translucentOutlineCustomBackground = `
 cMap(
@@ -68,7 +68,7 @@ cMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', translucentOutlineCustomBackground, 'translucent-outline-custom-background')
+testCode(test, 'County', 'USA', translucentOutlineCustomBackground, 'translucent-outline-custom-background', false)
 
 const translucentOutlineCustomBackgroundAndTextColor = `
 cMap(
@@ -86,7 +86,7 @@ cMap(
 )
 `
 
-testCode(() => test, 'County', 'USA', translucentOutlineCustomBackgroundAndTextColor, 'translucent-outline-custom-background-and-text-color')
+testCode(test, 'County', 'USA', translucentOutlineCustomBackgroundAndTextColor, 'translucent-outline-custom-background-and-text-color', false)
 
 const rgbMap = `
 cMapRGB(
@@ -98,4 +98,4 @@ cMapRGB(
 )
 `
 
-testCode(() => test, 'County', 'USA', rgbMap, 'rgb-map')
+testCode(test, 'County', 'USA', rgbMap, 'rgb-map', false)
