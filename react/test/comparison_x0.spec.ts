@@ -1,16 +1,12 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkTextboxes, comparisonPage, createComparison, downloadCSV, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './playwright_utils'
+import { checkTextboxes, comparisonPage, createComparison, dataValues, downloadCSV, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './playwright_utils'
 
 const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
 const swSGV = 'Southwest San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const eastSGV = 'East San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const chicago = 'Chicago city [CCD], Cook County, Illinois, USA'
-
-async function dataValues(page: Page): Promise<string[]> {
-    return await page.locator('span[class*=testing-statistic-value]').allInnerTexts()
-}
 
 async function checkboxStatus(page: Page, name: string): Promise<string> {
     return await withEditMode(page, async () => {
