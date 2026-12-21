@@ -5,7 +5,7 @@ import { gzipSync } from 'zlib'
 
 import { ClientFunction, Selector } from 'testcafe'
 
-import { exampleQuizHistory } from './quiz_test_shared'
+import { exampleQuizHistory, quizBackendPort, quizDatabase } from './quiz_test_shared'
 import { clickButton, clickButtons, quizFixture, quizScreencap, tempfileName, withMockedClipboard } from './quiz_test_utils'
 import { target, safeReload, screencap, safeClearLocalStorage, waitForDownload, withInterceptedRequests } from './test_utils'
 
@@ -13,7 +13,7 @@ export async function runQuery(t: TestController, query: string): Promise<string
     // dump given query to a string
     // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
     // server happens to be holding the write lock.
-    const commandLine = `sqlite3 -cmd ".timeout 10000" ../urbanstats-persistent-data/db.sqlite3 "${query}"`
+    const commandLine = `sqlite3 -cmd ".timeout 10000" ${quizDatabase} "${query}"`
     await t.wait(500)
     const result = await promisify(exec)(commandLine)
     return result.stdout
@@ -879,7 +879,7 @@ export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobi
         await t.expect(lines[3]).eql('')
         await t.expect(lines[4]).match(/^https:\/\/s\.urbanstats\.org\/s\?c=.*$/)
         // navigate to the url, should bring us back to the same quiz
-        const response = await fetch(lines[4].replaceAll('https://s.urbanstats.org', 'http://localhost:54579'), { redirect: 'manual' })
+        const response = await fetch(lines[4].replaceAll('https://s.urbanstats.org', `http://localhost:${quizBackendPort}`), { redirect: 'manual' })
         await t.expect(response.status).eql(302)
         await t.expect(response.headers.get('Location')).eql(customQuizURL(quiz5Q).replaceAll(target, 'https://urbanstats.org'))
     })

@@ -82,6 +82,15 @@ only applies those to interactive shells — so a non-interactive shell will sil
 test against the wrong site (or fail to connect) unless you go through
 `direnv exec .`. `URBANSTATS_TEST_TARGET` overrides the URL entirely.
 
+## The quiz tests
+
+The quiz tests start their own backend (`urbanstats-persistent-data`) on `$PORT + 46579`, so
+54579 for the default 8000, with its database in `urbanstats-persistent-data/test-$PORT.sqlite3`,
+and stop it when the run ends. The site works out the same backend port from the port it is
+served on, so runs on different site ports get separate backends and databases and can run at
+the same time. Don't start a backend yourself: a run reuses whatever is already listening on its
+backend port, and one started any other way is reading a different database.
+
 ## Other flags
 
 `--live` watches the test file and re-runs it, and `--compare=true` runs the screenshot

@@ -1,25 +1,34 @@
 // Used by both the TestCafe and Playwright quiz tests, so this can't import either framework
 
-import { execa, execaSync } from 'execa'
+import path from 'path'
+
+import { execa } from 'execa'
+
+import { persistentPort, port } from '../port'
+
+export const quizBackendPort = persistentPort(port())
+export const quizDatabase = path.resolve(`../urbanstats-persistent-data/test-${port()}.sqlite3`)
 
 export async function runForTest(): Promise<void> {
     if (!(await isServerAvailable())) {
-        console.warn('No quiz server found. Starting new quiz server...')
-        void execa('bash', ['../urbanstats-persistent-data/run_for_test.sh'], { stdio: 'inherit', cleanup: true })
-        process.on('exit', () => {
-            execaSync('pkill', ['-f', 'urbanstats-persistent-data'])
+        console.warn(`No quiz server found on port ${quizBackendPort}. Starting new quiz server...`)
+        // The script execs uvicorn, so cleanup kills the server itself
+        void execa('bash', ['../urbanstats-persistent-data/run_for_test.sh', `${quizBackendPort}`], {
+            stdio: 'inherit',
+            cleanup: true,
+            env: { URBANSTATS_PERSISTENT_DB: quizDatabase },
         })
         await waitForServerToBeAvailable()
         console.warn('Quiz server started.')
     }
     else {
-        console.warn('Quiz server found. Using existing quiz server.')
+        console.warn(`Quiz server found on port ${quizBackendPort}. Using existing quiz server.`)
     }
 }
 
 async function isServerAvailable(): Promise<boolean> {
     try {
-        await fetch('http://localhost:54579')
+        await fetch(`http://localhost:${quizBackendPort}`)
         return true
     }
     catch {
