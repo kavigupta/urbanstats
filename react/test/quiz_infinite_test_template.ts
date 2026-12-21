@@ -4,7 +4,7 @@ import { globSync } from 'glob'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { screencap, target, test, waitForLoading } from './playwright_utils'
-import { clickButtons, goto, quizFixture, quizScreencap, replaceLocalStorage, runQuery, safeReload } from './quiz_playwright_utils'
+import { clickButtons, goto, mockClipboard, quizFixture, quizScreencap, replaceLocalStorage, runQuery, safeReload } from './quiz_playwright_utils'
 import { runForTest } from './quiz_test_shared'
 
 type Answers = Map<string, ('a' | 'b')[]>
@@ -124,17 +124,10 @@ function juxtastatInfiniteTable(): Promise<string> {
 }
 
 async function copyLines(page: Page): Promise<string[]> {
-    const copies = await page.evaluateHandle(() => {
-        const calls: string[] = []
-        navigator.clipboard.writeText = (text) => {
-            calls.push(text)
-            return Promise.resolve()
-        }
-        return calls
-    })
+    const copies = await mockClipboard(page)
     await page.locator('button', { hasText: /^Copy$/ }).click()
-    await expect.poll(() => copies.evaluate(calls => calls.length)).toBe(1)
-    return (await copies.jsonValue())[0].split('\n')
+    await expect.poll(async () => (await copies()).length).toBe(1)
+    return (await copies())[0].split('\n')
 }
 
 const friends = (page: Page): ReturnType<Page['locator']> => page.locator('.testing-friends-section')
