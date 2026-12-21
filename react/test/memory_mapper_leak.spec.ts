@@ -16,6 +16,6 @@ urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoadin
         await replaceInput(page, 'ZIP', 'Subnational Region')
         await waitForLoading(page)
 
-        expect(await memoryUsage(page, targetInfo => targetInfo.type === 'page')).toBeLessThan(66_000_000)
+        expect(await memoryUsage(page, targetInfo => targetInfo.type === 'page')).toBeLessThan(63_000_000)
     })
 })
