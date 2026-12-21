@@ -8,9 +8,16 @@ import { target, test, urbanstatsFixture, waitForLoading } from './playwright_ut
 
 export async function loadSitemap(request: APIRequestContext): Promise<string[]> {
     // The server gzips robots.txt with a Content-Encoding the client undoes, but the sitemaps are .gz files
-    const robots = await (await request.get(`${target}/robots.txt`)).text()
+    const robotsResponse = await request.get(`${target}/robots.txt`)
+    await expect(robotsResponse).toBeOK()
+    const robots = await robotsResponse.text()
     const sitemapUrls = Array.from(robots.matchAll(/Sitemap: (.+)/g)).map(matches => matches[1])
-    const sitemapsContents = await Promise.all(sitemapUrls.map(async sitemapUrl => gunzipSync(await (await request.get(sitemapUrl.replaceAll('https://urbanstats.org', target))).body()).toString()))
+    expect(sitemapUrls).not.toEqual([])
+    const sitemapsContents = await Promise.all(sitemapUrls.map(async (sitemapUrl) => {
+        const response = await request.get(sitemapUrl.replaceAll('https://urbanstats.org', target))
+        await expect(response).toBeOK()
+        return gunzipSync(await response.body()).toString()
+    }))
     const sitemapContents = sitemapsContents.flatMap(string => string.replaceAll('https://urbanstats.org', target).split('\n'))
     console.warn(`Sitemap has ${sitemapContents.length} entries`)
     return sitemapContents
