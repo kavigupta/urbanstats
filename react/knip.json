@@ -3,6 +3,7 @@
   "entry": [
     "test/scripts/save-durations.ts",
     "test/**/*.test.ts",
+    "test/**/*.spec.ts",
     "unit/**/*.test.ts",
     "cf-og-worker/src/index.ts",
     "totp-worker/src/index.ts"

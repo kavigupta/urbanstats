@@ -4,11 +4,11 @@ import { GenericShareButton } from '../components/GenericShareButton'
 import { Icon } from '../components/Icon'
 import { CheckboxSetting } from '../components/checkbox-setting'
 import { AdjacentQuizButton, ArchiveButton, JuxtastatInfiniteButton, OtherQuizzesButtons } from '../components/quiz-panel'
-import { QuantityTogether } from '../components/unit-display'
+import { QuantityTogether, usePartyColored } from '../components/unit-display'
 import { LegacyStatName } from '../data/legacy_statistic_columns'
 import { Navigator } from '../navigation/Navigator'
 import { JuxtastatColors } from '../page_template/color-themes'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 import { Settings, useSetting } from '../page_template/settings'
 import { getVector, VectorSettingsDictionary } from '../page_template/settings-vector'
 import { allGroups, allYears, statParents, StatPath, StatName } from '../page_template/statistic-tree'
@@ -262,7 +262,7 @@ function ShareButton(props: ShareButtonProps): ReactNode {
 }
 
 function ActualShareButton({ buttonRef, todayName, correctPattern, quizKind, medal, compactRepr }: (ShareButtonProps & { compactRepr: boolean })): ReactNode {
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = useColors().juxtastat
     const produceSummary = (): Promise<[string, string]> => worldeStyleSummary(juxtaColors, todayName, correctPattern, quizKind, medal, compactRepr)
     return <GenericShareButton buttonRef={buttonRef} produceSummary={produceSummary} />
 }
@@ -290,7 +290,7 @@ function TimeToNextQuiz({ quiz }: { quiz: QuizDescriptorWithTime }): ReactNode {
         padding: '0.25em 0.25em',
         borderRadius: '0.25em',
         border: 'none',
-        color: colors.buttonTextWhite,
+        color: colors.textOnHue,
     }
 
     const navigator = useContext(Navigator.Context)
@@ -412,7 +412,7 @@ function summaryTexts(correctPattern: CorrectPattern, quizKind: QuizKind): [stri
 
 function Summary(props: { correctPattern: CorrectPattern, quizKind: QuizKind }): ReactNode {
     const [compactRepr] = useSetting('juxtastatCompactEmoji')
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = useColors().juxtastat
     const [prefix, summaryText] = summaryTexts(props.correctPattern, props.quizKind)
     const show = `${prefix} ${summaryText}`
     return (
@@ -496,7 +496,7 @@ interface GenericQuizResultRowProps extends QuizResultRowProps {
 
 function GenericQuizResultRow(props: GenericQuizResultRowProps): ReactNode {
     const colors = useColors()
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = colors.juxtastat
     const comparison = aCorrect(props.question) ? '>' : '<'
     const result = props.correct ? juxtaColors.correct : juxtaColors.incorrect
     const rowStyle = { backgroundColor: mixWithBackground(result, 0.88, colors.background) }
@@ -524,10 +524,10 @@ function GenericQuizResultRow(props: GenericQuizResultRowProps): ReactNode {
     )
 }
 
-function Value({ stat, statColumn }: { stat: number, statColumn: StatName | LegacyStatName | '%' }): ReactNode {
+function Value({ stat, statColumn, onTint }: { stat: number, statColumn: StatName | LegacyStatName | '%', onTint: boolean }): ReactNode {
     return (
         <span>
-            <QuantityTogether value={stat} stored={unitTypeToStoredUnit(statColumn === '%' ? 'percentage' : unitForStatistic(statColumn))} />
+            <QuantityTogether value={stat} stored={unitTypeToStoredUnit(statColumn === '%' ? 'percentage' : unitForStatistic(statColumn))} partyColored={usePartyColored(onTint)} />
         </span>
     )
 }
@@ -543,7 +543,7 @@ function JuxtastatQuizResultRow(props: QuizResultRowProps & { question: JuxtaQue
                     </span>
                 )}
                 getOption={letter => props.question[`longname_${letter}`]}
-                getStat={stat => <Value stat={props.question[`stat_${stat}`]} statColumn={props.question.stat_column} />}
+                getStat={stat => <Value stat={props.question[`stat_${stat}`]} statColumn={props.question.stat_column} onTint={false} />}
             />
         </ComparisonLink>
     )
@@ -561,6 +561,7 @@ function RetrostatQuizResultRow(props: QuizResultRowProps & { question: RetroQue
             getOption={(letter) => {
                 const style = letter === 'a' ? { marginLeft: '20%' } : { marginRight: '20%' }
                 const q = props.question[letter]
+                const chosen = props.choice.toLowerCase() === letter
                 return (
                     <ComparisonLink question={q}>
                         <div style={{ zoom: 0.5 }}>
@@ -569,19 +570,19 @@ function RetrostatQuizResultRow(props: QuizResultRowProps & { question: RetroQue
                                 <div>
                                     {q.longname_a}
                                     {' '}
-                                    <Value stat={q.stat_a} statColumn={q.stat_column} />
+                                    <Value stat={q.stat_a} statColumn={q.stat_column} onTint={chosen} />
                                 </div>
                                 <div>
                                     {q.longname_b}
                                     {' '}
-                                    <Value stat={q.stat_b} statColumn={q.stat_column} />
+                                    <Value stat={q.stat_b} statColumn={q.stat_column} onTint={chosen} />
                                 </div>
                             </div>
                         </div>
                     </ComparisonLink>
                 )
             }}
-            getStat={stat => <Value stat={props.question[`${stat}_ease`]} statColumn="%" />}
+            getStat={stat => <Value stat={props.question[`${stat}_ease`]} statColumn="%" onTint={false} />}
         />
     )
 }

@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { keptByNoBasemap, urbanStatsLayerPrefix } from '../components/map-common-utils'
 
 import { elementsWithBadKeys } from './bad-keys'
-import { debugBufferEntries, Entry, makeDebugLogger } from './debug-logging'
+import { debugBufferEntries, debugBufferText, Entry, makeDebugLogger } from './debug-logging'
 
 /**
  * Indicates whether we're e2e testing.
@@ -14,7 +14,7 @@ import { debugBufferEntries, Entry, makeDebugLogger } from './debug-logging'
  * Tests should be careful not to clear keys used by this
  */
 export class TestUtils {
-    readonly isTesting = (window as unknown as TestWindow)['%hammerhead%'] !== undefined
+    readonly isTesting = (window as unknown as TestWindow)['%hammerhead%'] !== undefined || (window as unknown as TestWindow).playwrightTest === true
     readonly testIterationId: string | undefined
     testSyncing = false
 
@@ -93,8 +93,27 @@ export class TestUtils {
         return debugBufferEntries()
     }
 
+    debugLogText(): Promise<string> {
+        return debugBufferText()
+    }
+
+    /** Software WebGL makes drawing map content costly, so tests leave it off until they need its pixels */
+    drawMapContent = !this.isTesting
+    private drawMapContentListeners = new Set<() => void>()
+
+    subscribeToDrawMapContent(listener: () => void): () => void {
+        this.drawMapContentListeners.add(listener)
+        return () => { this.drawMapContentListeners.delete(listener) }
+    }
+
     /** A map drawing a fallback tile looks finished but draws coarser outlines than the settled one. */
     async waitForMapsToRender(): Promise<void> {
+        if (!this.drawMapContent) {
+            this.drawMapContent = true
+            this.drawMapContentListeners.forEach((listener) => { listener() })
+            // So the content's sources are on the maps before we look for their tiles
+            await this.waitForLoading('drawMapContent')
+        }
         const deadline = Date.now() + mapRenderTimeoutMs
         while (true) {
             // A frame first: right after a commit, `loaded()` can still be true from before the map noticed the new work.
@@ -131,6 +150,8 @@ export class TestUtils {
 export interface TestWindow {
     'testUtils': TestUtils
     '%hammerhead%': unknown
+    // Set by test/playwright_utils.ts
+    'playwrightTest': true | undefined
 }
 
 (window as unknown as TestWindow).testUtils = TestUtils.shared

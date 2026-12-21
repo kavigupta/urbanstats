@@ -1,8 +1,6 @@
 import React, { ReactNode, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
 
-import { mixWithBackground } from '../utils/color'
-
-import { Colors, colorThemes, HueColors, JuxtastatColors, Theme } from './color-themes'
+import { Colors, colorThemes, HueColors, Theme } from './color-themes'
 import { useSetting } from './settings'
 
 type ThemeSelection = 'userSettings' | 'Light Mode' | 'Dark Mode' | 'System Theme'
@@ -23,30 +21,16 @@ export function useCurrentTheme(): Theme {
 export function useColors(): Colors {
     const theme = useCurrentTheme()
     const [cleanBackground] = useSetting('clean_background')
+    const [colorblindMode] = useSetting('colorblind_mode')
 
     return useMemo(() => {
-        const themeDict = { ...colorThemes[theme] }
+        const themeDict = { ...colorThemes(theme, colorblindMode) }
         if (cleanBackground) {
             themeDict.background = themeDict.cleanBackground
             themeDict.slightlyDifferentBackground = themeDict.cleanSlightlyDifferentBackground
         }
         return themeDict
-    }, [theme, cleanBackground])
-}
-
-export function useJuxtastatColors(): JuxtastatColors {
-    const colors = useColors()
-    const [colorblindMode] = useSetting('colorblind_mode')
-    return {
-        // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
-        correct: colorblindMode ? '#65fe08' : colors.hueColors.green,
-        // eslint-disable-next-line no-restricted-syntax -- Allowing hex colors for themes
-        incorrect: colorblindMode ? mixWithBackground(colors.hueColors.red, 0.3, '#000000') : colors.hueColors.red,
-        correctEmoji: '🟩',
-        incorrectEmoji: '🟥',
-        lifeEmoji: colorblindMode ? '/life-colorblind.png' : '/life.png',
-        lifeLostEmoji: '/life-lost.png',
-    }
+    }, [theme, cleanBackground, colorblindMode])
 }
 
 export function colorFromCycle(colors: HueColors, i: number): string {
@@ -65,13 +49,12 @@ export function colorFromCycle(colors: HueColors, i: number): string {
 
 export function useStyleElement(): (elem: HTMLElement) => void {
     const colors = useColors()
-    const juxtaColors = useJuxtastatColors()
 
     return useCallback((elem: HTMLElement) => {
         elem.style.setProperty('--quiz-plain-bg', colors.unselectedButton)
         elem.style.setProperty('--quiz-selected-bg', colors.selectedButton)
-        elem.style.setProperty('--quiz-correct', juxtaColors.correct)
-        elem.style.setProperty('--quiz-incorrect', juxtaColors.incorrect)
+        elem.style.setProperty('--quiz-correct', colors.juxtastat.correct)
+        elem.style.setProperty('--quiz-incorrect', colors.juxtastat.incorrect)
         elem.style.setProperty('--slightly-different-background', colors.slightlyDifferentBackground)
         elem.style.setProperty('--slightly-different-background-focused', colors.slightlyDifferentBackgroundFocused)
         elem.style.setProperty('--blue-link', colors.blueLink)
@@ -81,7 +64,7 @@ export function useStyleElement(): (elem: HTMLElement) => void {
         elem.style.setProperty('--background', colors.background)
         elem.style.setProperty('--highlight', colors.highlight)
         elem.style.setProperty('--border-non-shadow', colors.borderNonShadow)
-    }, [colors, juxtaColors])
+    }, [colors])
 }
 
 export function OverrideTheme({ theme, children }: { theme: ThemeSelection, children: ReactNode }): ReactNode {

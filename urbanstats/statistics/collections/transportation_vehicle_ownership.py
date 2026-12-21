@@ -4,12 +4,16 @@ from urbanstats.games.quiz_question_metadata import (
     QuizQuestionDescriptor,
     QuizQuestionSkip,
 )
-from urbanstats.statistics.national_census import ACSCounts, NationalCensusStatistics
+from urbanstats.statistics.national_census import (
+    ACSCounts,
+    AustralianCounts,
+    NationalCensusStatistics,
+)
 from urbanstats.statistics.utils import fractionalize
 
 
 class TransportationVehicleOwnershipStatistics(NationalCensusStatistics):
-    version = 1
+    version = 2
 
     def name_for_each_statistic(self):
         return {
@@ -59,7 +63,24 @@ class TransportationVehicleOwnershipStatistics(NationalCensusStatistics):
         del counts["vehicle_ownership_1"]
 
     def country_inputs(self):
-        return {"USA": ACSCounts(self.acs_entity())}
+        return {
+            "USA": ACSCounts(self.acs_entity()),
+            "Australia": AustralianCounts(self.abs_tables(), weight="dwellings"),
+        }
+
+    def abs_tables(self):
+        # Occupied private dwellings; not stated is left out of the denominator
+        return {
+            "G34": {
+                "vehicle_ownership_none": ["Num_MVs_per_dweling_0_MVs"],
+                "vehicle_ownership_1": ["Num_MVs_per_dweling_1_MVs"],
+                "vehicle_ownership_at_least_2": [
+                    "Num_MVs_per_dweling_2_MVs",
+                    "Num_MVs_per_dweling_3_MVs",
+                    "Num_MVs_per_dweling_4mo_MVs",
+                ],
+            }
+        }
 
     def acs_entity(self):
         return ACSDataEntity(

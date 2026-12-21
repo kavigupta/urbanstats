@@ -47,6 +47,8 @@ git clone --depth 1 https://github.com/densitydb/densitydb.github.io.git
 
 Ensure that you have Node version 20 or greater installed. https://nodejs.org/en/download
 
+Install pnpm 12 with `npm install -g pnpm@12`. The corepack bundled with Node can't run pnpm 12.
+
 I assume you are placing the site repository in `~/densitydb.github.io` in the following commands:
 
 To develop on the site, run:

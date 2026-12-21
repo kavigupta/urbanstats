@@ -1,7 +1,7 @@
 import katex from 'katex'
 import { Scope } from 'parchment'
 import Quill, { Delta, EmitterSource, Range } from 'quill'
-import React, { CSSProperties, ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import React, { CSSProperties, ReactNode, useLayoutEffect, useRef } from 'react'
 
 import 'katex/dist/katex.css'
 import 'quill/dist/quill.snow.css'
@@ -16,7 +16,7 @@ import { RemoveOptionals } from '../utils/types'
 export const defaultAttributes: Omit<RemoveOptionals<RichTextSegment>['attributes'], 'alt'> = {
     size: 16,
     font: 'Jost',
-    color: hexToColor(colorThemes['Light Mode'].textMain),
+    color: hexToColor(colorThemes('Light Mode', false).textMain),
     bold: false,
     italic: false,
     underline: false,
@@ -61,13 +61,17 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
     const containerRef = useRef<HTMLDivElement>(null)
     const onTextChangeRef = useRef(onTextChange)
     const onSelectionChangeRef = useRef(onSelectionChange)
+    // onSelectionChange calls are deferred, so the `selection` prop can lag Quill's caret. It goes into Quill only when it differs from what was last reported or set.
+    // The effects below are layout effects so that no keystroke or report can come between a render and its effects.
+    const syncedSelectionRef = useRef<Range | null>(null)
+    const applyingContentRef = useRef(false)
 
     useLayoutEffect(() => {
         onTextChangeRef.current = onTextChange
         onSelectionChangeRef.current = onSelectionChange
     })
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const container = containerRef.current!
         const editorContainer = container.appendChild(
             container.ownerDocument.createElement('div'),
@@ -156,10 +160,11 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
                 case 'selection-change':
                     {
                         const [range, , source] = args as [Range | null, Range | null, EmitterSource]
-                        if (source !== 'api') {
-                            setTimeout(() => {
+                        if (source !== 'api' && !applyingContentRef.current) {
+                            queueMicrotask(() => {
+                                syncedSelectionRef.current = range
                                 onSelectionChangeRef.current(range)
-                            }) // Quill sends selection events before text events, this setTimeout ensures they don't clobber the selection state in the undo stack
+                            }) // Quill sends some selection events before their text events. A microtask reports them after the text event but before the next keystroke or undo.
                         }
                     }
                     break
@@ -171,19 +176,30 @@ export function QuillEditor({ editable, content, selection, onTextChange, onSele
         }
     }, [quillRef])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         quillRef.current?.enable(editable)
         quillRef.current?.root.setAttribute('tabindex', '0')
     }, [editable, quillRef])
 
-    useEffect(() => {
-        quillRef.current?.updateContents(quillRef.current.getContents().diff(content), 'api')
-    }, [content, quillRef])
-
-    useEffect(() => {
+    useLayoutEffect(() => {
+        // Quill reports where applying the content leaves its caret, but the effect below sets the caret that goes with the content
         const quill = quillRef.current
         if (quill === undefined) return
-        if (quill.getSelection()?.index !== selection?.index || quill.getSelection()?.length !== selection?.length) {
+        applyingContentRef.current = true
+        try {
+            quill.updateContents(quill.getContents().diff(content), 'api')
+        }
+        finally {
+            applyingContentRef.current = false
+        }
+    }, [content, quillRef])
+
+    useLayoutEffect(() => {
+        const quill = quillRef.current
+        if (quill === undefined) return
+        const synced = syncedSelectionRef.current
+        if (synced?.index !== selection?.index || synced?.length !== selection?.length) {
+            syncedSelectionRef.current = selection
             quill.setSelection(selection, 'api')
         }
     }, [selection, quillRef])

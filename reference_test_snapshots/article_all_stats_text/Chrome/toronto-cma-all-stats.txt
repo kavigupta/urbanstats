@@ -29,15 +29,15 @@ Spanish at Home %: 0.012103237211704254
 French at Home %: 0.006020780652761459
 Other (non-French) at Home %: 0.25405898690223694
 Other at Home %: 0.2600797712802887
-No religion %: 0.2663325369358063
-Catholic %: 0.25029706954956055
-Protestant (non-Catholic Christian) %: 0.2138202041387558
-Hindu %: 0.07195431739091873
-Jewish %: 0.025474436581134796
-Muslim %: 0.09916938096284866
-Sikh %: 0.037296682596206665
-Buddhist %: 0.01683877781033516
-Other religion %: 0.01881658285856247
+No religion %: 0.27036210894584656
+Catholic %: 0.254084050655365
+Protestant (non-Catholic Christian) %: 0.2170552909374237
+Hindu %: 0.07304297387599945
+Jewish %: 0.025859862565994263
+Muslim %: 0.10066980123519897
+Sikh %: 0.03786097466945648
+Buddhist %: 0.01709354668855667
+Other religion %: 0.003971380647271872
 High school diploma [25-64] %: 0.920540988445282
 Bachelor's degree [25-64] %: 0.46075546741485596
 Graduate degree [25-64] %: 0.13565964996814728
@@ -290,12 +290,12 @@ Jewish % (Rank): 1
 Jewish % (Percentile): 80
 Muslim % (Rank): 2
 Muslim % (Percentile): 79
-Sikh % (Rank): 4
-Sikh % (Percentile): 70
+Sikh % (Rank): 5
+Sikh % (Percentile): 68
 Buddhist % (Rank): 2
 Buddhist % (Percentile): 71
-Other religion % (Rank): 75
-Other religion % (Percentile): 29
+Other religion % (Rank): 74
+Other religion % (Percentile): 35
 High school diploma [25-64] % (Rank): 28
 High school diploma [25-64] % (Percentile): 47
 Bachelor's degree [25-64] % (Rank): 1

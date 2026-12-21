@@ -6,28 +6,16 @@ import chalkTemplate from 'chalk-template'
 import type { Protocol } from 'devtools-protocol'
 import downloadsFolder from 'downloads-folder'
 import { ClientFunction, Selector } from 'testcafe'
-import xmlFormat from 'xml-formatter'
 
-import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { collapseAnimationMs, editCheckbox, editCheckboxPrefixes, withEditMode } from './edit_mode_test_utils'
+import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { urlFromCode } from './mapper-utils'
+import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
+import { target as sharedTarget } from './target'
 
-export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
-export const searchField = Selector('input').withAttribute('placeholder', 'Search Urban Stats')
+export const target = sharedTarget
 export const getLocation = ClientFunction(() => document.location.href)
-export const getLocationWithoutSettings = ClientFunction(() => {
-    const url = new URL(document.location.href)
-    url.searchParams.delete('s')
-    return url.toString()
-})
-
-export function comparisonPage(locations: string[]): string {
-    const params = new URLSearchParams()
-    params.set('longnames', JSON.stringify(locations))
-    return `${target}/comparison.html?${params.toString()}`
-}
 
 export async function checkTextboxesDirect(t: TestController, txts: string[], nth: number = 0): Promise<void> {
     for (const txt of txts) {
@@ -46,14 +34,7 @@ export async function checkTextboxesDirect(t: TestController, txts: string[], nt
         })
     }
 }
-/** For the checkboxes that are still in the sidebar: the settings, appearance and random ones. */
-export async function checkSidebarTextboxes(t: TestController, txts: string[]): Promise<void> {
-    await withHamburgerMenu(t, async () => {
-        await checkTextboxesDirect(t, txts)
-    })
-}
-
-export const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
+const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
 
 export async function withHamburgerMenu(t: TestController, block: () => Promise<void>): Promise<void> {
     if (await hamburgerMenu.exists) {
@@ -63,89 +44,6 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     if (await hamburgerMenu.exists) {
         await t.click(hamburgerMenu)
     }
-}
-
-export function warningNamed(message: string, name: string): Selector {
-    return Selector('.for-testing-table-row')
-        .withText(message)
-        .find('[data-test-id=article-warning-name]')
-        .withExactText(name)
-}
-
-export async function warningRowNames(): Promise<string[]> {
-    const cells = await arrayFromSelector(Selector('[data-test-id=article-warning-name]'))
-    return Promise.all(cells.map(async cell => (await cell.innerText).trim()))
-}
-
-/**
- * Categories, years and sources are always reachable on the edit tree; a group inside a
- * collapsed category is not (see checkIndividualStat).
- */
-export async function checkTextboxes(t: TestController, txts: string[]): Promise<void> {
-    await withEditMode(t, async () => {
-        for (const txt of txts) {
-            await t.click(editCheckbox(txt))
-        }
-    })
-}
-
-// individual (non-category) stat checkboxes -- e.g. "Mean high temp" within the "Weather"
-// category -- are nested inside their category's collapsible section and only become
-// interactable once the category itself is expanded.
-export async function checkIndividualStat(t: TestController, category: string, stat: string): Promise<void> {
-    await withEditMode(t, async () => {
-        await t.click(Selector(`[aria-label="Expand ${category} category"]`))
-        // wait for the open animation
-        await t.wait(collapseAnimationMs)
-        await t.click(editCheckbox(stat))
-    })
-}
-
-async function checkUncheckedStatBoxes(t: TestController): Promise<boolean> {
-    const { category, year, source } = editCheckboxPrefixes
-    let checkedAny = false
-    for (const prefix of [category, year, source]) {
-        for (const check of await arrayFromSelector(Selector(`input[data-test-id^="${prefix}"]`))) {
-            // Forced-on sources are disabled, and clicking a checked category would cycle it off.
-            if (!await check.checked && !await check.hasAttribute('disabled')) {
-                await t.click(check)
-                checkedAny = true
-            }
-        }
-    }
-    return checkedAny
-}
-
-export async function checkAllCategoryBoxes(t: TestController): Promise<void> {
-    await withEditMode(t, async () => {
-        // Enabling a category can reveal years and sources that only its statistics have,
-        // so keep passing over them until nothing is left unchecked.
-        for (let pass = 0; pass < 5; pass++) {
-            if (!await checkUncheckedStatBoxes(t)) {
-                break
-            }
-        }
-    })
-    // The appearance settings, which are still in the sidebar. The years and sources are there
-    // too, so this skips whatever the pass above already turned on rather than undoing it.
-    await withHamburgerMenu(t, async () => {
-        const checkboxes = Selector('div.checkbox-setting:not([inert] *)')
-            .filter((node) => {
-                const label = node.querySelector('label')!.innerText
-                return (
-                    label !== 'Use Imperial Units'
-                    && label !== 'Include Historical Districts'
-                    && label !== 'Simple Ordinals'
-                )
-            }).find('input')
-        for (let i = 0; i < await checkboxes.count; i++) {
-            if (!await checkboxes.nth(i).checked) {
-                await t.click(checkboxes.nth(i))
-            }
-        }
-    })
-    // reload
-    await safeReload(t)
 }
 
 export async function waitForQuizLoading(t: TestController): Promise<void> {
@@ -160,7 +58,7 @@ export async function waitForLoading(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))()
 }
 
-export async function debugLog(): Promise<{ tab: string, text: string }[]> {
+export async function debugLog(): Promise<{ tab: string, categories: string, text: string }[]> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.debugLog())()
 }
 
@@ -191,13 +89,10 @@ async function prepForImage(t: TestController, options: { hover: boolean, remove
         }
 
         // remove the flashing text caret
-        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style')} caret-color: transparent;`) })
+        document.querySelectorAll('input[type=text],textarea,[contenteditable]:not([contenteditable="false"])').forEach((element) => { element.setAttribute('style', `${element.getAttribute('style') ?? ''} caret-color: transparent;`) })
 
         // stop all animations (intended for moving spinners)
         document.querySelectorAll('[style*=animation]').forEach((element) => { (element as HTMLElement).style.animation = 'none' })
-
-        // hide corners on some elements where having corners causes screenshot comparison flakes
-        document.querySelectorAll('[data-test-hide-corners]').forEach((element) => { (element as HTMLElement).style.borderRadius = '0px' })
 
         // A pane that scrolls on its own would otherwise photograph wherever the last click left it
         if (options.resetPaneScroll) {
@@ -220,6 +115,7 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
     if (wait) {
         await waitForLoading()
     }
+    await checkA11y(`screenshot ${screenshotNumber + 1}`)
     await prepForImage(t, { hover: fullPage, removeEntireMap, resetPaneScroll: selector === undefined })
     if (!removeEntireMap) {
         await waitForMapsToRender()
@@ -239,6 +135,8 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
 }
 
 export async function grabDownload(t: TestController, button: Selector, suffix: string): Promise<void> {
+    // Map content layers are only drawn once something waits for the maps
+    await waitForMapsToRender()
     const laterThan = new Date().getTime()
     await t.click(button)
     await copyMostRecentFile(t, laterThan, suffix)
@@ -246,11 +144,6 @@ export async function grabDownload(t: TestController, button: Selector, suffix: 
 
 export async function downloadImage(t: TestController): Promise<void> {
     const download = Selector('button').withAttribute('aria-label', 'Take screenshot')
-    await grabDownload(t, download, '.png')
-}
-
-export async function downloadHistogram(t: TestController, nth: number): Promise<void> {
-    const download = Selector('img').withAttribute('src', '/download.png').nth(nth)
     await grabDownload(t, download, '.png')
 }
 
@@ -301,7 +194,7 @@ function saveSnapshot(t: TestController, relativePath: string, contents: Buffer 
     fs.writeFileSync(dest, contents)
 }
 
-export function saveImage(t: TestController, image: Buffer): void {
+function saveImage(t: TestController, image: Buffer): void {
     saveSnapshot(t, screenshotPath(t), image)
 }
 
@@ -311,13 +204,10 @@ async function copyMostRecentFile(t: TestController, laterThan: number, suffix: 
 }
 
 /** Compared against the reference of the same name by `checkSnapshots`. */
-export function saveString(t: TestController, string: string, name: string, format: 'json' | 'xml' | 'txt' | 'csv', gzip = true): void {
+export function saveString(t: TestController, string: string, name: string, format: 'json' | 'txt' | 'csv', gzip = true): void {
     switch (format) {
         case 'json':
             string = JSON.stringify(JSON.parse(string), null, 2)
-            break
-        case 'xml':
-            string = xmlFormat(string)
             break
         case 'txt':
         case 'csv':
@@ -363,17 +253,6 @@ async function printConsoleMessages(t: TestController): Promise<void> {
         console.warn(chalkTemplate`{gray ${timestamp} From Browser:} ${text}`)
     })
     await cdp.Console.enable()
-}
-
-/** Takes the messages that would otherwise fail the test, for a test that means to provoke one */
-export async function takeFailTestConsoleMessages(t: TestController, expected: number): Promise<string[]> {
-    const deadline = Date.now() + 5000
-    while (failTestConsoleMessages.length < expected && Date.now() < deadline) {
-        await t.wait(100)
-    }
-    const messages = failTestConsoleMessages
-    failTestConsoleMessages = []
-    return messages
 }
 
 async function throwIfTestFailFromConsole(t: TestController): Promise<void> {
@@ -445,9 +324,8 @@ async function printFailedNetworkRequests(t: TestController): Promise<void> {
     })
 }
 
-export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: TestController) => Promise<void>, { afterEach, requestHooks = [] }: {
+export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: TestController) => Promise<void>, { afterEach }: {
     afterEach?: (t: TestController) => Promise<void>
-    requestHooks?: object[]
 } = {}): FixtureFn {
     if (url.startsWith('/')) {
         url = target + url
@@ -464,13 +342,28 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
             await printConsoleMessages(t)
             await printFailedNetworkRequests(t)
             screenshotNumber = 0
+            a11yViolations = []
+            a11yCheckMs = 0
             await safeClearLocalStorage(t)
             await t.resizeWindow(1400, 800)
             await beforeEach?.(t)
         }).skipJsErrors({ pageUrl: /google\.com/ }).afterEach(async (t) => {
             await throwIfTestFailFromConsole(t)
+            await checkA11y('end of test')
+            console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
+            // Before counting, so that a test whose afterEach fails isn't counted as failing only on accessibility
             await afterEach?.(t)
-        }).requestHooks(requestHooks)
+            if (a11yViolations.length > 0) {
+                // @ts-expect-error -- TestCafe private API
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- TestCafe private API
+                const testBodyPassed = (t.testRun.errs as unknown[]).length === 0
+                if (testBodyPassed) {
+                    const test = getCurrentTest(t)
+                    await setA11yOnlyFailures(test, await getA11yOnlyFailures(test) + 1)
+                }
+            }
+            await t.expect(a11yViolations.length).eql(0, JSON.stringify(a11yViolations, undefined, 2))
+        })
 }
 
 let totalTOTPWait = 0
@@ -501,10 +394,6 @@ export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Pr
     }
 }
 
-export async function arrayFromSelector(selector: Selector): Promise<Selector[]> {
-    return Array.from({ length: await selector.count }, (_, n) => selector.nth(n))
-}
-
 export function pageDescriptorKind(): Promise<string | undefined> {
     return Selector('#pageState_current_descriptor_kind').value
 }
@@ -515,46 +404,6 @@ export async function safeReload(t: TestController): Promise<void> {
     await flaky(t, async () => {
         await waitForLoading() // This is flaky since the page can unload while it's running
     })
-}
-
-export const openInNewTabModifiers = process.platform === 'darwin' ? { meta: true } : { ctrl: true }
-
-export async function waitForSelectedSearchResult(t: TestController): Promise<string> {
-    await waitForLoading()
-    const selectedSearchResult = Selector('[data-test-id=selected-search-result]')
-    await t.expect(selectedSearchResult.exists).ok()
-    return await selectedSearchResult.textContent
-}
-
-export async function doSearch(t: TestController, searchTerm: string): Promise<void> {
-    await t.typeText(searchField, searchTerm)
-    await waitForSelectedSearchResult(t)
-    await t.pressKey('enter')
-}
-
-export async function createComparison(t: TestController, searchTerm: string, expectResult?: string): Promise<void> {
-    const otherRegion = Selector('input[placeholder="Other region..."],input[placeholder="Name"]')
-    await t
-        .click(otherRegion)
-        .typeText(otherRegion, searchTerm)
-    const result = await waitForSelectedSearchResult(t)
-    if (expectResult !== undefined) {
-        await t.expect(result).eql(expectResult)
-    }
-    await t.pressKey('enter')
-}
-
-export function mapFeatureName(r: RegExp): Promise<string | undefined> {
-    return ClientFunction(() => {
-        for (const { features } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const feature of features) {
-                if (r.test(feature)) {
-                    return feature
-                }
-            }
-        }
-        return
-    }, { dependencies: { r } })()
 }
 
 export async function clickMapFeature(r: RegExp): Promise<void> {
@@ -571,16 +420,7 @@ export async function clickMapFeature(r: RegExp): Promise<void> {
     }, { dependencies: { r } })()
 }
 
-export async function dataValues(): Promise<string[]> {
-    const selector = Selector('span').withAttribute('class', /testing-statistic-value/)
-    const values = [] as string[]
-    for (let i = 0; i < await selector.count; i++) {
-        values.push(await selector.nth(i).innerText)
-    }
-    return values
-}
-
-export function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
+function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
     // https://issues.chromium.org/issues/406821212#comment2
     return new Proxy(cdpSession, {
         get(s, prop: keyof Object) {
@@ -597,34 +437,6 @@ export function cdpSessionWithSessionId<T extends Object>(cdpSession: T, session
             return value
         },
     })
-}
-
-export async function clickUniverseFlag(t: TestController, universe: string): Promise<void> {
-    await flaky(t, async () => { // Universe flag sometimes isn't loaded
-        await t.click(
-            Selector('img')
-                .withAttribute('class', 'universe-selector-option')
-                .withAttribute('src', `/icons/flags/${encodeURIComponent(universe)}.png`))
-    })
-}
-
-export async function resizeForPlatform(t: TestController, platform: 'mobile' | 'desktop'): Promise<void> {
-    switch (platform) {
-        case 'mobile':
-            await t.resizeWindow(400, 800)
-            break
-        case 'desktop':
-            await t.resizeWindow(1400, 800)
-            break
-    }
-}
-
-export async function uncheckAllCategories(t: TestController): Promise<void> {
-    for (const check of await arrayFromSelector(Selector(`input[data-test-id^=${editCheckboxPrefixes.category}]`))) {
-        if (await check.checked) {
-            await t.click(check)
-        }
-    }
 }
 
 // Gets the non-extension part of the test file, e.g. if running search.test.ts -> search
@@ -644,10 +456,6 @@ export const mapper = (testFn: () => TestFn) => (
     urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code))
     testFn()(name, testBlock)
 }
-
-export const goBack = ClientFunction(() => { window.history.back() })
-export const goForward = ClientFunction(() => { window.history.forward() })
-export const getScroll = ClientFunction(() => window.scrollY)
 
 export function dragHandle(n: number): Selector {
     return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)
@@ -701,4 +509,22 @@ export async function wheel(t: TestController, selector: string, deltaY: number,
         // Magic constant simulates a scroll wheel so our events are processed properly
         element.dispatchEvent(new WheelEvent('wheel', { deltaY: deltaY * 4.000244140625, ...eventLocation }))
     }, { dependencies: { selector, deltaY, offset } })()
+}
+
+const runAxe = ClientFunction(runAxeInPage)
+
+let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
+let a11yCheckMs = 0
+
+// Violations fail the test in afterEach, so they don't hide failures later in the test
+async function checkA11y(state: string): Promise<void> {
+    if (!(await getLocation()).startsWith(target)) {
+        return
+    }
+    const start = Date.now()
+    const violations = await runAxe({ axeSource })
+    a11yCheckMs += Date.now() - start
+    if (violations.length > 0) {
+        a11yViolations.push({ state, violations })
+    }
 }

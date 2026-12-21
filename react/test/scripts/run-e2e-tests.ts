@@ -4,7 +4,7 @@ import os from 'os'
 import path from 'path'
 
 import chalkTemplate from 'chalk-template'
-import { execa } from 'execa'
+import { execa, ExecaChildProcess } from 'execa'
 import { globSync } from 'glob'
 import createTestCafe from 'testcafe'
 import { z } from 'zod'
@@ -13,11 +13,12 @@ import { argumentParser } from 'zodcli'
 import { port } from '../../port'
 
 import { checkSnapshots } from './check-snapshots'
+import { chromeArgs } from './chrome-args'
 import { startProxy } from './ci_proxy'
 import { github } from './github-utils'
 import { runE2eTestsDocker } from './run-e2e-tests-docker'
 import { testCafePorts } from './testcafe-ports'
-import { booleanArgument, changedSnapshots, getTOTPWait, setTOTPWait, testFile, TestHistory, TestResult, testsFromGlobs, updateReferences, writeChangedSnapshotsManifest } from './util'
+import { booleanArgument, changedSnapshots, getA11yOnlyFailures, getTOTPWait, setA11yOnlyFailures, setTOTPWait, testFile, TestHistory, TestResult, testsFromGlobs, updateReferences, writeChangedSnapshotsManifest } from './util'
 
 const options = argumentParser({
     options: z.object({
@@ -42,6 +43,8 @@ const options = argumentParser({
             z.literal('host-arch'),
             z.null().transform(() => 'ci' as const),
         ])).default('none'),
+        // Serves the display of a `--docker` run over VNC, opening Screen Sharing on a Mac. Does nothing without `--docker`.
+        vnc: booleanArgument({ defaultValue: false }),
         remoteDebuggingPort: z.optional(z.coerce.number().int()), // Connect with `chrome://inspect` in your browser.
         // Whitespace-separated options for `docker run`. `zodcli` eats everything after a second
         // `=`, so write them in the form `--docker-options='--cpus 2'`, not `--cpus=2`.
@@ -51,7 +54,7 @@ const options = argumentParser({
 
 if (options.docker !== 'none') {
     const argsWithoutDocker = process.argv.slice(2).filter(arg => !/--docker(-options)?($|=)/.test(arg))
-    const exitCode = await runE2eTestsDocker(argsWithoutDocker, options.docker === 'host-arch', options.dockerOptions.split(/\s+/).filter(option => option !== ''))
+    const exitCode = await runE2eTestsDocker(argsWithoutDocker, options.docker === 'host-arch', options.dockerOptions.split(/\s+/).filter(option => option !== ''), options.vnc)
     process.exit(exitCode)
 }
 
@@ -76,19 +79,39 @@ const testcafe = await createTestCafe('localhost', ...testCafePorts())
 
 const testHistory: TestHistory = []
 
+const playwrightReport = path.resolve('test-results/report.json')
+
 const gh = process.env.GITHUB_ACTIONS ? await github() : undefined
 
 for (const test of tests) {
     const numTries = options.tries * (await testFileDidChange(test) ? 1 : 2)
     let retries = 0
     let result: TestResult
+    let cpuSeconds: number | null
+    let peakMemoryBytes: number | null
+
+    await fs.rm(`failed_attempts/${test}`, { recursive: true, force: true })
 
     retry: while (true) {
         if (gh) {
             console.warn(`::group::${testFile(test)} attempt ${retries + 1}`)
         }
         console.warn(chalkTemplate`{cyan ${testFile(test)} attempt ${(retries + 1)} running...}`)
+        const cpuBefore = await cgroupCpuSeconds()
+        // Per attempt, so a read still in flight from a failed attempt can't land in the next one's
+        let attemptPeakMemoryBytes = await cgroupMemoryBytes()
+        const memorySampler = setInterval(() => {
+            void cgroupMemoryBytes().then((bytes) => {
+                if (bytes !== null && attemptPeakMemoryBytes !== null) {
+                    attemptPeakMemoryBytes = Math.max(attemptPeakMemoryBytes, bytes)
+                }
+            })
+        }, 1000)
         result = await runTest(test)
+        clearInterval(memorySampler)
+        peakMemoryBytes = attemptPeakMemoryBytes
+        const cpuAfter = await cgroupCpuSeconds()
+        cpuSeconds = cpuBefore === null || cpuAfter === null ? null : cpuAfter - cpuBefore
         printResult({ test, result, retries })
         switch (result.status) {
             case 'success':
@@ -103,6 +126,9 @@ for (const test of tests) {
                 if (gh) {
                     console.warn(`::endgroup::`)
                 }
+                // The next attempt deletes these. Kept apart from them so they can't become references.
+                await Promise.all(globSync([`test_snapshots/${test}/**/*.error.png`, `{delta,changed_snapshots,debug_logs}/${test}/**`], { nodir: true, ignore: 'changed_snapshots/**/*.error.png' })
+                    .map(file => fs.cp(file, `failed_attempts/${test}/${retries + 1}/${file}`)))
                 retries++
         }
     }
@@ -116,9 +142,10 @@ for (const test of tests) {
         test,
         result,
         retries,
+        cpuSeconds,
+        peakMemoryBytes,
         github: gh && {
             jobId: gh.currentJobId(),
-            stepNumber: await gh.currentStepNumber(),
         },
     })
 }
@@ -155,6 +182,21 @@ function printResult({ test, result, retries }: { test: string, result: TestResu
     }
 }
 
+async function cgroupCpuSeconds(): Promise<number | null> {
+    const stat = await fs.readFile('/sys/fs/cgroup/cpu.stat', 'utf-8').catch(() => null)
+    const usage = stat === null ? undefined : /^usage_usec (\d+)$/m.exec(stat)?.[1]
+    return usage === undefined ? null : parseInt(usage) / 1e6
+}
+
+async function cgroupMemoryBytes(): Promise<number | null> {
+    const stat = await fs.readFile('/sys/fs/cgroup/memory.stat', 'utf-8').catch(() => null)
+    if (stat === null) {
+        return null
+    }
+    const field = (name: string): number => parseInt(new RegExp(`^${name} (\\d+)$`, 'm').exec(stat)![1])
+    return field('anon') + field('shmem')
+}
+
 async function testFileDidChange(test: string): Promise<boolean> {
     if (options.baseRef === undefined) {
         // No baseRef defined, we're running on local, and don't want to retry there
@@ -174,17 +216,11 @@ async function testFileDidChange(test: string): Promise<boolean> {
     })
 }
 
-async function runTest(test: string): Promise<TestResult> {
+function testCafeRunner(test: string): Runner {
     let runner = testcafe[options.live ? 'createLiveModeRunner' : 'createRunner']()
         .src(testFile(test))
-        // Refs https://source.chromium.org/chromium/chromium/src/+/main:content/web_test/browser/web_test_browser_main_runner.cc;l=295
         .browsers([`chrome:${options.browser}${options.remoteDebuggingPort ? `:cdpPort=${options.remoteDebuggingPort}` : ''} ${[
-            '--window-size=1400,800',
-            '--hide-scrollbars',
-            '--disable-search-engine-choice-screen',
-            '--disable-skia-runtime-opts',
-            '--disable-renderer-backgrounding',
-            '--disable-features=LocalNetworkAccessChecks',
+            ...chromeArgs,
             ...(options.remoteDebuggingPort ? [`--remote-debugging-port=${options.remoteDebuggingPort}`] : []),
         ].join(' ')}`])
         // Explicitly interpolate test here so we don't add the error to the directory
@@ -197,37 +233,87 @@ async function runTest(test: string): Promise<TestResult> {
         })
     }
 
+    return runner
+}
+
+function playwrightProcess(test: string): ExecaChildProcess {
+    if (options.live) {
+        throw new Error(`--live is only for TestCafe tests. To iterate on ${testFile(test)}, narrow it with test.only.`)
+    }
+    return execa('playwright', ['test', testFile(test), '--reporter=list,json', ...(options.video ? [`--output=videos/${test}`] : [])], {
+        preferLocal: true,
+        stdio: 'inherit',
+        reject: false,
+        env: {
+            PLAYWRIGHT_JSON_OUTPUT_FILE: playwrightReport,
+            URBANSTATS_E2E_BROWSER: options.browser,
+            URBANSTATS_E2E_VIDEO: options.video ? '1' : '0',
+            ...(options.remoteDebuggingPort ? { URBANSTATS_E2E_REMOTE_DEBUGGING_PORT: `${options.remoteDebuggingPort}` } : {}),
+        },
+    })
+}
+
+async function playwrightFailures({ exitCode }: { exitCode: number }): Promise<number> {
+    if (exitCode === 0) {
+        return 0
+    }
+    const report = await fs.readFile(playwrightReport, 'utf-8').catch(() => undefined)
+    const unexpected = report === undefined ? 0 : z.object({ stats: z.object({ unexpected: z.number() }) }).parse(JSON.parse(report)).stats.unexpected
+    // A file that doesn't load fails without any of its tests failing
+    return Math.max(unexpected, 1)
+}
+
+async function runTest(test: string): Promise<TestResult> {
     // Remove artifacts for test
-    await Promise.all(globSync(`{test_snapshots,delta,videos,changed_snapshots}/${test}/**`, { nodir: true }).map(file => fs.rm(file)))
+    await Promise.all(globSync(`{test_snapshots,delta,videos,changed_snapshots,debug_logs}/${test}/**`, { nodir: true }).map(file => fs.rm(file)))
 
     // Reset TOTP wait
     await setTOTPWait(test, 0)
+    await setA11yOnlyFailures(test, 0)
+    await fs.rm(playwrightReport, { force: true })
 
     await waitForReleasedChromeProfiles()
 
+    const playwright = testFile(test).endsWith('.spec.ts') ? playwrightProcess(test) : undefined
+
     const runningTests = (async () => {
         const start = Date.now()
-        const failed = await runner.run({
-            assertionTimeout: 5000,
-            selectorTimeout: 5000,
-            disableMultipleWindows: true,
-        })
-        return { status: 'ran' as const, assertionsPassed: failed === 0, duration: Date.now() - start }
+        const failed = playwright !== undefined
+            ? await playwrightFailures(await playwright)
+            : await testCafeRunner(test).run({
+                assertionTimeout: 5000,
+                selectorTimeout: 5000,
+                disableMultipleWindows: true,
+            })
+        return { status: 'ran' as const, failed, duration: Date.now() - start }
     })()
 
     const timeLimitSeconds = options.live ? 1_000_000 : (options.timeLimitSeconds ?? 10_000) * (await testFileDidChange(test) ? 1 : 2)
 
     const result = await withTimeout(runningTests, async () => timeLimitSeconds + await getTOTPWait(test))
 
-    const snapshotsPassed = await maybeCompare(test, result.status === 'ran' && result.assertionsPassed)
+    // Waited for, so the next attempt doesn't share the display or snapshots with a dying one
+    if (result.status === 'timeout' && playwright !== undefined) {
+        playwright.kill()
+        await playwright
+    }
+
+    // The accessibility check runs after the test body, so those tests still produced all their snapshots
+    const a11yOnly = result.status === 'ran' && result.failed > 0 && result.failed === await getA11yOnlyFailures(test)
+
+    const snapshotsPassed = await maybeCompare(test, result.status === 'ran' && (result.failed === 0 || a11yOnly))
 
     if (result.status === 'timeout') {
         return { ...result, timeLimitSeconds }
     }
 
     // A test that fails stops early, so its snapshots aren't comparable
-    if (!result.assertionsPassed) {
+    if (result.failed > 0 && !a11yOnly) {
         return { status: 'failure', duration: result.duration, reason: 'assertions' }
+    }
+
+    if (a11yOnly) {
+        return { status: 'failure', duration: result.duration, reason: snapshotsPassed ? 'a11y' : 'a11y+snapshots' }
     }
 
     if (!snapshotsPassed) {

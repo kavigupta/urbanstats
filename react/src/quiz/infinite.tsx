@@ -3,7 +3,7 @@ import seedrandom from 'seedrandom'
 
 import quiz_infinite from '../data/quiz_infinite'
 import { loadProtobuf } from '../load_json'
-import { useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 import { QuizFullData } from '../utils/protos'
 
 import { QuizQuestion } from './quiz'
@@ -117,7 +117,7 @@ function numLives(correctPattern: (boolean | 0 | 1)[]): number {
 }
 
 export function JuxtastatLivesDisplay(props: { correctPattern: boolean[] }): React.ReactNode {
-    const colors = useJuxtastatColors()
+    const colors = useColors().juxtastat
     let lives = numLives(props.correctPattern)
     const images: [string, string][] = []
     for (const i of Array(juxtaInfiniteInitialLives).keys()) {

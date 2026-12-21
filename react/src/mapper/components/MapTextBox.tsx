@@ -1,7 +1,7 @@
 import Color from 'color'
 import Quill, { Delta, Parchment, Range } from 'quill'
 import Image from 'quill/formats/image'
-import React, { createContext, ReactNode, RefObject, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
+import React, { createContext, ReactNode, RefObject, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { QuillEditor, defaultAttributes } from '../../components/QuillEditor'
 import { useColors } from '../../page_template/colors'
@@ -42,6 +42,9 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
 
     const [format, setFormat] = useState(defaultAttributes)
 
+    // MapTextBox can rerender on its own state before the parent passes the latest text, so this keeps that stale text out of Quill
+    const content = useMemo(() => toQuillDelta(label.text), [label.text])
+
     const updateFormat = useCallback(() => {
         const quill = quillRef.current!
         const currentSelection = quill.getSelection(false)
@@ -51,7 +54,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
         }
     }, [])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const quill = quillRef.current!
         updateFormat()
         quill.on('editor-change', updateFormat)
@@ -178,7 +181,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                                         width: toolbarHeight,
                                         height: toolbarHeight,
                                         backgroundColor: format[key] ? colors.hueColors.blue : undefined,
-                                        color: format[key] ? colors.buttonTextWhite : undefined,
+                                        color: format[key] ? colors.textOnHue : undefined,
                                         fontFamily: format.font,
                                         borderRadius: buttonIndex === 0 ? '5px 0 0 5px' : (buttonIndex === length - 1) ? '0 5px 5px 0' : 0,
                                         borderLeftWidth: buttonIndex > 0 ? 0 : undefined,
@@ -231,7 +234,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
                                         borderLeftWidth: buttonIndex > 0 ? 0 : undefined,
                                     }}
                                     icon={value}
-                                    color={format.align === value ? colors.buttonTextWhite : colors.textMain}
+                                    color={format.align === value ? colors.textOnHue : colors.textMain}
                                 />
                             )
                         })}
@@ -329,7 +332,7 @@ export function MapTextBoxComponent({ textBox: label, container, edit, i, count 
             <QuillEditor
                 quillRef={quillRef}
                 editable={!!edit}
-                content={toQuillDelta(label.text)}
+                content={content}
                 onTextChange={(delta) => {
                     edit!.modify({ text: fromQuillDelta(delta) })
                 }}

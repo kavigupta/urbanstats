@@ -209,6 +209,7 @@ Personal care and service occupations %: 0.03300128132104874
 Firefighting and prevention, and other protective service workers including supervisors %: 0.009046669118106365
 Law enforcement workers including supervisors %: 0.001975075574591756
 Not Cohabiting With Partner %: 0.3920314311981201
+Cohabiting With Partner %: 0.29463398456573486
 Cohabiting With Partner (Gay) %: 0.030256139114499092
 Cohabiting With Partner (Straight) %: 0.2643778324127197
 Living With Parents %: 0.1419852375984192
@@ -757,6 +758,8 @@ Law enforcement workers including supervisors % (Rank): 24050
 Law enforcement workers including supervisors % (Percentile): 11
 Not Cohabiting With Partner % (Rank): 261
 Not Cohabiting With Partner % (Percentile): 99
+Cohabiting With Partner % (Rank): 30514
+Cohabiting With Partner % (Percentile): 9
 Cohabiting With Partner (Gay) % (Rank): 607
 Cohabiting With Partner (Gay) % (Percentile): 98
 Cohabiting With Partner (Straight) % (Rank): 31135

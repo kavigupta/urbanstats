@@ -1,0 +1,117 @@
+[
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "2020 Presidential Election",
+      "stat_path": "2020 Presidential Election-margin",
+      "question": "!FULL Which voted more for Biden in the 2020 presidential election?",
+      "longname_a": "Baton Rouge [Urban Area], LA, USA",
+      "longname_b": "Chattanooga [Urban Area], TN-GA, USA",
+      "stat_a": -0.021407878026366234,
+      "stat_b": -0.126702681183815
+    },
+    "b": {
+      "stat_column": "Racial Homogeneity Change (2000-2020) %",
+      "stat_path": "homogeneity_250_diff_2000",
+      "question": "!FULL Which diversified less between 2000 and 2020?!TOOLTIP We define racial diversity as the average probability a person selecting a random person in a 250m radius will select someone of a different race",
+      "longname_a": "GA-09 (2025), USA",
+      "longname_b": "TX-30 (2023), USA",
+      "stat_a": -0.2086792141199112,
+      "stat_b": -0.07212574779987335
+    },
+    "a_ease": 0.6908212560386473,
+    "b_ease": 0.29044117647058826
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "% units built in 2010s+",
+      "stat_path": "year_built_2010_or_later",
+      "question": "higher % of housing units built in 2010 or later",
+      "longname_a": "Phoenix-Mesa-Scottsdale MSA, AZ, USA",
+      "longname_b": "Santa Cruz-Watsonville MSA, CA, USA",
+      "stat_a": 0.10085916519165039,
+      "stat_b": 0.02690577134490013
+    },
+    "b": {
+      "stat_column": "Employed in Health care and social assistance %",
+      "stat_path": "industry_health_care_and_social_assistance",
+      "question": "higher % of workers employed in the health care and social assistance industry!TOOLTIP hospitals, nursing care facilities, offices of physicians, dentists, day care centers, etc.",
+      "longname_a": "Austin TX Media Market, USA",
+      "longname_b": "Knoxville TN Media Market, USA",
+      "stat_a": 0.10330291092395782,
+      "stat_b": 0.13837021589279175
+    },
+    "a_ease": 0.7733773377337734,
+    "b_ease": 0.36887254901960786
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Median Commute Time (min)",
+      "stat_path": "transportation_commute_time_median",
+      "question": "higher median commute time",
+      "longname_a": "NJ-03 (2023), USA",
+      "longname_b": "OH-13 (2023), USA",
+      "stat_a": 26.26641845703125,
+      "stat_b": 20.565032958984375
+    },
+    "b": {
+      "stat_column": "Individual income < C$50k %",
+      "stat_path": "individual_income_under_50cad",
+      "question": "higher % of people who have individual income under C$50k",
+      "longname_a": "Saskatchewan, Canada",
+      "longname_b": "Nova Scotia, Canada",
+      "stat_a": 0.5818699598312378,
+      "stat_b": 0.6501709222793579
+    },
+    "a_ease": 0.8234610917537747,
+    "b_ease": 0.4180327868852459
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Undergrad Business [25-64] %",
+      "stat_path": "education_field_business_canada",
+      "question": "higher % of people between 25 and 64 who have a business degree, as a percentage of the overall population",
+      "longname_a": "Hamilton City, Hamilton CDR, Ontario, Canada",
+      "longname_b": "Edmonton City, Division No. 11, Alberta, Canada",
+      "stat_a": 0.0615885965526104,
+      "stat_b": 0.07809296995401382
+    },
+    "b": {
+      "stat_column": "PW Density (r=4km)",
+      "stat_path": "ad_4",
+      "question": "higher population-weighted density (r=4km)!TOOLTIP Population-weighted density is computed by computing the density within the given radius for each person in the region and then averaging the results. This is a better measure of the density that people actually experience.",
+      "longname_a": "Incheon-gwangyeoksi, South Korea",
+      "longname_b": "Rabat-Sal\u00e9-K\u00e9nitra, Morocco",
+      "stat_a": 12051.353515625,
+      "stat_b": 4449.412109375
+    },
+    "a_ease": 0.42892156862745096,
+    "b_ease": 0.8442028985507246
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Mean high heat index",
+      "stat_path": "mean_high_heat_index_4",
+      "question": "higher mean daily high heat index (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+      "longname_a": "Shijiazhuang Urban Center, China",
+      "longname_b": "Fortaleza Urban Center, Brazil",
+      "stat_a": 66.01264953613281,
+      "stat_b": 97.62283325195312
+    },
+    "b": {
+      "stat_column": "Health technologists and technicians %",
+      "stat_path": "occupation_health_technologists_and_technicians",
+      "question": "higher % of workers employed as health technologists and technicians!TOOLTIP radiology technicians, lab technicians, hospital machinery technicians, etc.",
+      "longname_a": "Cumberland County, North Carolina, USA",
+      "longname_b": "Sonoma County, California, USA",
+      "stat_a": 0.029325326904654503,
+      "stat_b": 0.014113586395978928
+    },
+    "a_ease": 0.857487922705314,
+    "b_ease": 0.4564459930313589
+  }
+]

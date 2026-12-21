@@ -15,7 +15,7 @@ export function GenericShareButton(props: {
     return (
         <button
             className="serif"
-            style={buttonStyle(colors.hueColors.green, colors.buttonTextWhite)}
+            style={buttonStyle(colors.hueColors.green, colors.textOnHue)}
             ref={props.buttonRef}
             onClick={async () => {
                 const [text, url] = await props.produceSummary()

@@ -1,8 +1,7 @@
 import { globSync } from 'glob'
 import { Selector } from 'testcafe'
 
-import { runQuery } from './quiz_test_template'
-import { clickButtons, collectCorrectJuxtaInfiniteAnswersFixture, friendsText, provideAnswers, quizFixture, quizScreencap, withMockedClipboard } from './quiz_test_utils'
+import { clickButtons, collectCorrectJuxtaInfiniteAnswersFixture, friendsText, provideAnswers, quizFixture, quizScreencap, runQuery, withMockedClipboard } from './quiz_test_utils'
 import {
     target,
     safeReload,

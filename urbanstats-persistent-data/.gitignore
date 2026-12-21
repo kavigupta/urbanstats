@@ -1,1 +1,2 @@
-db.sqlite3
+*.sqlite3
+test-venvs/

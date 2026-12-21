@@ -31,6 +31,7 @@ export function GenericSearchBox<T>(
 
     const [isFocused, setIsFocused] = useState(false)
     const searchboxRef = useRef<HTMLInputElement>(null)
+    const dropdownRef = useRef<HTMLDivElement>(null)
 
     const searchQuery = queryRef.current
 
@@ -66,14 +67,19 @@ export function GenericSearchBox<T>(
         return false
     }
 
+    const moveFocus = (index: number): void => {
+        setFocused(index)
+        dropdownRef.current?.children.item(index)?.scrollIntoView({ block: 'nearest' })
+    }
+
     const onTextBoxKeyUp = (event: React.KeyboardEvent<HTMLInputElement>): void => {
         // if down arrow, then go to the next one
         if (matches.length > 0) {
             if (event.key === 'ArrowDown') {
-                setFocused((focused + 1) % matches.length)
+                moveFocus((focused + 1) % matches.length)
             }
             if (event.key === 'ArrowUp') {
-                setFocused((focused - 1) % matches.length)
+                moveFocus((focused - 1 + matches.length) % matches.length)
             }
         }
     }
@@ -145,6 +151,7 @@ export function GenericSearchBox<T>(
             />
 
             <div
+                ref={dropdownRef}
                 style={{
                     position: 'absolute',
                     width: '100%',

@@ -49,7 +49,6 @@ export function PageTemplate({
         styleElement(document.documentElement)
         if (TestUtils.shared.isTesting) {
             document.documentElement.setAttribute('spellcheck', 'false')
-            document.documentElement.setAttribute('data-testing', 'true')
         }
         document.body.style.backgroundColor = colors.background
         document.body.style.color = colors.textMain
@@ -93,9 +92,6 @@ export function PageTemplate({
         }
     }
 
-    // https://stackoverflow.com/a/55451665
-    const runningInTestCafe = (window as unknown as { '%hammerhead%': unknown })['%hammerhead%'] !== undefined
-
     return (
         <ScreenshotContext.Provider value={screenshotContext}>
             <fullWidthContext.Provider value={fullWidth}>
@@ -112,9 +108,9 @@ export function PageTemplate({
                                     marginRight: 'auto',
                                 }),
                         backgroundColor: colors.background,
-                        // simulate mobile zoom in testcafe so screenshots are more accurate to what they would actually be on mobile
+                        // simulate mobile zoom in tests so screenshots are more accurate to what they would actually be on mobile
                         // since desktop browsers don't respect meta[name=viewport]
-                        zoom: mobileLayout && runningInTestCafe ? 0.75 : undefined,
+                        zoom: mobileLayout && TestUtils.shared.isTesting ? 0.75 : undefined,
                     }}
                 >
                     {topPanel && (
@@ -183,7 +179,7 @@ function TemplateFooter(): ReactNode {
 export function Version(): ReactNode {
     return (
         <span id="current-version">
-            {TestUtils.shared.isTesting ? '<VERSION>' : '32.8.0'}
+            {TestUtils.shared.isTesting ? '<VERSION>' : '33.0.0'}
         </span>
     )
 }
@@ -191,7 +187,7 @@ export function Version(): ReactNode {
 function LastUpdated(): ReactNode {
     return (
         <span id="last-updated">
-            {TestUtils.shared.isTesting ? '<LAST UPDATED>' : '2026-11-23'}
+            {TestUtils.shared.isTesting ? '<LAST UPDATED>' : '2026-12-02'}
         </span>
     )
 }
@@ -224,7 +220,12 @@ function BodyPanel({ hamburgerOpen, mainContent, showFooter, setHamburgerOpen, h
     const fullWidth = useFullWidth()
 
     if (!hideSidebar && hamburgerOpen && (!fullWidth || mobileLayout)) {
-        return <main><LeftPanel setHamburgerOpen={setHamburgerOpen} /></main>
+        return (
+            <main>
+                <h1 className="visually-hidden">Urban Stats Menu</h1>
+                <LeftPanel setHamburgerOpen={setHamburgerOpen} />
+            </main>
+        )
     }
     return (
         <div style={{

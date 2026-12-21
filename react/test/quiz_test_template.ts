@@ -1,68 +1,64 @@
-import { exec } from 'child_process'
-import { writeFileSync, readFileSync } from 'fs'
-import { promisify } from 'util'
+import fs from 'fs/promises'
 import { gzipSync } from 'zlib'
 
-import { ClientFunction, Selector } from 'testcafe'
+import { expect, Locator, Page } from '@playwright/test'
 
-import { clickButton, clickButtons, quizFixture, quizScreencap, tempfileName, withMockedClipboard } from './quiz_test_utils'
-import { target, safeReload, screencap, safeClearLocalStorage, waitForDownload, withInterceptedRequests } from './test_utils'
+import { download, screencap, target, test, waitForLoading } from './playwright_utils'
+import { clickButtons, mockClipboard, quizScreencap, runQuery, safeClearLocalStorage, safeReload, seededQuizFixture } from './quiz_playwright_utils'
+import { exampleQuizHistory, quizBackendPort } from './quiz_test_shared'
 
-export async function runQuery(t: TestController, query: string): Promise<string> {
-    // dump given query to a string
-    // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
-    // server happens to be holding the write lock.
-    const commandLine = `sqlite3 -cmd ".timeout 10000" ../urbanstats-persistent-data/db.sqlite3 "${query}"`
-    await t.wait(500)
-    const result = await promisify(exec)(commandLine)
-    return result.stdout
+type Platform = 'desktop' | 'mobile'
+
+function juxtastatTable(): Promise<string> {
+    return runQuery('SELECT user, day, corrects from JuxtaStatIndividualStats')
 }
 
-function juxtastatTable(t: TestController): Promise<string> {
-    return runQuery(t, 'SELECT user, day, corrects from JuxtaStatIndividualStats')
+function retrostatTable(): Promise<string> {
+    return runQuery('SELECT user, week, corrects from JuxtaStatIndividualStatsRetrostat')
 }
 
-function retrostatTable(t: TestController): Promise<string> {
-    return runQuery(t, 'SELECT user, week, corrects from JuxtaStatIndividualStatsRetrostat')
+function secureIdTable(): Promise<string> {
+    return runQuery('SELECT user, secure_id from JuxtaStatUserSecureID')
 }
 
-function secureIdTable(t: TestController): Promise<string> {
-    return runQuery(t, 'SELECT user, secure_id from JuxtaStatUserSecureID')
+function quizHistory(page: Page): Promise<unknown> {
+    return page.evaluate(() => JSON.parse(localStorage.getItem('quiz_history')!) as unknown)
 }
 
-// eslint-disable-next-line no-restricted-syntax -- Persisted data
-type QuizHistory = Record<string | number, { choices: ('A' | 'B')[], correct_pattern: [boolean, boolean, boolean, boolean, boolean] }>
-
-export function exampleQuizHistory(minQuiz: number, maxQuiz: number, minRetro?: number, maxRetro?: number): QuizHistory {
-    const quizHistory: QuizHistory = {}
-    for (let i = minQuiz; i <= maxQuiz; i++) {
-        quizHistory[i] = {
-            choices: ['A', 'A', 'A', 'A', 'A'],
-            correct_pattern: [true, true, true, i % 3 === 1, i % 4 === 1],
-        }
-    }
-    if (minQuiz <= 62 && maxQuiz >= 62) {
-        quizHistory[62] = {
-            choices: ['A', 'A', 'A', 'A', 'A'],
-            correct_pattern: [false, false, false, false, false],
-        }
-    }
-    if (minRetro && maxRetro) {
-        for (let i = minRetro; i <= maxRetro; i++) {
-            quizHistory[`W${i}`] = {
-                choices: ['A', 'A', 'A', 'A', 'A'],
-                correct_pattern: [true, true, true, i % 3 === 1, i % 4 === 1],
-            }
-        }
-    }
-    return quizHistory
+// innerText rather than toHaveText, which reads textContent and so misses the line break in a long emoji row
+async function expectInnerText(locator: Locator, expected: string): Promise<void> {
+    await expect.poll(() => locator.innerText()).toBe(expected)
 }
 
-async function checkText(t: TestController, words: string, emoji: string): Promise<void> {
-    const text = await Selector('#quiz-result-summary-words').innerText
-    await t.expect(text).eql(words)
-    const emojiText = await Selector('#quiz-result-summary-emoji').innerText
-    await t.expect(emojiText).eql(emoji)
+async function checkText(page: Page, words: string, emoji: string): Promise<void> {
+    await expectInnerText(page.locator('#quiz-result-summary-words'), words)
+    await expectInnerText(page.locator('#quiz-result-summary-emoji'), emoji)
+}
+
+async function goto(page: Page, path: string): Promise<void> {
+    await page.goto(`${target}${path}`)
+    await waitForLoading(page)
+}
+
+function buttonWithText(page: Page, text: string): Locator {
+    return page.locator('button', { hasText: new RegExp(`^${text}$`) })
+}
+
+function nextQuizLink(page: Page): Locator {
+    return page.locator('a', { hasText: /^Next Quiz$/ })
+}
+
+async function copyShareLink(page: Page): Promise<string> {
+    const copies = await mockClipboard(page)
+    await buttonWithText(page, 'Copy').click()
+    await expect.poll(copies).toHaveLength(1)
+    return (await copies())[0]
+}
+
+async function uploadQuizHistory(page: Page, contents: unknown): Promise<void> {
+    const fileChooser = page.waitForEvent('filechooser')
+    await buttonWithText(page, 'Import Quiz History').click()
+    await (await fileChooser).setFiles({ name: 'quiz_history.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(contents, null, 2)) })
 }
 
 function customQuizURL(quiz: object): string {
@@ -77,76 +73,74 @@ function customQuizURL(quiz: object): string {
     return url
 }
 
-export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void {
-    quizFixture(
+export function quizTest(testFn: typeof test.only, { platform }: { platform: Platform }): void {
+    seededQuizFixture(
         'quiz clickthrough test on empty background',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007' },
         '',
         platform,
+        () => {
+            testFn('quiz-clickthrough-test', async ({ page }, testInfo) => {
+                for (const which of ['a', 'b', 'a', 'b'] as const) {
+                    await clickButtons(page, [which])
+                    await page.waitForTimeout(2000)
+                    await quizScreencap(page, testInfo, { suffix: '' })
+                }
+                await clickButtons(page, ['a'])
+                await page.waitForTimeout(2000)
+                await page.evaluate(() => { document.getElementById('quiz-timer')!.remove() })
+                await page.waitForTimeout(3000)
+                await quizScreencap(page, testInfo, { suffix: '' })
+                await expect.poll(() => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('quiz_history')!))))
+                    .toBe('{"99":{"choices":["A","B","A","B","A"],"correct_pattern":[true,false,true,false,false]}}')
+                await expect.poll(juxtastatTable).toBe('7|99|5\n')
+            })
+        },
     )
 
-    test('quiz-clickthrough-test', async (t) => {
-        await clickButton(t, 'a')
-        await t.wait(2000)
-        await quizScreencap(t)
-        await clickButton(t, 'b')
-        await t.wait(2000)
-        await quizScreencap(t)
-        await clickButton(t, 'a')
-        await t.wait(2000)
-        await quizScreencap(t)
-        await clickButton(t, 'b')
-        await t.wait(2000)
-        await quizScreencap(t)
-        await clickButton(t, 'a')
-        await t.wait(2000)
-        await t.eval(() => { document.getElementById('quiz-timer')!.remove() })
-        await t.wait(3000)
-        await quizScreencap(t)
-        const quizHistory: unknown = await t.eval(() => {
-            return JSON.stringify(JSON.parse(localStorage.getItem('quiz_history')!))
-        })
-        await t.expect(quizHistory).eql('{"99":{"choices":["A","B","A","B","A"],"correct_pattern":[true,false,true,false,false]}}')
-        await t.expect(await juxtastatTable(t)).eql('7|99|5\n')
-    })
-
-    quizFixture(
+    seededQuizFixture(
         'report old quiz results too',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', secure_id: '00000003', quiz_history: JSON.stringify(exampleQuizHistory(87, 90)) },
         '',
         platform,
+        () => {
+            testFn('quiz-report-old-results', async ({ page }) => {
+                await safeReload(page)
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                const expectedQuizHistory = exampleQuizHistory(87, 90)
+                expectedQuizHistory[99] = {
+                    choices: ['A', 'A', 'A', 'A', 'A'],
+                    correct_pattern: [true, true, true, true, false],
+                }
+                await expect.poll(() => quizHistory(page)).toEqual(expectedQuizHistory)
+                await expect.poll(juxtastatTable).toBe('7|87|7\n7|88|15\n7|89|23\n7|90|7\n7|99|15\n')
+                // check that the user was registered
+                await expect.poll(secureIdTable).toBe('7|3\n')
+            })
+
+            testFn('loading indicator', async ({ page }, testInfo) => {
+                // Loading indicator appears when shape load fails or is delayed
+                await page.route(url => url.href.includes('shape'), route => route.abort())
+                // Unlike TestCafe, Playwright fails the test on the unhandled rejections from the aborted fetches
+                await page.evaluate(() => {
+                    addEventListener('unhandledrejection', (event) => {
+                        if (event.reason instanceof TypeError && event.reason.message === 'Failed to fetch') {
+                            event.preventDefault()
+                        }
+                    })
+                })
+                await clickButtons(page, ['a'])
+                // Loaders are always rendered, hidden until they are loading
+                await expect.poll(() => page.locator('[data-test-id=longLoad]').evaluateAll(loaders => loaders.some(loader => getComputedStyle(loader).opacity === '1'))).toBe(true)
+
+                await screencap(page, testInfo, { wait: false })
+            })
+        },
     )
 
-    test('quiz-report-old-results', async (t) => {
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        const quizHistory: unknown = await t.eval(() => {
-            return JSON.parse(localStorage.getItem('quiz_history')!) as unknown
-        })
-        const expectedQuizHistory = exampleQuizHistory(87, 90)
-        expectedQuizHistory[99] = {
-            choices: ['A', 'A', 'A', 'A', 'A'],
-            correct_pattern: [true, true, true, true, false],
-        }
-        await t.expect(quizHistory).eql(expectedQuizHistory)
-        await t.expect(await juxtastatTable(t)).eql('7|87|7\n7|88|15\n7|89|23\n7|90|7\n7|99|15\n')
-        // check that the user was registered
-        await t.expect(await secureIdTable(t)).eql('7|3\n')
-    })
-
-    test('loading indicator', async (t) => {
-        // Loading indicator appears when shape load fails or is delayed
-        await withInterceptedRequests(t, request => request.url.includes('shape') ? 'fail' : 'continue', async () => {
-            await clickButtons(t, ['a'])
-            await t.expect(Selector('[data-test-id=longLoad]').exists).ok()
-
-            await screencap(t, { wait: false })
-        })
-    })
-
-    quizFixture(
+    seededQuizFixture(
         'trust on first use',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', secure_id: '00000003', quiz_history: JSON.stringify(exampleQuizHistory(87, 90)) },
@@ -156,16 +150,17 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
     INSERT INTO JuxtaStatIndividualStats VALUES (7, 30, 0, 0);
     `,
         platform,
+        () => {
+            testFn('quiz-trust-on-first-use', async ({ page }) => {
+                await safeReload(page)
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                await expect.poll(juxtastatTable).toBe('7|30|0\n7|87|7\n7|88|15\n7|89|23\n7|90|7\n7|99|15\n')
+                await expect.poll(secureIdTable).toBe('7|3\n')
+            })
+        },
     )
 
-    test('quiz-trust-on-first-use', async (t) => {
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        await t.expect(await juxtastatTable(t)).eql('7|30|0\n7|87|7\n7|88|15\n7|89|23\n7|90|7\n7|99|15\n')
-        await t.expect(await secureIdTable(t)).eql('7|3\n')
-    })
-
-    quizFixture(
+    seededQuizFixture(
         'auth failure',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', secure_id: '00000003', quiz_history: JSON.stringify(exampleQuizHistory(87, 90)) },
@@ -177,19 +172,21 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
     INSERT INTO JuxtaStatUserSecureID VALUES (7, 4);
     `,
         platform,
+        () => {
+            testFn('quiz-auth-failure', async ({ page }, testInfo) => {
+                await safeReload(page)
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                // Before the tables, so that they're read after the server has refused the results
+                await expect(page.locator('b', { hasText: /attempting to hijack your account/ })).toBeVisible()
+                // authentication failure, so no change to the database
+                expect(await juxtastatTable()).toBe('7|30|0\n')
+                expect(await secureIdTable()).toBe('7|4\n')
+                await quizScreencap(page, testInfo, { suffix: '' })
+            })
+        },
     )
 
-    test('quiz-auth-failure', async (t) => {
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        // authentication failure, so no change to the database
-        await t.expect(await juxtastatTable(t)).eql('7|30|0\n')
-        await t.expect(await secureIdTable(t)).eql('7|4\n')
-        await t.expect(Selector('b').withText(/attempting to hijack your account/).exists).ok()
-        await quizScreencap(t)
-    })
-
-    quizFixture(
+    seededQuizFixture(
         'do not report stale quiz results',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', quiz_history: JSON.stringify(exampleQuizHistory(87, 92)) },
@@ -202,24 +199,22 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
     INSERT INTO JuxtaStatIndividualStats VALUES (7, 90, 0, 0);
     `,
         platform,
+        () => {
+            testFn('quiz-do-not-report-stale-results', async ({ page }) => {
+                await safeReload(page)
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                const expectedQuizHistory = exampleQuizHistory(87, 92)
+                expectedQuizHistory[99] = {
+                    choices: ['A', 'A', 'A', 'A', 'A'],
+                    correct_pattern: [true, true, true, true, false],
+                }
+                await expect.poll(() => quizHistory(page)).toEqual(expectedQuizHistory)
+                await expect.poll(juxtastatTable).toBe('7|87|0\n7|88|0\n7|89|0\n7|90|0\n7|91|15\n7|92|7\n7|99|15\n')
+            })
+        },
     )
 
-    test('quiz-do-not-report-stale-results', async (t) => {
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        const quizHistory: unknown = await t.eval(() => {
-            return JSON.parse(localStorage.getItem('quiz_history')!) as unknown
-        })
-        const expectedQuizHistory = exampleQuizHistory(87, 92)
-        expectedQuizHistory[99] = {
-            choices: ['A', 'A', 'A', 'A', 'A'],
-            correct_pattern: [true, true, true, true, false],
-        }
-        await t.expect(quizHistory).eql(expectedQuizHistory)
-        await t.expect(await juxtastatTable(t)).eql('7|87|0\n7|88|0\n7|89|0\n7|90|0\n7|91|15\n7|92|7\n7|99|15\n')
-    })
-
-    quizFixture(
+    seededQuizFixture(
         'do not report incomplete quiz results',
         `${target}/quiz.html#date=99`,
         {
@@ -233,18 +228,21 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
         (user integer, day integer, corrects integer, time integer, PRIMARY KEY (user, day));
     `,
         platform,
+        () => {
+            testFn('quiz-do-not-report-incomplete-results', async ({ page }) => {
+                await safeReload(page)
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                // Completing day 99 must not sweep the in-progress day 95 to the server.
+                // Reporting it persists [true], which the server pads to 5 bits and decodes
+                // to green/red/red/red/red even though the user never finished day 95 (#1900).
+                await expect.poll(juxtastatTable).toBe('7|99|15\n')
+            })
+        },
     )
 
-    test('quiz-do-not-report-incomplete-results', async (t) => {
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        // Completing day 99 must not sweep the in-progress day 95 to the server.
-        // Reporting it persists [true], which the server pads to 5 bits and decodes
-        // to green/red/red/red/red even though the user never finished day 95 (#1900).
-        await t.expect(await juxtastatTable(t)).eql('7|99|15\n')
-    })
+    const otherUsers = `${Array.from(Array(29).keys()).map(i => `${i + 30}|99|101`).join('\n')}\n`
 
-    quizFixture(
+    seededQuizFixture(
         'percentage correct test',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007' },
@@ -260,58 +258,42 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
         i => `INSERT INTO JuxtaStatIndividualStats VALUES(${i + 30}, 99, 101, 0); INSERT INTO JuxtaStatUserDomain VALUES(${i + 30}, 'testproxy.nonexistent');`,
     ).join('\n')}`,
         platform,
-    )
-
-    const otherUsers = `${Array.from(Array(29).keys()).map(i => `${i + 30}|99|101`).join('\n')}\n`
-
-    // The result page fetches audience statistics while reporting this user's result, so assertions
-    // that depend on whether they count this user are made after a reload.
-    test('quiz-percentage-correct', async (t) => {
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        await t.expect(await juxtastatTable(t)).eql(`${otherUsers}7|99|15\n`)
-        await safeReload(t)
-        await quizScreencap(t)
-        // 30 users is not enough to show the statistics
-        await t.expect(Selector('#quiz-audience-statistics').exists).notOk()
-        // now become user 8
-        await safeClearLocalStorage(t)
-        await t.eval(() => {
-            localStorage.setItem('persistent_id', '000000000000008')
-            localStorage.setItem('testHostname', 'testproxy.nonexistent')
-        })
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        await t.expect(await juxtastatTable(t)).eql(`${otherUsers}7|99|15\n8|99|15\n`)
-        await safeReload(t)
-        await t.expect(Selector('#quiz-audience-statistics').exists).ok()
-        await quizScreencap(t)
-        const stats = await Selector('#quiz-audience-statistics').innerText
-        await t.expect(stats).eql('Question Difficulty\n100%\nQ1 Correct\n6%\nQ2 Correct\n100%\nQ3 Correct\n6%\nQ4 Correct\n0%\nQ5 Correct')
-        // now become user 9, for whom there is enough data either way the race goes,
-        // so the statistics show up without a reload
-        await safeClearLocalStorage(t)
-        await t.eval(() => {
-            localStorage.setItem('persistent_id', '000000000000009')
-            localStorage.setItem('testHostname', 'testproxy.nonexistent')
-        })
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        await t.expect(Selector('#quiz-audience-statistics').exists).ok()
-        const statsWithoutReload = await Selector('#quiz-audience-statistics').innerText
-        // Whether user 9 is one of the 31 or one of the 32 is the race
-        await t.expect([
-            'Question Difficulty\n100%\nQ1 Correct\n6%\nQ2 Correct\n100%\nQ3 Correct\n6%\nQ4 Correct\n0%\nQ5 Correct',
-            'Question Difficulty\n100%\nQ1 Correct\n9%\nQ2 Correct\n100%\nQ3 Correct\n9%\nQ4 Correct\n0%\nQ5 Correct',
-        ]).contains(statsWithoutReload)
-    })
-
-    quizFixture(
-        'new user',
-        `${target}/quiz.html#date=99`,
-        {},
-        '',
-        platform,
+        () => {
+            // The result page fetches audience statistics while reporting this user's result, so assertions
+            // that depend on whether they count this user are made after a reload.
+            testFn('quiz-percentage-correct', async ({ page }, testInfo) => {
+                const audienceStatistics = page.locator('#quiz-audience-statistics')
+                const becomeUser = async (persistentId: string): Promise<void> => {
+                    await safeClearLocalStorage(page)
+                    await page.evaluate((id) => {
+                        localStorage.setItem('persistent_id', id)
+                        localStorage.setItem('testHostname', 'testproxy.nonexistent')
+                    }, persistentId)
+                    await safeReload(page)
+                }
+                await safeReload(page)
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                await expect.poll(juxtastatTable).toBe(`${otherUsers}7|99|15\n`)
+                await safeReload(page)
+                await quizScreencap(page, testInfo, { suffix: '' })
+                // 30 users is not enough to show the statistics
+                await expect(audienceStatistics).toHaveCount(0)
+                await becomeUser('000000000000008')
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                await expect.poll(juxtastatTable).toBe(`${otherUsers}7|99|15\n8|99|15\n`)
+                await safeReload(page)
+                await expect(audienceStatistics).toBeVisible()
+                await quizScreencap(page, testInfo, { suffix: '' })
+                await expectInnerText(audienceStatistics, 'Question Difficulty\n100%\nQ1 Correct\n6%\nQ2 Correct\n100%\nQ3 Correct\n6%\nQ4 Correct\n0%\nQ5 Correct')
+                // now become user 9, for whom there is enough data either way the race goes,
+                // so the statistics show up without a reload
+                await becomeUser('000000000000009')
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                await expect(audienceStatistics).toBeVisible()
+                // Whether user 9 is one of the 31 or one of the 32 is the race
+                await expect.poll(() => audienceStatistics.innerText()).toMatch(/^Question Difficulty\n100%\nQ1 Correct\n(6|9)%\nQ2 Correct\n100%\nQ3 Correct\n\1%\nQ4 Correct\n0%\nQ5 Correct$/)
+            })
+        },
     )
 
     function hexToDec(hex: string): string {
@@ -324,23 +306,28 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
         return d
     }
 
-    test('quiz-new-user', async (t) => {
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        const result = await t.eval(() => {
-            return [localStorage.getItem('persistent_id'), localStorage.getItem('secure_id')] as [string, string]
-        }) as [string, string] | null
-        await t.expect(result).notEql(null)
-        const [userId, secureId] = result!
-        const userIdInt = hexToDec(userId)
-        const secureIdInt = hexToDec(secureId)
-        const juxtaTable = await juxtastatTable(t)
-        await t.expect(juxtaTable).eql(`${userIdInt}|99|15\n`)
-        await t.expect(await runQuery(t, 'SELECT user from JuxtastatUserDomain')).eql(`${userIdInt}\n`)
-        const secureTable = await secureIdTable(t)
-        await t.expect(secureTable).eql(`${userIdInt}|${secureIdInt}\n`)
-    })
+    seededQuizFixture(
+        'new user',
+        `${target}/quiz.html#date=99`,
+        {},
+        '',
+        platform,
+        () => {
+            testFn('quiz-new-user', async ({ page }) => {
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                const [userId, secureId] = await page.evaluate(() => [localStorage.getItem('persistent_id'), localStorage.getItem('secure_id')])
+                expect(userId).not.toBeNull()
+                expect(secureId).not.toBeNull()
+                const userIdInt = hexToDec(userId!)
+                const secureIdInt = hexToDec(secureId!)
+                await expect.poll(juxtastatTable).toBe(`${userIdInt}|99|15\n`)
+                await expect.poll(() => runQuery('SELECT user from JuxtastatUserDomain')).toBe(`${userIdInt}\n`)
+                await expect.poll(secureIdTable).toBe(`${userIdInt}|${secureIdInt}\n`)
+            })
+        },
+    )
 
-    quizFixture(
+    seededQuizFixture(
         'retrostat',
         `${target}/quiz.html#date=99`,
         { persistent_id: '000000000000007', quiz_history: JSON.stringify(exampleQuizHistory(87, 93, 27, 33)) },
@@ -355,64 +342,58 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
     INSERT INTO JuxtaStatIndividualStatsRetrostat VALUES (7, 30, 0, 0);
     `,
         platform,
+        () => {
+            testFn('quiz-retrostat-regular-quiz-reporting', async ({ page }) => {
+                await safeReload(page)
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                const expectedQuizHistory = exampleQuizHistory(87, 93, 27, 33)
+                expectedQuizHistory[99] = {
+                    choices: ['A', 'A', 'A', 'A', 'A'],
+                    correct_pattern: [true, true, true, true, false],
+                }
+                await expect.poll(() => quizHistory(page)).toEqual(expectedQuizHistory)
+                await expect.poll(juxtastatTable).toBe('7|90|0\n7|87|7\n7|88|15\n7|89|23\n7|91|15\n7|92|7\n7|93|23\n7|99|15\n')
+                expect(await retrostatTable()).toBe('7|30|0\n')
+            })
+
+            testFn('quiz-retrostat-retrostat-reporting', async ({ page }) => {
+                await goto(page, '/quiz.html#mode=retro&date=38')
+                await safeReload(page)
+                await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+                const expectedQuizHistory = exampleQuizHistory(87, 93, 27, 33)
+                expectedQuizHistory.W38 = {
+                    choices: ['A', 'A', 'A', 'A', 'A'],
+                    correct_pattern: [false, false, true, false, true],
+                }
+                await expect.poll(() => quizHistory(page)).toEqual(expectedQuizHistory)
+                await expect.poll(retrostatTable).toBe('7|30|0\n7|27|7\n7|28|15\n7|29|23\n7|31|15\n7|32|7\n7|33|23\n7|38|20\n')
+                expect(await juxtastatTable()).toBe('7|90|0\n')
+            })
+        },
     )
 
-    test('quiz-retrostat-regular-quiz-reporting', async (t) => {
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        const quizHistory: unknown = await t.eval(() => {
-            return JSON.parse(localStorage.getItem('quiz_history')!) as unknown
-        })
-        const expectedQuizHistory = exampleQuizHistory(87, 93, 27, 33)
-        expectedQuizHistory[99] = {
-            choices: ['A', 'A', 'A', 'A', 'A'],
-            correct_pattern: [true, true, true, true, false],
-        }
-        await t.expect(quizHistory).eql(expectedQuizHistory)
-        await t.expect(await juxtastatTable(t)).eql('7|90|0\n7|87|7\n7|88|15\n7|89|23\n7|91|15\n7|92|7\n7|93|23\n7|99|15\n')
-        await t.expect(await retrostatTable(t)).eql('7|30|0\n')
-    })
-
-    test('quiz-retrostat-retrostat-reporting', async (t) => {
-        const url = `${target}/quiz.html#mode=retro&date=38`
-        await t.navigateTo(url)
-        await safeReload(t)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        const quizHistory: unknown = await t.eval(() => {
-            return JSON.parse(localStorage.getItem('quiz_history')!) as unknown
-        })
-        const expectedQuizHistory = exampleQuizHistory(87, 93, 27, 33)
-        expectedQuizHistory.W38 = {
-            choices: ['A', 'A', 'A', 'A', 'A'],
-            correct_pattern: [false, false, true, false, true],
-        }
-        await t.expect(quizHistory).eql(expectedQuizHistory)
-        await t.expect(await juxtastatTable(t)).eql('7|90|0\n')
-        await t.expect(await retrostatTable(t)).eql('7|30|0\n7|27|7\n7|28|15\n7|29|23\n7|31|15\n7|32|7\n7|33|23\n7|38|20\n')
-    })
-
-    quizFixture(
+    seededQuizFixture(
         'quiz result test',
         `${target}/quiz.html#date=100`,
         { quiz_history: JSON.stringify(exampleQuizHistory(2, 100)) },
         '',
         platform,
+        () => {
+            testFn('quiz-results-test', async ({ page }, testInfo) => {
+                await safeReload(page)
+                await quizScreencap(page, testInfo, { suffix: '' })
+                await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
+            })
+
+            testFn('share button copy', async ({ page }) => {
+                expect(await copyShareLink(page)).toBe('Juxtastat 100 4/5\n\n🟩🟩🟩🟩🟥\n\nhttps://juxtastat.org/#date=100')
+            })
+        },
     )
 
-    test('quiz-results-test', async (t) => {
-        await safeReload(t)
-        await quizScreencap(t)
-        await checkText(t, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
-    })
-
-    test('share button copy', async (t) => {
-        const copies = await withMockedClipboard(t, async () => {
-            await t.click(Selector('button').withExactText('Copy'))
-        })
-        await t.expect(copies).eql(['Juxtastat 100 4/5\n\n🟩🟩🟩🟩🟥\n\nhttps://juxtastat.org/#date=100'])
-    })
-
-    quizFixture('several quiz results', `${target}/quiz.html#date=90`,
+    seededQuizFixture(
+        'several quiz results',
+        `${target}/quiz.html#date=90`,
         {
             quiz_history: JSON.stringify({
                 90: {
@@ -443,27 +424,28 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
         },
         '',
         platform,
+        () => {
+            testFn('several-quiz-results-test', async ({ page }, testInfo) => {
+                await safeReload(page)
+                await quizScreencap(page, testInfo, { suffix: '' })
+                // true true true true false
+                await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
+                // go to the next quiz via changing the href
+                await goto(page, '/quiz.html#date=91')
+                await checkText(page, 'Good! 🙃 3/5', '🟩🟥🟩🟥🟩')
+                await goto(page, '/quiz.html#date=92')
+                await checkText(page, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
+                await goto(page, '/quiz.html#date=93')
+                await checkText(page, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
+                await goto(page, '/quiz.html#date=94')
+                await checkText(page, 'Better luck next time! 🫤 2/5', '🟥🟥🟥🟩🟩')
+                await goto(page, '/quiz.html#date=95')
+                await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
+            })
+        },
     )
 
-    test('several-quiz-results-test', async (t) => {
-        await safeReload(t)
-        await quizScreencap(t)
-        // true true true true false
-        await checkText(t, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
-        // go to the next quiz via changing the href
-        await t.navigateTo('/quiz.html#date=91')
-        await checkText(t, 'Good! 🙃 3/5', '🟩🟥🟩🟥🟩')
-        await t.navigateTo('/quiz.html#date=92')
-        await checkText(t, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
-        await t.navigateTo('/quiz.html#date=93')
-        await checkText(t, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
-        await t.navigateTo('/quiz.html#date=94')
-        await checkText(t, 'Better luck next time! 🫤 2/5', '🟥🟥🟥🟩🟩')
-        await t.navigateTo('/quiz.html#date=95')
-        await checkText(t, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
-    })
-
-    quizFixture('custom quiz long names', customQuizURL({
+    seededQuizFixture('custom quiz long names', customQuizURL({
         name: 'long names',
         questions: [
             {
@@ -477,38 +459,14 @@ export function quizTest({ platform }: { platform: 'desktop' | 'mobile' }): void
                 kind: 'juxtastat',
             },
         ],
-    }), {}, '', platform)
-
-    test('custom-quiz-long-names', async (t) => {
-        await screencap(t)
+    }), {}, '', platform, () => {
+        testFn('custom-quiz-long-names', async ({ page }, testInfo) => {
+            await screencap(page, testInfo)
+        })
     })
 }
 
-export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobile' }): void {
-    quizFixture('export quiz progress', `${target}/quiz.html#date=90`,
-        {
-            quiz_history: JSON.stringify({
-                90: {
-                    choices: ['A', 'A', 'A', 'A', 'A'],
-                    correct_pattern: [true, true, true, true, false],
-                },
-                W38: {
-                    choices: ['A', 'A', 'A', 'A', 'A'],
-                    correct_pattern: [true, false, true, false, true],
-                    archive: true,
-                },
-            }),
-            persistent_id: 'b0bacafe',
-            secure_id: 'baddecaf',
-            quiz_friends: JSON.stringify([
-                ['name', 'id'],
-                [null, 'id2', 1234],
-            ]),
-        },
-        '',
-        platform,
-    )
-
+export function quizTestImportExport(testFn: typeof test.only, { platform }: { platform: Platform }): void {
     const expectedExportWithoutDate = {
         persistent_id: 'b0bacafe',
         secure_id: 'baddecaf',
@@ -553,18 +511,41 @@ export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobi
         ],
     }
 
-    test('export quiz progress', async (t) => {
-        const laterThan = new Date().getTime()
-        await t.click(Selector('button').withExactText('Export Quiz History'))
+    seededQuizFixture('export quiz progress', `${target}/quiz.html#date=90`,
+        {
+            quiz_history: JSON.stringify({
+                90: {
+                    choices: ['A', 'A', 'A', 'A', 'A'],
+                    correct_pattern: [true, true, true, true, false],
+                },
+                W38: {
+                    choices: ['A', 'A', 'A', 'A', 'A'],
+                    correct_pattern: [true, false, true, false, true],
+                    archive: true,
+                },
+            }),
+            persistent_id: 'b0bacafe',
+            secure_id: 'baddecaf',
+            quiz_friends: JSON.stringify([
+                ['name', 'id'],
+                [null, 'id2', 1234],
+            ]),
+        },
+        '',
+        platform,
+        () => {
+            testFn('export quiz progress', async ({ page }) => {
+                const exported = await fs.readFile(await download(page, buttonWithText(page, 'Export Quiz History')), 'utf-8')
+                const { date_exported, ...downloadContents } = JSON.parse(exported) as Record<string, unknown>
 
-        const { date_exported, ...downloadContents } = JSON.parse(readFileSync(await waitForDownload(t, laterThan, '.json')).toString()) as Record<string, unknown>
+                expect(typeof date_exported).toBe('string')
 
-        await t.expect(typeof date_exported === 'string').ok()
+                expect(JSON.stringify(downloadContents, null, 2)).toBe(JSON.stringify(expectedExportWithoutDate, null, 2))
+            })
+        },
+    )
 
-        await t.expect(JSON.stringify(downloadContents, null, 2)).eql(JSON.stringify(expectedExportWithoutDate, null, 2))
-    })
-
-    quizFixture('import quiz progress', `${target}/quiz.html#date=90`,
+    seededQuizFixture('import quiz progress', `${target}/quiz.html#date=90`,
         {
             quiz_history: JSON.stringify({
                 91: {
@@ -586,124 +567,118 @@ export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobi
         },
         '',
         platform,
+        () => {
+            testFn('import quiz progress', async ({ page }) => {
+                await uploadQuizHistory(page, expectedExportWithoutDate)
+                await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
+
+                await goto(page, '/quiz.html#mode=retro&date=38')
+                // Should transfer over retro results
+                await checkText(page, 'Good! 🙃 3/5', '🟩🟥🟩🟥🟩')
+                expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('quiz_history')!) as Record<string, { archive?: true }>).W38.archive)).toBe(true)
+
+                // Should transfer over the user id
+                await expect(page.locator('.juxtastat-user-id', { hasText: /^b0bacafe$/ })).toBeVisible()
+
+                // Should transfer over secure id
+                expect(await page.evaluate(() => localStorage.getItem('secure_id'))).toBe('baddecaf')
+
+                // Quiz 91 should still be there
+                await goto(page, '/quiz.html#date=91')
+                await checkText(page, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
+
+                // Retro 39 should still be there
+                await goto(page, '/quiz.html#mode=retro&date=39')
+                await checkText(page, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
+            })
+
+            testFn('import quiz progress conflict', async ({ page }) => {
+                await goto(page, '/quiz.html#date=91')
+                await checkText(page, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
+
+                const dialogs: { type: string, message: string, url: string }[] = []
+                page.on('dialog', (dialog) => {
+                    dialogs.push({ type: dialog.type(), message: dialog.message(), url: page.url() })
+                    void dialog.accept()
+                })
+                await uploadQuizHistory(page, {
+                    ...expectedExportWithoutDate,
+                    quiz_history: {
+                        90: expectedExportWithoutDate.quiz_history[90],
+                        91: {
+                            choices: [
+                                'A',
+                                'A',
+                                'A',
+                                'A',
+                                'A',
+                            ],
+                            correct_pattern: [
+                                true,
+                                true,
+                                true,
+                                true,
+                                false,
+                            ],
+                        },
+                        W39: {
+                            choices: [
+                                'A',
+                                'A',
+                                'A',
+                                'A',
+                                'A',
+                            ],
+                            correct_pattern: [
+                                true,
+                                false,
+                                true,
+                                false,
+                                true,
+                            ],
+                        },
+                    },
+                })
+                await expect.poll(() => dialogs).toEqual([
+                    {
+                        type: 'confirm',
+                        message: 'The following quiz results exist both locally and in the uploaded file, and are different:\n'
+                        + '\n'
+                        + '• Juxtastat 91\n'
+                        + '• Retrostat W39\n'
+                        + '\n'
+                        + 'Are you sure you want to merge them? (Whichever result is further along will be used, and otherwise the lowest score)',
+                        url: `${target}/quiz.html#date=91`,
+                    },
+                ])
+
+                // Score decreased becaues upload is less
+                await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
+
+                // Score not increased although import is better
+                await goto(page, '/quiz.html#mode=retro&date=39')
+                await checkText(page, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
+
+                // Non-conflicing imported quizes exist
+                await goto(page, '/quiz.html#date=90')
+                await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
+
+                await goto(page, '/quiz.html#mode=retro&date=40')
+                await checkText(page, 'No! No!! 😠 1/5', '🟩🟥🟥🟥🟥')
+
+                // Should transfer over the user id
+                await expect(page.locator('.juxtastat-user-id', { hasText: /^b0bacafe$/ })).toBeVisible()
+
+                // Should transfer over secure id
+                expect(await page.evaluate(() => localStorage.getItem('secure_id'))).toBe('baddecaf')
+            })
+
+            testFn('support old retro links', async ({ page }) => {
+                await goto(page, '/quiz.html?mode=retro')
+                await expect(page.locator('[class*=headertext]', { hasText: /Retrostat W\d*/ }).first()).toBeVisible()
+            })
+        },
     )
-
-    test('import quiz progress', async (t) => {
-        // Write the file to upload
-        const tempfile = `${tempfileName()}.json`
-        writeFileSync(tempfile, JSON.stringify(expectedExportWithoutDate, null, 2))
-
-        await t.setNativeDialogHandler(() => 'merge')
-        await t.click(Selector('button').withExactText('Import Quiz History'))
-        await t.setFilesToUpload('input[type=file]', [tempfile])
-        await checkText(t, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
-
-        await t.navigateTo('/quiz.html#mode=retro&date=38')
-        // Should transfer over retro results
-        await checkText(t, 'Good! 🙃 3/5', '🟩🟥🟩🟥🟩')
-        await t.expect(t.eval(() => (JSON.parse(localStorage.getItem('quiz_history')!) as Record<string, { archive?: true }>).W38.archive)).eql(true)
-
-        // Should transfer over the user id
-        await t.expect(Selector('.juxtastat-user-id').withExactText('b0bacafe').exists).ok()
-
-        // Should transfer over secure id
-        await t.expect(await t.eval(() => localStorage.getItem('secure_id'))).eql('baddecaf')
-
-        // Quiz 91 should still be there
-        await t.navigateTo('/quiz.html#date=91')
-        await checkText(t, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
-
-        // Retro 39 should still be there
-        await t.navigateTo('/quiz.html#mode=retro&date=39')
-        await checkText(t, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
-    })
-
-    test('import quiz progress conflict', async (t) => {
-        await t.navigateTo(`/quiz.html#date=91`)
-        await checkText(t, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
-
-        // Write the file to upload
-        const tempfile = `${tempfileName()}.json`
-        writeFileSync(tempfile, JSON.stringify({
-            ...expectedExportWithoutDate,
-            quiz_history: {
-                90: expectedExportWithoutDate.quiz_history[90],
-                91: {
-                    choices: [
-                        'A',
-                        'A',
-                        'A',
-                        'A',
-                        'A',
-                    ],
-                    correct_pattern: [
-                        true,
-                        true,
-                        true,
-                        true,
-                        false,
-                    ],
-                },
-                W39: {
-                    choices: [
-                        'A',
-                        'A',
-                        'A',
-                        'A',
-                        'A',
-                    ],
-                    correct_pattern: [
-                        true,
-                        false,
-                        true,
-                        false,
-                        true,
-                    ],
-                },
-            },
-        }, null, 2))
-
-        await t.setNativeDialogHandler(() => true)
-        await t.click(Selector('button').withExactText('Import Quiz History'))
-        await t.setFilesToUpload('input[type=file]', [tempfile])
-        await t.expect(await t.getNativeDialogHistory()).eql([
-            {
-                text: 'The following quiz results exist both locally and in the uploaded file, and are different:\n'
-                + '\n'
-                + '• Juxtastat 91\n'
-                + '• Retrostat W39\n'
-                + '\n'
-                + 'Are you sure you want to merge them? (Whichever result is further along will be used, and otherwise the lowest score)',
-                type: 'confirm',
-                url: `${target}/quiz.html#date=91`,
-            },
-        ])
-
-        // Score decreased becaues upload is less
-        await checkText(t, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
-
-        // Score not increased although import is better
-        await t.navigateTo('/quiz.html#mode=retro&date=39')
-        await checkText(t, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
-
-        // Non-conflicing imported quizes exist
-        await t.navigateTo(`/quiz.html#date=90`)
-        await checkText(t, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
-
-        await t.navigateTo('/quiz.html#mode=retro&date=40')
-        await checkText(t, 'No! No!! 😠 1/5', '🟩🟥🟥🟥🟥')
-
-        // Should transfer over the user id
-        await t.expect(Selector('.juxtastat-user-id').withExactText('b0bacafe').exists).ok()
-
-        // Should transfer over secure id
-        await t.expect(await t.eval(() => localStorage.getItem('secure_id'))).eql('baddecaf')
-    })
-
-    test('support old retro links', async (t) => {
-        await t.navigateTo('/quiz.html?mode=retro')
-        await t.expect(Selector('[class*=headertext]').withText(/Retrostat W\d*/).exists).ok()
-    })
 
     const expectedExportWithoutDateNumbers = {
         persistent_id: 'b0bacafe',
@@ -729,24 +704,19 @@ export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobi
         quiz_friends: [],
     }
 
-    quizFixture('import quiz progress with numbers', `${target}/quiz.html#date=90`,
+    seededQuizFixture('import quiz progress with numbers', `${target}/quiz.html#date=90`,
         {},
         '',
         platform,
+        () => {
+            testFn('import quiz progress with numbers', async ({ page }) => {
+                await uploadQuizHistory(page, expectedExportWithoutDateNumbers)
+                await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
+            })
+        },
     )
 
-    test('import quiz progress with numbers', async (t) => {
-        // Write the file to upload
-        const tempfile = `${tempfileName()}.json`
-        writeFileSync(tempfile, JSON.stringify(expectedExportWithoutDateNumbers, null, 2))
-
-        await t.setNativeDialogHandler(() => 'merge')
-        await t.click(Selector('button').withExactText('Import Quiz History'))
-        await t.setFilesToUpload('input[type=file]', [tempfile])
-        await checkText(t, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
-    })
-
-    quizFixture('completed juxta 468', `${target}/quiz.html#date=468`,
+    seededQuizFixture('completed juxta 468', `${target}/quiz.html#date=468`,
         {
             quiz_history: JSON.stringify({
                 468: {
@@ -759,52 +729,49 @@ export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobi
         },
         '',
         platform,
+        () => {
+            testFn('quiz results go to compare pages', async ({ page }, testInfo) => {
+                // only using the image tests because the links are not stable across versions
+                await page.locator('.quiz_result_cell', { hasText: /Colorado, USA/ }).first().click()
+                await screencap(page, testInfo)
+                await page.goBack()
+                await waitForLoading(page)
+                await page.locator('.quiz_result_cell', { hasText: /Toronto CDR, Ontario, Canada/ }).first().click()
+                await screencap(page, testInfo)
+            })
+        },
     )
 
-    test('quiz results go to compare pages', async (t) => {
-        // only using the image tests because the links are not stable across versions
-        await t.click(Selector('.quiz_result_cell').withText(/Colorado, USA/))
-        await screencap(t)
-        await ClientFunction(() => { history.back() })()
-        await t.click(Selector('.quiz_result_cell').withText(/Toronto CDR, Ontario, Canada/))
-        await screencap(t)
-    })
-
-    quizFixture('current juxta', `${target}/quiz.html`, {}, '', platform)
-
-    test('share link current juxta', async (t) => {
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        const copies = await withMockedClipboard(t, async () => {
-            await t.click(Selector('button').withExactText('Copy'))
+    seededQuizFixture('current juxta', `${target}/quiz.html`, {}, '', platform, () => {
+        testFn('share link current juxta', async ({ page }) => {
+            await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+            // Emoji are double length
+            expect(await copyShareLink(page)).toMatch(/^Juxtastat [0-9]+ [012345]\/5\n\n[🟩🟥]{10}\n\nhttps:\/\/juxtastat\.org$/)
         })
-        await t.expect(copies.length).eql(1)
-        // Emoji are double length
-        await t.expect(copies[0]).match(/^Juxtastat [0-9]+ [012345]\/5\n\n[🟩🟥]{10}\n\nhttps:\/\/juxtastat\.org$/)
     })
 
     const debugTime = 25
 
-    quizFixture(`current juxta ending in ${debugTime}s`, `${target}/quiz.html`, {
+    seededQuizFixture(`current juxta ending in ${debugTime}s`, `${target}/quiz.html`, {
         debug_quiz_transition: `${debugTime * 1000}`,
-    }, '', platform)
-
-    test('next quiz button when quiz ends', async (t) => {
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        await t.expect(Selector('a').withExactText('Next Quiz').exists).notOk()
-        await t.click(Selector('a', { timeout: debugTime * 1000 }).withExactText('Next Quiz'))
-        await t.expect(Selector('a').withExactText('Next Quiz').exists).notOk()
+    }, '', platform, () => {
+        testFn('next quiz button when quiz ends', async ({ page }) => {
+            await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+            // So the absence below is checked on the results page, not one still loading
+            await expect(page.locator('#quiz-result-summary-words')).toBeVisible()
+            await expect(nextQuizLink(page)).toHaveCount(0)
+            await nextQuizLink(page).click({ timeout: debugTime * 1000 })
+            await waitForLoading(page)
+            await expect(nextQuizLink(page)).toHaveCount(0)
+        })
     })
 
-    quizFixture('current retro', `${target}/quiz.html#mode=retro`, {}, '', platform)
-
-    test('share link current retro', async (t) => {
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        const copies = await withMockedClipboard(t, async () => {
-            await t.click(Selector('button').withExactText('Copy'))
+    seededQuizFixture('current retro', `${target}/quiz.html#mode=retro`, {}, '', platform, () => {
+        testFn('share link current retro', async ({ page }) => {
+            await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+            // Emoji are double length
+            expect(await copyShareLink(page)).toMatch(/^Retrostat Week [0-9]+ [012345]\/5\n\n[🟩🟥]{10}\n\nhttps:\/\/juxtastat\.org\/#mode=retro$/)
         })
-        await t.expect(copies.length).eql(1)
-        // Emoji are double length
-        await t.expect(copies[0]).match(/^Retrostat Week [0-9]+ [012345]\/5\n\n[🟩🟥]{10}\n\nhttps:\/\/juxtastat\.org\/#mode=retro$/)
     })
 
     const quiz5Q = {
@@ -863,52 +830,47 @@ export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobi
         ],
     }
 
-    quizFixture('custom quiz', customQuizURL(quiz5Q), {}, `
+    seededQuizFixture('custom quiz', customQuizURL(quiz5Q), {}, `
     CREATE TABLE IF NOT EXISTS JuxtaStatIndividualStats
         (user integer, day integer, corrects integer, time integer, PRIMARY KEY (user, day));
 
     CREATE TABLE IF NOT EXISTS JuxtaStatIndividualStatsRetrostat
         (user integer, week integer, corrects integer, time integer, PRIMARY KEY (user, week));
-`, platform)
+`, platform, () => {
+        testFn('custom-quiz', async ({ page }, testInfo) => {
+            const checkFirstQuestionPage = async (): Promise<void> => {
+                await expectInnerText(page.locator('[class*=quiztext]').first(), 'Which has a higher % increase in population-weighted density (r=1km) from 2010 to 2020?ⓘ\ufe0e')
+            }
 
-    test('custom-quiz', async (t) => {
-        const checkFirstQuestionPage = async (): Promise<void> => {
-            await t.expect(Selector('[class*=quiztext]').innerText).eql('Which has a higher % increase in population-weighted density (r=1km) from 2010 to 2020?ⓘ\ufe0e')
-        }
+            await checkFirstQuestionPage()
 
-        await checkFirstQuestionPage()
-
-        await screencap(t)
-        await clickButtons(t, ['a', 'b', 'a', 'b', 'a'])
-        await t.expect(Selector('#quiz-result-summary-words').innerText).eql('Better luck next time! 🫤 2/5')
-        await t.expect(Selector('#quiz-result-summary-emoji').innerText).eql('🟥🟩🟩🟥🟥')
-        await screencap(t)
-        // no change to the database
-        await t.expect(await juxtastatTable(t)).eql('')
-        // refreshing brings us back to the same quiz
-        await safeReload(t)
-        await checkFirstQuestionPage()
-    })
-
-    test('custom-quiz-sharelink', async (t) => {
-        await clickButtons(t, ['a', 'b', 'a', 'b', 'a'])
-        const copies = await withMockedClipboard(t, async () => {
-            await t.click(Selector('button').withExactText('Copy'))
+            await screencap(page, testInfo)
+            await clickButtons(page, ['a', 'b', 'a', 'b', 'a'])
+            await checkText(page, 'Better luck next time! 🫤 2/5', '🟥🟩🟩🟥🟥')
+            await screencap(page, testInfo)
+            // no change to the database
+            expect(await juxtastatTable()).toBe('')
+            // refreshing brings us back to the same quiz
+            await safeReload(page)
+            await checkFirstQuestionPage()
         })
-        await t.expect(copies.length).eql(1)
-        const copy = copies[0]
-        // split by line
-        const lines = copy.split('\n')
-        await t.expect(lines.length).eql(5)
-        await t.expect(lines[0]).eql('Juxtastat Custom this is a testing quiz 2/5')
-        await t.expect(lines[1]).eql('')
-        await t.expect(lines[2]).eql('🟥🟩🟩🟥🟥')
-        await t.expect(lines[3]).eql('')
-        await t.expect(lines[4]).match(/^https:\/\/s\.urbanstats\.org\/s\?c=.*$/)
-        // navigate to the url, should bring us back to the same quiz
-        const response = await fetch(lines[4].replaceAll('https://s.urbanstats.org', 'http://localhost:54579'), { redirect: 'manual' })
-        await t.expect(response.status).eql(302)
-        await t.expect(response.headers.get('Location')).eql(customQuizURL(quiz5Q).replaceAll(target, 'https://urbanstats.org'))
+
+        testFn('custom-quiz-sharelink', async ({ page }) => {
+            await clickButtons(page, ['a', 'b', 'a', 'b', 'a'])
+            const copy = await copyShareLink(page)
+            // split by line
+            const lines = copy.split('\n')
+            expect(lines.length).toBe(5)
+            expect(lines[0]).toBe('Juxtastat Custom this is a testing quiz 2/5')
+            expect(lines[1]).toBe('')
+            expect(lines[2]).toBe('🟥🟩🟩🟥🟥')
+            expect(lines[3]).toBe('')
+            expect(lines[4]).toMatch(/^https:\/\/s\.urbanstats\.org\/s\?c=.*$/)
+            // navigate to the url, should bring us back to the same quiz
+            const response = await fetch(lines[4].replaceAll('https://s.urbanstats.org', `http://localhost:${quizBackendPort}`), { redirect: 'manual' })
+            expect(response.status).toBe(302)
+            expect(response.headers.get('Location')).toBe(customQuizURL(quiz5Q).replaceAll(target, 'https://urbanstats.org'))
+        })
     })
 
     const quiz3Q = {
@@ -947,16 +909,15 @@ export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobi
         ],
     }
 
-    quizFixture('custom quiz 3q', customQuizURL(quiz3Q), {}, '', platform)
-
-    test('custom-quiz-3q', async (t) => {
-        await screencap(t)
-        await clickButtons(t, ['a', 'b'])
-        await screencap(t)
-        await clickButtons(t, ['a'])
-        await screencap(t)
-        await t.expect(Selector('#quiz-result-summary-words').innerText).eql('Excellent! 😊 2/3')
-        await t.expect(Selector('#quiz-result-summary-emoji').innerText).eql('🟥🟩🟩')
+    seededQuizFixture('custom quiz 3q', customQuizURL(quiz3Q), {}, '', platform, () => {
+        testFn('custom-quiz-3q', async ({ page }, testInfo) => {
+            await screencap(page, testInfo)
+            await clickButtons(page, ['a', 'b'])
+            await screencap(page, testInfo)
+            await clickButtons(page, ['a'])
+            await screencap(page, testInfo)
+            await checkText(page, 'Excellent! 😊 2/3', '🟥🟩🟩')
+        })
     })
 
     const quiz11Q = {
@@ -1075,15 +1036,14 @@ export function quizTestImportExport({ platform }: { platform: 'desktop' | 'mobi
         ],
     }
 
-    quizFixture('custom quiz 11q', customQuizURL(quiz11Q), {}, '', platform)
-
-    test('custom-quiz-11q', async (t) => {
-        await screencap(t)
-        await clickButtons(t, ['a', 'b', 'a', 'b', 'a', 'b', 'a', 'b', 'a', 'b'])
-        await screencap(t)
-        await clickButtons(t, ['a'])
-        await screencap(t)
-        await t.expect(Selector('#quiz-result-summary-words').innerText).eql('Better luck next time! 🫤 3/11')
-        await t.expect(Selector('#quiz-result-summary-emoji').innerText).eql('🟥🟥🟥🟥🟥🟥🟩🟥🟩🟩\n🟥')
+    seededQuizFixture('custom quiz 11q', customQuizURL(quiz11Q), {}, '', platform, () => {
+        testFn('custom-quiz-11q', async ({ page }, testInfo) => {
+            await screencap(page, testInfo)
+            await clickButtons(page, ['a', 'b', 'a', 'b', 'a', 'b', 'a', 'b', 'a', 'b'])
+            await screencap(page, testInfo)
+            await clickButtons(page, ['a'])
+            await screencap(page, testInfo)
+            await checkText(page, 'Better luck next time! 🫤 3/11', '🟥🟥🟥🟥🟥🟥🟩🟥🟩🟩\n🟥')
+        })
     })
 }

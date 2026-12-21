@@ -16,7 +16,7 @@ import { isAllowedToBeShown } from '../utils/restricted-types'
 import { NormalizeProto } from '../utils/types'
 
 import { atlasStyle } from './atlas-style'
-import { CommonMaplibreMap, MapAttribution, Polygon, PolygonFeatureCollection, polygonFeatureCollection, useZoomFirstFeature } from './map-common'
+import { CommonMaplibreMap, MapAttribution, Polygon, PolygonFeatureCollection, usePolygonFeatures, useZoomFirstFeature } from './map-common'
 
 interface ArticleMapProps {
     articleType: string
@@ -27,11 +27,11 @@ interface ArticleMapProps {
 export function ArticleMap(props: ArticleMapProps): ReactNode {
     const [mapRef, setMapRef] = useState<MapRef | null>(null)
 
-    const features = useArticleFeatures(props).use()
+    const { features, geometries } = useArticleFeatures(props)
 
     const readyFeatures = useMemo(() => features.filter(notWaiting), [features])
 
-    useZoomFirstFeature(mapRef, features)
+    useZoomFirstFeature(mapRef, geometries)
 
     const firstFeatureWaiting = features.length > 0 && features[0] === waiting
 
@@ -41,6 +41,7 @@ export function ArticleMap(props: ArticleMapProps): ReactNode {
                 <RelativeLoader loading={firstFeatureWaiting} />
                 <CommonMaplibreMap
                     ref={setMapRef}
+                    label={`Map of ${props.longname}`}
                 >
                     <PolygonFeatureCollection features={readyFeatures} clickable={true} />
                     <FullscreenControl position="top-left" />
@@ -62,15 +63,13 @@ export function ArticleMap(props: ArticleMapProps): ReactNode {
     )
 }
 
-function useArticleFeatures({ articleType, related, longname }: ArticleMapProps): {
-    use: () => (GeoJSON.Feature | typeof waiting)[]
-} {
+function useArticleFeatures({ articleType, related, longname }: ArticleMapProps): ReturnType<typeof usePolygonFeatures> {
     const settings = useSettings(['show_historical_cds', 'show_person_circles'])
     const relatedCheckboxSettings = useSettings(relatedSettingsKeys(articleType))
 
     const colors = useColors()
 
-    return useMemo(() => {
+    const polygons = useMemo(() => {
         const getRelated = (key: string): NormalizeProto<IRelatedButton>[] => {
             const element = related.filter(
                 x => x.relationshipType === key)
@@ -101,13 +100,15 @@ function useArticleFeatures({ articleType, related, longname }: ArticleMapProps)
             return result
         })()
 
-        return polygonFeatureCollection([
+        return [
             {
                 name: longname,
                 ...atlasStyle(colors.hueColors.blue, 0.25, true),
                 clickable: false,
             },
             ...relatedShapes,
-        ])
+        ]
     }, [articleType, colors.hueColors.blue, longname, related, relatedCheckboxSettings, settings])
+
+    return usePolygonFeatures(polygons)
 }

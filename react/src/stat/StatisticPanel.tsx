@@ -9,6 +9,7 @@ import { useUnitSettings } from '../page_template/settings'
 import { universeContext } from '../universe'
 import { Property } from '../utils/Property'
 import { TestUtils } from '../utils/TestUtils'
+import { testUndoChunking } from '../utils/undo-chunking'
 import { useUndoRedo } from '../utils/useUndoRedo'
 
 import { StatisticPanelPage } from './StatisticPanelPage'
@@ -52,7 +53,7 @@ export function StatisticPanel({ settings, counts }: { settings: StatSettings, c
             selectionContext.value = selection
         },
         {
-            undoChunking: TestUtils.shared.isTesting ? 2000 : 1000,
+            undoChunking: TestUtils.shared.isTesting ? testUndoChunking : 1000,
             onlyElement: settingsState.view.edit ? undefined : { current: null }, // Disable undo in view mode
         },
     )

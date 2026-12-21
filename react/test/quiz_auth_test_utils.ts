@@ -6,7 +6,7 @@ import { TestWindow } from '../src/utils/TestUtils'
 
 import { quizFixture } from './quiz_test_utils'
 import { getTOTPWait, setTOTPWait } from './scripts/util'
-import { creditTOTPWait, flaky, getCurrentTest, safeReload, target, waitForLoading } from './test_utils'
+import { creditTOTPWait, debugLog, flaky, getCurrentTest, target, waitForLoading } from './test_utils'
 
 export const email = 'urban.stats.test@pavonine.co'
 
@@ -14,7 +14,7 @@ const chooseEmail = Selector(`[data-identifier="${email}"]`)
 
 export const signOutLink = Selector('a').withExactText('Sign Out')
 
-export const signInLink = Selector('a[data-test="googleSignIn"]')
+const signInLink = Selector('a[data-test="googleSignIn"]')
 
 const signInButton = Selector('Button').withExactText('Sign In')
 
@@ -39,6 +39,10 @@ async function expectOrWarn(t: TestController, selector: Selector, what: string,
     catch (error) {
         console.warn(`${what}, at ${await pageURL()}`)
         console.warn(`showing: ${await pageText()}`)
+        const entries = await debugLog().catch(() => undefined)
+        console.warn(entries === undefined
+            ? 'quizAuth debug log: unavailable from this page'
+            : `quizAuth debug log:\n${entries.filter(entry => entry.categories === 'quizAuth').map(entry => `${entry.tab} ${entry.text}`).join('\n')}`)
         throw error
     }
 }
@@ -122,26 +126,6 @@ async function googleSignOut(t: TestController): Promise<void> {
     await t.expect(Selector('h1').withExactText('Choose an account').exists).ok()
 }
 
-export async function corruptTokens(t: TestController): Promise<void> {
-    const testEmail = email
-    const fn = (): void => {
-        const { persistentId } = JSON.parse(localStorage.getItem('quizAuthenticationState')!) as { persistentId: string }
-        localStorage.setItem('quizAuthenticationState', JSON.stringify({
-            state: 'signedIn',
-            email: testEmail,
-            persistentId,
-            token: {
-                accessToken: 'abc',
-                refreshToken: '123',
-                expiresAt: 0,
-            },
-        }))
-    }
-    await t.eval(fn, { dependencies: { testEmail } })
-    await safeReload(t)
-    await t.expect(Selector('h1').withExactText('You were signed out').exists).ok()
-}
-
 const signedInHeading = Selector('h1').withExactText('Signed In!')
 const signInFailedHeading = Selector('h1').withExactText('Sign In Failed')
 
@@ -169,7 +153,15 @@ async function signInPopup(t: TestController, enableDrive: boolean): Promise<voi
         await t.click(checkBox)
     }
     while (await continueButton.exists) {
-        await t.click(continueButton)
+        try {
+            await t.click(continueButton)
+        }
+        catch (error) {
+            // E24: the button vanished after the check, as Google's page navigated away
+            if ((error as { code?: string }).code !== 'E24') {
+                throw error
+            }
+        }
     }
     // Waiting on the outcome first, since waitForLoading needs the callback page to have replaced Google's.
     // Google Drive has taken 5s to answer during sign in, well past the default assertion timeout.

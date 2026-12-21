@@ -1,10 +1,10 @@
 import maplibregl from 'maplibre-gl'
 import React, { ReactNode, memo, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { FullscreenControl, MapProps, MapRef, Source, useMap } from 'react-map-gl/maplibre'
+import { FullscreenControl, MapRef, Source, useMap } from 'react-map-gl/maplibre'
 
 import { ScreenshotAwareLayer } from '../components/ScreenshotAwareLayer'
-import { Basemap, CommonMaplibreMap } from '../components/map-common'
+import { Basemap, CommonMaplibreMap, CommonMapProps } from '../components/map-common'
 import { urbanStatsLayerPrefix } from '../components/map-common-utils'
 import { Basemap as BasemapSpec } from '../mapper/settings/utils'
 import { TestUtils } from '../utils/TestUtils'
@@ -52,8 +52,7 @@ interface ClusterMapProps {
     markerOpacity?: number
     /** Compute relative area relative to the largest area */
     computeRelativeArea: (area: number, maxArea: number) => number
-    /** Optional map props for embedding in other layouts. */
-    mapLibreProps?: Partial<MapProps>
+    mapLibreProps: CommonMapProps
     /** Optional map ref passthrough. */
     mapRef?: React.Ref<MapRef>
     /** Optional basemap override. */
@@ -214,7 +213,7 @@ export function ClusterMap(props: ClusterMapProps): ReactNode {
             onMove={updateMarkers}
             onData={updateMarkers}
             {...props.mapLibreProps}
-            style={{ height: 600, ...props.mapLibreProps?.style }}
+            style={{ height: 600, ...props.mapLibreProps.style }}
         >
             <Basemap basemap={basemap} />
             <FullscreenControl position="top-left" />
@@ -300,6 +299,8 @@ const ClusterMarker = memo(function ClusterMarker({ state, categoryColors, marke
     const [container] = useState<HTMLDivElement>(() => {
         const el = document.createElement('div')
         el.className = 'syau-marker'
+        // maplibre gives markers an aria-label, which a div without a role isn't allowed
+        el.setAttribute('role', 'group')
         return el
     })
     const markerRef = useRef<maplibregl.Marker | null>(null)

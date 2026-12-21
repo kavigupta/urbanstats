@@ -3,7 +3,7 @@ import React, { ReactNode, useContext, useEffect, useRef } from 'react'
 
 import { Navigator } from '../navigation/Navigator'
 import { PageDescriptor } from '../navigation/PageDescriptor'
-import { useColors, useJuxtastatColors } from '../page_template/colors'
+import { useColors } from '../page_template/colors'
 import { PageTemplate } from '../page_template/template'
 import '../common.css'
 import '../components/quiz.css'
@@ -106,7 +106,7 @@ export function ArchivePanel({ highlight }: { highlight: string | undefined }): 
 
 function ArchiveCell({ historyKey, pattern, label, name, wide, highlighted, descriptor }: { historyKey: string | number, pattern: boolean[], label: string, name: string, wide: boolean, highlighted: boolean, descriptor: PageDescriptor }): ReactNode {
     const colors = useColors()
-    const juxtaColors = useJuxtastatColors()
+    const juxtaColors = colors.juxtastat
     const navContext = useContext(Navigator.Context)
     const ref = useRef<HTMLAnchorElement>(null)
 
@@ -123,9 +123,9 @@ function ArchiveCell({ historyKey, pattern, label, name, wide, highlighted, desc
     const score = pattern.filter(correct => correct).length
     const done = pattern.length >= quizLength
     const backgroundColor = pattern.length === 0 ? colors.hueColors.blue : !done ? colors.hueColors.yellow : score >= 3 ? juxtaColors.correct : juxtaColors.incorrect
-    // White matches the site's other buttons, so only switch where it's hard to read. Blue is ~4:1
+    // textOnHue matches the site's other buttons, so only switch where it's hard to read. Blue is ~4:1
     // eslint-disable-next-line no-restricted-syntax -- No theme color is black in both themes
-    const textColor = Color(backgroundColor).contrast(Color(colors.buttonTextWhite)) >= 4 ? colors.buttonTextWhite : '#000000'
+    const textColor = Color(backgroundColor).contrast(Color(colors.textOnHue)) >= 4 ? colors.textOnHue : '#000000'
     const status = pattern.length === 0 ? 'not played' : !done ? `${pattern.length} of ${quizLength} answered` : `scored ${score} of ${quizLength}`
     return (
         <a

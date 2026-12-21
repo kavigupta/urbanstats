@@ -315,7 +315,7 @@ async function mapImageExport(elementCanvas: HTMLCanvasElement, basemap: Basemap
     debugLog('mapImageExport: element canvas size', elementCanvas.width, 'x', elementCanvas.height, 'basemap', basemap)
     const { backgroundColor, color } = styleFromBasemap(basemap, colors)
     debugLog('mapImageExport: background color', backgroundColor, 'text color', color)
-    const bannerUrl = color === undefined ? colors.screenshotFooterUrl : colorThemes[Color(color).l() < 50 ? 'Light Mode' : 'Dark Mode'].screenshotFooterUrl
+    const bannerUrl = color === undefined ? colors.screenshotFooterUrl : colorThemes(Color(color).l() < 50 ? 'Light Mode' : 'Dark Mode', false).screenshotFooterUrl
     debugLog('mapImageExport: loading banner from', bannerUrl)
     const bannerImage = await loadImage(bannerUrl)
     const bannerHeight = 50 * exportPixelRatio

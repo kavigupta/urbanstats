@@ -30,7 +30,7 @@ import { useCSVExport } from './csv-export'
 import { TableEditButton } from './edit-mode-header'
 import { EditModeState, EditTable, editRowsByGroup, useEditModeState, useEditTableLayout } from './edit-table'
 import { ArticleRow, getHighlightIndex, isCongressionalRepresentativesMetadataRow } from './load-article'
-import { CommonMaplibreMap, MapAttribution, PolygonFeatureCollection, polygonFeatureCollection, useZoomAllFeatures, defaultMapPadding } from './map-common'
+import { CommonMaplibreMap, MapAttribution, PolygonFeatureCollection, usePolygonFeatures, useZoomAllFeatures, defaultMapPadding } from './map-common'
 import { PlotProps, pullRelevantPlotProps, useExpandedByStat } from './plots'
 import { createScreenshot, ScreencapElements, ScreenshotContext, ScreenshotContextType, useScreenshotMode } from './screenshot'
 import { computeComparisonWidthColumns, computeMaxColumns, computeScrollColumnsDivisor, MaybeScroll } from './scrollable'
@@ -376,7 +376,7 @@ function ComparisonPanelContents(props: ComparisonPanelProps & { screenshotConte
                 simpleOrdinals: true,
                 statisticStyle: highlightArticleIndicesByStat[statIndex] === articleIndex
                     ? { backgroundColor: mixWithBackground(colorFromCycle(colors.hueColors, articleIndex), colors.mixPct / 100, colors.background) }
-                    : {},
+                    : undefined,
                 onNavigate: (x: string) => {
                     void navContext.navigate({
                         kind: 'comparison',
@@ -646,21 +646,22 @@ function ComparisonMultiMap(props: { longnames: string[], colors: string[], mapP
 function ComparisonMap({ longnames, colors, attribution }: { longnames: string[], colors: string[], attribution: boolean }): ReactNode {
     const [mapRef, setMapRef] = useState<MapRef | null>(null)
 
-    const features = useMemo(() => polygonFeatureCollection(longnames.map((longname, i) => ({
+    const { features, geometries } = usePolygonFeatures(useMemo(() => longnames.map((longname, i) => ({
         name: longname,
         ...atlasStyle(colors[i], 0.25, true),
-    }))), [longnames, colors]).use()
+    })), [longnames, colors]))
 
     const readyFeatures = useMemo(() => features.filter(notWaiting), [features])
     const id = useId()
 
-    useZoomAllFeatures(mapRef, features, readyFeatures)
+    useZoomAllFeatures(mapRef, geometries)
 
     return (
         <div style={{ position: 'relative' }}>
             <CommonMaplibreMap
                 id={id}
                 ref={setMapRef}
+                label={`Map of ${longnames.join(', ')}`}
             >
                 <PolygonFeatureCollection features={readyFeatures} clickable={true} />
                 <FullscreenControl position="top-left" />

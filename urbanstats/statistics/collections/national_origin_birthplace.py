@@ -5,13 +5,15 @@ from urbanstats.games.quiz_question_metadata import (
 )
 from urbanstats.statistics.national_census import (
     ACSUSPRCounts,
+    AustralianCounts,
     NationalCensusStatistics,
 )
-from urbanstats.statistics.utils import fractionalize
+
+US_ONLY = ("birthplace_us_not_state", "birthplace_us_state")
 
 
 class NationalOriginBirthplaceStatistics(NationalCensusStatistics):
-    version = 1
+    version = 2
 
     def legacy_statistic_names(self):
         return {"Born outside US %": "Born outside country %"}
@@ -46,16 +48,37 @@ class NationalOriginBirthplaceStatistics(NationalCensusStatistics):
             },
         )
 
+    def countries_for_each_statistic(self):
+        return {
+            name: ("USA",) if name in US_ONLY else ("USA", "Australia")
+            for name in self.internal_statistic_names_list()
+        }
+
+    def columns_some_countries_lack(self):
+        return (*US_ONLY, "birthplace_in_australia")
+
     def mutate_counts(self, counts):
-        fractionalize(
-            counts,
-            "birthplace_non_us",
-            "birthplace_us_not_state",
-            "birthplace_us_state",
+        total = (
+            counts.birthplace_non_us
+            + counts.birthplace_us_not_state
+            + counts.birthplace_us_state
+            + counts.birthplace_in_australia
         )
+        for column in self.internal_statistic_names_list():
+            counts[column] = counts[column] / total
 
     def country_inputs(self):
-        return {"USA": ACSUSPRCounts(*self.acs_entities())}
+        return {
+            "USA": ACSUSPRCounts(*self.acs_entities()),
+            "Australia": AustralianCounts(
+                {
+                    "G01": {
+                        "birthplace_non_us": ["Birthplace_Elsewhere_P"],
+                        "birthplace_in_australia": ["Birthplace_Australia_P"],
+                    }
+                }
+            ),
+        }
 
     def acs_entities(self):
         return [

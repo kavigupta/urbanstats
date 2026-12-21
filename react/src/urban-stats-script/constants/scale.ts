@@ -155,14 +155,17 @@ export const linearScaleValue: USSValue = {
             min: {
                 type: { type: 'concrete', value: { type: 'number' } },
                 defaultValue: createConstantExpression(null),
+                documentation: { showsComputedValue: true },
             },
             center: {
                 type: { type: 'concrete', value: { type: 'number' } },
                 defaultValue: createConstantExpression(null),
+                documentation: { showsComputedValue: true },
             },
             max: {
                 type: { type: 'concrete', value: { type: 'number' } },
                 defaultValue: createConstantExpression(null),
+                documentation: { showsComputedValue: true },
             },
         },
         returnType: { type: 'concrete', value: scaleType },
@@ -199,14 +202,17 @@ export const logScaleValue: USSValue = {
             min: {
                 type: { type: 'concrete', value: { type: 'number' } },
                 defaultValue: createConstantExpression(null),
+                documentation: { showsComputedValue: true },
             },
             center: {
                 type: { type: 'concrete', value: { type: 'number' } },
                 defaultValue: createConstantExpression(null),
+                documentation: { showsComputedValue: true },
             },
             max: {
                 type: { type: 'concrete', value: { type: 'number' } },
                 defaultValue: createConstantExpression(null),
+                documentation: { showsComputedValue: true },
             },
         },
         returnType: { type: 'concrete', value: scaleType },

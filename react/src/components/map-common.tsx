@@ -1,6 +1,6 @@
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import React, { ReactNode, useContext, useEffect, useId, useMemo } from 'react'
+import React, { ReactNode, useContext, useEffect, useId, useMemo, useSyncExternalStore } from 'react'
 import { Map, MapProps, MapRef, Source, useControl, useMap } from 'react-map-gl/maplibre'
 
 import { boundingBox, extendBoxes } from '../map-partition'
@@ -12,7 +12,7 @@ import { TestUtils } from '../utils/TestUtils'
 import { makeDebugLogger } from '../utils/debug-logging'
 import { assert } from '../utils/defensive'
 import { geometry } from '../utils/geometry'
-import { promiseStream, waiting } from '../utils/promiseStream'
+import { notWaiting, promiseStream, waiting } from '../utils/promiseStream'
 import { Feature } from '../utils/protos'
 import { loadFeatureFromPossibleSymlink } from '../utils/symlinks'
 import { NormalizeProto } from '../utils/types'
@@ -34,7 +34,7 @@ export const insetBorderWidth = 2
 
 void maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true)
 
-export type CommonMapProps = MapProps & { testId?: string }
+export type CommonMapProps = MapProps & { testId?: string, label: string }
 
 function CommonMaplibreMapImpl(props: CommonMapProps, ref: React.Ref<MapRef>): ReactNode {
     const colors = useColors()
@@ -69,6 +69,7 @@ function CommonMaplibreMapImpl(props: CommonMapProps, ref: React.Ref<MapRef>): R
         >
             {props.children}
             <ExposeMapForTesting id={testId} />
+            <LabelCanvas label={props.label} />
             <SynchronizeMapWithScreenshots />
             <DisableRotation />
         </Map>
@@ -105,6 +106,15 @@ function ExposeMapForTesting({ id }: { id: string }): ReactNode {
             TestUtils.shared.maps.delete(id)
         }
     }, [map, id])
+    return null
+}
+
+// maplibre labels every canvas "Map", which makes the landmarks of pages with several maps indistinguishable
+function LabelCanvas({ label }: { label: string }): ReactNode {
+    const map = useMap().current!.getMap()
+    useEffect(() => {
+        map.getCanvas().setAttribute('aria-label', label)
+    }, [map, label])
     return null
 }
 
@@ -153,25 +163,27 @@ function SynchronizeMapWithScreenshots(): ReactNode {
 export const CommonMaplibreMap = React.forwardRef(CommonMaplibreMapImpl)
 
 // We don't use refs on these to avoid races, as the mapRef may be assigned after the feature has loaded
-export function useZoomFirstFeature(mapRef: MapRef | null, features: (GeoJSON.Feature | typeof waiting)[]): void {
-    const firstFeature = features.length > 0 ? features[0] : undefined
+// Geometries rather than features, so that restyling doesn't reset the user's pan/zoom
+export function useZoomFirstFeature(mapRef: MapRef | null, geometries: (GeoJSON.Geometry | typeof waiting)[]): void {
+    const firstGeometry = geometries.length > 0 ? geometries[0] : undefined
 
     useEffect(() => {
-        if (firstFeature === undefined || firstFeature === waiting) {
+        if (firstGeometry === undefined || firstGeometry === waiting) {
             return
         }
-        mapRef?.fitBounds(boundingBox(firstFeature.geometry), { animate: false, padding: defaultMapPadding })
-    }, [mapRef, firstFeature]) // Don't depend on all features or we keep zooming as they load
+        mapRef?.fitBounds(boundingBox(firstGeometry), { animate: false, padding: defaultMapPadding })
+    }, [mapRef, firstGeometry]) // Don't depend on all features or we keep zooming as they load
 }
 
-export function useZoomAllFeatures(mapRef: MapRef | null, features: (GeoJSON.Feature | typeof waiting)[], readyFeatures: GeoJSON.Feature[]): void {
+export function useZoomAllFeatures(mapRef: MapRef | null, geometries: (GeoJSON.Geometry | typeof waiting)[]): void {
     useEffect(() => {
-        if (readyFeatures.length < features.length) {
+        const readyGeometries = geometries.filter(notWaiting)
+        if (readyGeometries.length < geometries.length) {
             return
         }
         // Only zoom once all features are ready
-        mapRef?.fitBounds(extendBoxes(readyFeatures.map(f => boundingBox(f.geometry))), { animate: false, padding: defaultMapPadding })
-    }, [mapRef, features, readyFeatures])
+        mapRef?.fitBounds(extendBoxes(readyGeometries.map(boundingBox)), { animate: false, padding: defaultMapPadding })
+    }, [mapRef, geometries])
 }
 
 export interface Polygon {
@@ -193,16 +205,21 @@ function polygonsId(id: string, kind: 'source' | 'halo-source' | 'fill' | 'halo'
     return `${urbanStatsLayerPrefix}-polygons-${kind}-${id}`
 }
 
+function useDrawMapContent(): boolean {
+    return useSyncExternalStore(listener => TestUtils.shared.subscribeToDrawMapContent(listener), () => TestUtils.shared.drawMapContent)
+}
+
 export function PolygonFeatureCollection({ features, clickable }: { features: GeoJSON.Feature[], clickable: boolean }): ReactNode {
     const { current: map } = useMap()
     const beforeId = useContentBeforeId(map)
+    const draw = useDrawMapContent()
 
     const collection: GeoJSON.FeatureCollection = useMemo(() => ({
         type: 'FeatureCollection',
         features,
     }), [features])
 
-    const haloCollection = useHaloCollection(map, features)
+    const haloCollection = useHaloCollection(map, draw ? features : [])
 
     const id = useId()
 
@@ -219,6 +236,10 @@ export function PolygonFeatureCollection({ features, clickable }: { features: Ge
     const instanceId = `${id}-${isScreenshotMode ? 'screenshot' : 'interactive'}`
 
     useClickable({ id: polygonsId(instanceId, 'fill'), features, clickable })
+
+    if (!draw) {
+        return null
+    }
 
     return (
         <>
@@ -272,18 +293,25 @@ export function PolygonFeatureCollection({ features, clickable }: { features: Ge
     )
 }
 
-async function polygonGeojson(polygon: Polygon): Promise<GeoJSON.Feature> {
-    const feature = await loadFeatureFromPossibleSymlink(polygon.name) as NormalizeProto<Feature>
-    return {
-        type: 'Feature' as const,
-        properties: polygon,
-        geometry: geometry(feature),
-    }
-}
+// Geometries are keyed only on the names, so restyling doesn't reload them
+export function usePolygonFeatures(polygons: Polygon[]): { features: (GeoJSON.Feature | typeof waiting)[], geometries: (GeoJSON.Geometry | typeof waiting)[] } {
+    const names = polygons.map(polygon => polygon.name)
+    const geometries = useMemo(() => promiseStream(names.map(async (name) => {
+        const feature = await loadFeatureFromPossibleSymlink(name) as NormalizeProto<Feature>
+        return geometry(feature)
+    }), 'polygonFeatureCollection'),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- names is a new array every render
+    [JSON.stringify(names)]).use()
 
-export function polygonFeatureCollection(polygons: Polygon[]): { use: () => (GeoJSON.Feature | typeof waiting)[] } {
-    const result = promiseStream(polygons.map(polygonGeojson), 'polygonFeatureCollection')
-    return result
+    const features = useMemo(() => geometries.map((polygonGeometry, i) => polygonGeometry === waiting
+        ? waiting
+        : {
+                type: 'Feature' as const,
+                properties: polygons[i],
+                geometry: polygonGeometry,
+            }), [geometries, polygons])
+
+    return { features, geometries }
 }
 
 async function waitForMapLoadedOrRemoved(map: MapRef): Promise<void> {
@@ -357,6 +385,10 @@ export function PointFeatureCollection({ features, clickable }: { features: GeoJ
     }), [features])
 
     useClickable({ id: pointsId(id, 'fill'), features, clickable })
+
+    if (!useDrawMapContent()) {
+        return null
+    }
 
     return (
         <>

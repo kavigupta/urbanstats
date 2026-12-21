@@ -3,11 +3,11 @@ import React, { ReactNode } from 'react'
 import { useUnitSettings } from '../page_template/settings'
 import { StoredUnit } from '../utils/quantity'
 
-import { renderQuantity } from './unit-display'
+import { renderQuantity, usePartyColored } from './unit-display'
 
 /** A table's value and its unit, which are drawn in columns of their own. */
 export function Statistic(props: { style?: React.CSSProperties, value: number, isUnit: boolean, unit: StoredUnit }): ReactNode {
-    const { value, unit } = renderQuantity(props.value, props.unit, useUnitSettings(), 'inColumn')
+    const { value, unit } = renderQuantity(props.value, props.unit, useUnitSettings(), 'inColumn', usePartyColored(props.style !== undefined))
 
     return (
         <span style={props.style}>

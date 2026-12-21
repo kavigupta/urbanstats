@@ -26,6 +26,7 @@
     "@cloudflare/workers-types": "^5.20260911.1",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.7.2",
     "@eslint/js": "^9.8.0",
+    "@playwright/test": "^1.65.2",
     "@rspack/cli": "^1.3.15",
     "@rspack/core": "^1.3.15",
     "@stylistic/eslint-plugin": "^2.7.2",
@@ -47,11 +48,13 @@
     "@types/seedrandom": "^3.0.8",
     "@types/supercluster": "^7.1.3",
     "@types/ws": "^8.18.1",
+    "axe-core": "^4.11.1",
     "c8": "^10.1.3",
     "chalk-template": "^1.1.0",
     "compression": "^1.8.0",
     "css-loader": "^6.8.1",
     "csv-parse": "^6.1.0",
+    "devtools-protocol": "0.0.1109433",
     "diff": "^8.0.2",
     "downloads-folder": "^3.0.3",
     "eslint": "^9.39.5",
@@ -91,6 +94,7 @@
     "@badgateway/oauth2-client": "github:lukebrody/oauth2-client#fixRaceCondition-build",
     "@dnd-kit/core": "^6.0.6",
     "@dnd-kit/sortable": "^7.0.1",
+    "@dnd-kit/utilities": "^3.2.1",
     "@fontsource/inconsolata": "^5.2.6",
     "@formatjs/intl-segmenter": "^12.2.13",
     "@mapbox/geojson-extent": "^1.0.1",
@@ -123,6 +127,7 @@
     "node-polyfill-webpack-plugin": "^3.0.0",
     "object-hash": "^3.0.0",
     "openapi-fetch": "^0.14.0",
+    "parchment": "^3.0.0",
     "pbf": "^3.3.0",
     "pmtiles": "^4.3.0",
     "prng": "^0.0.1",
@@ -142,5 +147,6 @@
     "supercluster": "^8.0.1",
     "zod": "^3.23.8"
   },
-  "type": "module"
+  "type": "module",
+  "packageManager": "pnpm@12.30.1"
 }

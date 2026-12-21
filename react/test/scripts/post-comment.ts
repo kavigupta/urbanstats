@@ -12,6 +12,13 @@ const env = z.object({
 
 const gh = await github()
 
+const failureEmojis = {
+    'assertions': '❌',
+    'snapshots': '📸',
+    'a11y': '♿',
+    'a11y+snapshots': '♿📸',
+}
+
 const body = [await testsComment(), snapshotsComment()].filter(s => s !== undefined).join('\n\n')
 
 if (body === '') {
@@ -58,7 +65,7 @@ async function testsComment(): Promise<string | undefined> {
     const lines = await Promise.all(failedExecutions.map(async ({ test, result, retries, github: executionGithub }) => {
         const statusText = result.status === 'timeout'
             ? `⏱️ timeout (limit: ${result.timeLimitSeconds}s)`
-            : `${result.reason === 'snapshots' ? '📸' : '❌'} failure (${result.reason})`
+            : `${failureEmojis[result.reason]} failure (${result.reason})`
         const retriesText = retries === 0 ? '' : ` (${retries} retries)`
 
         const { data } = await gh.octokit.rest.actions.downloadJobLogsForWorkflowRun({
@@ -69,7 +76,7 @@ async function testsComment(): Promise<string | undefined> {
 
         const logs = z.string().parse(data).split('\n')
 
-        const stepStartIdx = logs.findIndex(line => line.includes('##[group]Run npm run test:e2e'))
+        const stepStartIdx = logs.findIndex(line => line.includes('##[group]Run # e2e lanes'))
 
         if (stepStartIdx === -1) {
             throw new Error('Could not find the start of the test step in the logs')
@@ -83,9 +90,21 @@ async function testsComment(): Promise<string | undefined> {
 
         const lineInStep = lineIdx - stepStartIdx
 
-        const link = `${gh.context.serverUrl}/${gh.context.repo.owner}/${gh.context.repo.repo}/actions/runs/${gh.context.runId}/job/${executionGithub.jobId}#step:${executionGithub.stepNumber}:${lineInStep + 2}`
+        const { data: job } = await gh.octokit.rest.actions.getJobForWorkflowRun({
+            owner: gh.context.repo.owner,
+            repo: gh.context.repo.repo,
+            job_id: executionGithub.jobId,
+        })
 
-        return `- [\`test/${test}.test.ts\`](${link}): ${statusText}${retriesText}`
+        const step = job.steps?.find(({ name }) => name === 'Run tests')
+
+        if (step === undefined) {
+            throw new Error(`Job ${executionGithub.jobId} has no test step`)
+        }
+
+        const link = `${gh.context.serverUrl}/${gh.context.repo.owner}/${gh.context.repo.repo}/actions/runs/${gh.context.runId}/job/${executionGithub.jobId}#step:${step.number}:${lineInStep + 2}`
+
+        return `- [\`${testFile(test)}\`](${link}): ${statusText}${retriesText}`
     }))
 
     return lines.join('\n')

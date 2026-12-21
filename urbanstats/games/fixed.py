@@ -1,2 +1,2 @@
-juxtastat = 1190
-retrostat = 161
+juxtastat = 1194
+retrostat = 163
