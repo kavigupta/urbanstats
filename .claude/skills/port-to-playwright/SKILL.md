@@ -128,7 +128,8 @@ Run this in the background, with the run id from the `claude-review` link in `gh
 gh run watch <run id> --exit-status
 ```
 
-The bot reviews a PR when it is opened, and again when someone comments `/claude-review`.
+The bot reviews a PR when it is opened, and again only when someone comments `/claude-review`, so
+there is no second review to wait for after a push.
 
 Read the review's inline comments with `gh api repos/{owner}/{repo}/pulls/<number>/comments`. Check
 each suggestion against the code, since some don't apply, and fix the ones that hold up in a new
