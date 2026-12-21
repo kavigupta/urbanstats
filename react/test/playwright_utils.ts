@@ -577,7 +577,7 @@ export async function replaceInput(page: Page, original: string, replacement: st
 }
 
 // Since memory accumulates across tests, each memory test must be in its own file
-export async function memoryUsage(page: Page): Promise<number> {
+export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protocol.Target.TargetInfo) => boolean = () => true): Promise<number> {
     const cdp = await page.context().newCDPSession(page)
     await page.waitForTimeout(5000) // Wait for page to load + stabilize
 
@@ -624,6 +624,9 @@ export async function memoryUsage(page: Page): Promise<number> {
 
     // Targets may be cleaned up as the result of garbage collection
     for (const targetInfo of await pageTargets()) {
+        if (!filterTargets(targetInfo)) {
+            continue
+        }
         const { usedSize } = await sendToTarget(targetInfo.targetId, 'Runtime.getHeapUsage') as Protocol.Runtime.GetHeapUsageResponse
         targetsWithMemory.push({ ...targetInfo, bytes: usedSize })
         bytesUsed += usedSize
