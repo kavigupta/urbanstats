@@ -17,7 +17,7 @@ function setup(t: TestContext): {
     const sync = (): Promise<string | undefined> => new Promise((resolve, reject) => {
         syncs.push({ resolve, reject })
     })
-    const scheduler: SyncScheduler = new SyncScheduler(1000, () => { scheduler.run(sync).catch(() => undefined) }, () => state.localKey, (busy) => {
+    const scheduler = new SyncScheduler(1000, () => sync().catch(() => undefined), () => state.localKey, (busy) => {
         state.busy = busy
     })
     return { scheduler, state, syncs, sync }
@@ -59,6 +59,7 @@ void test('a change during a failed sync retries once', async (t) => {
     scheduler.changed('test')
     syncs[0].reject(new Error('failed'))
     await flush()
+    assert.equal(state.busy, true)
     t.mock.timers.tick(1000)
     assert.equal(syncs.length, 2)
     syncs[1].reject(new Error('failed'))
@@ -68,21 +69,33 @@ void test('a change during a failed sync retries once', async (t) => {
     assert.equal(state.busy, false)
 })
 
-void test('overlapping syncs stay busy until the last finishes and keep a deferred change', async (t) => {
+void test('a request during a sync waits for it to finish', async (t) => {
     const { scheduler, state, syncs, sync } = setup(t)
     scheduler.changed('test')
     t.mock.timers.tick(1000)
-    const explicit = scheduler.run(sync)
-    state.localKey = 'b'
+    const done = scheduler.request(sync)
     scheduler.changed('test')
-    syncs[1].resolve('a')
-    await explicit
-    assert.equal(state.busy, true)
     t.mock.timers.tick(1000)
-    assert.equal(syncs.length, 2)
+    assert.equal(syncs.length, 1)
     syncs[0].resolve('a')
     await flush()
+    assert.equal(syncs.length, 2)
     assert.equal(state.busy, true)
+    syncs[1].resolve('a')
+    await done
+    assert.equal(state.busy, false)
+})
+
+void test('a request settles with a sync that started after it', async (t) => {
+    const { scheduler, syncs, sync } = setup(t)
+    scheduler.changed('test')
     t.mock.timers.tick(1000)
-    assert.equal(syncs.length, 3)
+    let settled = false
+    const done = scheduler.request(sync)
+    done.then(() => { settled = true }, () => { settled = true })
+    syncs[0].resolve('a')
+    await flush()
+    assert.equal(settled, false)
+    syncs[1].reject(new Error('sign-in sync failed'))
+    await assert.rejects(done, /sign-in sync failed/)
 })

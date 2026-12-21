@@ -119,7 +119,7 @@ export class AuthenticationStateMachine {
     }
     /* eslint-enable react-hooks/rules-of-hooks */
 
-    private syncScheduler = new SyncScheduler(1000, () => { this.syncProfileInBackground() }, localProfileKey, (busy) => {
+    private syncScheduler = new SyncScheduler(1000, () => this.syncProfileInBackground(), localProfileKey, (busy) => {
         TestUtils.shared.testSyncing = busy
     })
 
@@ -150,12 +150,13 @@ export class AuthenticationStateMachine {
 
         window.addEventListener('focus', observer('window focus'))
 
-        this.syncProfileInBackground()
+        void this.syncScheduler.request(() => this.syncProfileInBackground())
     }
 
-    private syncProfileInBackground(): void {
-        this.syncProfile().catch((e: unknown) => {
+    private syncProfileInBackground(): Promise<string | undefined> {
+        return this.syncProfile().catch((e: unknown) => {
             console.error('Error syncing profile', e)
+            return undefined
         })
     }
 
@@ -165,23 +166,21 @@ export class AuthenticationStateMachine {
         })
     }
 
-    private async syncProfile(token?: string): Promise<void> {
-        await this.syncScheduler.run(async () => {
-            try {
-                token ??= await this.getAccessToken()
-                if (token === undefined) {
-                    return undefined
-                }
-                return await syncWithGoogleDrive(token)
+    private async syncProfile(token?: string): Promise<string | undefined> {
+        try {
+            token ??= await this.getAccessToken()
+            if (token === undefined) {
+                return undefined
             }
-            catch (e) {
-                if (e instanceof AuthenticationError) {
-                    debugLog('syncProfile: Drive rejected the token', e.message)
-                    this.authenticationError()
-                }
-                throw e
+            return await syncWithGoogleDrive(token)
+        }
+        catch (e) {
+            if (e instanceof AuthenticationError) {
+                debugLog('syncProfile: Drive rejected the token', e.message)
+                this.authenticationError()
             }
-        })
+            throw e
+        }
     }
 
     private async syncEmailAssociation(): Promise<void> {
@@ -265,7 +264,7 @@ export class AuthenticationStateMachine {
 
         const email = await traced('completeSignIn associate email', () => this.associateEmail(token.accessToken))
 
-        await traced('completeSignIn sync profile', () => this.syncProfile(token.accessToken))
+        await traced('completeSignIn sync profile', () => this.syncScheduler.request(() => this.syncProfile(token.accessToken)))
 
         this.setState({
             state: 'signedIn',

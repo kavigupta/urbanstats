@@ -2,57 +2,83 @@ import { makeDebugLogger } from '../utils/debug-logging'
 
 const debugLog = makeDebugLogger('quizAuth')
 
+// Resolves to the profile it synced, or undefined if it didn't sync
+type Sync = () => Promise<string | undefined>
+
+interface Request { sync: Sync, resolve: () => void, reject: (error: unknown) => void }
+
+// One sync at a time, since concurrent ones can each create a Drive profile file, or upload out of order
 export class SyncScheduler {
-    // More than one can run at once, e.g. completeSignIn's alongside a background one
-    private activeSyncs = 0
+    private running = false
     private timeout: ReturnType<typeof setTimeout> | undefined
-    private syncAgain = false
+    private dirty = false
+    private requests: Request[] = []
 
     constructor(
         private readonly delay: number,
-        private readonly syncInBackground: () => void,
+        private readonly backgroundSync: Sync,
         private readonly localProfileKey: () => string | undefined,
         private readonly onBusy: (busy: boolean) => void,
     ) {}
 
     changed(trigger: string): void {
-        if (this.activeSyncs === 0) {
+        if (this.running) {
+            debugLog(`sync trigger from ${trigger} deferred until the current sync finishes`)
+            this.dirty = true
+        }
+        else {
             debugLog(`sync triggered by ${trigger}`)
             this.schedule()
         }
-        else {
-            debugLog(`sync trigger from ${trigger} deferred until the current sync finishes`)
-            this.syncAgain = true
-        }
     }
 
-    // `sync` resolves to the profile it synced, or undefined if it didn't sync
-    async run(sync: () => Promise<string | undefined>): Promise<void> {
-        this.activeSyncs++
-        this.onBusy(true)
-        let synced: string | undefined
-        try {
-            synced = await sync()
+    // Settles with a sync that starts after this call, which runs the latest requested `sync`
+    request(sync: Sync): Promise<void> {
+        const done = new Promise<void>((resolve, reject) => {
+            this.requests.push({ sync, resolve, reject })
+        })
+        if (!this.running) {
+            void this.start()
         }
-        finally {
-            this.activeSyncs--
-            if (this.activeSyncs === 0) {
-                // The sync's own merge also triggers `changed`, so only resync if the profile changed since
-                if (this.syncAgain && this.localProfileKey() !== synced) {
-                    this.schedule()
-                }
-                this.syncAgain = false
-            }
-            this.onBusy(this.activeSyncs > 0 || this.timeout !== undefined)
-        }
+        return done
     }
 
     private schedule(): void {
         clearTimeout(this.timeout)
         this.timeout = setTimeout(() => {
             this.timeout = undefined
-            this.syncInBackground()
+            void this.start()
         }, this.delay)
         this.onBusy(true)
+    }
+
+    private async start(): Promise<void> {
+        clearTimeout(this.timeout)
+        this.timeout = undefined
+        this.running = true
+        const requests = this.requests
+        this.requests = []
+        this.onBusy(true)
+        let synced: string | undefined
+        try {
+            synced = await (requests.at(-1)?.sync ?? this.backgroundSync)()
+            requests.forEach((request) => { request.resolve() })
+        }
+        catch (error) {
+            requests.forEach((request) => { request.reject(error) })
+        }
+        this.running = false
+        const dirty = this.dirty
+        this.dirty = false
+        if (this.requests.length > 0) {
+            void this.start()
+        }
+        // The sync's own merge also triggers `changed`, so only resync if the profile changed since
+        else if (dirty && this.localProfileKey() !== synced) {
+            this.schedule()
+        }
+        else {
+            this.onBusy(false)
+        }
     }
 }
