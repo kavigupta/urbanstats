@@ -8,6 +8,7 @@ import numpy as np
 from urbanstats.data.wikipedia.congressional_wikidata import (
     CongressionalDistrictWikidataSourcer,
 )
+from urbanstats.geometry.shapefiles.census_internal_sources import US_CENSUS_TIGER_LINE
 from urbanstats.geometry.shapefiles.row_functions import RowFunction, column
 from urbanstats.geometry.shapefiles.shapefile import (
     DataCredit,
@@ -119,6 +120,7 @@ HISTORICAL_CONGRESSIONALs = {
                     link="https://github.com/kavigupta/historical-congressional-unclipped",
                 ),
                 title="Historical Congressional Districts",
+                plural=True,
             )
         ),
         start_date=CongressYear(column("start")),
@@ -150,15 +152,7 @@ HISTORICAL_CONGRESSIONALs["historical_congressional_2020"] = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     special_data_sources=["congressional_representatives"],
-    data_credit=DataCredit(
-        internal_source=InternalSource(
-            external_sources=dict(
-                text="2020s data is from the US Census Bureau.",
-                linkText="US Census",
-                link="https://www2.census.gov/geo/tiger/TIGER2020/CD/",
-            )
-        )
-    ),
+    data_credit=DataCredit(internal_source=US_CENSUS_TIGER_LINE),
     start_date=column("start_date"),
     end_date=column("end_date"),
     start_date_overall=2023,

@@ -1,6 +1,7 @@
-const value: {title: string, description: string | null, names: {name: string, text: string | null}[], externalSources: {text: string | null, linkText: string, link: string}[]}[] = [
+const value: {title: string, plural: boolean, description: string | null, names: {name: string, text: string | null}[], externalSources: {text: string | null, linkText: string, link: string}[]}[] = [
     {
         "title": "World Administrative Divisions",
+        "plural": true,
         "description": "We begin with an international subnational shapefile from <a href=\"https://hub.arcgis.com/datasets/esri::world-administrative-divisions/explore?location=41.502196%2C25.823236%2C6.69\">ESRI</a>, with states/territories for the US taken from its <a href=\"https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html\">Census</a> and provinces/territories for Canada taken from its <a href=\"https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lpr_000a21a_e.zip\">Census</a>.",
         "names": [
             {
@@ -20,6 +21,7 @@ const value: {title: string, description: string | null, names: {name: string, t
     },
     {
         "title": "US Census Cartographic Boundaries",
+        "plural": true,
         "description": null,
         "names": [
             {
@@ -33,6 +35,10 @@ const value: {title: string, description: string | null, names: {name: string, t
             {
                 "name": "CCD",
                 "text": null
+            },
+            {
+                "name": "County Cross CD",
+                "text": "We take the intersection of the county and congressional district shapefiles."
             }
         ],
         "externalSources": [
@@ -44,75 +50,64 @@ const value: {title: string, description: string | null, names: {name: string, t
         ]
     },
     {
-        "title": "Urban Center",
+        "title": "Global Human Settlement Layer",
+        "plural": false,
         "description": null,
         "names": [
             {
                 "name": "Urban Center",
-                "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": "We filtered this dataset for urban centers with a quality code (QA2_1V) of 1, indicating a true positive, and which are named.",
-                "linkText": "GHSL",
-                "link": "https://human-settlement.emergency.copernicus.eu/ghs_stat_ucdb2015mt_r2019a.php"
-            }
-        ]
-    },
-    {
-        "title": "Metropolitan Cluster",
-        "description": null,
-        "names": [
+                "text": "We use the <a href=\"https://human-settlement.emergency.copernicus.eu/ghs_stat_ucdb2015mt_r2019a.php\">Urban Centre Database</a>, filtered for urban centers with a quality code (QA2_1V) of 1, indicating a true positive, and which are named."
+            },
             {
                 "name": "Metropolitan Cluster",
-                "text": null
+                "text": "\n        <a href=\"https://bsky.app/profile/elpis.bsky.social\">Taylor (Elpis)</a> computed metropolitan clusters as follows:\n        <ol>\n        <li>\n            A cell (3&quot;x3&quot; area in the GHS-POP grid) is initially designated as urban if it has:\n            <ul>\n            <li>at least 20% built area, or</li>\n            <li>at least 10% built area, and at least 1000/km<sup>2</sup> population density.</li>\n            </ul>\n            Each diagonal-contiguous set of urban cells forms an urban sector.\n        </li>\n        <li>\n            We then merge sectors into clusters in multiple stages:\n            <ul>\n            <li>sectors of any size with gaps under 300m are merged.</li>\n            <li>sectors of at least 10000 population and with gaps under 1 km are merged.</li>\n            <li>sectors of population A, B and with a gap under (min(pop(A), 50000) + min(pop(B), 50000))/20000 km are merged, if the gap contains no cells that have nonzero population or built surface that are not directly adjacent to the two sectors.</li>\n            <li>sectors of under 10000 population at this stage are excluded; the remaining sectors are combined with the cells within 150m of their boundaries, and any now-overlapping sectors are merged.</li>\n            <li>any holes in the sectors are filled, forming clusters.</li>\n            </ul>\n        </li>\n        <li>\n            A cluster is metropolitan if it has a population of at least 50000 and contains a core, and micropolitan otherwise. A core is a diagonal-contiguous set of cells which are either:\n            <ul>\n            <li>all at least 10% built area and at least 2500/km<sup>2</sup> population density, with a total population of 5000, or</li>\n            <li>all at least 5000/km<sup>2</sup> population density, with a total population of 1000.</li>\n            </ul>\n        </li>\n        </ol>\n        <p>\n        for efficiency, distances are computed taxicab on a diagonal grid; the overall effect of this is probably negligible.\n        </p>\n        <p>\n        Clusters with an area of less than 0.5 km<sup>2</sup> are excluded.\n        </p>\n\n        <p>\n        Names are assigned from datasets OSM, GeoNames cities, and Wikidata. In each case,\n        a name is assigned to a cluster if either it is within the cluster, or the cluster is\n        uniquely within a square of either 1&apos; by 1&apos; or 5&apos; by 5&apos; centered on the name.\n        </p>\n\n        <p>\n        For each of these 3 datasets, we first see if any names are assigned to the cluster. If so,\n        we prune all names with population less than half the largest, deduplicate the names for\n        ones that are similar, and then prune to at most 3 names, then hyphenate the names together.\n        If not, we move to the following dataset and repeat the process.\n        </p>\n\n        <p>\n        if no names are assigned, the cluster is named after its centroid coordinates,\n        with a parenthetical containing other geonames that map to the cluster. These\n        parenthetical names should not be treated as official names.\n        </p>\n        "
             }
         ],
         "externalSources": [
             {
-                "text": "\n        Taylor computed metropolitan clusters as follows:\n        <ol>\n        <li>\n            A cell (3&quot;x3&quot; area in the GHS-POP grid) is initially designated as urban if it has:\n            <ul>\n            <li>at least 20% built area, or</li>\n            <li>at least 10% built area, and at least 1000/km<sup>2</sup> population density.</li>\n            </ul>\n            Each diagonal-contiguous set of urban cells forms an urban sector.\n        </li>\n        <li>\n            We then merge sectors into clusters in multiple stages:\n            <ul>\n            <li>sectors of any size with gaps under 300m are merged.</li>\n            <li>sectors of at least 10000 population and with gaps under 1 km are merged.</li>\n            <li>sectors of population A, B and with a gap under (min(pop(A), 50000) + min(pop(B), 50000))/20000 km are merged, if the gap contains no cells that have nonzero population or built surface that are not directly adjacent to the two sectors.</li>\n            <li>sectors of under 10000 population at this stage are excluded; the remaining sectors are combined with the cells within 150m of their boundaries, and any now-overlapping sectors are merged.</li>\n            <li>any holes in the sectors are filled, forming clusters.</li>\n        </li>\n        <li>\n            A cluster is metropolitan if it has a population of at least 50000 and contains a core, and micropolitan otherwise. A core is a diagonal-contiguous set of cells which are either:\n            <ul>\n            <li>all at least 10% built area and at least 2500/km<sup>2</sup> population density, with a total population of 5000, or</li>\n            <li>all at least 5000/km<sup>2</sup> population density, with a total population of 1000.</li>\n            </ul>\n        </li>\n        </ol>\n        <p>\n        for efficiency, distances are computed taxicab on a diagonal grid; the overall effect of this is probably negligible.\n        </p>\n        <p>\n        Clusters with an area of less than 0.5 km<sup>2</sup> are excluded.\n        </p>\n\n        <p>\n        Names are assigned from datasets OSM, GeoNames cities, and Wikidata. In each case,\n        a name is assigned to a cluster if either it is within the cluster, or the cluster is\n        uniquely within a square of either 1&apos; by 1&apos; or 5&apos; by 5&apos; centered on the name.\n        </p>\n\n        <p>\n        For each of these 3 datasets, we first see if any names are assigned to the cluster. If so,\n        we prune all names with population less than half the largest, deduplicate the names for\n        ones that are similar, and then prune to at most 3 names, then hyphenate the names together.\n        If not, we move to the following dataset and repeat the process.\n        </p>\n\n        <p>\n        if no names are assigned, the cluster is named after its centroid coordinates,\n        with a parenthetical containing other geonames that map to the cluster. These\n        parenthetical names should not be treated as official names.\n        </p>\n        ",
-                "linkText": "Taylor (Elpis)",
-                "link": "https://bsky.app/profile/elpis.bsky.social"
+                "text": null,
+                "linkText": "GHSL",
+                "link": "https://human-settlement.emergency.copernicus.eu/"
             }
         ]
     },
     {
-        "title": "CA Census Division",
+        "title": "Statistics Canada Boundary Files",
+        "plural": true,
         "description": null,
         "names": [
             {
                 "name": "CA Census Division",
                 "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": null,
-                "linkText": "Canadian Census",
-                "link": "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lcd_000b21a_e.zip"
-            }
-        ]
-    },
-    {
-        "title": "CA Population Center",
-        "description": null,
-        "names": [
+            },
             {
                 "name": "CA Population Center",
+                "text": null
+            },
+            {
+                "name": "CA CMA",
+                "text": null
+            },
+            {
+                "name": "CA Census Subdivision",
+                "text": null
+            },
+            {
+                "name": "CA Riding",
                 "text": null
             }
         ],
         "externalSources": [
             {
                 "text": null,
-                "linkText": "Canadian Census",
-                "link": "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lpc_000a21a_e.zip"
+                "linkText": "Statistics Canada",
+                "link": "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/index2021-eng.cfm?year=21"
             }
         ]
     },
     {
-        "title": "Australian Census Boundaries",
+        "title": "Australian Census",
+        "plural": false,
         "description": null,
         "names": [
             {
@@ -162,6 +157,7 @@ const value: {title: string, description: string | null, names: {name: string, t
     },
     {
         "title": "US Census Boundary Files",
+        "plural": true,
         "description": null,
         "names": [
             {
@@ -206,41 +202,8 @@ const value: {title: string, description: string | null, names: {name: string, t
         ]
     },
     {
-        "title": "CA CMA",
-        "description": null,
-        "names": [
-            {
-                "name": "CA CMA",
-                "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": null,
-                "linkText": "Canadian Census",
-                "link": "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lcma000a21a_e.zip"
-            }
-        ]
-    },
-    {
-        "title": "CA Census Subdivision",
-        "description": null,
-        "names": [
-            {
-                "name": "CA Census Subdivision",
-                "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": null,
-                "linkText": "Canadian Census",
-                "link": "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lcsd000a21a_e.zip"
-            }
-        ]
-    },
-    {
-        "title": "Neighborhood",
+        "title": "Zillow",
+        "plural": false,
         "description": null,
         "names": [
             {
@@ -258,6 +221,7 @@ const value: {title: string, description: string | null, names: {name: string, t
     },
     {
         "title": "Historical Congressional Districts",
+        "plural": true,
         "description": null,
         "names": [
             {
@@ -366,264 +330,38 @@ const value: {title: string, description: string | null, names: {name: string, t
         ]
     },
     {
-        "title": "Congressional District (2020s)",
+        "title": "US Census TIGER/Line Shapefiles",
+        "plural": true,
         "description": null,
         "names": [
             {
                 "name": "Congressional District (2020s)",
                 "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": "2020s data is from the US Census Bureau.",
-                "linkText": "US Census",
-                "link": "https://www2.census.gov/geo/tiger/TIGER2020/CD/"
-            }
-        ]
-    },
-    {
-        "title": "State House District",
-        "description": null,
-        "names": [
+            },
             {
                 "name": "State House District",
-                "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": null,
-                "linkText": "US Census",
-                "link": "https://www2.census.gov/geo/tiger/TIGER2018/SLDL/"
+                "text": "Updated for redistricting from:<ul><li>GA redistricting (for 2024 election): <a href=\"https://www.legis.ga.gov/joint-office/reapportionment\">GA Legislature</a>. Under &quot;House Districts- As passed Dec. 5, 2023- House Committee Chair- House Bill 1EX&quot;.</li><li>MI redistricting (for 2024 election): <a href=\"https://www.michigan.gov/micrc/mapping-process-2024/final-remedial-state-house-plan\">MI CRC</a>.</li><li>MT redistricting (for 2024 election): <a href=\"https://mtredistricting.gov/state-legislative-maps-proposed-by-the-commission\">MT Legislature</a>.</li><li>NC redistricting (for 2024 election): <a href=\"https://www.ncleg.gov/redistricting\">NC Legislature</a>. Using &quot;Current District Plans (used for 2022 election).&quot;</li><li>ND redistricting (for 2024 election): <a href=\"https://davesredistricting.org/\">DRA</a>. Shapefiles are not directly linked, but can be found by searching for the specific state.</li><li>OH redistricting (for 2024 election): <a href=\"https://www.ohiosos.gov/elections/ohio-candidates/district-maps/\">OH Secretary of State</a>.</li><li>SC redistricting (for 2024 election): <a href=\"https://davesredistricting.org/\">DRA</a>. Shapefiles are not directly linked, but can be found by searching for the specific state.</li><li>WA redistricting (for 2024 election): <a href=\"https://geo.wa.gov/datasets/wa-ofm::washington-state-legislative-districts-2024/explore?location=46.911788%2C-120.933109%2C7.59\">WA Government</a>.</li><li>WI redistricting (for 2024 election): <a href=\"https://davesredistricting.org/\">DRA</a>. Shapefiles are not directly linked, but can be found by searching for the specific state.</li></ul>"
             },
-            {
-                "text": "Under \"House Districts- As passed Dec. 5, 2023- House Committee Chair- House Bill 1EX\".",
-                "linkText": "GA redistricting (for 2024 election): GA Legislature",
-                "link": "https://www.legis.ga.gov/joint-office/reapportionment"
-            },
-            {
-                "text": null,
-                "linkText": "MI redistricting (for 2024 election): MI CRC",
-                "link": "https://www.michigan.gov/micrc/mapping-process-2024/final-remedial-state-house-plan"
-            },
-            {
-                "text": null,
-                "linkText": "MT redistricting (for 2024 election): MT Legislature",
-                "link": "https://mtredistricting.gov/state-legislative-maps-proposed-by-the-commission"
-            },
-            {
-                "text": "Using \"Current District Plans (used for 2022 election).\"",
-                "linkText": "NC redistricting (for 2024 election): NC Legislature",
-                "link": "https://www.ncleg.gov/redistricting"
-            },
-            {
-                "text": "Shapefiles are not directly linked, but can be found by searching for the specific state.",
-                "linkText": "ND redistricting (for 2024 election): DRA",
-                "link": "https://davesredistricting.org/"
-            },
-            {
-                "text": null,
-                "linkText": "OH redistricting (for 2024 election): OH Secretary of State",
-                "link": "https://www.ohiosos.gov/elections/ohio-candidates/district-maps/"
-            },
-            {
-                "text": "Shapefiles are not directly linked, but can be found by searching for the specific state.",
-                "linkText": "SC redistricting (for 2024 election): DRA",
-                "link": "https://davesredistricting.org/"
-            },
-            {
-                "text": null,
-                "linkText": "WA redistricting (for 2024 election): WA Government",
-                "link": "https://geo.wa.gov/datasets/wa-ofm::washington-state-legislative-districts-2024/explore?location=46.911788%2C-120.933109%2C7.59"
-            },
-            {
-                "text": "Shapefiles are not directly linked, but can be found by searching for the specific state.",
-                "linkText": "WI redistricting (for 2024 election): DRA",
-                "link": "https://davesredistricting.org/"
-            }
-        ]
-    },
-    {
-        "title": "State Senate District",
-        "description": null,
-        "names": [
             {
                 "name": "State Senate District",
-                "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": null,
-                "linkText": "US Census",
-                "link": "https://www2.census.gov/geo/tiger/TIGER2018/SLDU/"
+                "text": "Updated for redistricting from:<ul><li>GA redistricting (for 2024 election): <a href=\"https://www.legis.ga.gov/joint-office/reapportionment\">GA Legislature</a>. Under &quot;House Districts- As passed Dec. 5, 2023- House Committee Chair- House Bill 1EX&quot;.</li><li>MI redistricting (for 2024 election): <a href=\"https://www.michigan.gov/micrc/mapping-process-2024/final-remedial-state-senate-plan\">MI CRC</a>.</li><li>MT redistricting (for 2024 election): <a href=\"https://mtredistricting.gov/state-legislative-maps-proposed-by-the-commission\">MT Legislature</a>.</li><li>NC redistricting (for 2024 election): <a href=\"https://www.ncleg.gov/redistricting\">NC Legislature</a>. Using &quot;Current District Plans (used for 2022 election).&quot;</li><li>ND redistricting (for 2024 election): <a href=\"https://davesredistricting.org/\">DRA</a>. Shapefiles are not directly linked, but can be found by searching for the specific state.</li><li>OH redistricting (for 2024 election): <a href=\"https://www.ohiosos.gov/elections/ohio-candidates/district-maps/\">OH Secretary of State</a>.</li><li>WA redistricting (for 2024 election): <a href=\"https://geo.wa.gov/datasets/wa-ofm::washington-state-legislative-districts-2024/explore?location=46.911788%2C-120.933109%2C7.59\">WA Government</a>.</li><li>WI redistricting (for 2024 election): <a href=\"https://davesredistricting.org/\">DRA</a>. Shapefiles are not directly linked, but can be found by searching for the specific state.</li></ul>"
             },
-            {
-                "text": "Under \"House Districts- As passed Dec. 5, 2023- House Committee Chair- House Bill 1EX\".",
-                "linkText": "GA redistricting (for 2024 election): GA Legislature",
-                "link": "https://www.legis.ga.gov/joint-office/reapportionment"
-            },
-            {
-                "text": null,
-                "linkText": "MI redistricting (for 2024 election): MI CRC",
-                "link": "https://www.michigan.gov/micrc/mapping-process-2024/final-remedial-state-senate-plan"
-            },
-            {
-                "text": null,
-                "linkText": "MT redistricting (for 2024 election): MT Legislature",
-                "link": "https://mtredistricting.gov/state-legislative-maps-proposed-by-the-commission"
-            },
-            {
-                "text": "Using \"Current District Plans (used for 2022 election).\"",
-                "linkText": "NC redistricting (for 2024 election): NC Legislature",
-                "link": "https://www.ncleg.gov/redistricting"
-            },
-            {
-                "text": "Shapefiles are not directly linked, but can be found by searching for the specific state.",
-                "linkText": "ND redistricting (for 2024 election): DRA",
-                "link": "https://davesredistricting.org/"
-            },
-            {
-                "text": null,
-                "linkText": "OH redistricting (for 2024 election): OH Secretary of State",
-                "link": "https://www.ohiosos.gov/elections/ohio-candidates/district-maps/"
-            },
-            {
-                "text": null,
-                "linkText": "WA redistricting (for 2024 election): WA Government",
-                "link": "https://geo.wa.gov/datasets/wa-ofm::washington-state-legislative-districts-2024/explore?location=46.911788%2C-120.933109%2C7.59"
-            },
-            {
-                "text": "Shapefiles are not directly linked, but can be found by searching for the specific state.",
-                "linkText": "WI redistricting (for 2024 election): DRA",
-                "link": "https://davesredistricting.org/"
-            }
-        ]
-    },
-    {
-        "title": "Congressional District",
-        "description": null,
-        "names": [
             {
                 "name": "Congressional District",
-                "text": null
+                "text": "Updated for redistricting from:<ul><li>AL redistricting (for 2024 election): <a href=\"https://www.sos.alabama.gov/alabama-votes/state-district-maps\">AL Secretary of State</a>. Under &quot;Shape files&quot; under &quot;Court ordered Congressional Districts&quot;.</li><li>GA redistricting (for 2024 election): <a href=\"https://www.legis.ga.gov/joint-office/reapportionment\">GA Legislature</a>. Under &quot;House Districts- As passed Dec. 5, 2023- House Committee Chair- House Bill 1EX&quot;.</li><li>LA redistricting (for 2024 election): <a href=\"https://redist.legis.la.gov/\">LA Legislature</a>. Under &quot;Enacted Plans From the 2024 1st Extraordinary Session&quot;</li><li>NC redistricting (for 2024 election): <a href=\"https://www.ncleg.gov/redistricting\">NC Legislature</a>. Using &quot;Current District Plans (used for 2022 election).&quot;</li><li>NY redistricting (for 2024 election): <a href=\"https://davesredistricting.org/\">DRA</a>. Shapefiles are not directly linked, but can be found by searching for the specific state.</li><li>AL redistricting (for 2026 election): <a href=\"https://www.sos.alabama.gov/alabama-votes/state-district-maps\">AL SOS</a>.</li><li>CA redistricting (for 2026 election): <a href=\"https://aelc.assembly.ca.gov/proposed-congressional-map\">CA Assembly</a>.</li><li>FL redistricting (for 2026 election): <a href=\"https://www.flsenate.gov/Session/Redistricting/Congressional\">FL Senate</a>.</li><li>LA redistricting (for 2026 election): <a href=\"https://redist.legis.la.gov/\">LA Legislature</a>. The relevant file is SB_121_Enrolled</li><li>NC redistricting (for 2026 election): <a href=\"https://www.ncleg.gov/Redistricting/C2025E\">NC Legislature</a>. Enacted 2025 (to be used for 2026 election)</li><li>OH redistricting (for 2026 election): <a href=\"https://www.ohiosos.gov/elections/district-maps#fed-congress-district-2026-2032\">OH Secretary of State</a>.</li><li>TN redistricting (for 2026 election): <a href=\"https://geodata.tn.gov/datasets/tn-congressional-districts/explore?location=35.801050%2C-86.022500%2C7\">TN GeoData</a>.</li><li>TX redistricting (for 2026 election): <a href=\"https://data.capitol.texas.gov/dataset/planc2333\">TX Capitol</a>.</li><li>UT redistricting (for 2026 election): <a href=\"https://opendata.gis.utah.gov/datasets/utah-us-congress-districts-2026-to-2032/about\">UT UGRIC</a>.</li></ul>"
             }
         ],
         "externalSources": [
             {
                 "text": null,
                 "linkText": "US Census",
-                "link": "https://www2.census.gov/geo/tiger/TIGER_RD18/LAYER/CD"
-            },
-            {
-                "text": "Under \"Shape files\" under \"Court ordered Congressional Districts\".",
-                "linkText": "AL redistricting (for 2024 election): AL Secretary of State",
-                "link": "https://www.sos.alabama.gov/alabama-votes/state-district-maps"
-            },
-            {
-                "text": "Under \"House Districts- As passed Dec. 5, 2023- House Committee Chair- House Bill 1EX\".",
-                "linkText": "GA redistricting (for 2024 election): GA Legislature",
-                "link": "https://www.legis.ga.gov/joint-office/reapportionment"
-            },
-            {
-                "text": "Under \"Enacted Plans From the 2024 1st Extraordinary Session\"",
-                "linkText": "LA redistricting (for 2024 election): LA Legislature",
-                "link": "https://redist.legis.la.gov/"
-            },
-            {
-                "text": "Using \"Current District Plans (used for 2022 election).\"",
-                "linkText": "NC redistricting (for 2024 election): NC Legislature",
-                "link": "https://www.ncleg.gov/redistricting"
-            },
-            {
-                "text": "Shapefiles are not directly linked, but can be found by searching for the specific state.",
-                "linkText": "NY redistricting (for 2024 election): DRA",
-                "link": "https://davesredistricting.org/"
-            },
-            {
-                "text": null,
-                "linkText": "AL redistricting (for 2026 election): AL SOS",
-                "link": "https://www.sos.alabama.gov/alabama-votes/state-district-maps"
-            },
-            {
-                "text": null,
-                "linkText": "CA redistricting (for 2026 election): CA Assembly",
-                "link": "https://aelc.assembly.ca.gov/proposed-congressional-map"
-            },
-            {
-                "text": null,
-                "linkText": "FL redistricting (for 2026 election): FL Senate",
-                "link": "https://www.flsenate.gov/Session/Redistricting/Congressional"
-            },
-            {
-                "text": "The relevant file is SB_121_Enrolled",
-                "linkText": "LA redistricting (for 2026 election): LA Legislature",
-                "link": "https://redist.legis.la.gov/"
-            },
-            {
-                "text": "Enacted 2025 (to be used for 2026 election)",
-                "linkText": "NC redistricting (for 2026 election): NC Legislature",
-                "link": "https://www.ncleg.gov/Redistricting/C2025E"
-            },
-            {
-                "text": null,
-                "linkText": "OH redistricting (for 2026 election): OH Secretary of State",
-                "link": "https://www.ohiosos.gov/elections/district-maps#fed-congress-district-2026-2032"
-            },
-            {
-                "text": null,
-                "linkText": "TN redistricting (for 2026 election): TN GeoData",
-                "link": "https://geodata.tn.gov/datasets/tn-congressional-districts/explore?location=35.801050%2C-86.022500%2C7"
-            },
-            {
-                "text": null,
-                "linkText": "TX redistricting (for 2026 election): TX Capitol",
-                "link": "https://data.capitol.texas.gov/dataset/planc2333"
-            },
-            {
-                "text": null,
-                "linkText": "UT redistricting (for 2026 election): UT UGRIC",
-                "link": "https://opendata.gis.utah.gov/datasets/utah-us-congress-districts-2026-to-2032/about"
-            }
-        ]
-    },
-    {
-        "title": "County Cross CD",
-        "description": null,
-        "names": [
-            {
-                "name": "County Cross CD",
-                "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": "We take the intersection of the county and congressional district shapefiles.",
-                "linkText": "US Census",
-                "link": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
-            }
-        ]
-    },
-    {
-        "title": "CA Riding",
-        "description": null,
-        "names": [
-            {
-                "name": "CA Riding",
-                "text": null
-            }
-        ],
-        "externalSources": [
-            {
-                "text": null,
-                "linkText": "Canadian Census",
-                "link": "https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lfed000a21a_e.zip"
+                "link": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html"
             }
         ]
     },
     {
         "title": "Federal Court Jurisdictions",
+        "plural": true,
         "description": null,
         "names": [
             {
@@ -644,7 +382,8 @@ const value: {title: string, description: string | null, names: {name: string, t
         ]
     },
     {
-        "title": "Media Market",
+        "title": "Kenneth C Black",
+        "plural": false,
         "description": null,
         "names": [
             {
@@ -661,7 +400,8 @@ const value: {title: string, description: string | null, names: {name: string, t
         ]
     },
     {
-        "title": "USDA County Type",
+        "title": "USDA Economic Research Service",
+        "plural": false,
         "description": null,
         "names": [
             {
@@ -678,7 +418,8 @@ const value: {title: string, description: string | null, names: {name: string, t
         ]
     },
     {
-        "title": "Dartmouth Atlas Boundaries",
+        "title": "Dartmouth Atlas",
+        "plural": false,
         "description": null,
         "names": [
             {
@@ -700,6 +441,7 @@ const value: {title: string, description: string | null, names: {name: string, t
     },
     {
         "title": "Person Circles",
+        "plural": true,
         "description": null,
         "names": [
             {

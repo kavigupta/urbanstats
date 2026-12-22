@@ -1,11 +1,13 @@
 from permacache import permacache, stable_hash
 
 from urbanstats.data.wikipedia.wikidata_sourcer import CANADA_WIKIDATA_SOURCER
+from urbanstats.geometry.shapefiles.census_internal_sources import (
+    STATISTICS_CANADA_BOUNDARY_FILES,
+)
 from urbanstats.geometry.shapefiles.load_canada_shapefile import load_canadian_shapefile
 from urbanstats.geometry.shapefiles.row_functions import column
 from urbanstats.geometry.shapefiles.shapefile import (
     DataCredit,
-    InternalSource,
     join_layers,
     make_shapefile,
 )
@@ -138,14 +140,7 @@ CANADIAN_CENSUS_SUBDIVISIONS = make_shapefile(
     universe_provider=canada_domestic_provider(),
     source_countries=InCountry("Canada"),
     abbreviation="CSUB",
-    data_credit=DataCredit(
-        internal_source=InternalSource(
-            external_sources=dict(
-                linkText="Canadian Census",
-                link="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lcsd000a21a_e.zip",
-            )
-        )
-    ),
+    data_credit=DataCredit(internal_source=STATISTICS_CANADA_BOUNDARY_FILES),
     include_in_syau=True,
     wikidata_sourcer=CANADA_WIKIDATA_SOURCER,
 )

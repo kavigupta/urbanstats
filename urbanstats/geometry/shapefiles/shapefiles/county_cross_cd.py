@@ -6,10 +6,12 @@ import tqdm.auto as tqdm
 import us
 from permacache import permacache, stable_hash
 
+from urbanstats.geometry.shapefiles.census_internal_sources import (
+    US_CENSUS_CARTOGRAPHIC_BOUNDARIES,
+)
 from urbanstats.geometry.shapefiles.row_functions import column
 from urbanstats.geometry.shapefiles.shapefile import (
     DataCredit,
-    InternalSource,
     join_layers,
     make_shapefile,
 )
@@ -83,13 +85,8 @@ COUNTY_CROSS_CD = make_shapefile(
     source_countries=InCountry("USA"),
     abbreviation="CXCD",
     data_credit=DataCredit(
-        internal_source=InternalSource(
-            external_sources=dict(
-                text="We take the intersection of the county and congressional district shapefiles.",
-                linkText="US Census",
-                link="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html",
-            )
-        )
+        internal_source=US_CENSUS_CARTOGRAPHIC_BOUNDARIES,
+        text="We take the intersection of the county and congressional district shapefiles.",
     ),
     include_in_syau=False,
     wikidata_sourcer=None,

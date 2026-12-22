@@ -702,6 +702,7 @@ def circle_shapefile_object(country_shapefile, population):
                     link="https://github.com/kavigupta/urbanstats/tree/main/outputs/population_circles",
                 ),
                 title="Person Circles",
+                plural=True,
             )
         ),
         include_in_syau=False,

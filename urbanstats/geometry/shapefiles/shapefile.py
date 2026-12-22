@@ -87,9 +87,10 @@ class Naming:
 class InternalSource:
     # dict(linkText, link, text) or a list of them; text is optional
     external_sources = attr.ib()
-    # Shapefiles with the same title share a credits page, so must share the whole InternalSource;
-    # defaults to the type name
-    title = attr.ib(default=None)
+    # Shapefiles with the same title share a credits page, so must share the whole InternalSource
+    title = attr.ib()
+    # whether the title takes "are" rather than "is"
+    plural = attr.ib()
     # HTML, so it can link to the sources it mentions instead of listing them
     description = attr.ib(default=None)
 
@@ -97,7 +98,7 @@ class InternalSource:
 @attr.s(frozen=True)
 class DataCredit:
     internal_source = attr.ib()
-    # Specific to this shapefile, unlike everything in internal_source
+    # HTML specific to this shapefile, unlike everything in internal_source
     text = attr.ib(default=None)
 
 
@@ -437,13 +438,14 @@ def compute_data_credits(ordered_shapefiles):
     for sf in ordered_shapefiles:
         name = sf.metadata.meta["type"]
         internal = sf.metadata.data_credit.internal_source
-        title = name if internal.title is None else internal.title
+        title = internal.title
         external = internal.external_sources
         group = groups.setdefault(
             title,
             dict(
                 internal=internal,
                 title=title,
+                plural=internal.plural,
                 description=internal.description,
                 names=[],
                 externalSources=[

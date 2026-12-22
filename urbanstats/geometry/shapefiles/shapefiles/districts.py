@@ -1,3 +1,4 @@
+import html
 import os
 import tempfile
 import zipfile
@@ -12,12 +13,9 @@ from urbanstats.data.wikipedia.congressional_wikidata import (
     CongressionalDistrictWikidataSourcer,
 )
 from urbanstats.geometry.districts import consistent_district_padding
+from urbanstats.geometry.shapefiles.census_internal_sources import US_CENSUS_TIGER_LINE
 from urbanstats.geometry.shapefiles.row_functions import RowFunction, column
-from urbanstats.geometry.shapefiles.shapefile import (
-    DataCredit,
-    InternalSource,
-    make_shapefile,
-)
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, make_shapefile
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.geometry.temporal_stacking import collapse_unchanged
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
@@ -297,20 +295,21 @@ class DistrictShortname(RowFunction):
         return dist_name
 
 
-def external_sources_for_redistricting(file_name):
-    result = []
+def redistricting_credit_text(file_name):
+    items = []
     for year, redistricted in all_redistricting.items():
         if file_name in redistricted:
             for state, dc in sorted(
                 redistricted[file_name]["states_and_sources"].items()
             ):
-                result.append(
-                    {
-                        **dc,
-                        "linkText": f"{state} redistricting (for {year-1} election): {dc['linkText']}",
-                    }
+                link = f'<a href="{html.escape(dc["link"])}">{html.escape(dc["linkText"])}</a>'
+                note = f" {html.escape(dc['text'])}" if "text" in dc else ""
+                items.append(
+                    f"<li>{state} redistricting (for {year-1} election): {link}.{note}</li>"
                 )
-    return result
+    if not items:
+        return None
+    return "Updated for redistricting from:<ul>" + "".join(items) + "</ul>"
 
 
 # pylint: disable-next=too-many-arguments
@@ -321,7 +320,6 @@ def districts(
     *,
     abbreviation,
     overrides=None,
-    external_source,
     minimum_district_length,
     does_overlap_self,
     special_data_sources=(),
@@ -350,10 +348,8 @@ def districts(
         special_data_sources=special_data_sources,
         abbreviation=abbreviation,
         data_credit=DataCredit(
-            internal_source=InternalSource(
-                external_sources=[external_source]
-                + external_sources_for_redistricting(file_name)
-            )
+            internal_source=US_CENSUS_TIGER_LINE,
+            text=redistricting_credit_text(file_name),
         ),
         start_date=column("start_date"),
         end_date=column("end_date"),
@@ -369,10 +365,6 @@ CONGRESSIONAL_DISTRICTS = districts(
     "Congressional District",
     "",
     abbreviation="CONG",
-    external_source=dict(
-        linkText="US Census",
-        link="https://www2.census.gov/geo/tiger/TIGER_RD18/LAYER/CD",
-    ),
     minimum_district_length=2,
     does_overlap_self=False,
     special_data_sources=["congressional_representatives"],
@@ -392,10 +384,6 @@ district_shapefiles = dict(
             "PA-HD001 (2023), USA": ["Pennsylvania, USA"],
             "RI-HD75 (2023), USA": ["Rhode Island, USA"],
         },
-        external_source=dict(
-            linkText="US Census",
-            link="https://www2.census.gov/geo/tiger/TIGER2018/SLDL/",
-        ),
         minimum_district_length=0,
         does_overlap_self=False,
         special_data_sources=["congressional_representatives_indirect"],
@@ -406,10 +394,6 @@ district_shapefiles = dict(
         "SD",
         abbreviation="STSD",
         overrides={"HI-SD25 (2023), USA": ["Hawaii, USA"]},
-        external_source=dict(
-            linkText="US Census",
-            link="https://www2.census.gov/geo/tiger/TIGER2018/SLDU/",
-        ),
         minimum_district_length=0,
         does_overlap_self=False,
         special_data_sources=["congressional_representatives_indirect"],

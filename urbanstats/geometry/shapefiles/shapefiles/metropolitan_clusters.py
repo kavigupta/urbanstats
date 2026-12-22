@@ -1,6 +1,7 @@
 from urbanstats.geometry.shapefiles.cross_source_borders import CrossSourceBorders
-from urbanstats.geometry.shapefiles.shapefile import DataCredit, InternalSource
+from urbanstats.geometry.shapefiles.shapefile import DataCredit
 from urbanstats.geometry.shapefiles.shapefiles.urban_centers import (
+    GHSL,
     create_urban_center_like_shapefile,
 )
 from urbanstats.special_cases.taylor_metropolitan_cluster import (
@@ -27,10 +28,9 @@ METROPOLITAN_CLUSTERS = create_urban_center_like_shapefile(
     ),
     abbreviation="METC",
     data_credit=DataCredit(
-        internal_source=InternalSource(
-            external_sources=dict(
-                text="""
-        Taylor computed metropolitan clusters as follows:
+        internal_source=GHSL,
+        text="""
+        <a href="https://bsky.app/profile/elpis.bsky.social">Taylor (Elpis)</a> computed metropolitan clusters as follows:
         <ol>
         <li>
             A cell (3&quot;x3&quot; area in the GHS-POP grid) is initially designated as urban if it has:
@@ -48,6 +48,7 @@ METROPOLITAN_CLUSTERS = create_urban_center_like_shapefile(
             <li>sectors of population A, B and with a gap under (min(pop(A), 50000) + min(pop(B), 50000))/20000 km are merged, if the gap contains no cells that have nonzero population or built surface that are not directly adjacent to the two sectors.</li>
             <li>sectors of under 10000 population at this stage are excluded; the remaining sectors are combined with the cells within 150m of their boundaries, and any now-overlapping sectors are merged.</li>
             <li>any holes in the sectors are filled, forming clusters.</li>
+            </ul>
         </li>
         <li>
             A cluster is metropolitan if it has a population of at least 50000 and contains a core, and micropolitan otherwise. A core is a diagonal-contiguous set of cells which are either:
@@ -83,10 +84,6 @@ METROPOLITAN_CLUSTERS = create_urban_center_like_shapefile(
         parenthetical names should not be treated as official names.
         </p>
         """,
-                linkText="Taylor (Elpis)",
-                link="https://bsky.app/profile/elpis.bsky.social",
-            )
-        )
     ),
     wikidata_sourcer=None,
 )

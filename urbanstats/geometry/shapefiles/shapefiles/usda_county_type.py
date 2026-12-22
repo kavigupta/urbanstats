@@ -49,7 +49,9 @@ USDA_COUNTY_TYPE = make_shapefile(
             external_sources=dict(
                 linkText="USDA",
                 link="https://www.ers.usda.gov/data-products/county-typology-codes/",
-            )
+            ),
+            title="USDA Economic Research Service",
+            plural=False,
         )
     ),
     include_in_syau=True,

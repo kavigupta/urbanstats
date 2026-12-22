@@ -203,7 +203,8 @@ def abs_shapefile(
                     linkText="Australian Bureau of Statistics",
                     link="https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/access-and-downloads/digital-boundary-files",  # pylint: disable=line-too-long
                 ),
-                title="Australian Census Boundaries",
+                title="Australian Census",
+                plural=False,
             )
         ),
         include_in_syau=include_in_syau,

@@ -56,7 +56,9 @@ NEIGHBORHOODS = make_shapefile(
             external_sources=dict(
                 linkText="Zillow",
                 link="https://catalog.data.gov/dataset/neighborhoods-us-2017-zillow-segs",
-            )
+            ),
+            title="Zillow",
+            plural=False,
         )
     ),
     include_in_syau=True,

@@ -107,6 +107,7 @@ SUBNATIONAL_REGIONS = make_shapefile(
         internal_source=InternalSource(
             external_sources=[],
             title="World Administrative Divisions",
+            plural=True,
             description=(
                 "We begin with an international subnational shapefile from"
                 ' <a href="https://hub.arcgis.com/datasets/esri::world-administrative-divisions/explore?location=41.502196%2C25.823236%2C6.69">ESRI</a>,'  # pylint: disable=line-too-long

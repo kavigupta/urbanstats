@@ -24,6 +24,7 @@ FEDERAL_COURT_JURISDICTIONS = InternalSource(
         link="https://hifld-geoplatform.opendata.arcgis.com/datasets/geoplatform::us-district-court-jurisdictions/explore?location=31.251558%2C-88.409995%2C4.92&showTable=true",
     ),
     title="Federal Court Jurisdictions",
+    plural=True,
 )
 
 

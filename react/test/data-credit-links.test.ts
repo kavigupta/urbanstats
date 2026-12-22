@@ -36,7 +36,7 @@ test('the side nav lists the siblings of each tile on the path', async (t) => {
     await t.expect(creditNav.find('[aria-current="page"]').withExactText('City').exists).ok()
     await t.expect(creditNav.find('a').withExactText('County').exists).ok()
     await t.expect(creditNav.find('a').withExactText('US Census Cartographic Boundaries').exists).ok()
-    await t.expect(creditNav.find('a').withExactText('Urban Center').exists).ok()
+    await t.expect(creditNav.find('a').withExactText('USDA Economic Research Service').exists).ok()
     await screencap(t)
 })
 

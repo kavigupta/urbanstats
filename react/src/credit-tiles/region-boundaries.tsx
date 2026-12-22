@@ -35,10 +35,10 @@ function DataFrom(props: { sources: ExternalSource[] }): ReactNode {
 }
 
 function textLine(text: string | null): ReactNode {
-    return text !== null && <p>{text}</p>
+    return text !== null && <div style={{ margin: '1em 0' }} dangerouslySetInnerHTML={{ __html: text }} />
 }
 
-function groupTile({ title, description, names, externalSources }: (typeof shapefile_data_credit)[number]): CreditTile {
+function groupTile({ title, plural, description, names, externalSources }: (typeof shapefile_data_credit)[number]): CreditTile {
     const descriptionLine = description !== null && <p dangerouslySetInnerHTML={{ __html: description }} />
     const group: CreditTile = {
         id: creditTileSlug(title),
@@ -51,25 +51,21 @@ function groupTile({ title, description, names, externalSources }: (typeof shape
         ),
         body: (
             <>
-                {names.length === 1 && textLine(names[0].text)}
                 {descriptionLine}
                 <ExternalSources sources={externalSources} />
             </>
         ),
         children: [],
-        childrenHeading: null,
+        childrenHeading: `${title} ${plural ? 'are' : 'is'} used in`,
     }
-    if (names.length > 1) {
-        group.children = names.map(({ name, text }) => ({
-            id: creditTileSlug(name),
-            title: name,
-            summary: textLine(text),
-            body: textLine(text),
-            children: [group],
-            childrenHeading: `${pluralize(name)} are sourced from`,
-        }))
-        group.childrenHeading = `${title} are used in`
-    }
+    group.children = names.map(({ name, text }) => ({
+        id: creditTileSlug(name),
+        title: name,
+        summary: textLine(text),
+        body: textLine(text),
+        children: [group],
+        childrenHeading: `${pluralize(name)} are sourced from`,
+    }))
     return group
 }
 

@@ -28,7 +28,9 @@ MEDIA_MARKETS = make_shapefile(
             external_sources=dict(
                 linkText="Kenneth C Black",
                 link="https://datablends.us/2021/01/14/a-useful-dma-shapefile-for-tableau-and-alteryx/",
-            )
+            ),
+            title="Kenneth C Black",
+            plural=False,
         )
     ),
     include_in_syau=True,

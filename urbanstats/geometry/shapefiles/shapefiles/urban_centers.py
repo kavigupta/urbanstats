@@ -81,6 +81,15 @@ def create_urban_center_like_shapefile(
     )
 
 
+GHSL = InternalSource(
+    external_sources=dict(
+        linkText="GHSL",
+        link="https://human-settlement.emergency.copernicus.eu/",
+    ),
+    title="Global Human Settlement Layer",
+    plural=False,
+)
+
 URBAN_CENTERS = create_urban_center_like_shapefile(
     path=load_ghsl_urban_centers,
     name_column="UC_NM_MN",
@@ -95,14 +104,10 @@ URBAN_CENTERS = create_urban_center_like_shapefile(
     ),
     abbreviation="URBC",
     data_credit=DataCredit(
-        internal_source=InternalSource(
-            external_sources=dict(
-                text="We filtered this dataset for urban centers with a quality code (QA2_1V) of 1, indicating a true"
-                " positive, and which are named.",
-                linkText="GHSL",
-                link="https://human-settlement.emergency.copernicus.eu/ghs_stat_ucdb2015mt_r2019a.php",
-            )
-        )
+        internal_source=GHSL,
+        text='We use the <a href="https://human-settlement.emergency.copernicus.eu/ghs_stat_ucdb2015mt_r2019a.php">'
+        "Urban Centre Database</a>, filtered for urban centers with a quality code (QA2_1V) of 1, indicating a true"
+        " positive, and which are named.",
     ),
     wikidata_sourcer=None,
 )
