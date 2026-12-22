@@ -112,7 +112,7 @@ const value: {title: string, description: string | null, names: {name: string, t
         ]
     },
     {
-        "title": "Australian Census",
+        "title": "Australian Census Boundaries",
         "description": null,
         "names": [
             {
@@ -678,7 +678,7 @@ const value: {title: string, description: string | null, names: {name: string, t
         ]
     },
     {
-        "title": "Dartmouth Atlas",
+        "title": "Dartmouth Atlas Boundaries",
         "description": null,
         "names": [
             {

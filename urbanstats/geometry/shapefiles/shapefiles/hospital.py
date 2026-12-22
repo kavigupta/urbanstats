@@ -27,7 +27,7 @@ DARTMOUTH_ATLAS = InternalSource(
         linkText="the Dartmouth Atlas (minor errors fixed by us)",
         link="https://data.dartmouthatlas.org/supplemental/#boundaries",
     ),
-    title="Dartmouth Atlas",
+    title="Dartmouth Atlas Boundaries",
 )
 
 HRRs = make_shapefile(
