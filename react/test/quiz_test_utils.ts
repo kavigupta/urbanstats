@@ -4,7 +4,7 @@ import { promisify } from 'util'
 
 import { ClientFunction, Selector } from 'testcafe'
 
-import { runForTest } from './quiz_test_shared'
+import { quizDatabase, runForTest } from './quiz_test_shared'
 import { safeClearLocalStorage, safeReload, screencap, target, urbanstatsFixture, waitForQuizLoading } from './test_utils'
 
 export async function quizScreencap(t: TestController): Promise<void> {
@@ -24,7 +24,7 @@ export async function clickButtons(t: TestController, whichs: string[]): Promise
 }
 // click the kth button with id quiz-answer-button-$which
 
-export async function clickButton(t: TestController, which: string): Promise<TestControllerPromise> {
+async function clickButton(t: TestController, which: string): Promise<TestControllerPromise> {
     await waitForQuizLoading(t)
     return t.click(Selector('div').withAttribute('id', `quiz-answer-button-${which}`))
 }
@@ -42,7 +42,7 @@ export function quizFixture(
         const tempfile = `${tempfileName()}.sql`
         // Delete the database and recreate it with the given SQL statements
         writeFileSync(tempfile, sqlStatements)
-        await promisify(exec)(`cd ../urbanstats-persistent-data; rm db.sqlite3; cat ${tempfile} | sqlite3 db.sqlite3; cd -`)
+        await promisify(exec)(`rm -f '${quizDatabase}'; sqlite3 '${quizDatabase}' < ${tempfile}`)
         await runForTest()
         await safeClearLocalStorage(t)
         await t.eval(() => {
@@ -65,6 +65,15 @@ export function quizFixture(
         }
         await beforeEach?.(t)
     }, { afterEach })
+}
+
+export async function runQuery(t: TestController, query: string): Promise<string> {
+    // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
+    // server happens to be holding the write lock.
+    const commandLine = `sqlite3 -cmd ".timeout 10000" '${quizDatabase}' "${query}"`
+    await t.wait(500)
+    const result = await promisify(exec)(commandLine)
+    return result.stdout
 }
 
 export function tempfileName(): string {

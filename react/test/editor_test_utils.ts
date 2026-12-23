@@ -1,9 +1,5 @@
 import { ClientFunction, Selector } from 'testcafe'
 
-import {
-    screencap,
-} from './test_utils'
-
 const keyMapping = new Map<string, string>(Object.entries({
     '\n': 'enter',
     '\t': 'tab',
@@ -18,7 +14,7 @@ const keyMapping = new Map<string, string>(Object.entries({
 }))
 
 // Helper function to type text using individual key presses
-export async function typeTextWithKeys(t: TestController, inputText: string): Promise<void> {
+async function typeTextWithKeys(t: TestController, inputText: string): Promise<void> {
     const cdp = await t.getCurrentCDPSession()
     for (const char of inputText) {
         let key
@@ -57,28 +53,9 @@ export async function typeInEditor(t: TestController, n: number, text: string, c
     await typeTextWithKeys(t, text)
 }
 
-export const result = Selector('#test-editor-result')
-
-export async function checkCode(t: TestController, code: string, expected: string | undefined): Promise<void> {
-    await typeInEditor(t, 0, code)
-
-    await screencap(t, { selector: Selector('#test-editor-panel') })
-
-    // Check output
-    if (expected !== undefined) {
-        await t.expect(result.exists).ok()
-        await t.expect(result.textContent).eql(expected)
-    }
-    else {
-        await t.expect(result.exists).notOk()
-    }
-}
-
 export const getSelectionAnchor = ClientFunction(() => window.getSelection()?.anchorOffset)
 
 export const getSelectionFocus = ClientFunction(() => window.getSelection()?.focusOffset)
-
-export const selectionNotPoint = ClientFunction(() => window.getSelection()?.anchorOffset !== window.getSelection()?.focusOffset)
 
 export function selectionIsNthEditor(n: number | null): Promise<boolean> {
     return ClientFunction(() => {

@@ -1,17 +1,19 @@
 import fs from 'fs'
 import path from 'path'
+import { gzipSync } from 'zlib'
 
 import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
+import type { Protocol } from 'devtools-protocol'
+import xmlFormat from 'xml-formatter'
 
-import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
+import { target as sharedTarget } from './target'
 
-// The same as test_utils.ts's, which imports TestCafe
-export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
+export const target = sharedTarget
 
 export function comparisonPage(locations: string[]): string {
     const params = new URLSearchParams()
@@ -19,7 +21,21 @@ export function comparisonPage(locations: string[]): string {
     return `${target}/comparison.html?${params.toString()}`
 }
 
+export function createUSSStatisticsPage(uss: string, start = 1, amount = 20, universe = 'California, USA', articleType = 'County'): string {
+    return `${target}/statistic.html?uss=${encodeURIComponent(uss)}&article_type=${encodeURIComponent(articleType)}&start=${start}&amount=${amount}&universe=${encodeURIComponent(universe)}`
+}
+
 let screenshotNumber = 0
+
+const failTestConsoleMessagesByPage = new WeakMap<Page, string[]>()
+
+/** Takes the messages that would otherwise fail the test, for a test that means to provoke one */
+export async function takeFailTestConsoleMessages(page: Page, expected: number): Promise<string[]> {
+    const messages = failTestConsoleMessagesByPage.get(page)!
+    await expect.poll(() => messages.length).toBeGreaterThanOrEqual(expected)
+    return messages.splice(0)
+}
+
 let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
 let a11yCheckMs = 0
 
@@ -36,18 +52,29 @@ async function checkA11y(page: Page, state: string): Promise<void> {
     }
 }
 
-export const test = base.extend({
-    page: async ({ page }, runTest, testInfo) => {
+export const test = base.extend<{ allowedPageErrors: string[] }>({
+    // Page errors whose message contains one of these don't fail the test
+    allowedPageErrors: [[], { option: true }],
+    page: async ({ page, allowedPageErrors }, runTest, testInfo) => {
         screenshotNumber = 0
         a11yViolations = []
         a11yCheckMs = 0
         const failTestConsoleMessages: string[] = []
+        failTestConsoleMessagesByPage.set(page, failTestConsoleMessages)
         const pageErrors: Error[] = []
 
-        page.on('console', (message) => {
+        // The context rather than the page, so that tabs the page opens are checked too
+        page.context().on('console', (message) => {
             if (message.text().includes('[failtest]')) {
                 failTestConsoleMessages.push(message.text())
             }
+        })
+        page.context().on('weberror', (webError) => {
+            if (!webError.page()?.url().includes('google.com') && !allowedPageErrors.some(allowed => webError.error().message.includes(allowed))) {
+                pageErrors.push(webError.error())
+            }
+        })
+        page.on('console', (message) => {
             let text: string
             switch (message.type()) {
                 case 'error':
@@ -61,11 +88,6 @@ export const test = base.extend({
             }
             console.warn(chalkTemplate`{gray ${new Date().toISOString()} From Browser:} ${text}`)
         })
-        page.on('pageerror', (error) => {
-            if (!page.url().includes('google.com')) {
-                pageErrors.push(error)
-            }
-        })
         page.on('requestfailed', (request) => {
             const errorText = request.failure()?.errorText
             if (errorText !== 'net::ERR_ABORTED') {
@@ -78,6 +100,8 @@ export const test = base.extend({
         await runTest(page)
 
         if (testInfo.status !== testInfo.expectedStatus || pageErrors.length > 0 || failTestConsoleMessages.length > 0) {
+            // First, since the screenshot throws if the page has closed
+            await saveDebugLog(page, testInfo)
             await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
         }
         expect(pageErrors).toEqual([])
@@ -93,6 +117,21 @@ export const test = base.extend({
     },
 })
 
+/** The log is in IndexedDB, shared by every tab of the origin. Each page flushes its own writes, so the last read has every page's. */
+async function saveDebugLog(page: Page, testInfo: TestInfo): Promise<void> {
+    let text: string | undefined
+    for (const candidate of page.context().pages()) {
+        text = await candidate.evaluate(() => (window as unknown as TestWindow).testUtils.debugLogText()).catch(() => text)
+    }
+    if (text === undefined) {
+        console.warn('No page could provide the debug log')
+        return
+    }
+    const file = path.join('debug_logs', path.basename(testInfo.titlePath[0], '.spec.ts'), `${testInfo.title}.txt`)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, text)
+}
+
 /** A group of tests that each start on `url`, with local storage cleared. */
 export function urbanstatsFixture(name: string, url: string, { beforeEach }: { beforeEach?: (page: Page) => Promise<void> }, body: () => void): void {
     test.describe(name, () => {
@@ -106,7 +145,7 @@ export function urbanstatsFixture(name: string, url: string, { beforeEach }: { b
 }
 
 // `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
-function snapshotsFolder(testInfo: TestInfo): string {
+export function snapshotsFolder(testInfo: TestInfo): string {
     // Not `testInfo.file`, which is the template for a test declared in one
     return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
@@ -123,15 +162,54 @@ export function saveSnapshot(testInfo: TestInfo, fileName: string, contents: Buf
     fs.writeFileSync(dest, contents)
 }
 
+/** Saves an image that isn't a screenshot under the name the next screenshot would take. */
+export function saveImage(testInfo: TestInfo, image: Buffer): void {
+    saveSnapshot(testInfo, path.basename(screenshotPath(testInfo)), image)
+}
+
+export async function saveHistogram(page: Page, testInfo: TestInfo, name: string): Promise<void> {
+    const output = await page.locator('.histogram-svg-panel').first().innerHTML()
+    saveSnapshot(testInfo, `${name}.xml.gz`, gzipSync(xmlFormat(output)))
+}
+
 export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
 }
 
-async function waitForMapsToRender(page: Page): Promise<void> {
+export async function dataValues(page: Page): Promise<string[]> {
+    return await page.locator('span[class*=testing-statistic-value]').allInnerTexts()
+}
+
+export async function waitForMapsToRender(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())
 }
 
-export async function screencap(page: Page, testInfo: TestInfo, { fullPage = true, wait = true, removeEntireMap = true, suffix = '' } = {}): Promise<void> {
+/**
+ * Rounds an element's edges to the nearest pixel, as TestCafe did for the references. `locator.screenshot()` rounds them outwards.
+ * The clip also covers content that overflows the element, as TestCafe's element screenshots did.
+ */
+async function elementClip(locator: Locator): Promise<{ x: number, y: number, width: number, height: number }> {
+    await locator.scrollIntoViewIfNeeded()
+    return await locator.evaluate((element) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect()
+        const style = getComputedStyle(element)
+        const scrollRight = left + element.scrollWidth + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)
+        let scrollBottom = top + element.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+        if (style.overflowY === 'scroll') {
+            // TestCafe cropped a scrolling pane's overflow at the bottom of the window
+            scrollBottom = Math.min(scrollBottom, window.innerHeight)
+        }
+        const [x, y] = [Math.round(left), Math.round(top)]
+        return { x, y, width: Math.round(Math.max(right, scrollRight)) - x, height: Math.round(Math.max(bottom, scrollBottom)) - y }
+    })
+}
+
+/** Scrolling panes start each screenshot at the top. `scrollPaneTo` scrolls a lower subject into view. */
+export async function screencap(
+    page: Page,
+    testInfo: TestInfo,
+    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo, locator }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: Locator, locator?: Locator } = {},
+): Promise<void> {
     if (wait) {
         await waitForLoading(page)
     }
@@ -170,13 +248,26 @@ export async function screencap(page: Page, testInfo: TestInfo, { fullPage = tru
     if (!removeEntireMap) {
         await waitForMapsToRender(page)
     }
+    if (scrollPaneTo !== undefined) {
+        // Playwright's `scrollIntoViewIfNeeded` would stop with the subject at the pane's edge
+        await scrollPaneTo.evaluate((element) => {
+            const { top, bottom } = element.getBoundingClientRect()
+            if (top < 0 || bottom > window.innerHeight) {
+                element.scrollIntoView({ block: 'center' })
+            }
+        })
+    }
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))
     // Finishes the transitions still running, such as an edit tree category's expansion
-    await page.screenshot({ path: screenshotPath(testInfo, suffix), fullPage, animations: 'disabled' })
+    await page.screenshot({
+        path: screenshotPath(testInfo, suffix),
+        animations: 'disabled',
+        ...locator === undefined ? { fullPage } : { clip: await elementClip(locator) },
+    })
 }
 
-async function download(page: Page, button: Locator): Promise<string> {
+export async function download(page: Page, button: Locator): Promise<string> {
     // Drawing a large comparison's image can take longer than actionTimeout on a busy machine
     const downloading = page.waitForEvent('download', { timeout: 0 })
     await button.click()
@@ -203,6 +294,10 @@ export async function downloadCSV(page: Page): Promise<string> {
     return fs.readFileSync(await download(page, page.locator('button[aria-label="Export as CSV"]')), 'utf-8')
 }
 
+export async function clickUniverseFlag(page: Page, universe: string): Promise<void> {
+    await page.locator(`img.universe-selector-option[src="/icons/flags/${encodeURIComponent(universe)}.png"]`).click()
+}
+
 export async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
     await page.evaluate((regex) => {
         for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
@@ -216,10 +311,31 @@ export async function clickMapFeature(page: Page, feature: RegExp): Promise<void
     }, feature)
 }
 
+// dnd-kit listens for pointer events, which Playwright's dragTo doesn't produce
+export async function drag(page: Page, from: Locator, to: Locator): Promise<void> {
+    const fromBox = (await from.boundingBox())!
+    const toBox = (await to.boundingBox())!
+    await page.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(toBox.x + toBox.width / 2, toBox.y + toBox.height / 2, { steps: 10 })
+    await page.mouse.up()
+}
+
 export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await waitForLoading(page)
     // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
     await expect(page.locator('[data-test-id=selected-search-result]')).toBeAttached({ timeout: 20_000 })
+}
+
+export async function createComparison(page: Page, searchTerm: string, expectResult?: string): Promise<void> {
+    const otherRegion = page.locator('input[placeholder="Other region..."],input[placeholder="Name"]')
+    await otherRegion.click()
+    await otherRegion.pressSequentially(searchTerm)
+    await waitForSelectedSearchResult(page)
+    if (expectResult !== undefined) {
+        await expect(page.locator('[data-test-id=selected-search-result]')).toHaveText(expectResult)
+    }
+    await page.keyboard.press('Enter')
 }
 
 export async function doSearch(page: Page, searchTerm: string): Promise<void> {
@@ -356,4 +472,135 @@ export async function selectMainWithoutYears(page: Page): Promise<void> {
         await selectOnlyCategory(page, 'main')
         await page.locator('input[data-test-id=edit_year_2020]').click()
     })
+}
+
+export function nthEditor(page: Page, n: number): Locator {
+    return page.locator('pre[contenteditable="plaintext-only"]:not([inert] *)').nth(n)
+}
+
+export function errors(page: Page): Locator {
+    return page.locator('#test-editor-result:not([inert] *)')
+}
+
+/** Unlike `toHaveText`, this compares whitespace too. */
+export async function expectCode(page: Page, expected: string): Promise<void> {
+    await expect.poll(() => nthEditor(page, 0).textContent()).toBe(expected)
+}
+
+/**
+ * The editor learns of a new selection from an event that arrives after the key press or click.
+ * Playwright can act before that, and the editor then restores its old selection.
+ */
+export async function waitForSelectionChange(page: Page): Promise<void> {
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
+    // Goes around the event loop enough times for React to render the new selection
+    await waitForLoading(page)
+}
+
+export async function typeInEditor(page: Page, n: number, text: string, { clear = false } = {}): Promise<void> {
+    const editor = nthEditor(page, n)
+    await editor.click()
+    await waitForSelectionChange(page)
+    if (clear) {
+        await page.keyboard.press('Control+a')
+        await waitForSelectionChange(page)
+        await page.keyboard.press('Backspace')
+    }
+    else {
+        // Clicking a narrow editor lands the caret inside the text rather than past the end of it
+        await editor.evaluate((element) => {
+            const selection = window.getSelection()!
+            selection.selectAllChildren(element)
+            selection.collapseToEnd()
+        })
+    }
+    await waitForSelectionChange(page)
+    await page.keyboard.type(text)
+}
+
+/** Checks the selection of the first editor. */
+export async function expectSelection(page: Page, expected: { anchor: number, focus: number }): Promise<void> {
+    await expect(nthEditor(page, 0)).toBeFocused()
+    await expect.poll(() => page.evaluate(() => {
+        const selection = window.getSelection()
+        return { anchor: selection?.anchorOffset, focus: selection?.focusOffset }
+    })).toEqual(expected)
+}
+
+export function getInput(page: Page, value: string, nth = 0): Locator {
+    return page.locator(`input[value="${value}"]:not([inert] *)`).nth(nth)
+}
+
+export function linkWithExactText(page: Page, text: string): Locator {
+    return page.locator('a', { hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
+}
+
+export async function replaceInput(page: Page, original: string, replacement: string, nth = 0): Promise<void> {
+    const input = getInput(page, original, nth)
+    // `fill` alone would leave the mouse where it was, and the options menu highlights the option it opens under
+    await input.click()
+    await input.fill(replacement)
+    // Not `input.press`, since the input no longer has the original value
+    await page.keyboard.press('Enter')
+}
+
+// Since memory accumulates across tests, each memory test must be in its own file
+export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protocol.Target.TargetInfo) => boolean = () => true): Promise<number> {
+    const cdp = await page.context().newCDPSession(page)
+    await page.waitForTimeout(5000) // Wait for page to load + stabilize
+
+    // Playwright's sessions can't address a worker, so this uses the non-flattened target protocol
+    interface Reply { result?: unknown, error?: { message: string } }
+    const pending = new Map<string, { resolve: (reply: Reply) => void, reject: (error: Error) => void }>()
+    cdp.on('Target.receivedMessageFromTarget', ({ sessionId, message }) => {
+        pending.get(sessionId)?.resolve(JSON.parse(message) as Reply)
+    })
+    // A worker can exit before it replies
+    cdp.on('Target.detachedFromTarget', ({ sessionId }) => {
+        pending.get(sessionId)?.reject(new Error('Target detached before replying'))
+    })
+    async function sendToTarget(targetId: string, method: string): Promise<unknown> {
+        const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: false })
+        const reply = new Promise<Reply>((resolve, reject) => { pending.set(sessionId, { resolve, reject }) })
+            .finally(() => pending.delete(sessionId))
+        // Together, so that a detach while the send is in flight isn't an unhandled rejection
+        const [, { result, error }] = await Promise.all([
+            cdp.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id: 0, method }) }),
+            reply,
+        ])
+        await cdp.send('Target.detachFromTarget', { sessionId })
+        if (error !== undefined) {
+            throw new Error(`${method}: ${error.message}`)
+        }
+        return result
+    }
+
+    // The browser's own UI has targets too
+    const { browserContextId } = (await cdp.send('Target.getTargetInfo')).targetInfo
+    const pageTargets = async (): Promise<Protocol.Target.TargetInfo[]> =>
+        (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId)
+
+    for (const targetInfo of await pageTargets()) {
+        await sendToTarget(targetInfo.targetId, 'HeapProfiler.collectGarbage')
+    }
+
+    // Wait for garbage collection
+    await page.waitForTimeout(1000)
+
+    let bytesUsed = 0
+    const targetsWithMemory: (Protocol.Target.TargetInfo & { bytes: number })[] = []
+
+    // Targets may be cleaned up as the result of garbage collection
+    for (const targetInfo of await pageTargets()) {
+        if (!filterTargets(targetInfo)) {
+            continue
+        }
+        const { usedSize } = await sendToTarget(targetInfo.targetId, 'Runtime.getHeapUsage') as Protocol.Runtime.GetHeapUsageResponse
+        targetsWithMemory.push({ ...targetInfo, bytes: usedSize })
+        bytesUsed += usedSize
+    }
+
+    await cdp.detach()
+    console.warn([...targetsWithMemory, bytesUsed])
+    return bytesUsed
 }

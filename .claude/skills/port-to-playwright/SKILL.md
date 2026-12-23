@@ -28,7 +28,7 @@ on the count.
 ## 2. Set up
 
 Work in a new worktree, on a branch made with `--no-track` from `origin/main`. Install
-`node_modules` there; `cp -Rc` from a checkout with the same `package-lock.json` is quick on a Mac.
+`node_modules` there with `pnpm install`, which links from pnpm's shared store and takes seconds.
 
 Read the diffs of `react/test/playwright_utils.ts` in the open port PRs. If the port needs to change
 the same lines, or needs a helper one of them adds, stack on that PR: branch from its branch instead
@@ -58,7 +58,7 @@ it afterwards, and say in the PR that this is how the tests were run.
 `git mv` each `<name>.test.ts` to `<name>.spec.ts`. Keep test titles exactly, because they name the
 screenshots. Use `comparison_x1.spec.ts` and `comparison_warnings.spec.ts` as models.
 
-- Don't import a module that imports TestCafe, such as `test_utils.ts` or `edit_mode_test_utils.ts`.
+- Don't import a module that imports TestCafe, such as `test_utils.ts`.
   Code both frameworks need goes in a module that imports neither.
 - Put a helper in `playwright_utils.ts` if another port needs it, and otherwise next to its use.
   Check the existing specs and the open ports for a copy first.
@@ -105,6 +105,11 @@ npm run unused-exports
 
 ## 5. Open a draft PR
 
+Before pushing, commit and run the `claude-review` skill, which gives the same review as the bot in a
+fresh subagent. For a stacked port, pass `origin/<branch below>` as its argument. Fix what holds up and
+run it again, until it says LGTM or only raises findings you have already checked and rejected, for at
+most three rounds. Mention the rejected findings and why in the PR description.
+
 Commit, push and open a draft PR without asking. Running this skill is the go-ahead for that and for
 pushing later fixes to the same branch, but not for marking the PR ready or merging it.
 
@@ -124,7 +129,8 @@ Run this in the background, with the run id from the `claude-review` link in `gh
 gh run watch <run id> --exit-status
 ```
 
-The bot only reviews a PR when it is opened, so there is no second review to wait for after a push.
+The bot reviews a PR when it is opened, and again only when someone comments `/claude-review`, so
+there is no second review to wait for after a push.
 
 Read the review's inline comments with `gh api repos/{owner}/{repo}/pulls/<number>/comments`. Check
 each suggestion against the code, since some don't apply, and fix the ones that hold up in a new

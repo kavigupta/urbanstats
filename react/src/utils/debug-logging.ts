@@ -8,6 +8,7 @@ const enableDebugLogging = {
     waitForLoading: ['buffer'],
     undoRedo: ['buffer'],
     mapExport: ['buffer'],
+    quizAuth: ['buffer'],
 } satisfies Record<string, Destination[]>
 
 type Key = keyof typeof enableDebugLogging
@@ -58,6 +59,7 @@ function formatArg(arg: unknown): string {
 }
 
 export async function debugBufferEntries(): Promise<Entry[]> {
+    await flushDebugLog()
     return (await getDb()).getAll('entries')
 }
 
@@ -91,4 +93,9 @@ export function makeDebugLogger(...categories: [Key, ...Key[]]): (...args: unkno
             pendingInserts = Promise.all([pendingInserts, getDb().then(db => insert(db, entry)).catch(() => undefined)]).then(() => undefined)
         }
     }
+}
+
+if (typeof window !== 'undefined') {
+    // The path only, since the query of a sign in callback holds an authorization code
+    makeDebugLogger('quizAuth')(`tab started at ${location.pathname}`)
 }

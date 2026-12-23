@@ -69,6 +69,6 @@ zone. The routes in [`wrangler.toml`](wrangler.toml) attach the Worker to that z
 `loadPageDescriptor` can load any page kind, so bundling it pulls in every panel. `wrangler.toml`
 stubs out the ones the Worker never loads, which is most of the bundle. Drawing a PNG per request
 also costs more CPU than a Worker usually does, and none of it is visible in the page that comes
-out. [`embed_worker_resources.test.ts`](../test/embed_worker_resources.test.ts) holds bundle size,
+out. [`embed_worker_resources.spec.ts`](../test/embed_worker_resources.spec.ts) holds bundle size,
 startup CPU, render CPU and subrequests to bounds well above today's values, and logs the
 measurements.
