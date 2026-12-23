@@ -1,7 +1,11 @@
 from dataclasses import dataclass
 
 from urbanstats.geometry.shapefiles.row_functions import RowFunction, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
 
@@ -18,9 +22,13 @@ class HrrCleanname(RowFunction):
         return f"{city.title()} {state}"
 
 
-data_credit = dict(
-    linkText="the Dartmouth Atlas (minor errors fixed by us)",
-    link="https://data.dartmouthatlas.org/supplemental/#boundaries",
+DARTMOUTH_ATLAS = InternalSource(
+    external_sources=dict(
+        linkText="the Dartmouth Atlas (minor errors fixed by us)",
+        link="https://data.dartmouthatlas.org/supplemental/#boundaries",
+    ),
+    title="Dartmouth Atlas",
+    plural=False,
 )
 
 HRRs = make_shapefile(
@@ -39,7 +47,7 @@ HRRs = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="HRR",
-    data_credit=data_credit,
+    data_credit=DataCredit(internal_source=DARTMOUTH_ATLAS),
     include_in_syau=False,
     wikidata_sourcer=None,
     special_data_sources=["congressional_representatives_indirect"],
@@ -63,7 +71,7 @@ HSAs = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="HSA",
-    data_credit=data_credit,
+    data_credit=DataCredit(internal_source=DARTMOUTH_ATLAS),
     include_in_syau=False,
     wikidata_sourcer=None,
     special_data_sources=["congressional_representatives_indirect"],

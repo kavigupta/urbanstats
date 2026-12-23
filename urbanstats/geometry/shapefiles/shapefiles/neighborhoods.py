@@ -1,7 +1,11 @@
 import geopandas as gpd
 
 from urbanstats.geometry.shapefiles.row_functions import UsState, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.shapefiles.ccds import CCDs
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
@@ -47,9 +51,15 @@ NEIGHBORHOODS = make_shapefile(
     ),
     source_countries=InCountry("USA"),
     abbreviation="NBHD",
-    data_credit=dict(
-        linkText="Zillow",
-        link="https://catalog.data.gov/dataset/neighborhoods-us-2017-zillow-segs",
+    data_credit=DataCredit(
+        internal_source=InternalSource(
+            external_sources=dict(
+                linkText="Zillow",
+                link="https://catalog.data.gov/dataset/neighborhoods-us-2017-zillow-segs",
+            ),
+            title="Zillow",
+            plural=False,
+        )
     ),
     include_in_syau=True,
     wikidata_sourcer=None,

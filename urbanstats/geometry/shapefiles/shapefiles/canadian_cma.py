@@ -2,12 +2,15 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from urbanstats.geometry.shapefiles.census_internal_sources import (
+    STATISTICS_CANADA_BOUNDARY_FILES,
+)
 from urbanstats.geometry.shapefiles.load_canada_shapefile import (
     load_canadian_shapefile,
     pruid_to_province_abbr,
 )
 from urbanstats.geometry.shapefiles.row_functions import RowFunction, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, make_shapefile
 from urbanstats.geometry.shapefiles.shapefiles.countries import COUNTRIES
 from urbanstats.geometry.shapefiles.shapefiles.subnational_regions import (
     SUBNATIONAL_REGIONS,
@@ -82,10 +85,7 @@ CANADIAN_CENSUS_METROPOLITAN_AREAS = make_shapefile(
     },
     **canadian_census_kwargs("CA CMA", "Census"),
     abbreviation="CMA",
-    data_credit=dict(
-        linkText="Canadian Census",
-        link="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/files-fichiers/lcma000a21a_e.zip",
-    ),
+    data_credit=DataCredit(internal_source=STATISTICS_CANADA_BOUNDARY_FILES),
     include_in_syau=True,
     wikidata_sourcer=None,
 )

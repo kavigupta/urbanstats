@@ -1,7 +1,7 @@
 from urbanstats.data.wikipedia.wikidata_sourcer import SimpleWikidataSourcer
 from urbanstats.geometry.shapefiles.cross_source_borders import CrossSourceBorders
 from urbanstats.geometry.shapefiles.row_functions import column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, make_shapefile
 from urbanstats.geometry.shapefiles.shapefiles.subnational_regions import (
     SUBNATIONAL_REGIONS,
     CountryName,
@@ -37,7 +37,12 @@ COUNTRIES = make_shapefile(
     ),
     cross_source_borders=CrossSourceBorders(can_straddle=False),
     abbreviation="CTRY",
-    data_credit=SUBNATIONAL_REGIONS.metadata.data_credit,
+    data_credit=DataCredit(
+        internal_source=SUBNATIONAL_REGIONS.metadata.data_credit.internal_source,
+        text="Countries are created by combining subnational regions."
+        " We use a definition of a country arising from the dataset;"
+        " and do not endorse any political implications that arise.",
+    ),
     include_in_syau=True,
     wikidata_sourcer=SimpleWikidataSourcer("wdt:P297", "iso"),
 )

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from urbanstats.geometry.shapefiles.row_functions import column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, make_shapefile
 from urbanstats.geometry.shapefiles.shapefiles.countries import COUNTRIES
 from urbanstats.special_cases.country import continents
 from urbanstats.universe.universe_provider.combined_universe_provider import (
@@ -45,7 +45,12 @@ CONTINENTS = make_shapefile(
         [ConstantUniverseProvider(["world"]), SelfUniverseProvider()]
     ),
     abbreviation="CONT",
-    data_credit=COUNTRIES.metadata.data_credit,
+    data_credit=DataCredit(
+        internal_source=COUNTRIES.metadata.data_credit.internal_source,
+        text="Continents are created by combining subnational regions,"
+        " and can split countries; the specific ones we split are Turkey and Russia in the typical way,"
+        " as well as Indonesia (West Papua to Oceania) and the USA (Hawaii to Oceania)."
+    ),
     include_in_syau=True,
     wikidata_sourcer=ContinentsWikidataSourcer(),
 )

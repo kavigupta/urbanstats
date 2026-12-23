@@ -1,5 +1,8 @@
+from urbanstats.geometry.shapefiles.census_internal_sources import (
+    US_CENSUS_BOUNDARY_FILES,
+)
 from urbanstats.geometry.shapefiles.row_functions import column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import DataCredit, make_shapefile
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
 
@@ -19,10 +22,7 @@ ZCTAs = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="ZIP",
-    data_credit=dict(
-        linkText="US Census",
-        link="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
-    ),
+    data_credit=DataCredit(internal_source=US_CENSUS_BOUNDARY_FILES),
     include_in_syau=False,
     wikidata_sourcer=None,
 )

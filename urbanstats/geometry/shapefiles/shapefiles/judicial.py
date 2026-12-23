@@ -2,7 +2,11 @@ import geopandas as gpd
 import us
 
 from urbanstats.geometry.shapefiles.row_functions import UsState, column
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.source_countries import InCountry
 from urbanstats.universe.universe_provider.constants import us_domestic_provider
 
@@ -13,10 +17,14 @@ def judicial_districts():
     return data
 
 
-data_credit = dict(
-    linkText="Homeland Infrastructure Foundation-Level Data (HIFLD)",
-    # pylint: disable=line-too-long
-    link="https://hifld-geoplatform.opendata.arcgis.com/datasets/geoplatform::us-district-court-jurisdictions/explore?location=31.251558%2C-88.409995%2C4.92&showTable=true",
+FEDERAL_COURT_JURISDICTIONS = InternalSource(
+    external_sources=dict(
+        linkText="Homeland Infrastructure Foundation-Level Data (HIFLD)",
+        # pylint: disable=line-too-long
+        link="https://hifld-geoplatform.opendata.arcgis.com/datasets/geoplatform::us-district-court-jurisdictions/explore?location=31.251558%2C-88.409995%2C4.92&showTable=true",
+    ),
+    title="Federal Court Jurisdictions",
+    plural=True,
 )
 
 
@@ -34,7 +42,7 @@ JUDICIAL_DISTRICTS = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="JDIS",
-    data_credit=data_credit,
+    data_credit=DataCredit(internal_source=FEDERAL_COURT_JURISDICTIONS),
     include_in_syau=False,
     special_data_sources=["composed_of_counties"],
     wikidata_sourcer=None,
@@ -72,7 +80,7 @@ JUDICIAL_CIRCUITS = make_shapefile(
     universe_provider=us_domestic_provider(),
     source_countries=InCountry("USA"),
     abbreviation="JCIR",
-    data_credit=data_credit,
+    data_credit=DataCredit(internal_source=FEDERAL_COURT_JURISDICTIONS),
     include_in_syau=False,
     special_data_sources=["composed_of_counties"],
     wikidata_sourcer=None,

@@ -84,6 +84,25 @@ class Naming:
 
 
 @attr.s(frozen=True)
+class InternalSource:
+    # dict(linkText, link, text) or a list of them; text is optional
+    external_sources = attr.ib()
+    # Shapefiles with the same title share a credits page, so must share the whole InternalSource
+    title = attr.ib()
+    # whether the title takes "are" rather than "is"
+    plural = attr.ib()
+    # HTML, so it can link to the sources it mentions instead of listing them
+    description = attr.ib(default=None)
+
+
+@attr.s(frozen=True)
+class DataCredit:
+    internal_source = attr.ib()
+    # HTML specific to this shapefile, unlike everything in internal_source
+    text = attr.ib(default=None)
+
+
+@attr.s(frozen=True)
 class Metadata:
     meta = attr.ib()
     abbreviation = attr.ib()
@@ -394,9 +413,9 @@ def make_shapefile(
             wikidata_sourcer=wikidata_sourcer,
         ),
         universe_provider=universe_provider,
-        special_data_sources={}
-        if special_data_sources is None
-        else special_data_sources,
+        special_data_sources=(
+            {} if special_data_sources is None else special_data_sources
+        ),
         source_countries=source_countries,
         cross_source_borders=cross_source_borders,
     )
@@ -415,19 +434,28 @@ def multiple_localized_type_names(shapefiles):
 
 
 def compute_data_credits(ordered_shapefiles):
-    types = []
-    all_credits = []
+    groups = {}
     for sf in ordered_shapefiles:
         name = sf.metadata.meta["type"]
-        credit = sf.metadata.data_credit
-        cs = credit if isinstance(credit, list) else [credit]
-        cs = [{"text": None, **u} for u in cs]
-        if cs in all_credits:
-            types[all_credits.index(cs)].append(name)
-            continue
-        types.append([name])
-        all_credits.append(cs)
-
+        internal = sf.metadata.data_credit.internal_source
+        title = internal.title
+        external = internal.external_sources
+        group = groups.setdefault(
+            title,
+            dict(
+                internal=internal,
+                title=title,
+                plural=internal.plural,
+                description=internal.description,
+                names=[],
+                externalSources=[
+                    {"text": None, **u}
+                    for u in (external if isinstance(external, list) else [external])
+                ],
+            ),
+        )
+        assert group["internal"] == internal, f"{title} has differing internal sources"
+        group["names"].append(dict(name=name, text=sf.metadata.data_credit.text))
     return [
-        dict(names=name, dataCredits=credit) for name, credit in zip(types, all_credits)
+        {k: v for k, v in group.items() if k != "internal"} for group in groups.values()
     ]

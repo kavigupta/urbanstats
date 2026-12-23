@@ -21,7 +21,11 @@ from urbanstats.data.population_overlays import (
 )
 from urbanstats.geometry.shapefiles.cross_source_borders import CrossSourceBorders
 from urbanstats.geometry.shapefiles.row_functions import TableFunction
-from urbanstats.geometry.shapefiles.shapefile import make_shapefile
+from urbanstats.geometry.shapefiles.shapefile import (
+    DataCredit,
+    InternalSource,
+    make_shapefile,
+)
 from urbanstats.geometry.shapefiles.shapefiles.urban_centers import URBAN_CENTERS
 from urbanstats.geometry.shapefiles.source_countries import ContainedWithinCountries
 from urbanstats.universe.universe_provider.combined_universe_provider import (
@@ -689,11 +693,17 @@ def circle_shapefile_object(country_shapefile, population):
             " resembles them.",
         ),
         abbreviation=named_populations[population],
-        data_credit=dict(
-            text="The population circles were defined using the GHS-POP dataset,"
-            " using an algorithm hand-coded for the purpose of this website",
-            linkText="Detailed maps and JSON files",
-            link="https://github.com/kavigupta/urbanstats/tree/main/outputs/population_circles",
+        data_credit=DataCredit(
+            internal_source=InternalSource(
+                external_sources=dict(
+                    text="The population circles were defined using the GHS-POP dataset,"
+                    " using an algorithm hand-coded for the purpose of this website",
+                    linkText="Detailed maps and JSON files",
+                    link="https://github.com/kavigupta/urbanstats/tree/main/outputs/population_circles",
+                ),
+                title="Person Circles",
+                plural=True,
+            )
         ),
         include_in_syau=False,
         wikidata_sourcer=None,
