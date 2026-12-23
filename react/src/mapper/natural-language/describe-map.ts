@@ -93,9 +93,10 @@ export interface MapDescription {
 export type DescribeMap = (query: string, unitSettings: UnitSettings) => MapDescription
 
 export async function loadDescribeMap(): Promise<DescribeMap> {
-    const embed = await loadEmbedder()
+    const { embed, tokenize } = await loadEmbedder()
     const corpus = statistics()
-    const phraseVectors = corpus.map(stat => phrasesFor(stat).map(embed))
+    const phrases = corpus.map(phrasesFor)
+    const phraseVectors = phrases.map(statPhrases => statPhrases.map(embed))
 
     const familyLatest = new Map<string, number>()
     for (const { name } of corpus) {
@@ -122,21 +123,30 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
     }
 
     const rank = (text: string, query: string, countries: string[]): { stat: Statistic, similarity: number }[] => {
-        const queryVector = embed(text.replaceAll(/\b\w+\b/g, word => abbreviations[word.toLowerCase()] ?? word))
-        return corpus
+        const expanded = text.replaceAll(/\b\w+\b/g, word => abbreviations[word.toLowerCase()] ?? word)
+        const queryVector = embed(expanded)
+        const ranked = corpus
             .map((stat, index) => {
-                const similarity = Math.max(...phraseVectors[index].map(vector => vector.reduce((total, value, i) => total + value * queryVector[i], 0)))
-                return { stat, similarity, score: similarity + currentnessWeight * currentness(stat, query) }
+                const similarities = phraseVectors[index].map(vector => vector.reduce((total, value, i) => total + value * queryVector[i], 0))
+                const similarity = Math.max(...similarities)
+                return { stat, similarity, bestPhrase: phrases[index][similarities.indexOf(similarity)], score: similarity + currentnessWeight * currentness(stat, query) }
             })
             .filter(({ stat }) => stat.countries === null || countries.every(country => stat.countries!.includes(country)))
             .sort((a, b) => b.score - a.score)
+        console.log(`Statistic search for "${text}"`, { expanded, tokens: tokenize(expanded), countries, minSimilarity })
+        console.table(ranked.slice(0, 10).map(({ stat, similarity, bestPhrase, score }) => ({ varName: stat.varName, name: stat.name, bestPhrase, similarity, score })))
+        return ranked
     }
 
     return (query, unitSettings) => {
+        console.log('Describe a map: query', query)
         const { conditions: parsedConditions, rest: withoutConditions } = parseConditions(query)
+        console.log('1. Filters', { conditions: parsedConditions, rest: withoutConditions })
         const { geographies, rest } = parseGeography(withoutConditions)
+        console.log('2. Geography', { geographies, rest })
         const countries = [...new Set(geographies.map(({ universe }) => countryOf(universe)))]
 
+        console.log('3. Statistic to map')
         const ranked = rank(rest, withoutConditions, countries)
         let choices: StatisticChoice[] = ranked.slice(0, 4).map(({ stat: { varName, name } }) => ({ varName, name }))
         let matched = ranked[0].similarity >= minSimilarity
@@ -144,6 +154,7 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
         const conditions: MapCondition[] = []
         const unmatchedConditions: string[] = []
         for (const condition of parsedConditions) {
+            console.log(`4. Statistic to filter on, for "${condition.text}"`)
             // Bare "people" embeds closest to the generation statistics ("old people")
             const statisticText = /^(people|persons|residents|inhabitants)$/i.test(condition.statistic) ? 'population' : condition.statistic
             const [best] = rank(statisticText, statisticText, countries)
@@ -170,6 +181,8 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
             matched = true
         }
 
+        console.log('5. Result', { choices, matched, conditions, unmatchedConditions })
+
         return {
             choices,
             matched,
@@ -179,6 +192,7 @@ export async function loadDescribeMap(): Promise<DescribeMap> {
                 const conditionCode = conditions.map(({ statistic, operator, value }) => `${statistic.varName} ${operator} ${value}`).join(' & ') || 'true'
                 // The shape the mapper's graphical editor reads, rather than a custom script
                 const uss = `customNode("");\ncondition (${conditionCode})\n${cMapFor(choice)}`
+                console.log(`6. USS\n${uss}`)
                 return defaultSettings({ geographies, script: { uss: mapUSSFromString(uss) } })
             },
         }

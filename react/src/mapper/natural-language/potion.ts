@@ -39,7 +39,7 @@ function wordPieceIds(text: string, tokenIds: Map<string, number>): number[] {
 }
 
 /** Static embeddings: a text's vector is the normalized sum of its tokens' rows. */
-export async function loadEmbedder(): Promise<(text: string) => Float32Array> {
+export async function loadEmbedder(): Promise<{ embed: (text: string) => Float32Array, tokenize: (text: string) => string[] }> {
     const [model, vocabText] = await Promise.all([
         fetch(modelUrl).then(response => response.arrayBuffer()),
         fetch(vocabUrl).then(response => response.text()),
@@ -50,7 +50,7 @@ export async function loadEmbedder(): Promise<(text: string) => Float32Array> {
     const table = new Int8Array(model, vocab.length * 4)
     const dim = table.length / vocab.length
 
-    return (text) => {
+    const embed = (text: string): Float32Array => {
         const vector = new Float32Array(dim)
         for (const id of wordPieceIds(text, tokenIds)) {
             for (let i = 0; i < dim; i++) {
@@ -60,4 +60,5 @@ export async function loadEmbedder(): Promise<(text: string) => Float32Array> {
         const norm = Math.hypot(...vector)
         return norm === 0 ? vector : vector.map(value => value / norm)
     }
+    return { embed, tokenize: text => wordPieceIds(text, tokenIds).map(id => vocab[id]) }
 }

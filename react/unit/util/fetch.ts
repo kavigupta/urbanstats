@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+
 import { Agent, setGlobalDispatcher } from 'undici'
 
 import { port } from '../../port'
@@ -7,6 +9,10 @@ import { port } from '../../port'
 setGlobalDispatcher(new Agent({ pipelining: 0 }))
 
 const originalFetch = global.fetch
-global.fetch = (path, ...args) => {
+global.fetch = async (path, ...args) => {
+    // Assets bundled with `new URL('./file', import.meta.url)`
+    if (path instanceof URL && path.protocol === 'file:') {
+        return new Response(await readFile(path))
+    }
     return originalFetch(`http://localhost:${port()}${path}`, ...args)
 }
