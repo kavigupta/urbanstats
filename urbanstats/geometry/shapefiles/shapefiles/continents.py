@@ -46,7 +46,10 @@ CONTINENTS = make_shapefile(
     ),
     abbreviation="CONT",
     data_credit=DataCredit(
-        internal_source=COUNTRIES.metadata.data_credit.internal_source
+        internal_source=COUNTRIES.metadata.data_credit.internal_source,
+        text="Continents are created by combining subnational regions,"
+        " and can split countries; the specific ones we split are Turkey and Russia in the typical way,"
+        " as well as Indonesia (West Papua to Oceania) and the USA (Hawaii to Oceania)."
     ),
     include_in_syau=True,
     wikidata_sourcer=ContinentsWikidataSourcer(),

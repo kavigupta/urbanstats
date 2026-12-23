@@ -6,7 +6,7 @@ const value: {title: string, plural: boolean, description: string | null, names:
         "names": [
             {
                 "name": "Continent",
-                "text": null
+                "text": "Continents are created by combining subnational regions, and can split countries; the specific ones we split are Turkey and Russia in the typical way, as well as Indonesia (West Papua to Oceania) and the USA (Hawaii to Oceania)."
             },
             {
                 "name": "Country",
