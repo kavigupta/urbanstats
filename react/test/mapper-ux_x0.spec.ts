@@ -1,22 +1,9 @@
-import { expect, Locator, Page, TestInfo } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
 import {
-    checkSelector, errors, expectNoErrors, mainCode, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange,
+    checkSelector, errors, expectNoErrors, mainCode, mapper, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange,
 } from './mapper_playwright_utils'
-import { urlFromCode } from './mapper_test_shared'
-import { getInput, replaceInput, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-
-// Iceland and Urban Center by default, since they have little data to load
-function mapper(
-    testFn: typeof test.only,
-    name: string,
-    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
-    testBlock: (page: Page, testInfo: TestInfo) => Promise<void>,
-): void {
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, ({ page }, testInfo) => testBlock(page, testInfo))
-    })
-}
+import { getInput, replaceInput, screencap, test } from './playwright_utils'
 
 function computedValue(page: Page, name: string): Locator {
     return page.locator(`input[data-test="computed-value"][data-test-name="${name}"]:not([inert] *)`)
