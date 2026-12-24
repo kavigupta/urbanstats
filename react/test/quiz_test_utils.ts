@@ -5,17 +5,7 @@ import { promisify } from 'util'
 import { ClientFunction, Selector } from 'testcafe'
 
 import { quizDatabase, runForTest } from './quiz_test_shared'
-import { safeClearLocalStorage, safeReload, screencap, urbanstatsFixture, waitForQuizLoading } from './test_utils'
-
-export async function quizScreencap(t: TestController): Promise<void> {
-    await t.eval(() => {
-        const elem = document.getElementById('quiz-timer')
-        if (elem) {
-            elem.remove()
-        }
-    })
-    await screencap(t)
-}
+import { safeClearLocalStorage, safeReload, urbanstatsFixture, waitForQuizLoading } from './test_utils'
 
 export async function clickButtons(t: TestController, whichs: string[]): Promise<void> {
     for (const which of whichs) {

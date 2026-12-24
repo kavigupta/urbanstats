@@ -1,7 +1,7 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
 import { target, test, waitForLoading } from './playwright_utils'
-import { addFriend, clickButtons, createUser, divWithExactText, friends, quizScreencap, rename, restoreUser, safeReload, seededQuizFixture, startingState } from './quiz_playwright_utils'
+import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, quizScreencap, rename, restoreUser, safeReload, seededQuizFixture, startingState } from './quiz_playwright_utils'
 
 function toBobPattern(alicePattern: string): string {
     return alicePattern.split('').map((c: string) => (c === 'y' ? 'n' : 'y')).join('')
@@ -10,11 +10,6 @@ function toBobPattern(alicePattern: string): string {
 function toCharliePattern(alicePattern: string): string {
     const bobPattern = toBobPattern(alicePattern)
     return alicePattern[0] + bobPattern[1] + alicePattern[2] + bobPattern[3] + alicePattern[4]
-}
-
-async function navigateTo(page: Page, url: string): Promise<void> {
-    await page.goto(url)
-    await waitForLoading(page)
 }
 
 const removeButtons = (page: Page): Locator => page.getByRole('button', { name: 'Remove', exact: true })
@@ -79,12 +74,12 @@ export function quizFriendsTest(
             const state = await aliceBobFriends(page, testInfo)
             // Charlie hasn't done the quiz yet (they register on the previous quiz instead)
             await createUser(page, 'Charlie', '000000c', state)
-            await navigateTo(page, `${target}/${yesterday}`)
+            await goto(page, `${target}/${yesterday}`)
             await clickButtons(page, ['a', 'b', 'a', 'b', 'a'])
             await addFriend(page, 'Alice', '000000a')
             await expect(friends(page)).toHaveText([`You${charliePatternPrev}Copy Link`, 'AliceAsk\u00a0Alice\u00a0to add youRemove'])
             await restoreUser(page, 'Alice', state)
-            await navigateTo(page, `${target}/${today}`)
+            await goto(page, `${target}/${today}`)
             await addFriend(page, 'Charlie', '000000c')
             // Alice and Charlie are now friends
             await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, 'CharlieNot Done YetRemove'])
@@ -159,9 +154,9 @@ export function quizFriendsTest(
             // Alice and Bob each play the previous quiz before today's, so the server has both results
             for (const [user, id, choice] of [['Alice', '000000a', 'a'], ['Bob', '000000b', 'b']] as const) {
                 await createUser(page, user, id, state)
-                await navigateTo(page, `${target}/${yesterday}`)
+                await goto(page, `${target}/${yesterday}`)
                 await clickButtons(page, [choice, choice, choice, choice, choice])
-                await navigateTo(page, `${target}/${today}`)
+                await goto(page, `${target}/${today}`)
                 await clickButtons(page, [choice, choice, choice, choice, choice])
             }
             // Bob is the current user
@@ -189,7 +184,7 @@ export function quizFriendsTest(
 
         testFn(`${props.name}-same-on-juxta-and-retro`, async ({ page }) => {
             await aliceBobFriends(page, undefined)
-            await navigateTo(page, `${target}/${other}`)
+            await goto(page, `${target}/${other}`)
             await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
             await expect(friends(page)).toHaveText([`You${aliceOtherPattern}Copy Link`, 'BobNot Done YetRemove'])
             // The friends section is dimmed while it loads, which axe reports as low contrast
