@@ -1,74 +1,11 @@
 import { expect, Locator, Page } from '@playwright/test'
 
 import { target, test } from './playwright_utils'
-import { addFriend, clickButtons, createUser, quizFixture, restoreUser, safeReload, startingState } from './quiz_playwright_utils'
+import { divWithText, friends, quizFixture, rename, restoreUser, safeReload, setupMultipleFriends } from './quiz_playwright_utils'
 
 const today = 'quiz.html#date=99'
 
-const friends = (page: Page): Locator => page.locator('.testing-friends-section')
-
-const divWithText = (page: Page, text: string): Locator => page.locator('div', { hasText: text }).first()
-
 const divWithExactText = (page: Page, text: string): Locator => page.locator('div', { hasText: new RegExp(`^${text}$`) }).first()
-
-async function rename(page: Page, nth: number, name: string): Promise<void> {
-    const field = page.locator('span.editable_content').nth(nth)
-    await field.click()
-    await field.fill(name)
-    await field.press('Enter')
-}
-
-async function ownPattern(page: Page): Promise<string> {
-    await expect(friends(page)).toHaveText([/^You[yn]{5}Copy Link$/])
-    return (await friends(page).textContent())!.replace(/You/g, '').replace(/Copy Link/g, '')
-}
-
-async function setupMultipleFriends(page: Page): Promise<{ state: ReturnType<typeof startingState>, patterns: Record<'alice' | 'bob' | 'charlie' | 'david' | 'eve', string> }> {
-    const state = startingState()
-
-    await createUser(page, 'Alice', '000000a', state)
-    await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
-    const alice = await ownPattern(page)
-
-    await createUser(page, 'Bob', '000000b', state)
-    await clickButtons(page, ['b', 'b', 'b', 'b', 'b'])
-    const bob = await ownPattern(page)
-    await addFriend(page, 'Alice', '000000a')
-    // Wait for the friend to be stored before switching users, or the late write lands in the next user's localStorage
-    await expect(friends(page)).toHaveText([/^You/, /^Alice/])
-    await restoreUser(page, 'Alice', state)
-    await addFriend(page, 'Bob', '000000b')
-    await expect(friends(page)).toHaveText([/You/, /Bob/])
-
-    await createUser(page, 'Charlie', '000000c', state)
-    await clickButtons(page, ['a', 'b', 'a', 'b', 'a'])
-    const charlie = await ownPattern(page)
-    await addFriend(page, 'Alice', '000000a')
-    await expect(friends(page)).toHaveText([/^You/, /^Alice/])
-    await restoreUser(page, 'Alice', state)
-    await addFriend(page, 'Charlie', '000000c')
-    await expect(friends(page)).toHaveText([/./, /Bob/, /Charlie/])
-
-    await createUser(page, 'David', '000000d', state)
-    await clickButtons(page, ['b', 'a', 'b', 'a', 'b'])
-    const david = await ownPattern(page)
-    await addFriend(page, 'Alice', '000000a')
-    await expect(friends(page)).toHaveText([/^You/, /^Alice/])
-    await restoreUser(page, 'Alice', state)
-    await addFriend(page, 'David', '000000d')
-    await expect(friends(page)).toHaveText([/./, /./, /./, /David/])
-
-    await createUser(page, 'Eve', '000000e', state)
-    await clickButtons(page, ['a', 'a', 'b', 'b', 'a'])
-    const eve = await ownPattern(page)
-    await addFriend(page, 'Alice', '000000a')
-    await expect(friends(page)).toHaveText([/^You/, /^Alice/])
-    await restoreUser(page, 'Alice', state)
-    await addFriend(page, 'Eve', '000000e')
-    await expect(friends(page)).toHaveText([/./, /./, /./, /./, /Eve/])
-
-    return { state, patterns: { alice, bob, charlie, david, eve } }
-}
 
 quizFixture('friends renaming test', `${target}/${today}`, {}, () => {
     test('friends-renaming-basic', async ({ page }) => {
