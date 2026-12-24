@@ -1,15 +1,10 @@
 import fs from 'fs'
-import { gunzipSync } from 'zlib'
 
 import { expect, Page } from '@playwright/test'
 
 import { checkSelector, downloadPNG, errors, expectCode, expectMainCode, mainCode, mapper, nthEditor, toggleCustomScript, typeInEditor } from './mapper_playwright_utils'
+import { settingsFromURL } from './mapper_test_shared'
 import { getInput, replaceInput, screencap, test, waitForLoading } from './playwright_utils'
-
-function settingsFromURL(url: string): unknown {
-    const encodedSettings = new URL(url).searchParams.get('settings') ?? (() => { throw new Error('no settings') })()
-    return JSON.parse(gunzipSync(Buffer.from(encodedSettings, 'base64')).toString())
-}
 
 // The map keeps the last value that parsed, so the screenshots depend on each prefix of the typed value
 async function typeIntoInput(page: Page, original: string, replacement: string): Promise<void> {
