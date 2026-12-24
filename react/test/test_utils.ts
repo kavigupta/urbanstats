@@ -46,14 +46,6 @@ export async function withHamburgerMenu(t: TestController, block: () => Promise<
     }
 }
 
-export async function waitForQuizLoading(t: TestController): Promise<void> {
-    // Wait for various components that need to load
-    while (await Selector(`[data-test-loading-quiz=true]`).exists) {
-        // this really shouldn't take that long to load, a few extra checks should be fine
-        await t.wait(100)
-    }
-}
-
 export async function waitForLoading(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))()
 }
@@ -213,7 +205,7 @@ export function saveString(t: TestController, string: string, name: string, form
     saveSnapshot(t, `${t.browser.name}/${name}.${format}${gzip ? '.gz' : ''}`, gzip ? gzipSync(string) : string)
 }
 
-export async function safeClearLocalStorage(t: TestController): Promise<void> {
+async function safeClearLocalStorage(t: TestController): Promise<void> {
     await flaky(t, () =>
         ClientFunction(() => {
             (window as unknown as TestWindow).testUtils.safeClearLocalStorage()
