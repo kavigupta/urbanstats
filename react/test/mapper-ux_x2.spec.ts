@@ -6,7 +6,7 @@ import { checkSelector, downloadPNG, errors, expectCode, expectMainCode, mainCod
 import { settingsFromURL } from './mapper_test_shared'
 import { getInput, replaceInput, screencap, test, waitForLoading } from './playwright_utils'
 
-// The map keeps the last value that parsed, so the screenshots depend on each prefix of the typed value
+// The map keeps the last value that parsed, so the screenshots depend on which prefixes of the typed value it drew
 async function typeIntoInput(page: Page, original: string, replacement: string): Promise<void> {
     const input = getInput(page, original)
     await input.click()
@@ -70,6 +70,9 @@ for (const [typedValue, errorCase, inCode, simplifiedValue] of [['0.001', false,
     mapper(test, `${typedValue} through custom expression toggle to ${simplifiedValue}`, { code: 'customNode("");\ncondition (true)\ncMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page, testInfo) => {
         const messages = errorCase ? ['Expected a number or a string that can be converted to a number, got 23a'] : []
         await checkSelector(page, /^max/).click()
+        await waitForLoading(page)
+        // Past the map's 500ms debounce, the first keystroke redraws the map at once and the rest wait out the debounce, as in the references
+        await page.waitForTimeout(500)
         await typeIntoInput(page, '0', typedValue)
         await expect(errors(page)).toHaveText(messages)
         if (errorCase) {
@@ -172,7 +175,7 @@ mapper(test, 'custom rendering for selector options', { code: 'customNode("");\n
     await page.keyboard.type('Custom')
     await page.locator('div', { hasText: /^Autumn$/ }).first().hover()
     // The screenshot is cut at the bottom of the window, so this keeps the last option in it
-    await screencap(page, testInfo, { fullPage: false, locator: page.locator('#auto-ux-editor-ro_ramp:not([inert] *)'), removeEntireMap: false, scrollPaneTo: page.locator('div', { hasText: /^Cool$/ }).first() })
+    await screencap(page, testInfo, { fullPage: false, locator: page.locator('#auto-ux-editor-ro_ramp:not([inert] *)'), removeEntireMap: false, scrollPaneTo: { pane: page.locator('[data-test=split-left]'), subject: page.locator('div', { hasText: /^Cool$/ }).first() } })
 })
 
 const expectedExportOutput = `meta(kind="mapper", universe="USA", geographyKind="Urban Area")
