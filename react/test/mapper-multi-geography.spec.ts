@@ -1,11 +1,12 @@
 import fs from 'fs'
-import { gunzipSync, gzipSync } from 'zlib'
+import { gzipSync } from 'zlib'
 
 import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { expectNoErrors, toggleCustomScript } from './mapper_playwright_utils'
+import { settingsFromURL } from './mapper_test_shared'
 import { clickMapFeature, download, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
@@ -29,8 +30,7 @@ function rowInput(page: Page, row: number, which: 0 | 1): Locator {
 }
 
 function settingsGeographies(page: Page): unknown {
-    const encodedSettings = new URL(page.url()).searchParams.get('settings') ?? (() => { throw new Error('no settings') })()
-    return (JSON.parse(gunzipSync(Buffer.from(encodedSettings, 'base64')).toString()) as { geographies: unknown }).geographies
+    return (settingsFromURL(page.url()) as { geographies: unknown }).geographies
 }
 
 function maps(page: Page): Locator {
