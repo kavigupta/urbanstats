@@ -271,7 +271,7 @@ export async function screencap(
                 pane.scrollTop += fromTop - margin
             }
             else if (fromBottom < margin) {
-                pane.scrollTop += Math.min(fromTop, -fromBottom) + margin
+                pane.scrollTop += Math.min(fromTop, margin - fromBottom)
             }
         })
     }
