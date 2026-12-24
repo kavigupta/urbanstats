@@ -13,7 +13,7 @@ async function toggleMissingDataScreenshots(page: Page, testInfo: TestInfo): Pro
 
     await checkSelector(page, /^Color/).click()
     await expectNoErrors(page)
-    await screencap(page, testInfo, { removeEntireMap: false, scrollPaneTo: checkSelector(page, /^Show Missing Data/) })
+    await screencap(page, testInfo, { removeEntireMap: false, scrollPaneTo: { pane: page.locator('[data-test=split-left]'), subject: checkSelector(page, /^Show Missing Data/) } })
 }
 
 async function clickAusturland(page: Page): Promise<void> {
