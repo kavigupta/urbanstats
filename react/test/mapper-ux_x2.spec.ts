@@ -4,7 +4,7 @@ import { gunzipSync } from 'zlib'
 import { expect, Page } from '@playwright/test'
 
 import { checkSelector, downloadPNG, errors, expectCode, expectMainCode, mainCode, mapper, nthEditor, toggleCustomScript, typeInEditor } from './mapper_playwright_utils'
-import { download, getInput, replaceInput, screencap, test, waitForLoading } from './playwright_utils'
+import { getInput, replaceInput, screencap, test, waitForLoading } from './playwright_utils'
 
 function settingsFromURL(url: string): unknown {
     const encodedSettings = new URL(url).searchParams.get('settings') ?? (() => { throw new Error('no settings') })()
@@ -205,8 +205,11 @@ pMap(
 )`
 
 mapper(test, 'export', { code: userCode, universe: 'USA', geo: 'Urban Area' }, async (page) => {
-    const exported = await download(page, page.locator('button', { hasText: /^Export Script$/ }))
-    expect(fs.readFileSync(exported, 'utf-8')).toBe(expectedExportOutput)
+    const downloading = page.waitForEvent('download')
+    await page.locator('button', { hasText: /^Export Script$/ }).click()
+    const exported = await downloading
+    expect(exported.suggestedFilename()).toMatch(/\.uss$/)
+    expect(fs.readFileSync(await exported.path(), 'utf-8')).toBe(expectedExportOutput)
 })
 
 mapper(test, 'import', { code: 'customNode("");\ncondition (true)\ncMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page) => {
