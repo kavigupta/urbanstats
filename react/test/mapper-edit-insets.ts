@@ -2,39 +2,15 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
+import { editInsetsButton, handle, map, pointerDrag, toggleCustomScript } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { screencap, target, test, toggleCustomScript, urbanstatsFixture, waitForLoading } from './playwright_utils'
-
-export function editInsetsButton(page: Page): Locator {
-    return page.locator('button[data-test=edit-insets]')
-}
-
-export function maps(page: Page): Locator {
-    return page.locator('[id^="map-"]')
-}
-
-export function map(n: number): string {
-    return `[id^="map-${n}"]`
-}
-
-export function handle(page: Page, mapNumber: number, pos: 'move' | 'topRight' | 'bottomRight' | 'bottomLeft' | 'topLeft' | 'duplicate' | 'delete' | 'add' | 'moveUp' | 'moveDown' | 'splitHorizontal' | 'splitVertical'): Locator {
-    return page.locator(`${map(mapNumber)} [data-test="${pos}"]`)
-}
+import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 export function enabledButton(page: Page, text: string): Locator {
     return page.locator('button:not(:disabled)', { hasText: new RegExp(`^${text}$`) })
 }
 
-export async function drag(locator: Locator, deltaX: number, deltaY: number): Promise<void> {
-    const box = (await locator.boundingBox())!
-    const downEvent = { pointerId: 1, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
-    const upEvent = { ...downEvent, clientX: downEvent.clientX + deltaX, clientY: downEvent.clientY + deltaY }
-    await locator.dispatchEvent('pointerdown', downEvent)
-    await locator.dispatchEvent('pointermove', upEvent)
-    await locator.dispatchEvent('pointerup', upEvent)
-}
-
-// MapLibre pans on mouse events, which `drag` doesn't send
+// MapLibre pans on mouse events, which `pointerDrag` doesn't send
 export async function mouseDrag(page: Page, locator: Locator, offset: { x: number, y: number }, deltaX: number, deltaY: number): Promise<void> {
     const box = (await locator.boundingBox())!
     await page.mouse.move(box.x + offset.x, box.y + offset.y)
@@ -216,7 +192,7 @@ export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 
     urbanstatsFixture(`default map`, `${target}/mapper.html`, fixtureOptions, () => {
         insetsEditTest(test, {
             description: 'move frame',
-            action: page => drag(handle(page, 4, 'move'), move.x, move.y),
+            action: page => pointerDrag(handle(page, 4, 'move'), move.x, move.y),
             before: defaultUSA,
             after: [...defaultUSA.slice(0, 4), {
                 frame: platform === 'mobile'
@@ -229,7 +205,7 @@ export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 
 
         insetsEditTest(test, {
             description: 'resize frame',
-            action: page => drag(handle(page, 4, 'topRight'), resizeBy, -resizeBy),
+            action: page => pointerDrag(handle(page, 4, 'topRight'), resizeBy, -resizeBy),
             before: defaultUSA,
             after: [...defaultUSA.slice(0, 4), {
                 frame: platform === 'mobile'

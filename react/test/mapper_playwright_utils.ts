@@ -110,6 +110,22 @@ export async function downloadPNG(page: Page, testInfo: TestInfo): Promise<void>
     saveImage(testInfo, fs.readFileSync(await download(page, page.locator('button:not(:disabled)', { hasText: /^Export as PNG$/ }))))
 }
 
+export function editInsetsButton(page: Page): Locator {
+    return page.locator('button[data-test=edit-insets]')
+}
+
+export function maps(page: Page): Locator {
+    return page.locator('[id^="map-"]')
+}
+
+export function map(mapNumber: number): string {
+    return `[id^="map-${mapNumber}"]`
+}
+
+export function handle(page: Page, mapNumber: number, pos: 'move' | 'topRight' | 'bottomRight' | 'bottomLeft' | 'topLeft' | 'duplicate' | 'delete' | 'add' | 'moveUp' | 'moveDown' | 'splitHorizontal' | 'splitVertical'): Locator {
+    return page.locator(`${map(mapNumber)} [data-test="${pos}"]`)
+}
+
 export async function pointerDrag(locator: Locator, deltaX: number, deltaY: number): Promise<void> {
     const box = (await locator.boundingBox())!
     const downEvent = { pointerId: 1, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }

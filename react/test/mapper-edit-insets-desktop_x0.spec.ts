@@ -1,8 +1,9 @@
 import { expect, Page } from '@playwright/test'
 
-import { drag, editInsetsButton, enabledButton, handle, map, maps, mouseDrag, runTests, wheel } from './mapper-edit-insets'
+import { enabledButton, mouseDrag, runTests, wheel } from './mapper-edit-insets'
+import { editInsetsButton, expectNoErrors, handle, map, maps, pointerDrag, toggleCustomScript } from './mapper_playwright_utils'
 import { urlFromCode, overlappingInsetsCode } from './mapper_test_shared'
-import { downloadImage, expectNoErrors, test, toggleCustomScript, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { downloadImage, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 runTests('desktop', 0, 2)
 
@@ -52,7 +53,7 @@ urbanstatsFixture('usa no basemap', urlFromCode('County', 'USA', `cMap(
 
         // narrow the main map into a portrait frame, away from the top and right edges
         const fullWidth = (await page.locator(map(0)).boundingBox())!.width
-        await drag(handle(page, 0, 'topRight'), -Math.round(fullWidth * 0.65), 50)
+        await pointerDrag(handle(page, 0, 'topRight'), -Math.round(fullWidth * 0.65), 50)
         await expectAspectRatioHeld()
 
         await page.locator(map(0)).hover()
@@ -89,7 +90,7 @@ urbanstatsFixture('usa no basemap', urlFromCode('County', 'USA', `cMap(
         // The first main map, its last inset, and the second main map
         const widths = (): Promise<number[]> => page.evaluate(count => [0, count - 1, count].map(i => document.querySelector(`#map-${i}`)!.getBoundingClientRect().width), editedMaps)
         const [half, insetBefore] = await widths()
-        await drag(page.locator('[data-test="splitDivider"]'), -Math.round(half / 2), 0)
+        await pointerDrag(page.locator('[data-test="splitDivider"]'), -Math.round(half / 2), 0)
         await waitForLoading(page)
         const [left, insetAfter, right] = await widths()
         expect(left / right).toBeGreaterThanOrEqual(0.3)
@@ -157,7 +158,7 @@ urbanstatsFixture('narrow split', urlFromCode('County', 'USA', narrowSplitCode),
     test('dragging the divider of a narrow split keeps both cells', async ({ page }) => {
         await toggleCustomScript(page)
         await editInsetsButton(page).click()
-        await drag(page.locator('[data-test="splitDivider"]'), -50, 0)
+        await pointerDrag(page.locator('[data-test="splitDivider"]'), -50, 0)
         await enabledButton(page, 'Accept').click()
         await expect(enabledButton(page, 'Accept')).toHaveCount(0)
         await expectNoErrors(page)
