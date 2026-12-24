@@ -17,7 +17,8 @@ async function checkBox(page: Page, label: RegExp): Promise<void> {
 }
 
 async function screencapBottomOfSettings(page: Page, testInfo: TestInfo): Promise<void> {
-    await screencap(page, testInfo, { locator: page.locator('[data-test=split-left]'), scrollPaneTo: page.locator('button[data-test=edit-text-boxes]') })
+    const pane = page.locator('[data-test=split-left]')
+    await screencap(page, testInfo, { locator: pane, scrollPaneTo: { pane, subject: page.locator('button[data-test=edit-text-boxes]') } })
 }
 
 // Until the mapper finishes loading, its maps all have the same label, which fails the end-of-test accessibility check
