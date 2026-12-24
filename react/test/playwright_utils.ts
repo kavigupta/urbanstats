@@ -601,6 +601,7 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     }
 
     await cdp.detach()
-    console.warn([...targetsWithMemory, bytesUsed])
+    console.warn(targetsWithMemory)
+    console.warn(`total bytes: ${bytesUsed}`)
     return bytesUsed
 }

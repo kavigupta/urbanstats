@@ -1,8 +1,9 @@
 # Memory tests
 
 The `memory_*` tests assert a ceiling on the heap a page still holds after some navigation.
-`memoryUsage` prints the CDP target table it added up, so every run leaves a `bytes:` line in
-the log whether or not the assertion passed.
+`memoryUsage` prints the CDP target table it added up and then a `total bytes:` line, so every run
+leaves its measurement in the log whether or not the assertion passed. The table's own `bytes:`
+lines are per target.
 
 Read that number rather than pass/fail. A local run sits well above CI's — 77MB against CI's
 64.5MB for the same commit of the TestCafe `memory_mapper_leak` — because CI proxies the
@@ -29,13 +30,14 @@ picks its own ports, so it neither collides with a dev server nor needs `direnv 
 
 Both refs must be from after the pnpm migration. An older ref's `rspack.config.js` excludes
 maplibre-gl from swc by its `node_modules` symlink path, which misses pnpm's real path, so its
-bundle compiles maplibre-gl differently and the numbers won't compare.
+bundle compiles maplibre-gl differently and the numbers won't compare. Both must also print the
+`total bytes:` line, which the script reads.
 
-To see what CI measured, the `bytes:` line is in the job log:
+To see what CI measured, the `total bytes:` line is in the job log:
 
 ```
 gh run view <run-id> --job <job-id> --log > /tmp/job.log
-grep -n 'bytes:' /tmp/job.log
+grep -n 'total bytes:' /tmp/job.log
 ```
 
 Worth pulling the same line from a few recent `main` runs before treating a number as a
