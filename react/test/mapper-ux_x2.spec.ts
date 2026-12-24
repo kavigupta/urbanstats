@@ -16,7 +16,7 @@ async function typeIntoInput(page: Page, original: string, replacement: string):
 }
 
 async function reload(page: Page): Promise<void> {
-    // The settings reach the URL asynchronously, after compression
+    // Includes compressing the latest settings into the URL
     await waitForLoading(page)
     await page.reload()
     await waitForLoading(page)
