@@ -1,5 +1,6 @@
+import { downloadPNG, expectNoErrors } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { downloadPNG, expectNoErrors, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 // Argentina is much taller than it is wide, so it is laid out at 1200 tall rather than 1200 wide.
 const argentina = `

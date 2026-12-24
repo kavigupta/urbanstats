@@ -1,31 +1,9 @@
-import { expect, Locator, Page, TestInfo } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { urlFromCode } from './mapper_test_shared'
-import { checkSelector, downloadImage, expectCode, getInput, linkWithExactText, replaceInput, screencap, target, test, toggleCustomScript, typeInEditor, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './playwright_utils'
-
-// Iceland and Urban Center by default, since they have little data to load
-function mapper(
-    testFn: typeof test.only,
-    name: string,
-    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
-    testBlock: (page: Page, testInfo: TestInfo) => Promise<void>,
-): void {
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, ({ page }, testInfo) => testBlock(page, testInfo))
-    })
-}
-
-async function checkTextboxesDirect(page: Page, names: string[]): Promise<void> {
-    for (const name of names) {
-        const label = page.locator('label', { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
-        const checkbox = page.locator('div.checkbox-setting:not([inert] *)').filter({ has: label }).first().locator('input')
-        const wasChecked = await checkbox.isChecked()
-        await checkbox.click()
-        await expect(checkbox, `Clicking ${name} did not toggle it`).toBeChecked({ checked: !wasChecked })
-    }
-}
+import { checkSelector, checkTextboxesDirect, expectCode, mapper, toggleCustomScript, typeInEditor } from './mapper_playwright_utils'
+import { downloadImage, getInput, linkWithExactText, replaceInput, screencap, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './playwright_utils'
 
 function addVectorElementButton(page: Page): Locator {
     return page.locator('button[data-test-id="test-add-vector-element-button"]:not([inert] *)')
@@ -82,7 +60,7 @@ urbanstatsFixture('mapper default', `${target}/mapper.html`, { beforeEach: waitF
     }
 
     test('custom node propagation linear scale', async ({ page }) => {
-        await checkTextboxesDirect(page, ['center'])
+        await checkTextboxesDirect(page, ['center'], 0)
         await replaceInput(page, 'Constant', 'Custom Expression')
         await typeInEditor(page, 0, '2 + 3', { clear: true })
         // switch whole thing to a custom expression
@@ -132,14 +110,14 @@ mapper(test, 'universe navigation', { code: `cMap(
 
 mapper(test, 'add custom elements to vector', { code: 'pMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Insets'])
+    await checkTextboxesDirect(page, ['Insets'], 0)
     await replaceInput(page, 'Iceland', 'Custom Expression', 1)
     await addVectorElementButton(page).click()
 })
 
 mapper(test, 'add non-custom elements to vector', { code: 'pMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Insets'])
+    await checkTextboxesDirect(page, ['Insets'], 0)
     await replaceInput(page, 'Iceland', 'Custom Inset', 1)
     await addVectorElementButton(page).click()
 })
