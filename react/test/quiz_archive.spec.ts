@@ -2,13 +2,11 @@ import { expect, Page } from '@playwright/test'
 
 import { colorThemes } from '../src/page_template/color-themes'
 
-import { screencap, target, test, waitForLoading } from './playwright_utils'
+import { linkWithExactText, screencap, target, test, waitForLoading } from './playwright_utils'
 import { clickButtons, quizFixture, runQuery, safeReload } from './quiz_playwright_utils'
 
 const win = { choices: ['A', 'A', 'A', 'A', 'A'], correct_pattern: [true, true, true, true, true] }
 const fourWins = { choices: ['A', 'A', 'A', 'A'], correct_pattern: [true, true, true, true] }
-
-const link = (page: Page, text: string): ReturnType<Page['locator']> => page.locator('a', { hasText: new RegExp(`^${text}$`) })
 
 const hash = (page: Page): Promise<string> => page.evaluate(() => location.hash)
 
@@ -35,18 +33,18 @@ function archiveTest(testFn: typeof test.only, name: string, keys: [string, stri
             await clickButtons(page, ['a'])
             await expect(page.locator('#quiz-timer')).toHaveCount(0)
             await expect.poll(() => runQuery(`SELECT user, ${column} FROM ${table} WHERE archive = 1`)).toBe(archiveRow)
-            await expect(link(page, `Play Current ${name === 'juxtastat' ? 'Juxtastat' : 'Retrostat'}`)).toBeVisible()
+            await expect(linkWithExactText(page, `Play Current ${name === 'juxtastat' ? 'Juxtastat' : 'Retrostat'}`)).toBeVisible()
 
             const hashFor = (key: string): string => `#${key.startsWith('W') ? 'mode=retro&' : ''}date=${key.replaceAll('W', '')}`
-            await link(page, 'Next Quiz').click()
+            await linkWithExactText(page, 'Next Quiz').click()
             await expect.poll(() => hash(page)).toBe(hashFor(keys[2]))
             // The URL changes before the page does, and the old page's Previous Quiz link goes elsewhere
             await waitForLoading(page)
-            await link(page, 'Previous Quiz').click()
+            await linkWithExactText(page, 'Previous Quiz').click()
             await expect.poll(() => hash(page)).toBe(hashFor(keys[1]))
             await waitForLoading(page)
 
-            await link(page, 'Archive').click()
+            await linkWithExactText(page, 'Archive').click()
             await expect.poll(() => hash(page)).toBe(`#mode=archive&date=${keys[1]}`)
             await expect.poll(() => page.evaluate((key) => {
                 const rect = document.querySelector(`a[data-archive-quiz="${key}"]`)?.getBoundingClientRect()
@@ -85,11 +83,11 @@ function nextToLiveTest(testFn: typeof test.only, name: string, live: () => numb
             // Load the history set above, since the page holds it in memory
             await safeReload(page)
 
-            await link(page, 'Next Quiz').click()
+            await linkWithExactText(page, 'Next Quiz').click()
             await expect.poll(() => hash(page)).toBe(`#${modeParam === '' ? '' : `${modeParam}&`}date=${current}`)
             await expect(page.locator('#quiz-timer')).toBeVisible()
-            await expect(link(page, 'Next Quiz')).toHaveCount(0)
-            await expect(link(page, 'Previous Quiz')).toBeVisible()
+            await expect(linkWithExactText(page, 'Next Quiz')).toHaveCount(0)
+            await expect(linkWithExactText(page, 'Previous Quiz')).toBeVisible()
             // The friends section is dimmed while it loads, which axe reports as low contrast
             await waitForLoading(page)
         })

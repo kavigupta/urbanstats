@@ -2,7 +2,8 @@ import { exec } from 'child_process'
 import fs from 'fs/promises'
 import { promisify } from 'util'
 
-import { expect, Page, TestInfo } from '@playwright/test'
+import { expect, Locator, Page, TestInfo } from '@playwright/test'
+import { execa } from 'execa'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
@@ -22,11 +23,21 @@ export async function replaceLocalStorage(page: Page, newLocalStorage: Record<st
 
 /** Each test starts with an empty quiz database. */
 export function quizFixture(name: string, url: string, newLocalStorage: Record<string, string>, body: () => void): void {
+    seededQuizFixture(name, url, newLocalStorage, '', 'desktop', body)
+}
+
+/** Each test starts with a quiz database made from `sqlStatements`. */
+export function seededQuizFixture(name: string, url: string, newLocalStorage: Record<string, string>, sqlStatements: string, platform: 'desktop' | 'mobile', body: () => void): void {
     urbanstatsFixture(name, url, {
         beforeEach: async (page) => {
             await fs.rm(quizDatabase, { force: true })
+            await execa('sqlite3', [quizDatabase], { input: sqlStatements })
             await runForTest()
             await replaceLocalStorage(page, newLocalStorage)
+            if (platform === 'mobile') {
+                await page.setViewportSize({ width: 400, height: 800 })
+            }
+            await waitForLoading(page)
         },
     }, body)
 }
@@ -43,6 +54,19 @@ export async function clickButtons(page: Page, whichs: ('a' | 'b')[]): Promise<v
 export async function quizScreencap(page: Page, testInfo: TestInfo, options: { suffix: string }): Promise<void> {
     await page.evaluate(() => { document.getElementById('quiz-timer')?.remove() })
     await screencap(page, testInfo, options)
+}
+
+/** Returns a function that reads the texts written to the clipboard since this call. */
+export async function mockClipboard(page: Page): Promise<() => Promise<string[]>> {
+    const calls = await page.evaluateHandle(() => {
+        const texts: string[] = []
+        navigator.clipboard.writeText = (text) => {
+            texts.push(text)
+            return Promise.resolve()
+        }
+        return texts
+    })
+    return () => calls.jsonValue()
 }
 
 export async function safeReload(page: Page): Promise<void> {
@@ -98,6 +122,69 @@ export async function restoreUser(page: Page, user: string, state: JuxtastatUser
 
 export function startingState(): JuxtastatUserState {
     return { currentUser: undefined, allUserState: new Map() }
+}
+
+export const friends = (page: Page): Locator => page.locator('.testing-friends-section')
+
+async function ownPattern(page: Page): Promise<string> {
+    await expect(friends(page)).toHaveText([/^You[yn]{5}Copy Link$/])
+    return (await friends(page).textContent())!.replace(/You/g, '').replace(/Copy Link/g, '')
+}
+
+export async function setupMultipleFriends(page: Page): Promise<{ state: ReturnType<typeof startingState>, patterns: Record<'alice' | 'bob' | 'charlie' | 'david' | 'eve', string> }> {
+    const state = startingState()
+
+    await createUser(page, 'Alice', '000000a', state)
+    await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+    const alice = await ownPattern(page)
+
+    await createUser(page, 'Bob', '000000b', state)
+    await clickButtons(page, ['b', 'b', 'b', 'b', 'b'])
+    const bob = await ownPattern(page)
+    await addFriend(page, 'Alice', '000000a')
+    // Wait for the friend to be stored before switching users, or the late write lands in the next user's localStorage
+    await expect(friends(page)).toHaveText([/^You/, /^Alice/])
+    await restoreUser(page, 'Alice', state)
+    await addFriend(page, 'Bob', '000000b')
+    await expect(friends(page)).toHaveText([/You/, /Bob/])
+
+    await createUser(page, 'Charlie', '000000c', state)
+    await clickButtons(page, ['a', 'b', 'a', 'b', 'a'])
+    const charlie = await ownPattern(page)
+    await addFriend(page, 'Alice', '000000a')
+    await expect(friends(page)).toHaveText([/^You/, /^Alice/])
+    await restoreUser(page, 'Alice', state)
+    await addFriend(page, 'Charlie', '000000c')
+    await expect(friends(page)).toHaveText([/./, /Bob/, /Charlie/])
+
+    await createUser(page, 'David', '000000d', state)
+    await clickButtons(page, ['b', 'a', 'b', 'a', 'b'])
+    const david = await ownPattern(page)
+    await addFriend(page, 'Alice', '000000a')
+    await expect(friends(page)).toHaveText([/^You/, /^Alice/])
+    await restoreUser(page, 'Alice', state)
+    await addFriend(page, 'David', '000000d')
+    await expect(friends(page)).toHaveText([/./, /./, /./, /David/])
+
+    await createUser(page, 'Eve', '000000e', state)
+    await clickButtons(page, ['a', 'a', 'b', 'b', 'a'])
+    const eve = await ownPattern(page)
+    await addFriend(page, 'Alice', '000000a')
+    await expect(friends(page)).toHaveText([/^You/, /^Alice/])
+    await restoreUser(page, 'Alice', state)
+    await addFriend(page, 'Eve', '000000e')
+    await expect(friends(page)).toHaveText([/./, /./, /./, /./, /Eve/])
+
+    return { state, patterns: { alice, bob, charlie, david, eve } }
+}
+
+export const divWithText = (page: Page, text: string): Locator => page.locator('div', { hasText: text }).first()
+
+export async function rename(page: Page, nth: number, name: string): Promise<void> {
+    const field = page.locator('span.editable_content').nth(nth)
+    await field.click()
+    await field.fill(name)
+    await field.press('Enter')
 }
 
 export async function addFriend(page: Page, friendName: string, friendID: string): Promise<void> {

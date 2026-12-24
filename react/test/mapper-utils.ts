@@ -1,8 +1,6 @@
 import fs from 'fs'
 import { gunzipSync, gzipSync } from 'zlib'
 
-import chalkTemplate from 'chalk-template'
-import * as diff from 'diff'
 import { ClientFunction, Selector } from 'testcafe'
 
 import { target, saveString, waitForDownload, grabDownload, waitForLoading, urbanstatsFixture, safeReload, screencap } from './test_utils'
@@ -83,30 +81,6 @@ export async function drag(t: TestController, selector: Selector | string, delta
     const downEvent = { pointerId: 1, clientX: (elementRect.left + elementRect.right) / 2, clientY: (elementRect.bottom + elementRect.top) / 2 }
     const upEvent = { ...downEvent, clientX: downEvent.clientX + deltaX, clientY: downEvent.clientY + deltaY }
     await t.dispatchEvent(selector, 'pointerdown', downEvent).dispatchEvent(selector, 'pointermove', upEvent).dispatchEvent(selector, 'pointerup', upEvent)
-}
-
-export function nastyDiff(actual: string, expected: string): void {
-    actual = actual.replaceAll('\u00a0', ' ')
-
-    if (actual === expected) {
-        return
-    }
-
-    const changes = diff.diffChars(actual, expected)
-
-    console.error(changes.map(change => ({
-        ...change,
-        chars: Array.from(change.value).map(c => c.charCodeAt(0)),
-    })))
-
-    changes.forEach((part) => {
-        // green for additions, red for deletions, grey for common parts
-        // eslint-disable-next-line no-restricted-syntax -- Colors for test output
-        const color = part.added ? 'green' : part.removed ? 'red' : 'grey'
-        process.stdout.write(chalkTemplate`{${color} ${part.value}}`)
-    })
-
-    throw new Error(`strings different\n${actual}`)
 }
 
 export function testCode(testFn: () => TestFn, geographyKind: string, universe: string, code: string, name: string, includeGeojson: boolean = false): void {

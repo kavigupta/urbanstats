@@ -408,16 +408,7 @@ export async function clickMapFeature(r: RegExp): Promise<void> {
     }, { dependencies: { r } })()
 }
 
-export async function dataValues(): Promise<string[]> {
-    const selector = Selector('span').withAttribute('class', /testing-statistic-value/)
-    const values = [] as string[]
-    for (let i = 0; i < await selector.count; i++) {
-        values.push(await selector.nth(i).innerText)
-    }
-    return values
-}
-
-export function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
+function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
     // https://issues.chromium.org/issues/406821212#comment2
     return new Proxy(cdpSession, {
         get(s, prop: keyof Object) {
