@@ -1,17 +1,11 @@
-import { expect, Page } from '@playwright/test'
-
-import { downloadPNG, expectNoErrors, mainCode, toggleCustomScript } from './mapper_playwright_utils'
+import { downloadPNG, expectMainCode, expectNoErrors, toggleCustomScript } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
 import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-
-async function expectCodeInMainField(page: Page, code: string): Promise<void> {
-    await expect.poll(async () => (await mainCode(page).textContent())?.trim()).toBe(code.trim())
-}
 
 function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string): void {
     urbanstatsFixture(name, urlFromCode(geographyKind, universe, code), { beforeEach: waitForLoading }, () => {
         testFn(name, async ({ page }, testInfo) => {
-            await expectCodeInMainField(page, code)
+            await expectMainCode(page, code)
             await expectNoErrors(page)
             await toggleCustomScript(page)
             // now in autoux mode
@@ -19,7 +13,7 @@ function testCode(testFn: typeof test.only, geographyKind: string, universe: str
             await toggleCustomScript(page)
             // now in custom mode
             await expectNoErrors(page)
-            await expectCodeInMainField(page, code)
+            await expectMainCode(page, code)
             await toggleCustomScript(page)
             // now in autoux mode
             await expectNoErrors(page)
@@ -27,7 +21,7 @@ function testCode(testFn: typeof test.only, geographyKind: string, universe: str
             await waitForLoading(page)
             await toggleCustomScript(page)
             // back to custom mode
-            await expectCodeInMainField(page, code)
+            await expectMainCode(page, code)
             await screencap(page, testInfo, { removeEntireMap: false })
             await downloadPNG(page, testInfo)
         })
