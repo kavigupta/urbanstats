@@ -2,11 +2,8 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { constantCategories } from '../src/urban-stats-script/documentation-category'
 
+import { nthEditor } from './mapper_playwright_utils'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-
-function nthEditor(page: Page, n: number): Locator {
-    return page.locator('pre[contenteditable="plaintext-only"]:not([inert] *)').nth(n)
-}
 
 function describeSelection(page: Page): Promise<{ isCollapsed: boolean, anchor: string, focus: string, activeElement: string }> {
     return page.evaluate(() => {
