@@ -70,6 +70,9 @@ urbanstatsFixture('the header keeps a universe only while there is one', url({ g
         await expect(universeFlag).toBeVisible()
         await page.locator('[data-test-id=test-add-geography-button]').click()
         await expect(universeFlag).toHaveCount(0)
+        // The maps are rebuilt for the new geography, and the end-of-test accessibility check can catch them half-labelled
+        await waitForLoading(page)
+        await waitForMapsToRender(page)
     })
 })
 
