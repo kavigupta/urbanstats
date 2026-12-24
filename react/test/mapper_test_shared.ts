@@ -1,6 +1,6 @@
 // Used by both the TestCafe and Playwright tests, so this can't import either framework
 
-import { gzipSync } from 'zlib'
+import { gunzipSync, gzipSync } from 'zlib'
 
 import { target } from './target'
 
@@ -12,6 +12,11 @@ export function urlFromCode(geographyKind: string, universe: string, code: strin
         },
     })
     return `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
+}
+
+export function settingsFromURL(url: string): unknown {
+    const encodedSettings = new URL(url).searchParams.get('settings') ?? (() => { throw new Error('no settings') })()
+    return JSON.parse(gunzipSync(Buffer.from(encodedSettings, 'base64')).toString())
 }
 
 // The Bay Area inset's border runs under the Boston inset, which should cover it.

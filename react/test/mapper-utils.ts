@@ -1,5 +1,4 @@
 import fs from 'fs'
-import { gunzipSync } from 'zlib'
 
 import { ClientFunction, Selector } from 'testcafe'
 
@@ -33,11 +32,6 @@ export async function checkBox(t: TestController, label: RegExp): Promise<void> 
 
 export async function toggleCustomScript(t: TestController): Promise<void> {
     await checkBox(t, /^Enable custom script/)
-}
-
-export function settingsFromURL(url: string): unknown {
-    const encodedSettings = new URL(url).searchParams.get('settings') ?? (() => { throw new Error('no settings') })()
-    return JSON.parse(gunzipSync(Buffer.from(encodedSettings, 'base64')).toString())
 }
 
 export function getCodeFromMainField(): Promise<string> {
