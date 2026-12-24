@@ -34,18 +34,6 @@ export async function checkTextboxesDirect(t: TestController, txts: string[], nt
         })
     }
 }
-const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
-
-export async function withHamburgerMenu(t: TestController, block: () => Promise<void>): Promise<void> {
-    if (await hamburgerMenu.exists) {
-        await t.click(hamburgerMenu)
-    }
-    await block()
-    if (await hamburgerMenu.exists) {
-        await t.click(hamburgerMenu)
-    }
-}
-
 export async function waitForQuizLoading(t: TestController): Promise<void> {
     // Wait for various components that need to load
     while (await Selector(`[data-test-loading-quiz=true]`).exists) {
