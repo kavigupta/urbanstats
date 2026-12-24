@@ -13,22 +13,37 @@ export function enabledButton(page: Page, text: string): Locator {
 // MapLibre pans on mouse events, which `pointerDrag` doesn't send
 export async function mouseDrag(page: Page, locator: Locator, offset: { x: number, y: number }, deltaX: number, deltaY: number): Promise<void> {
     const box = (await locator.boundingBox())!
-    await page.mouse.move(box.x + offset.x, box.y + offset.y)
+    const start = { x: box.x + offset.x, y: box.y + offset.y }
+    await page.mouse.move(start.x, start.y)
     await page.mouse.down()
-    await page.mouse.move(box.x + offset.x + deltaX, box.y + offset.y + deltaY, { steps: 20 })
+    // The reference screenshots were taken with drags that stopped at the viewport's edge
+    const viewport = page.viewportSize()!
+    const end = {
+        x: Math.min(Math.max(start.x + deltaX, 0), viewport.width - 1),
+        y: Math.min(Math.max(start.y + deltaY, 0), viewport.height - 1),
+    }
+    await page.mouse.move(end.x, end.y, { steps: 20 })
+    // MapLibre adds inertia from the moves in the last 160ms before the release
+    await page.waitForTimeout(200)
     await page.mouse.up()
+    // MapLibre only sees a release over the map. Otherwise the pan ends at the next move without a button.
+    await page.mouse.move(start.x, start.y)
 }
 
 export async function wheel(page: Page, selector: string, deltaY: number, offset: { x: number, y: number }): Promise<void> {
-    await page.evaluate(({ selector: mapSelector, deltaY: delta, offset: { x, y } }) => {
+    await page.evaluate(async ({ selector: mapSelector, deltaY: delta, offset: { x, y } }) => {
         const element = document.querySelector(`${mapSelector} .maplibregl-canvas-container`)!
         const elementRect = element.getBoundingClientRect()
         const eventLocation = {
             clientX: ((elementRect.left + elementRect.right) / 2) + x,
             clientY: ((elementRect.bottom + elementRect.top) / 2) + y,
         }
+        // A drag that starts before the zoom animation ends would cut it short
+        const mapObj = (window as unknown as TestWindow).testUtils.maps.get(document.querySelector(mapSelector)!.id)!
+        const zoomEnded = mapObj.once('zoomend')
         // Magic constant simulates a scroll wheel so our events are processed properly
         element.dispatchEvent(new WheelEvent('wheel', { deltaY: delta * 4.000244140625, ...eventLocation }))
+        await zoomEnded
     }, { selector, deltaY, offset })
 }
 
