@@ -5,17 +5,7 @@ import { promisify } from 'util'
 import { ClientFunction, Selector } from 'testcafe'
 
 import { quizDatabase, runForTest } from './quiz_test_shared'
-import { safeClearLocalStorage, safeReload, screencap, target, urbanstatsFixture, waitForQuizLoading } from './test_utils'
-
-export async function quizScreencap(t: TestController): Promise<void> {
-    await t.eval(() => {
-        const elem = document.getElementById('quiz-timer')
-        if (elem) {
-            elem.remove()
-        }
-    })
-    await screencap(t)
-}
+import { safeClearLocalStorage, safeReload, urbanstatsFixture, waitForQuizLoading } from './test_utils'
 
 export async function clickButtons(t: TestController, whichs: string[]): Promise<void> {
     for (const which of whichs) {
@@ -67,31 +57,8 @@ export function quizFixture(
     }, { afterEach })
 }
 
-export async function runQuery(t: TestController, query: string): Promise<string> {
-    // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
-    // server happens to be holding the write lock.
-    const commandLine = `sqlite3 -cmd ".timeout 10000" '${quizDatabase}' "${query}"`
-    await t.wait(500)
-    const result = await promisify(exec)(commandLine)
-    return result.stdout
-}
-
 export function tempfileName(): string {
     return `/tmp/quiz_test_${Math.floor(Math.random() * 1000000)}`
-}
-
-export async function withMockedClipboard(t: TestController, runner: () => Promise<void>): Promise<string[]> {
-    await t.eval(() => {
-        const mock: ((text: string) => Promise<void>) & { calls: string[] } = function (text: string) {
-            mock.calls.push(text)
-            return Promise.resolve()
-        }
-        mock.calls = []
-        navigator.clipboard.writeText = mock
-    })
-    await runner()
-    const calls = await t.eval(() => (navigator.clipboard.writeText as unknown as { calls: string[] }).calls) as string[]
-    return calls
 }
 
 export const friendsText = ClientFunction<string[], []>(() => {
@@ -103,67 +70,3 @@ export const friendsText = ClientFunction<string[], []>(() => {
     }
     return results
 })
-
-const correctAnswerSequences = new Map<string, string[]>()
-
-async function collectCorrectJuxtaInfiniteAnswers(t: TestController, seeds: string[], version: number, cas: Map<string, string[]>): Promise<void> {
-    for (const seed of seeds) {
-        // set localStorage such that I_{seedStr}_{version} has had 30 questions answered
-        await t.eval(() => {
-            localStorage.quiz_history = JSON.stringify({
-                [`I_${seed}_${version}`]: {
-                    // false so the quiz ends
-                    correct_pattern: Array(30).fill(false),
-                    choices: Array(30).fill('a'),
-                },
-            })
-        }, { dependencies: { seed, version } })
-        await t.navigateTo(`${target}/quiz.html#mode=infinite&seed=${seed}&v=${version}`)
-        await safeReload(t)
-        await waitForQuizLoading(t)
-        // Get all quiz_result_symbol elements and the text therein
-        const symbols = Selector('.quiz_result_comparison_symbol')
-        const symbolsCount = await symbols.count
-        const correctAnswers: string[] = []
-        for (let i = 0; i < symbolsCount; i++) {
-            const symbol = symbols.nth(i)
-            const text = await symbol.innerText
-            if (text === '>') {
-                correctAnswers.push('a')
-            }
-            else if (text === '<') {
-                correctAnswers.push('b')
-            }
-            else {
-                throw new Error(`unexpected text ${text} in ${await symbol.textContent}`)
-            }
-        }
-        cas.set(seed, correctAnswers)
-    }
-}
-
-export function collectCorrectJuxtaInfiniteAnswersFixture(seeds: string[], version: number, cas?: Map<string, string[]>): void {
-    quizFixture(
-        'collect correct answers',
-        `${target}/quiz.html`,
-        {},
-        ``,
-        'desktop',
-    )
-
-    test('collect correct answers', async (t) => {
-        await collectCorrectJuxtaInfiniteAnswers(t, seeds, version, cas ?? correctAnswerSequences)
-    })
-}
-
-export async function provideAnswers(t: TestController, start: number, isCorrect: boolean[] | string, seed: string, cas?: Map<string, string[]>): Promise<void> {
-    // check if isCorrect is a string, then interpret as 0s and 1s
-    if (typeof isCorrect === 'string') {
-        isCorrect = isCorrect.split('').map(c => c === '1')
-    }
-    const correctAnswerSequence = (cas ?? correctAnswerSequences).get(seed)!
-    for (let i = start; i < start + isCorrect.length; i++) {
-        await clickButton(t, isCorrect[i - start] === (correctAnswerSequence[i] === 'a') ? 'a' : 'b')
-        await t.wait(500)
-    }
-}

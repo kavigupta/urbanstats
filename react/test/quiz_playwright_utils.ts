@@ -74,6 +74,11 @@ export async function safeReload(page: Page): Promise<void> {
     await waitForLoading(page)
 }
 
+export async function goto(page: Page, url: string): Promise<void> {
+    await page.goto(url)
+    await waitForLoading(page)
+}
+
 export async function runQuery(query: string): Promise<string> {
     // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
     // server happens to be holding the write lock.
@@ -180,6 +185,8 @@ export async function setupMultipleFriends(page: Page): Promise<{ state: ReturnT
 
 export const divWithText = (page: Page, text: string): Locator => page.locator('div', { hasText: text }).first()
 
+export const divWithExactText = (page: Page, text: string): Locator => page.locator('div', { hasText: new RegExp(`^${text}$`) }).first()
+
 export async function rename(page: Page, nth: number, name: string): Promise<void> {
     const field = page.locator('span.editable_content').nth(nth)
     await field.click()
@@ -191,4 +198,13 @@ export async function addFriend(page: Page, friendName: string, friendID: string
     await page.getByPlaceholder('Friend Name').fill(friendName)
     await page.getByPlaceholder('Friend ID or Email').fill(friendID)
     await page.getByRole('button', { name: 'Add', exact: true }).click()
+    // The friend is only added after a server request, which clears the fields
+    await expect(page.getByPlaceholder('Friend Name')).toHaveValue('')
+}
+
+export async function removeFriend(page: Page, nth: number): Promise<void> {
+    const removeButtons = page.getByRole('button', { name: 'Remove', exact: true })
+    const count = await removeButtons.count()
+    await removeButtons.nth(nth).click()
+    await expect(removeButtons).toHaveCount(count - 1)
 }

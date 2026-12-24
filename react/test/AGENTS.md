@@ -53,7 +53,7 @@ runner, `--test`, snapshots and CI treat both the same way. `--live` is TestCafe
 
 ## The snapshot diff viewer test
 
-`snapshot-diff-viewer.test.ts` also starts a server of its own: a second dev server on a free port,
+`snapshot-diff-viewer.spec.ts` also starts a server of its own: a second dev server on a free port,
 with its own output path and a local run it builds in a temporary directory, so it leaves the
 running dev server and your `changed_snapshots` alone.
 
