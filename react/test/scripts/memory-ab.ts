@@ -76,7 +76,7 @@ async function measure(out: string): Promise<number> {
             )
             const log = path.join(work, `${out}.test.${attempt}.log`)
             await fs.writeFile(log, result.all ?? '')
-            const bytes = [...(result.all ?? '').matchAll(/bytes: (\d+)/g)].at(-1)
+            const bytes = [...(result.all ?? '').matchAll(/total bytes: (\d+)/g)].at(-1)
             if (bytes !== undefined) {
                 return Number(bytes[1])
             }
