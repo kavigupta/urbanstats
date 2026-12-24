@@ -1,7 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test'
 
+import { checkSelector, toggleCustomScript } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { checkSelector, target, test, toggleCustomScript, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 function docButton(page: Page): Locator {
     return page.locator('a[title="USS Documentation"]:not([inert] *)')
