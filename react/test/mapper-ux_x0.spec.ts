@@ -84,7 +84,7 @@ mapper(test, 'cluster map enable insets', { code: 'clusterMap(data=density_pw_1k
     await expectNoErrors(page)
     await checkSelector(page, /^Insets/).click()
     await expectNoErrors(page)
-    await screencap(page, testInfo, { removeEntireMap: false, scrollPaneTo: checkSelector(page, /^Insets/) })
+    await screencap(page, testInfo, { removeEntireMap: false, scrollPaneTo: { pane: page.locator('[data-test=split-left]'), subject: checkSelector(page, /^Insets/) } })
 })
 
 mapper(test, 'scale shows the bounds it computed', { code: 'cMap(data=density_pw_1km, scale=linearScale(min=1, max=3), ramp=rampUridis)' }, async (page) => {
