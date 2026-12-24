@@ -1,7 +1,8 @@
 import { expect, Page } from '@playwright/test'
 
+import { downloadPNG, expectNoErrors, mainCode, toggleCustomScript } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { downloadPNG, expectNoErrors, mainCode, screencap, test, toggleCustomScript, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 async function expectCodeInMainField(page: Page, code: string): Promise<void> {
     await expect.poll(async () => (await mainCode(page).textContent())?.trim()).toBe(code.trim())
