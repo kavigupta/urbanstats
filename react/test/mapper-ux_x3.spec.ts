@@ -1,33 +1,8 @@
-import { expect, Locator, Page, TestInfo } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 
+import { checkSelector, checkTextboxesDirect, dragHandle, errors, expectCode, expectMainCode, expectNoErrors, mainCode, mapper, nthEditor, toggleCustomScript } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { checkSelector, downloadCSV, drag, errors, expectCode, expectNoErrors, getInput, mainCode, nthEditor, replaceInput, saveSnapshot, screencap, test, toggleCustomScript, urbanstatsFixture, waitForLoading } from './playwright_utils'
-
-// Iceland and Urban Center by default, since they have little data to load
-function mapper(
-    testFn: typeof test.only,
-    name: string,
-    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
-    testBlock: (page: Page, testInfo: TestInfo) => Promise<void>,
-): void {
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, ({ page }, testInfo) => testBlock(page, testInfo))
-    })
-}
-
-async function checkTextboxesDirect(page: Page, names: string[]): Promise<void> {
-    for (const name of names) {
-        const checkbox = page.locator('div.checkbox-setting:not([inert] *)').getByRole('checkbox', { name, exact: true }).first()
-        const wasChecked = await checkbox.isChecked()
-        await checkbox.click()
-        await expect(checkbox, `Clicking ${name} did not toggle it`).toBeChecked({ checked: !wasChecked })
-    }
-}
-
-/** Unlike `toHaveText`, this compares whitespace too. */
-async function expectMainCode(page: Page, expected: string): Promise<void> {
-    await expect.poll(() => mainCode(page).textContent()).toBe(expected)
-}
+import { downloadCSV, drag, getInput, replaceInput, saveSnapshot, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 async function expectMainCodeContains(page: Page, expected: string): Promise<void> {
     await expect.poll(() => mainCode(page).textContent()).toContain(expected)
@@ -40,8 +15,6 @@ function rampVectorEditor(page: Page): Locator {
 function convertToTableButton(page: Page): Locator {
     return page.locator('button[data-test-id="convert-to-table"]')
 }
-
-const dragHandle = (page: Page, nth: number): Locator => page.locator('button[aria-roledescription="sortable"]:not([inert] *)').nth(nth)
 
 mapper(test, 'custom ramp can be rebuilt after deleting all elements', { code: 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page) => {
     await page.setViewportSize({ width: 2200, height: 1600 })
@@ -292,7 +265,7 @@ urbanstatsFixture('cluster-map-population-filter-steps', urlFromCode('County', '
     test('cluster-map-population-filter-steps', async ({ page }, testInfo) => {
         await expectNoErrors(page)
         await toggleCustomScript(page) // switch to Auto UX (custom unchecked)
-        await checkTextboxesDirect(page, ['Filter?'])
+        await checkTextboxesDirect(page, ['Filter?'], 0)
         await replaceInput(page, 'PW Density (r=1km)', 'Population')
         await replaceInput(page, '>', '<')
 
