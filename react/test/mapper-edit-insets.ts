@@ -167,7 +167,7 @@ export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 
                 await page.keyboard.press('Control+y')
                 await check(page, after)
                 await enabledButton(page, confirmation).click()
-                // The maps remount, and can take longer than the poll to lay out on a busy machine
+                // The maps remount, and can take longer than `check` polls for to lay out on a busy machine
                 await waitForLoading(page)
 
                 if (confirmation === 'Accept') {
