@@ -3,7 +3,8 @@ import fs from 'fs/promises'
 import { Selector } from 'testcafe'
 
 import { nthEditor, typeInEditor } from './editor_test_utils'
-import { checkBox, checkSelector, downloadPNG, getCodeFromMainField, getErrors, getInput, replaceInput, settingsFromURL, toggleCustomScript } from './mapper-utils'
+import { checkBox, checkSelector, downloadPNG, getCodeFromMainField, getErrors, getInput, replaceInput, toggleCustomScript } from './mapper-utils'
+import { settingsFromURL } from './mapper_test_shared'
 import { tempfileName } from './quiz_test_utils'
 import { getLocation, mapper, safeReload, screencap, waitForDownload, waitForLoading } from './test_utils'
 

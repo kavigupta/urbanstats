@@ -5,7 +5,8 @@ import { ClientFunction, Selector } from 'testcafe'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { editInsetsButton, getErrors, handle, numMaps, settingsFromURL, toggleCustomScript } from './mapper-utils'
+import { editInsetsButton, getErrors, handle, numMaps, toggleCustomScript } from './mapper-utils'
+import { settingsFromURL } from './mapper_test_shared'
 import { tempfileName } from './quiz_test_utils'
 import { clickMapFeature, flaky, getLocation, screencap, target, urbanstatsFixture, waitForDownload, waitForLoading, waitForMapsToRender } from './test_utils'
 

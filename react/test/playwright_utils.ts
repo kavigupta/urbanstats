@@ -249,11 +249,29 @@ export async function screencap(
         await waitForMapsToRender(page)
     }
     if (scrollPaneTo !== undefined) {
-        // Playwright's `scrollIntoViewIfNeeded` would stop with the subject at the pane's edge
         await scrollPaneTo.evaluate((element) => {
-            const { top, bottom } = element.getBoundingClientRect()
-            if (top < 0 || bottom > window.innerHeight) {
-                element.scrollIntoView({ block: 'center' })
+            const { top, bottom, height } = element.getBoundingClientRect()
+            const pane = element.closest<HTMLElement>('[data-test=split-left]')
+            if (pane === null) {
+                if (top < 0 || bottom > window.innerHeight) {
+                    element.scrollIntoView({ block: 'center' })
+                }
+                return
+            }
+            // The reference screenshots were taken by TestCafe, whose scrollIntoView leaves a subject that is
+            // already in view, and otherwise leaves up to 50px between it and the pane's edge
+            const paneTop = pane.getBoundingClientRect().top + pane.clientTop
+            const fromTop = Math.ceil(top - paneTop)
+            const fromBottom = Math.floor(paneTop + pane.clientHeight - bottom)
+            if (fromTop >= 0 && fromBottom >= 0) {
+                return
+            }
+            const margin = Math.min(50, pane.clientHeight - height)
+            if (fromTop < margin) {
+                pane.scrollTop += fromTop - margin
+            }
+            else if (fromBottom < margin) {
+                pane.scrollTop += Math.min(fromTop, margin - fromBottom)
             }
         })
     }
