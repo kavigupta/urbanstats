@@ -147,16 +147,6 @@ export async function downloadImage(t: TestController): Promise<void> {
     await grabDownload(t, download, '.png')
 }
 
-export async function downloadCSV(t: TestController): Promise<string> {
-    const laterThan = Date.now()
-    const csvButton = Selector('button').withAttribute('aria-label', 'Export as CSV')
-    await t.click(csvButton)
-
-    const downloadedFilePath = await waitForDownload(t, laterThan, '.csv')
-    const csvContent = fs.readFileSync(downloadedFilePath, 'utf-8')
-    return csvContent
-}
-
 function mostRecentDownload(suffix: string): { path: string, mtime: number } | undefined {
     // get the most recent file in the downloads folder
     const files = fs.readdirSync(downloadsFolder())
@@ -455,10 +445,6 @@ export const mapper = (testFn: () => TestFn) => (
     // use Iceland and Urban Center as a quick test (less data to load)
     urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code))
     testFn()(name, testBlock)
-}
-
-export function dragHandle(n: number): Selector {
-    return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)
 }
 
 type RequestHandler = (request: Protocol.Network.Request) => 'continue' | 'fail'
