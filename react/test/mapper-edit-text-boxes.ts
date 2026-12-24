@@ -1,16 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test'
 
+import { expectCode, expectNoErrors, pointerDrag, toggleCustomScript, waitForSelectionChange } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { expectCode, expectNoErrors, screencap, target, test, toggleCustomScript, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
-
-async function drag(locator: Locator, deltaX: number, deltaY: number): Promise<void> {
-    const box = (await locator.boundingBox())!
-    const downEvent = { pointerId: 1, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
-    const upEvent = { ...downEvent, clientX: downEvent.clientX + deltaX, clientY: downEvent.clientY + deltaY }
-    await locator.dispatchEvent('pointerdown', downEvent)
-    await locator.dispatchEvent('pointermove', upEvent)
-    await locator.dispatchEvent('pointerup', upEvent)
-}
+import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 function exactText(text: string): RegExp {
     return new RegExp(`^${text}$`)
@@ -304,10 +296,10 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await expect.poll(() => getSelection(page)).toEqual(selection2)
 
             // Move, resize, and reorder text box
-            await drag(page.locator('[data-test="move"]').nth(1), 100, 100)
-            await drag(page.locator('[data-test="bottomRight"]').nth(1), 100, 100)
+            await pointerDrag(page.locator('[data-test="move"]').nth(1), 100, 100)
+            await pointerDrag(page.locator('[data-test="bottomRight"]').nth(1), 100, 100)
             await page.locator('[data-test="moveDown"]').first().click()
-            await drag(page.locator('[data-test="move"]').nth(1), -100, -100)
+            await pointerDrag(page.locator('[data-test="move"]').nth(1), -100, -100)
 
             // Finalize and verify
             await acceptButton(page).click()
