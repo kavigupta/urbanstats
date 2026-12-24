@@ -180,6 +180,8 @@ export async function setupMultipleFriends(page: Page): Promise<{ state: ReturnT
 
 export const divWithText = (page: Page, text: string): Locator => page.locator('div', { hasText: text }).first()
 
+export const divWithExactText = (page: Page, text: string): Locator => page.locator('div', { hasText: new RegExp(`^${text}$`) }).first()
+
 export async function rename(page: Page, nth: number, name: string): Promise<void> {
     const field = page.locator('span.editable_content').nth(nth)
     await field.click()
