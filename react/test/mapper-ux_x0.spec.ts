@@ -1,10 +1,10 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
-import { urlFromCode } from './mapper_test_shared'
 import {
-    checkSelector, errors, expectNoErrors, getInput, mainCode, nthEditor, replaceInput, screencap, test, toggleCustomScript, typeInEditor, urbanstatsFixture,
-    waitForLoading, waitForSelectionChange,
-} from './playwright_utils'
+    checkSelector, errors, expectNoErrors, mainCode, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange,
+} from './mapper_playwright_utils'
+import { urlFromCode } from './mapper_test_shared'
+import { getInput, replaceInput, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 // Iceland and Urban Center by default, since they have little data to load
 function mapper(
