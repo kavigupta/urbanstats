@@ -406,20 +406,6 @@ export async function safeReload(t: TestController): Promise<void> {
     })
 }
 
-export async function clickMapFeature(r: RegExp): Promise<void> {
-    return ClientFunction(() => {
-        for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const feature of features) {
-                if (r.test(feature)) {
-                    clickFeature(feature)
-                    return
-                }
-            }
-        }
-        throw new Error(`No feature clicked, none matching ${r}`)
-    }, { dependencies: { r } })()
-}
-
 function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
     // https://issues.chromium.org/issues/406821212#comment2
     return new Proxy(cdpSession, {
