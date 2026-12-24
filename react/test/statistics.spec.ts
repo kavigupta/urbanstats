@@ -3,7 +3,7 @@ import { parse } from 'csv-parse/sync'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { doSearch, downloadCSV, downloadImage, expectCode, expectSelection, getInput, nthEditor, replaceInput, saveSnapshot, screencap, target, test, typeInEditor, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
+import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, errors, expectCode, expectSelection, getInput, nthEditor, replaceInput, saveSnapshot, screencap, target, test, typeInEditor, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -72,10 +72,6 @@ async function addColumn(page: Page, query: string): Promise<void> {
     await expect(page.locator('[data-test-id=selected-search-result]')).toContainText(query, { ignoreCase: true })
     await page.keyboard.press('Enter')
     await waitForLoading(page)
-}
-
-function errors(page: Page): Locator {
-    return page.locator('#test-editor-result:not([inert] *)')
 }
 
 async function checkTextboxesDirect(page: Page, names: string[], nth = 0): Promise<void> {
@@ -301,10 +297,6 @@ urbanstatsFixture('40 Mass state senate districts', `${target}/statistic.html?st
         await expect(ordinalCells(page).filter({ hasText: /^21$/ })).toHaveCount(0)
     })
 })
-
-function createUSSStatisticsPage(uss: string, start = 1, amount = 20, universe = 'California, USA', articleType = 'County'): string {
-    return `${target}/statistic.html?uss=${encodeURIComponent(uss)}&article_type=${encodeURIComponent(articleType)}&start=${start}&amount=${amount}&universe=${encodeURIComponent(universe)}`
-}
 
 const basicPage = `table(
     columns=[

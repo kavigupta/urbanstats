@@ -3,14 +3,12 @@ import { expect, Page } from '@playwright/test'
 import { target, test, waitForLoading } from './playwright_utils'
 // eslint-disable-next-line no-restricted-syntax -- One of the two auth files
 import { corruptTokens, email, quizAuthFixture, signInLink, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_playwright_utils'
-import { addFriend, clickButtons, createUser, goto, mockClipboard, restoreUser, runQuery, safeClearLocalStorage, safeReload, startingState } from './quiz_playwright_utils'
+import { addFriend, clickButtons, createUser, friends, goto, mockClipboard, restoreUser, runQuery, safeClearLocalStorage, safeReload, startingState } from './quiz_playwright_utils'
 import { exampleQuizHistory } from './quiz_test_shared'
 
 const played = (page: Page): ReturnType<Page['locator']> => page.locator('div', { hasText: /^51Played$/ }).first()
 
 const signedInText = (page: Page): ReturnType<Page['locator']> => page.locator('div', { hasText: `Signed in with ${email}.` }).first()
-
-const friends = (page: Page): ReturnType<Page['locator']> => page.locator('.testing-friends-section')
 
 function recordDialogs(page: Page): { type: string, message: string }[] {
     const dialogs: { type: string, message: string }[] = []
