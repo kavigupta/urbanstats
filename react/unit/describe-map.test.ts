@@ -3,14 +3,17 @@ import './util/fetch'
 import assert from 'assert/strict'
 import { test } from 'node:test'
 
+import geography_data_source_country from '../src/data/geography_data_source_country'
+import used_geographies from '../src/data/mapper/used_geographies'
 import { loadDescribeMap } from '../src/mapper/natural-language/describe-map'
 import { ConditionOperator, parseConditions } from '../src/mapper/natural-language/parse-conditions'
-import { parseGeography } from '../src/mapper/natural-language/parse-geography'
+import { normalizeKind, parseGeography } from '../src/mapper/natural-language/parse-geography'
 import { mapUSSFromString } from '../src/mapper/settings/map-uss'
 import { MapSettings } from '../src/mapper/settings/utils'
 import { toStatement } from '../src/urban-stats-script/ast'
 import { unparse } from '../src/urban-stats-script/parser'
 import { UnitSettings } from '../src/utils/quantity'
+import { pluralize } from '../src/utils/text'
 
 const describeMap = await loadDescribeMap()
 
@@ -63,6 +66,9 @@ testMap('diabetes in the US by congressional district', ['Congressional District
 testMap('congressional districts from the 1890s by population', ['Congressional District (1890s) in USA'], 'true', log('population'))
 testMap('rent burden in metro areas', ['MSA in USA'], 'true', linear('rent_over_40_percent'))
 testMap('air pollution among british metros', ['Metropolitan Cluster in United Kingdom'], 'true', linear('pm25_pollution'))
+testMap('air pollution among british metropolitan clusters', ['Metropolitan Cluster in United Kingdom'], 'true', linear('pm25_pollution'))
+testMap('air pollution among US mcs', ['Metropolitan Cluster in USA'], 'true', linear('pm25_pollution'))
+testMap('rainfall in 5M person circles', ['5M Person Circle in world'], 'true', linear('rainfall'))
 testMap('pop density in urban centers in India', ['Urban Center in India'], 'true', log('density_pw_1km'))
 testMap('population density in canadian provinces', ['Subnational Region in Canada'], 'true', log('density_pw_1km'))
 testMap('french speakers in Quebec ridings', ['CA Riding in Quebec, Canada'], 'true', linear('french_at_home'))
@@ -99,7 +105,6 @@ skipMap('obesity in counties with population between 10k and 50k', ['County in U
 skipMap('uninsured in counties where elevation is above 5000 feet', ['County in USA'], 'elevation > 1524', linear('uninsured'))
 skipMap('cancer in counties where commute time is over half an hour', ['County in USA'], 'commute_time_median > 30', linear('cancer'))
 skipMap('hh income by county', ['County in USA'], 'true', linear('median_household_income_usd'))
-skipMap('air pollution among british metropolitan clusters', ['Metropolitan Cluster in United Kingdom'], 'true', linear('pm25_pollution'))
 skipMap('gas heat in new england', ['Connecticut', 'Maine', 'Massachusetts', 'New Hampshire', 'Rhode Island', 'Vermont'].map(state => `County in ${state}, USA`), 'true', linear('utility_gas'))
 
 void test('every comparison wording', () => {
@@ -128,6 +133,55 @@ void test('geography names that are also other words', () => {
     assert.deepEqual(parseGeography('bus or subway in counties'), { geographies: [{ universe: 'USA', geographyKind: 'County' }], rest: 'bus or subway' })
     assert.equal(parseGeography('population in Georgia').geographies[0].universe, 'Georgia, USA')
     assert.equal(parseGeography('population in the country of Georgia').geographies[0].universe, 'Georgia')
+})
+
+void test('every geography kind is recognized by name', () => {
+    for (const kind of used_geographies) {
+        const universe = (geography_data_source_country as Record<string, string | undefined>)[kind] ?? (kind === 'Subnational Region' ? 'USA' : 'world')
+        for (const name of [kind, pluralize(kind), kind.toLowerCase()]) {
+            assert.deepEqual(parseGeography(`rain by ${name}`), { geographies: [{ universe, geographyKind: kind }], rest: 'rain' }, name)
+        }
+    }
+})
+
+void test('the longest geography name wins', () => {
+    assert.equal(parseGeography('rain in state house districts').geographies[0].geographyKind, 'State House District')
+    assert.equal(parseGeography('rain in county subdivisions').geographies[0].geographyKind, 'CCD')
+    // Not California
+    assert.deepEqual(parseGeography('rain in CA census divisions').geographies, [{ universe: 'Canada', geographyKind: 'CA Census Division' }])
+})
+
+void test('the geography kind after by, in or among wins, then the one at the beginning, then the longest', () => {
+    const kinds: [string, string][] = [
+        ['born in the state by zip', 'ZIP'],
+        ['transplants born in another state by msa', 'MSA'],
+        ['place of birth by ZIP', 'ZIP'],
+        ['born in the state among Ohio and Utah zips', 'ZIP'],
+        ['born in the state in the US by zip', 'ZIP'],
+        ['counties, born in the state', 'County'],
+        ['born outside the state for state house districts', 'State House District'],
+        // "neighborhoods" has more letters, but fewer words
+        ['neighborhoods or zip codes', 'Neighborhood'],
+        ['rain for neighborhoods or zip codes', 'ZIP'],
+    ]
+    for (const [query, kind] of kinds) {
+        assert.equal(parseGeography(query).geographies[0].geographyKind, kind, query)
+    }
+})
+
+void test('"state" in the name of a state is not a kind', () => {
+    for (const query of ['rain in New York state counties', 'rain in counties in the state of New York', 'rain in New York state']) {
+        assert.deepEqual(parseGeography(query), { geographies: [{ universe: 'New York, USA', geographyKind: 'County' }], rest: 'rain' }, query)
+    }
+    assert.deepEqual(parseGeography('rain in New York state house districts').geographies, [{ universe: 'New York, USA', geographyKind: 'State House District' }])
+})
+
+void test('a kind the universe lacks becomes its equivalent, or else the default', () => {
+    assert.equal(normalizeKind('CA Riding', 'Ohio, USA'), 'Congressional District')
+    assert.equal(normalizeKind('Congressional District (1890s)', 'Canada'), 'CA Riding')
+    assert.equal(normalizeKind('City', 'France'), 'Urban Center')
+    assert.equal(normalizeKind('School District', 'Canada'), 'Subnational Region')
+    assert.equal(normalizeKind('Country', 'Ohio, USA'), 'County')
 })
 
 void test('a county is whatever the country calls one', () => {
