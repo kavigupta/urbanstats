@@ -11,7 +11,8 @@ import { persistentClient } from '../utils/urbanstats-persistent-client'
 import { useObserverSets } from '../utils/useObserverSets'
 
 import { QuizModel } from './quiz'
-import { AuthenticationError, syncWithGoogleDrive } from './sync'
+import { AuthenticationError, localProfileKey, syncWithGoogleDrive } from './sync'
+import { SyncScheduler } from './sync-scheduler'
 
 const tokenSchema = z.object({
     accessToken: z.string(),
@@ -118,7 +119,9 @@ export class AuthenticationStateMachine {
     }
     /* eslint-enable react-hooks/rules-of-hooks */
 
-    private isSyncing = false
+    private syncScheduler = new SyncScheduler(1000, () => this.syncProfileInBackground(), localProfileKey, (busy) => {
+        TestUtils.shared.testSyncing = busy
+    })
 
     private constructor() {
         const loaded = loadState()
@@ -138,18 +141,8 @@ export class AuthenticationStateMachine {
 
         this.syncEmailAssociationInBackground()
 
-        let syncTimeout: ReturnType<typeof setTimeout> | undefined
-        const syncDelay = 1000
-
         const observer = (trigger: string) => (): void => {
-            if (!this.isSyncing) {
-                debugLog(`sync triggered by ${trigger}`)
-                clearTimeout(syncTimeout)
-                syncTimeout = setTimeout(() => { this.syncProfileInBackground() }, syncDelay)
-            }
-            else {
-                debugLog(`sync trigger from ${trigger} dropped, already syncing`)
-            }
+            this.syncScheduler.changed(trigger)
         }
 
         QuizModel.shared.history.observers.add(observer('history'))
@@ -157,12 +150,13 @@ export class AuthenticationStateMachine {
 
         window.addEventListener('focus', observer('window focus'))
 
-        this.syncProfileInBackground()
+        void this.syncScheduler.request(() => this.syncProfileInBackground())
     }
 
-    private syncProfileInBackground(): void {
-        this.syncProfile().catch((e: unknown) => {
+    private syncProfileInBackground(): Promise<string | undefined> {
+        return this.syncProfile().catch((e: unknown) => {
             console.error('Error syncing profile', e)
+            return undefined
         })
     }
 
@@ -172,15 +166,13 @@ export class AuthenticationStateMachine {
         })
     }
 
-    private async syncProfile(token?: string): Promise<void> {
-        TestUtils.shared.testSyncing = true
+    private async syncProfile(token?: string): Promise<string | undefined> {
         try {
             token ??= await this.getAccessToken()
             if (token === undefined) {
-                return
+                return undefined
             }
-            this.isSyncing = true
-            await syncWithGoogleDrive(token)
+            return await syncWithGoogleDrive(token)
         }
         catch (e) {
             if (e instanceof AuthenticationError) {
@@ -188,10 +180,6 @@ export class AuthenticationStateMachine {
                 this.authenticationError()
             }
             throw e
-        }
-        finally {
-            this.isSyncing = false
-            TestUtils.shared.testSyncing = false
         }
     }
 
@@ -276,7 +264,7 @@ export class AuthenticationStateMachine {
 
         const email = await traced('completeSignIn associate email', () => this.associateEmail(token.accessToken))
 
-        await traced('completeSignIn sync profile', () => this.syncProfile(token.accessToken))
+        await traced('completeSignIn sync profile', () => this.syncScheduler.request(() => this.syncProfile(token.accessToken)))
 
         this.setState({
             state: 'signedIn',

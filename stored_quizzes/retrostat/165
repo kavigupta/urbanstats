@@ -1,0 +1,117 @@
+[
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "PW Density (r=4km)",
+      "stat_path": "ad_4",
+      "question": "higher population-weighted density (r=4km)!TOOLTIP Population-weighted density is computed by computing the density within the given radius for each person in the region and then averaging the results. This is a better measure of the density that people actually experience.",
+      "longname_a": "Valle del Cauca, Colombia",
+      "longname_b": "Tshopo, Democratic Republic of the Congo",
+      "stat_a": 9053.1767578125,
+      "stat_b": 2229.92919921875
+    },
+    "b": {
+      "stat_column": "Employed in Public administration %",
+      "stat_path": "industry_public_administration",
+      "question": "higher % of workers employed in public administration!TOOLTIP executive offices, legislative bodies, public finance activities, public order and safety activities, etc.",
+      "longname_a": "Killeen-Temple MSA, TX, USA",
+      "longname_b": "Reading MSA, PA, USA",
+      "stat_a": 0.09538669884204865,
+      "stat_b": 0.026188677176833153
+    },
+    "a_ease": 0.6663275686673449,
+    "b_ease": 0.26436781609195403
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Employed in Other services, except public administration %",
+      "stat_path": "industry_other_services,_except_public_administration",
+      "question": "higher % of workers employed in other service industries, except public administration!TOOLTIP repair and maintenance, personal care services, beauty salons, funeral homes, religious organizations, civic and social organizations, etc.",
+      "longname_a": "Burlington VT-Plattsburgh NY Media Market, USA",
+      "longname_b": "Jacksonville FL Media Market, USA",
+      "stat_a": 0.04626353830099106,
+      "stat_b": 0.051284823566675186
+    },
+    "b": {
+      "stat_column": "Self-care disability %",
+      "stat_path": "SELFCARE_cdc_2",
+      "question": "higher % of adults with a self-care disability",
+      "longname_a": "IL-01 (2023), USA",
+      "longname_b": "AZ-01 (2023), USA",
+      "stat_a": 0.051613710820674896,
+      "stat_b": 0.029018599539995193
+    },
+    "a_ease": 0.744131455399061,
+    "b_ease": 0.3336724313326551
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Mean high temp",
+      "stat_path": "mean_high_temp_4",
+      "question": "higher mean daily high temperature (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+      "longname_a": "Kyrgyzstan",
+      "longname_b": "Turkmenistan",
+      "stat_a": 58.52927017211914,
+      "stat_b": 72.07292175292969
+    },
+    "b": {
+      "stat_column": "Millennial %",
+      "stat_path": "generation_millenial",
+      "question": "higher % of people who are millennials!TOOLTIP born between 1982 and 1996",
+      "longname_a": "MA-06 (2023), USA",
+      "longname_b": "VA-02 (2023), USA",
+      "stat_a": 0.17780239880084991,
+      "stat_b": 0.21617372334003448
+    },
+    "a_ease": 0.7695590327169275,
+    "b_ease": 0.3662258392675483
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "2021GE 2-Coalition Margin",
+      "stat_path": "2021GE-coalition_margin",
+      "question": "!FULL Which voted more for the left-of-center parties in the 2021 Canadian general election?!TOOLTIP By 2-Coalition Margin, which is calculated as (Lib + NDP + Grn) - (Con + PPC). BQ is excluded from the coalition margin calculation.",
+      "longname_a": "Fraser Valley Regional district, British Columbia, Canada",
+      "longname_b": "Essex County, Ontario, Canada",
+      "stat_a": -0.0659649595618248,
+      "stat_b": 0.1709064245223999
+    },
+    "b": {
+      "stat_column": "Construction and extraction occupations %",
+      "stat_path": "occupation_construction_and_extraction_occupations",
+      "question": "higher % of workers employed in construction and extraction occupations!TOOLTIP carpenters, electricians, plumbers, roofers, miners, etc.",
+      "longname_a": "Pittsburgh [Urban Area], PA, USA",
+      "longname_b": "Antioch [Urban Area], CA, USA",
+      "stat_a": 0.03822680562734604,
+      "stat_b": 0.07455667108297348
+    },
+    "a_ease": 0.5913154533844189,
+    "b_ease": 0.1891604675876727
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Cohabiting With Partner (Gay) %",
+      "stat_path": "sors_cohabiting_partnered_gay",
+      "question": "higher % of people who are gay and cohabiting with a partner/spouse",
+      "longname_a": "Jackson [Urban Area], MS, USA",
+      "longname_b": "Reading [Urban Area], PA, USA",
+      "stat_a": 0.0027257606852799654,
+      "stat_b": 0.006142752710729837
+    },
+    "b": {
+      "stat_column": "Independent living disability %",
+      "stat_path": "INDEPLIVE_cdc_2",
+      "question": "higher % of adults with an independent living disability",
+      "longname_a": "Monroe County, New York, USA",
+      "longname_b": "Waukesha County, Wisconsin, USA",
+      "stat_a": 0.08648712933063507,
+      "stat_b": 0.04991595074534416
+    },
+    "a_ease": 0.8298714144411474,
+    "b_ease": 0.41963015647226176
+  }
+]
