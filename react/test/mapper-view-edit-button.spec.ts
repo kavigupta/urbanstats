@@ -1,7 +1,8 @@
 import { expect } from '@playwright/test'
 
+import { expectMainCode } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { mainCode, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const code = `pMap(
     data=density_pw_1km,
@@ -26,7 +27,7 @@ urbanstatsFixture('mapper view mode', urlFromCode('Urban Center', 'Argentina', c
         await editButton.click()
         await waitForLoading(viewer)
         await expect(editButton).toHaveCount(0)
-        await expect.poll(async () => (await mainCode(viewer).textContent())?.trim()).toBe(code)
+        await expectMainCode(viewer, code)
         await expect(viewer).not.toHaveURL(/view=true/)
     })
 })

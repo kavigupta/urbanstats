@@ -1,30 +1,14 @@
 import fs from 'fs'
 import { gunzipSync } from 'zlib'
 
-import { expect, Page, TestInfo } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
-import { urlFromCode } from './mapper_test_shared'
-import { checkSelector, download, downloadPNG, errors, expectCode, getInput, mainCode, nthEditor, replaceInput, screencap, test, toggleCustomScript, typeInEditor, urbanstatsFixture, waitForLoading } from './playwright_utils'
-
-// Iceland and Urban Center by default, since they have little data to load
-function mapper(
-    testFn: typeof test.only,
-    name: string,
-    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
-    testBlock: (page: Page, testInfo: TestInfo) => Promise<void>,
-): void {
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, ({ page }, testInfo) => testBlock(page, testInfo))
-    })
-}
+import { checkSelector, downloadPNG, errors, expectCode, expectMainCode, mainCode, mapper, nthEditor, toggleCustomScript, typeInEditor } from './mapper_playwright_utils'
+import { download, getInput, replaceInput, screencap, test, waitForLoading } from './playwright_utils'
 
 function settingsFromURL(url: string): unknown {
     const encodedSettings = new URL(url).searchParams.get('settings') ?? (() => { throw new Error('no settings') })()
     return JSON.parse(gunzipSync(Buffer.from(encodedSettings, 'base64')).toString())
-}
-
-async function expectMainCode(page: Page, code: string): Promise<void> {
-    await expect.poll(async () => (await mainCode(page).textContent())?.trim()).toBe(code)
 }
 
 // The map keeps the last value that parsed, so the screenshots depend on each prefix of the typed value
