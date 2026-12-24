@@ -1,7 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test'
 
+import { checkSelector, errors, expectCode, mainCode, toggleCustomScript, typeInEditor } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { checkSelector, errors, expectCode, getInput, mainCode, replaceInput, screencap, test, toggleCustomScript, typeInEditor, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { getInput, replaceInput, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const base = 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)'
 

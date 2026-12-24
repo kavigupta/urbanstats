@@ -1,7 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test'
 
+import { expectCode, expectNoErrors, toggleCustomScript, waitForSelectionChange } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
-import { expectCode, expectNoErrors, screencap, target, test, toggleCustomScript, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
+import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 async function drag(locator: Locator, deltaX: number, deltaY: number): Promise<void> {
     const box = (await locator.boundingBox())!

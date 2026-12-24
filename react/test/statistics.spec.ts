@@ -3,7 +3,8 @@ import { parse } from 'csv-parse/sync'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, errors, expectCode, expectSelection, getInput, nthEditor, replaceInput, saveSnapshot, screencap, target, test, toggleCustomScript, typeInEditor, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
+import { errors, expectCode, expectSelection, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange } from './mapper_playwright_utils'
+import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, getInput, replaceInput, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
