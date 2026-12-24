@@ -1,30 +1,9 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { urlFromCode } from './mapper_test_shared'
-import { checkSelector, errors, expectCode, getInput, mainCode, replaceInput, screencap, test, toggleCustomScript, typeInEditor, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkSelector, checkTextboxesDirect, errors, expectCode, mainCode, mapper, toggleCustomScript, typeInEditor } from './mapper_playwright_utils'
+import { getInput, replaceInput, screencap, test } from './playwright_utils'
 
 const base = 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)'
-
-function mapperTest(
-    testFn: typeof test.only,
-    name: string,
-    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
-    body: (page: Page) => Promise<void>,
-): void {
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, ({ page }) => body(page))
-    })
-}
-
-async function checkTextboxesDirect(page: Page, names: string[]): Promise<void> {
-    for (const name of names) {
-        const label = page.locator('label', { hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
-        const checkbox = page.locator('div.checkbox-setting:not([inert] *)').filter({ has: label }).first().locator('input')
-        const wasChecked = await checkbox.isChecked()
-        await checkbox.click()
-        await expect(checkbox).toBeChecked({ checked: !wasChecked })
-    }
-}
 
 async function expectErrors(page: Page, expected: string[]): Promise<void> {
     await expect(errors(page)).toHaveText(expected)
@@ -40,9 +19,9 @@ function addConditionButton(page: Page, nth = 0): Locator {
     return page.locator('button[data-test-id=test-add-condition-button]').nth(nth)
 }
 
-mapperTest(test, 'build a comparison', { code: base }, async (page) => {
+mapper(test, 'build a comparison', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     // Checking the box gives a comparison to start from, rather than an empty code box
     await expect(getInput(page, 'Comparison')).toBeVisible()
     await expect(getInput(page, 'PW Density (r=1km)')).toBeVisible()
@@ -58,9 +37,9 @@ mapperTest(test, 'build a comparison', { code: base }, async (page) => {
     await expect(mainCode(page)).toContainText('condition (population <= 1000000)')
 })
 
-mapperTest(test, 'arrow keys scroll the highlighted option into view', { code: base }, async (page) => {
+mapper(test, 'arrow keys scroll the highlighted option into view', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await getInput(page, 'PW Density (r=1km)').click()
     const optionIndex = 20
     const optionIsVisible = (): Promise<boolean> => page.evaluate(({ inputValue, index }) => {
@@ -77,9 +56,9 @@ mapperTest(test, 'arrow keys scroll the highlighted option into view', { code: b
     await expect.poll(optionIsVisible).toBe(true)
 })
 
-mapperTest(test, 'a comparison against another statistic', { code: base }, async (page) => {
+mapper(test, 'a comparison against another statistic', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await replaceInput(page, 'PW Density (r=1km)', 'Population')
     await replaceInput(page, 'Constant', 'PW Density (r=1km)')
     await expectErrors(page, [])
@@ -87,9 +66,9 @@ mapperTest(test, 'a comparison against another statistic', { code: base }, async
     await expect(mainCode(page)).toContainText('condition (population > density_pw_1km)')
 })
 
-mapperTest(test, 'filter on a name', { code: base }, async (page) => {
+mapper(test, 'filter on a name', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     // A string predicate compares names, so the operands restart as the geography names and a search box
     await replaceInput(page, '>', 'starts with')
     await expect(getInput(page, 'Name')).toBeVisible()
@@ -102,7 +81,7 @@ mapperTest(test, 'filter on a name', { code: base }, async (page) => {
 })
 
 // The needle's box shares a row with the operand and the operator, so the three have to line up
-mapperTest(test, 'a saved name filter lines up with the rest of its row', {
+mapper(test, 'a saved name filter lines up with the rest of its row', {
     code: `customNode("");\ncondition (startsWith(geoName, "A"))\n${base}`,
     geo: 'Subnational Region',
     universe: 'USA',
@@ -112,7 +91,7 @@ mapperTest(test, 'a saved name filter lines up with the rest of its row', {
     await screencap(page, test.info(), { removeEntireMap: true })
 })
 
-mapperTest(test, 'a name filter written as code comes up graphically', {
+mapper(test, 'a name filter written as code comes up graphically', {
     code: `customNode("");\ncondition (customNode("fuzzyMatch(geoName, \\"reykyavik\\")"))\n${base}`,
 }, async (page) => {
     await expect(getInput(page, 'fuzzy match')).toBeVisible()
@@ -125,9 +104,9 @@ mapperTest(test, 'a name filter written as code comes up graphically', {
     await expectErrors(page, [])
 })
 
-mapperTest(test, 'group conditions and nest them', { code: base }, async (page) => {
+mapper(test, 'group conditions and nest them', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await replaceInput(page, 'Comparison', 'All of')
     await expectErrors(page, [])
 
@@ -149,9 +128,9 @@ mapperTest(test, 'group conditions and nest them', { code: base }, async (page) 
     )
 })
 
-mapperTest(test, 'removing the second of two conditions ungroups', { code: base }, async (page) => {
+mapper(test, 'removing the second of two conditions ungroups', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await replaceInput(page, 'Comparison', 'All of')
     await replaceInput(page, '0', '10')
     await page.locator('button[title="Remove condition"]').nth(1).click()
@@ -160,7 +139,7 @@ mapperTest(test, 'removing the second of two conditions ungroups', { code: base 
     await expect(mainCode(page)).toContainText('condition (density_pw_1km > 10)')
 })
 
-mapperTest(test, 'a condition written as code comes up graphically', {
+mapper(test, 'a condition written as code comes up graphically', {
     code: `customNode("");\ncondition (customNode("population > 1000 & density_pw_1km > 5"))\n${base}`,
 }, async (page) => {
     // Already structured, so it opens in auto UX. Not a code box: the saved condition is read back into the grammar
@@ -170,9 +149,9 @@ mapperTest(test, 'a condition written as code comes up graphically', {
     await expectErrors(page, [])
 })
 
-mapperTest(test, 'leaving custom reads the code as a condition', { code: base }, async (page) => {
+mapper(test, 'leaving custom reads the code as a condition', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await replaceInput(page, 'Comparison', 'Custom Expression')
     await typeInEditor(page, 0, 'population > 50 & density_pw_1km < 8000', { clear: true })
     await expectErrors(page, [])
@@ -185,9 +164,9 @@ mapperTest(test, 'leaving custom reads the code as a condition', { code: base },
     await expect(mainCode(page)).toContainText('condition (population > 50 & density_pw_1km < 8000)')
 })
 
-mapperTest(test, 'an expression outside the grammar stays a code box', { code: base }, async (page) => {
+mapper(test, 'an expression outside the grammar stays a code box', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await replaceInput(page, 'Comparison', 'Custom Expression')
     await typeInEditor(page, 0, '!(population < 1000)', { clear: true })
     await replaceInput(page, 'Custom Expression', 'All of')
@@ -196,20 +175,20 @@ mapperTest(test, 'an expression outside the grammar stays a code box', { code: b
     await expectErrors(page, [])
 })
 
-mapperTest(test, 'unchecking the filter clears it', { code: base }, async (page) => {
+mapper(test, 'unchecking the filter clears it', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await replaceInput(page, '0', '10')
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await expect(getInput(page, 'Comparison')).toHaveCount(0)
     await toggleCustomScript(page)
     await expect(mainCode(page)).toContainText(base)
     await expect(mainCode(page)).not.toContainText('condition')
 })
 
-mapperTest(test, 'a parse error in one side of a comparison is reported there', { code: base }, async (page) => {
+mapper(test, 'a parse error in one side of a comparison is reported there', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await replaceInput(page, 'PW Density (r=1km)', 'Custom Expression')
     await typeInEditor(page, 0, 'density_pw_1km +', { clear: true })
 
@@ -219,9 +198,9 @@ mapperTest(test, 'a parse error in one side of a comparison is reported there', 
     await expectErrorsWithin(page, 'condition-editor-rc', 1)
 })
 
-mapperTest(test, 'an error in one condition of a group is reported there', { code: base }, async (page) => {
+mapper(test, 'an error in one condition of a group is reported there', { code: base }, async (page) => {
     await toggleCustomScript(page)
-    await checkTextboxesDirect(page, ['Filter?'])
+    await checkTextboxesDirect(page, ['Filter?'], 0)
     await replaceInput(page, 'Comparison', 'All of')
     await replaceInput(page, 'PW Density (r=1km)', 'Custom Expression', 1)
     await typeInEditor(page, 0, 'density_pw_1km +', { clear: true })
@@ -230,7 +209,7 @@ mapperTest(test, 'an error in one condition of a group is reported there', { cod
     await expectErrorsWithin(page, 'condition-editor-rc_el_0', 0)
 })
 
-mapperTest(test, 'a value given only where a condition holds edits as the value and the condition', { code: 'pMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis, relativeArea=if (population > 100000) { population })' }, async (page) => {
+mapper(test, 'a value given only where a condition holds edits as the value and the condition', { code: 'pMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis, relativeArea=if (population > 100000) { population })' }, async (page) => {
     await toggleCustomScript(page)
     await expect(checkSelector(page, /^Only Some\?/)).toBeChecked()
     // the value, and the comparison's left side
@@ -245,7 +224,7 @@ mapperTest(test, 'a value given only where a condition holds edits as the value 
     await expect(mainCode(page)).not.toContainText('if (')
 })
 
-mapperTest(test, 'switching custom code holding a value given only where a condition holds to a variable', { code: 'pMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis, relativeArea=population)' }, async (page) => {
+mapper(test, 'switching custom code holding a value given only where a condition holds to a variable', { code: 'pMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis, relativeArea=population)' }, async (page) => {
     await toggleCustomScript(page)
     await replaceInput(page, 'Population', 'Custom Expression')
     await typeInEditor(page, 0, 'if (population > 100000) { population }', { clear: true })
