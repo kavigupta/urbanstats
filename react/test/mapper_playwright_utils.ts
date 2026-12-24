@@ -70,6 +70,15 @@ export async function expectSelection(page: Page, expected: { anchor: number, fo
     })).toEqual(expected)
 }
 
+export async function expectSelectionIsNthEditor(page: Page, index: number | null): Promise<void> {
+    if (index === null) {
+        await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true)
+    }
+    else {
+        await expect(nthEditor(page, index)).toBeFocused()
+    }
+}
+
 export function checkSelector(page: Page, label: RegExp): Locator {
     return page.locator('label:not([inert] *)', { hasText: label }).locator('..').locator('input[type="checkbox"]')
 }

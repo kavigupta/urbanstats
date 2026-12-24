@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
 import {
-    checkSelector, errors, expectNoErrors, mainCode, mapper, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange,
+    checkSelector, errors, expectNoErrors, expectSelectionIsNthEditor, mainCode, mapper, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange,
 } from './mapper_playwright_utils'
 import { getInput, replaceInput, screencap, test } from './playwright_utils'
 
@@ -14,12 +14,8 @@ async function expectEditorText(page: Page, editorIndex: number, expected: strin
     await expect.poll(() => nthEditor(page, editorIndex).textContent()).toBe(expected)
 }
 
-async function expectNoEditorFocused(page: Page): Promise<void> {
-    await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true)
-}
-
 async function expectCaret(page: Page, editorIndex: number, offset: number): Promise<void> {
-    await expect(nthEditor(page, editorIndex)).toBeFocused()
+    await expectSelectionIsNthEditor(page, editorIndex)
     await expect.poll(() => page.evaluate(() => {
         const selection = window.getSelection()
         return { anchor: selection?.anchorOffset, focus: selection?.focusOffset }
@@ -188,7 +184,7 @@ function undoRedoTest(testFn: typeof test.only, name: string, mobile: boolean): 
         await expect(getInput(page, 'Uridis')).toBeVisible()
         await expectEditorText(page, 0, '"Hello, World"\ndensity_pw_1km\n')
         await expect(nthEditor(page, 1)).toHaveCount(0)
-        await expectNoEditorFocused(page)
+        await expectSelectionIsNthEditor(page, null)
 
         await doUndo(page)
         await expectEditorText(page, 0, 'density_pw_1km\n')
@@ -197,7 +193,7 @@ function undoRedoTest(testFn: typeof test.only, name: string, mobile: boolean): 
         await doUndo(page)
         await expect(getInput(page, 'PW Density (r=1km)')).toBeVisible()
         await expect(nthEditor(page, 0)).toHaveCount(0)
-        await expectNoEditorFocused(page)
+        await expectSelectionIsNthEditor(page, null)
 
         await doUndo(page)
         await expect(getInput(page, 'Iceland')).toBeVisible()
@@ -215,7 +211,7 @@ function undoRedoTest(testFn: typeof test.only, name: string, mobile: boolean): 
 
         await doRedo(page)
         await expect(getInput(page, 'USA')).toBeVisible()
-        await expectNoEditorFocused(page)
+        await expectSelectionIsNthEditor(page, null)
 
         await doRedo(page)
         await expectEditorText(page, 0, 'density_pw_1km\n')
@@ -223,7 +219,7 @@ function undoRedoTest(testFn: typeof test.only, name: string, mobile: boolean): 
 
         await doRedo(page)
         await expectEditorText(page, 0, '"Hello, World"\ndensity_pw_1km\n')
-        await expectNoEditorFocused(page)
+        await expectSelectionIsNthEditor(page, null)
 
         await doRedo(page)
         await expectEditorText(page, 1, 'rampUridis\n')

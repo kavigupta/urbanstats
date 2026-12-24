@@ -1,6 +1,6 @@
 import { expect, Page, TestInfo } from '@playwright/test'
 
-import { expectCode, expectSelection, nthEditor, typeInEditor } from './mapper_playwright_utils'
+import { expectCode, expectSelection, expectSelectionIsNthEditor, nthEditor, typeInEditor } from './mapper_playwright_utils'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const keyMapping = new Map<string, string>(Object.entries({
@@ -39,15 +39,6 @@ async function checkCode(page: Page, testInfo: TestInfo, code: string, expected:
     await typeInEditor(page, 0, code)
     await expectResult(page, expected)
     await screencap(page, testInfo, { locator: page.locator('#test-editor-panel') })
-}
-
-async function expectSelectionIsNthEditor(page: Page, index: number | null): Promise<void> {
-    if (index === null) {
-        await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true)
-    }
-    else {
-        await expect(nthEditor(page, index)).toBeFocused()
-    }
 }
 
 const loaded = { beforeEach: waitForLoading }
