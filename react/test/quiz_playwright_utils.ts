@@ -198,4 +198,13 @@ export async function addFriend(page: Page, friendName: string, friendID: string
     await page.getByPlaceholder('Friend Name').fill(friendName)
     await page.getByPlaceholder('Friend ID or Email').fill(friendID)
     await page.getByRole('button', { name: 'Add', exact: true }).click()
+    // The friend is only added after a server request, which clears the fields
+    await expect(page.getByPlaceholder('Friend Name')).toHaveValue('')
+}
+
+export async function removeFriend(page: Page, nth: number): Promise<void> {
+    const removeButtons = page.getByRole('button', { name: 'Remove', exact: true })
+    const count = await removeButtons.count()
+    await removeButtons.nth(nth).click()
+    await expect(removeButtons).toHaveCount(count - 1)
 }
