@@ -1,0 +1,117 @@
+[
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Renter %",
+      "stat_path": "rent_or_own_rent",
+      "question": "higher % of people who are renters",
+      "longname_a": "Nashville-Davidson [Urban Area], TN, USA",
+      "longname_b": "Port St. Lucie [Urban Area], FL, USA",
+      "stat_a": 0.38915491104125977,
+      "stat_b": 0.24041198194026947
+    },
+    "b": {
+      "stat_column": "Private Insurance %",
+      "stat_path": "insurance_coverage_private",
+      "question": "higher % of people who are on private insurance!TOOLTIP The denominator for this statistic is the the total number of adults, including those without health insurance coverage.",
+      "longname_a": "MO-02 (2023), USA",
+      "longname_b": "VA-07 (2023), USA",
+      "stat_a": 0.8736000657081604,
+      "stat_b": 0.7833120822906494
+    },
+    "a_ease": 0.690566037735849,
+    "b_ease": 0.28599033816425123
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Rent/Income < 20%",
+      "stat_path": "rent_burden_under_20",
+      "question": "higher % of people whose rent is less than 20% of their income",
+      "longname_a": "Wilmington MSA, NC, USA",
+      "longname_b": "Green Bay MSA, WI, USA",
+      "stat_a": 0.22994863986968994,
+      "stat_b": 0.3770120441913605
+    },
+    "b": {
+      "stat_column": "High School %",
+      "stat_path": "education_high_school",
+      "question": "higher % of people who have at least a high school diploma",
+      "longname_a": "Monterey-Salinas CA Media Market, USA",
+      "longname_b": "Yakima-Pasco-Richland-Kennewick WA Media Market, USA",
+      "stat_a": 0.7991260290145874,
+      "stat_b": 0.8309585452079773
+    },
+    "a_ease": 0.6530612244897959,
+    "b_ease": 0.24936061381074168
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Cancer (excluding skin cancer) %",
+      "stat_path": "CANCER_cdc_2",
+      "question": "higher % of adults with cancer (excluding skin cancer)",
+      "longname_a": "PA-07 (2023), USA",
+      "longname_b": "GA-03 (2023), USA",
+      "stat_a": 0.0721798911690712,
+      "stat_b": 0.06324400752782822
+    },
+    "b": {
+      "stat_column": "Traffic Fatalities Per Capita Per Year",
+      "stat_path": "traffic_fatalities_last_decade_per_capita",
+      "question": "higher traffic fatalities per capita between 2013 and 2022!TOOLTIP traffic fatalities in the region, divided by the population of the region",
+      "longname_a": "Erie County, New York, USA",
+      "longname_b": "Polk County, Florida, USA",
+      "stat_a": 4.8939677071757615e-05,
+      "stat_b": 0.00017143739387392998
+    },
+    "a_ease": 0.3635220125786163,
+    "b_ease": 0.7674632352941176
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "High blood pressure %",
+      "stat_path": "BPHIGH_cdc_2",
+      "question": "higher % of adults with high blood pressure",
+      "longname_a": "Grand Rapids-Wyoming MSA, MI, USA",
+      "longname_b": "Santa Maria-Santa Barbara MSA, CA, USA",
+      "stat_a": 0.2935202419757843,
+      "stat_b": 0.255435049533844
+    },
+    "b": {
+      "stat_column": "High temperature Above 90\u00b0F %",
+      "stat_path": "days_above_90_4",
+      "question": "higher % of hot days (days with high temp over 90\u00b0F, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+      "longname_a": "Georgia",
+      "longname_b": "Kyrgyzstan",
+      "stat_a": 0.01616048626601696,
+      "stat_b": 0.06874251365661621
+    },
+    "a_ease": 0.8336397058823529,
+    "b_ease": 0.42463235294117646
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "2BR Rent > $1500 %",
+      "stat_path": "rent_2br_over_1500",
+      "question": "higher % of units with 2br rent over $1500",
+      "longname_a": "Tallahassee MSA, FL, USA",
+      "longname_b": "New Haven-Milford MSA, CT, USA",
+      "stat_a": 0.07295728474855423,
+      "stat_b": 0.2900875210762024
+    },
+    "b": {
+      "stat_column": "PW Density (r=4km)",
+      "stat_path": "ad_4",
+      "question": "higher population-weighted density (r=4km)!TOOLTIP Population-weighted density is computed by computing the density within the given radius for each person in the region and then averaging the results. This is a better measure of the density that people actually experience.",
+      "longname_a": "Birmingham Urban Center, United Kingdom",
+      "longname_b": "Yaounde Urban Center, Cameroon",
+      "stat_a": 3819.872314453125,
+      "stat_b": 21474.626953125
+    },
+    "a_ease": 0.8779874213836478,
+    "b_ease": 0.4528301886792453
+  }
+]
