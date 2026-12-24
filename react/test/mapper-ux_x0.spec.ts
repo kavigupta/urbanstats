@@ -18,10 +18,6 @@ function mapper(
     })
 }
 
-async function checkBox(page: Page, label: RegExp): Promise<void> {
-    await checkSelector(page, label).click()
-}
-
 function computedValue(page: Page, name: string): Locator {
     return page.locator(`input[data-test="computed-value"][data-test-name="${name}"]:not([inert] *)`)
 }
@@ -70,7 +66,7 @@ mapper(test, 'manipulate point map', { code: 'pMap(data=density_pw_1km, scale=li
 mapper(test, 'manipulate insets', { code: 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page) => {
     await toggleCustomScript(page)
     await expectNoErrors(page)
-    await checkBox(page, /^Insets/)
+    await checkSelector(page, /^Insets/).click()
     await expect(getInput(page, 'Custom Insets')).toBeVisible() // Insets immediately deconstruct when checked
     await replaceInput(page, 'Iceland', 'Custom Inset', 1) // second one, since the first is the universe selector
     const east = page.locator('input[value^="-13.4"]:not([inert] *)')
@@ -99,7 +95,7 @@ mapper(test, 'manipulate insets', { code: 'cMap(data=density_pw_1km, scale=linea
 mapper(test, 'cluster map enable insets', { code: 'clusterMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page, testInfo) => {
     await toggleCustomScript(page)
     await expectNoErrors(page)
-    await checkBox(page, /^Insets/)
+    await checkSelector(page, /^Insets/).click()
     await expectNoErrors(page)
     await screencap(page, testInfo, { removeEntireMap: false, scrollPaneTo: checkSelector(page, /^Insets/) })
 })
@@ -114,7 +110,7 @@ mapper(test, 'scale shows the bounds it computed', { code: 'cMap(data=density_pw
 mapper(test, 'computed bounds outlive a failed run', { code: 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page) => {
     await toggleCustomScript(page)
     await expect(computedValue(page, 'min')).toBeVisible()
-    await checkBox(page, /^max/)
+    await checkSelector(page, /^max/).click()
     await replaceInput(page, 'Constant', 'Custom Expression')
     await typeInEditor(page, 0, 'unknownFunction()', { clear: true })
     await expect(errors(page)).toHaveText(['Undefined variable: unknownFunction at 1:1-15'])
@@ -139,7 +135,7 @@ function errorInSubsubfield(testFn: typeof test.only, category: string, errorCau
     mapper(testFn, `${category} error in subsubfield`, { code: 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page, testInfo) => {
         await toggleCustomScript(page)
         await expectNoErrors(page)
-        await checkBox(page, /^max/)
+        await checkSelector(page, /^max/).click()
         await replaceInput(page, 'Constant', 'Custom Expression')
         await typeInEditor(page, 0, errorCausingCode, { clear: true })
         await expect(errors(page)).toHaveText([error])
