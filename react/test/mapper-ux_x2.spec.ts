@@ -171,7 +171,8 @@ mapper(test, 'custom rendering for selector options', { code: 'customNode("");\n
     await input.selectText()
     await page.keyboard.type('Custom')
     await page.locator('div', { hasText: /^Autumn$/ }).first().hover()
-    await screencap(page, testInfo, { fullPage: false, locator: page.locator('#auto-ux-editor-ro_ramp:not([inert] *)'), removeEntireMap: false })
+    // The screenshot is cut at the bottom of the window, so this keeps the last option in it
+    await screencap(page, testInfo, { fullPage: false, locator: page.locator('#auto-ux-editor-ro_ramp:not([inert] *)'), removeEntireMap: false, scrollPaneTo: page.locator('div', { hasText: /^Cool$/ }).first() })
 })
 
 const expectedExportOutput = `meta(kind="mapper", universe="USA", geographyKind="Urban Area")
