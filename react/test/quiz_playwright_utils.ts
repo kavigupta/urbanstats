@@ -74,6 +74,11 @@ export async function safeReload(page: Page): Promise<void> {
     await waitForLoading(page)
 }
 
+export async function goto(page: Page, url: string): Promise<void> {
+    await page.goto(url)
+    await waitForLoading(page)
+}
+
 export async function runQuery(query: string): Promise<string> {
     // The CLI's default busy timeout is zero, so without this it gives up the instant the quiz
     // server happens to be holding the write lock.
