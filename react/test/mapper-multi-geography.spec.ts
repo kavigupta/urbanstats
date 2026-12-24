@@ -5,7 +5,8 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { clickMapFeature, download, expectNoErrors, screencap, target, test, toggleCustomScript, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
+import { expectNoErrors, toggleCustomScript } from './mapper_playwright_utils'
+import { clickMapFeature, download, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

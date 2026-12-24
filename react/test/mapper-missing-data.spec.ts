@@ -1,18 +1,7 @@
 import { expect, Page, TestInfo } from '@playwright/test'
 
-import { urlFromCode } from './mapper_test_shared'
-import { checkSelector, expectNoErrors, mainCode, screencap, test, toggleCustomScript, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
-
-function mapperTest(
-    testFn: typeof test.only,
-    name: string,
-    { code, geo, universe }: { code: string, geo: string, universe: string },
-    body: (page: Page, testInfo: TestInfo) => Promise<void>,
-): void {
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, ({ page }, testInfo) => body(page, testInfo))
-    })
-}
+import { checkSelector, expectNoErrors, mainCode, mapper, toggleCustomScript } from './mapper_playwright_utils'
+import { screencap, test, waitForMapsToRender } from './playwright_utils'
 
 async function toggleMissingDataScreenshots(page: Page, testInfo: TestInfo): Promise<void> {
     await expectNoErrors(page)
@@ -48,7 +37,7 @@ cMap(
     basemap=noBasemap()
 )`
 
-mapperTest(test, 'missing values', { code, geo: 'Subnational Region', universe: 'Iceland' }, async (page, testInfo) => {
+mapper(test, 'missing values', { code, geo: 'Subnational Region', universe: 'Iceland' }, async (page, testInfo) => {
     await toggleMissingDataScreenshots(page, testInfo)
 
     await toggleCustomScript(page)
@@ -57,7 +46,7 @@ mapperTest(test, 'missing values', { code, geo: 'Subnational Region', universe: 
 
 // Hiding a value only takes away its fill, so the region is still there to be clicked. Austurland,
 // Iceland's eastern lobe, is one of the four without a value.
-mapperTest(test, 'a hidden region is still clickable', { code, geo: 'Subnational Region', universe: 'Iceland' }, async (page) => {
+mapper(test, 'a hidden region is still clickable', { code, geo: 'Subnational Region', universe: 'Iceland' }, async (page) => {
     await clickAusturland(page)
 })
 
@@ -73,7 +62,7 @@ clusterMap(
     basemap=noBasemap()
 )`
 
-mapperTest(test, 'missing values on a cluster map', { code: clusterCode, geo: 'Subnational Region', universe: 'Iceland' }, async (page, testInfo) => {
+mapper(test, 'missing values on a cluster map', { code: clusterCode, geo: 'Subnational Region', universe: 'Iceland' }, async (page, testInfo) => {
     await toggleMissingDataScreenshots(page, testInfo)
 })
 
@@ -90,10 +79,10 @@ cMapRGB(
     basemap=noBasemap()
 )`
 
-mapperTest(test, 'missing values on an RGB map', { code: rgbCode, geo: 'Subnational Region', universe: 'Iceland' }, async (page, testInfo) => {
+mapper(test, 'missing values on an RGB map', { code: rgbCode, geo: 'Subnational Region', universe: 'Iceland' }, async (page, testInfo) => {
     await toggleMissingDataScreenshots(page, testInfo)
 })
 
-mapperTest(test, 'a hidden region on an RGB map is still clickable', { code: rgbCode, geo: 'Subnational Region', universe: 'Iceland' }, async (page) => {
+mapper(test, 'a hidden region on an RGB map is still clickable', { code: rgbCode, geo: 'Subnational Region', universe: 'Iceland' }, async (page) => {
     await clickAusturland(page)
 })
