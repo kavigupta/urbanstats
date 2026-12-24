@@ -1,5 +1,19 @@
 // Used by both the TestCafe and Playwright tests, so this can't import either framework
 
+import { gzipSync } from 'zlib'
+
+import { target } from './target'
+
+export function urlFromCode(geographyKind: string, universe: string, code: string): string {
+    const settingsJSON = JSON.stringify({
+        geographies: [{ universe, geographyKind }],
+        script: {
+            uss: code,
+        },
+    })
+    return `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
+}
+
 // The Bay Area inset's border runs under the Boston inset, which should cover it.
 export const overlappingInsetsCode = `cMap(
     data=density_pw_1km,

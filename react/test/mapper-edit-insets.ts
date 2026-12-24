@@ -2,7 +2,8 @@ import { ClientFunction, Selector } from 'testcafe'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { drag, editInsetsButton, handle, map, numMaps, toggleCustomScript, urlFromCode } from './mapper-utils'
+import { drag, editInsetsButton, handle, map, numMaps, toggleCustomScript } from './mapper-utils'
+import { urlFromCode } from './mapper_test_shared'
 import { screencap, urbanstatsFixture, waitForLoading, wheel } from './test_utils'
 
 export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 1): void {

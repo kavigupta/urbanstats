@@ -1,8 +1,8 @@
-import { gunzipSync, gzipSync } from 'zlib'
+import { gunzipSync } from 'zlib'
 
 import { ClientFunction, Selector } from 'testcafe'
 
-import { target, grabDownload, waitForLoading } from './test_utils'
+import { grabDownload, waitForLoading } from './test_utils'
 
 export async function downloadPNG(t: TestController): Promise<void> {
     await waitForLoading()
@@ -23,17 +23,6 @@ export async function checkBox(t: TestController, label: RegExp): Promise<void> 
 
 export async function toggleCustomScript(t: TestController): Promise<void> {
     await checkBox(t, /^Enable custom script/)
-}
-
-export function urlFromCode(geographyKind: string, universe: string, code: string): string {
-    const settingsJSON = JSON.stringify({
-        geographies: [{ universe, geographyKind }],
-        script: {
-            uss: code,
-        },
-    })
-    const url = `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
-    return url
 }
 
 export function settingsFromURL(url: string): unknown {

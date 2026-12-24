@@ -21,6 +21,10 @@ export function comparisonPage(locations: string[]): string {
     return `${target}/comparison.html?${params.toString()}`
 }
 
+export function createUSSStatisticsPage(uss: string, start = 1, amount = 20, universe = 'California, USA', articleType = 'County'): string {
+    return `${target}/statistic.html?uss=${encodeURIComponent(uss)}&article_type=${encodeURIComponent(articleType)}&start=${start}&amount=${amount}&universe=${encodeURIComponent(universe)}`
+}
+
 let screenshotNumber = 0
 
 const failTestConsoleMessagesByPage = new WeakMap<Page, string[]>()
@@ -307,6 +311,16 @@ export async function clickMapFeature(page: Page, feature: RegExp): Promise<void
     }, feature)
 }
 
+// dnd-kit listens for pointer events, which Playwright's dragTo doesn't produce
+export async function drag(page: Page, from: Locator, to: Locator): Promise<void> {
+    const fromBox = (await from.boundingBox())!
+    const toBox = (await to.boundingBox())!
+    await page.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(toBox.x + toBox.width / 2, toBox.y + toBox.height / 2, { steps: 10 })
+    await page.mouse.up()
+}
+
 export async function waitForSelectedSearchResult(page: Page): Promise<void> {
     await waitForLoading(page)
     // The search worker can take longer than the default 5s when another lane shares the runner's CPUs
@@ -460,111 +474,12 @@ export async function selectMainWithoutYears(page: Page): Promise<void> {
     })
 }
 
-export function nthEditor(page: Page, n: number): Locator {
-    return page.locator('pre[contenteditable="plaintext-only"]:not([inert] *)').nth(n)
-}
-
-/** Unlike `toHaveText`, this compares whitespace too. */
-export async function expectCode(page: Page, expected: string): Promise<void> {
-    await expect.poll(() => nthEditor(page, 0).textContent()).toBe(expected)
-}
-
-function urlFromCode(geographyKind: string, universe: string, code: string): string {
-    const settingsJSON = JSON.stringify({
-        geographies: [{ universe, geographyKind }],
-        script: {
-            uss: code,
-        },
-    })
-    return `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
-}
-
-async function expectCodeInMainField(page: Page, code: string): Promise<void> {
-    await expect.poll(async () => (await page.locator('#test-editor-body').textContent())?.trim()).toBe(code.trim())
-}
-
-async function expectNoErrors(page: Page): Promise<void> {
-    await expect(page.locator('#test-editor-result:not([inert] *)')).toHaveCount(0)
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).locator('..').locator('input[type="checkbox"]').click()
-}
-
-export function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string, includeGeojson: boolean): void {
-    urbanstatsFixture(name, urlFromCode(geographyKind, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, async ({ page }, testInfo) => {
-            await expectCodeInMainField(page, code)
-            await expectNoErrors(page)
-            await toggleCustomScript(page)
-            // now in autoux mode
-            await expectNoErrors(page)
-            await toggleCustomScript(page)
-            // now in custom mode
-            await expectNoErrors(page)
-            await expectCodeInMainField(page, code)
-            await toggleCustomScript(page)
-            // now in autoux mode
-            await expectNoErrors(page)
-            await page.reload()
-            await waitForLoading(page)
-            await toggleCustomScript(page)
-            // back to custom mode
-            await expectCodeInMainField(page, code)
-            await screencap(page, testInfo, { removeEntireMap: false })
-            if (includeGeojson) {
-                const geojson = fs.readFileSync(await download(page, page.locator('button', { hasText: /^Export as GeoJSON$/ })), 'utf8')
-                saveSnapshot(testInfo, `mapping-geojson-${name}.json.gz`, gzipSync(JSON.stringify(JSON.parse(geojson), null, 2)))
-            }
-            await waitForLoading(page)
-            await waitForMapsToRender(page)
-            saveImage(testInfo, fs.readFileSync(await download(page, page.locator('button:not(:disabled)', { hasText: /^Export as PNG$/ }))))
-        })
-    })
-}
-
-/**
- * The editor learns of a new selection from an event that arrives after the key press or click.
- * Playwright can act before that, and the editor then restores its old selection.
- */
-export async function waitForSelectionChange(page: Page): Promise<void> {
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
-    // Goes around the event loop enough times for React to render the new selection
-    await waitForLoading(page)
-}
-
-export async function typeInEditor(page: Page, n: number, text: string, { clear = false } = {}): Promise<void> {
-    const editor = nthEditor(page, n)
-    await editor.click()
-    await waitForSelectionChange(page)
-    if (clear) {
-        await page.keyboard.press('Control+a')
-        await waitForSelectionChange(page)
-        await page.keyboard.press('Backspace')
-    }
-    else {
-        // Clicking a narrow editor lands the caret inside the text rather than past the end of it
-        await editor.evaluate((element) => {
-            const selection = window.getSelection()!
-            selection.selectAllChildren(element)
-            selection.collapseToEnd()
-        })
-    }
-    await waitForSelectionChange(page)
-    await page.keyboard.type(text)
-}
-
-/** Checks the selection of the first editor. */
-export async function expectSelection(page: Page, expected: { anchor: number, focus: number }): Promise<void> {
-    await expect(nthEditor(page, 0)).toBeFocused()
-    await expect.poll(() => page.evaluate(() => {
-        const selection = window.getSelection()
-        return { anchor: selection?.anchorOffset, focus: selection?.focusOffset }
-    })).toEqual(expected)
-}
-
 export function getInput(page: Page, value: string, nth = 0): Locator {
     return page.locator(`input[value="${value}"]:not([inert] *)`).nth(nth)
+}
+
+export function linkWithExactText(page: Page, text: string): Locator {
+    return page.locator('a', { hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
 }
 
 export async function replaceInput(page: Page, original: string, replacement: string, nth = 0): Promise<void> {
@@ -633,6 +548,7 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     }
 
     await cdp.detach()
-    console.warn([...targetsWithMemory, bytesUsed])
+    console.warn(targetsWithMemory)
+    console.warn(`total bytes: ${bytesUsed}`)
     return bytesUsed
 }

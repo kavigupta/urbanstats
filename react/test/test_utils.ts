@@ -10,7 +10,7 @@ import { ClientFunction, Selector } from 'testcafe'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
-import { urlFromCode } from './mapper-utils'
+import { urlFromCode } from './mapper_test_shared'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 import { target as sharedTarget } from './target'
 
@@ -418,15 +418,6 @@ export async function clickMapFeature(r: RegExp): Promise<void> {
         }
         throw new Error(`No feature clicked, none matching ${r}`)
     }, { dependencies: { r } })()
-}
-
-export async function dataValues(): Promise<string[]> {
-    const selector = Selector('span').withAttribute('class', /testing-statistic-value/)
-    const values = [] as string[]
-    for (let i = 0; i < await selector.count; i++) {
-        values.push(await selector.nth(i).innerText)
-    }
-    return values
 }
 
 function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {

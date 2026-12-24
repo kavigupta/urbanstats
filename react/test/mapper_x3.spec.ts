@@ -1,4 +1,5 @@
-import { test, testCode } from './playwright_utils'
+import { testCode } from './mapper_playwright_utils'
+import { test } from './playwright_utils'
 
 const clusterMapMaxRadius = `
 clusterMap(
