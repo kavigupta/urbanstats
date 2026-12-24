@@ -4,7 +4,7 @@ import { globSync } from 'glob'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { screencap, target, test, waitForLoading } from './playwright_utils'
-import { clickButtons, goto, mockClipboard, quizFixture, quizScreencap, replaceLocalStorage, runQuery, safeReload } from './quiz_playwright_utils'
+import { clickButtons, friends, goto, mockClipboard, quizFixture, quizScreencap, replaceLocalStorage, runQuery, safeReload } from './quiz_playwright_utils'
 import { runForTest } from './quiz_test_shared'
 
 type Answers = Map<string, ('a' | 'b')[]>
@@ -129,8 +129,6 @@ async function copyLines(page: Page): Promise<string[]> {
     await expect.poll(async () => (await copies()).length).toBe(1)
     return (await copies())[0].split('\n')
 }
-
-const friends = (page: Page): ReturnType<Page['locator']> => page.locator('.testing-friends-section')
 
 const summaryEmoji = (page: Page): ReturnType<Page['locator']> => page.locator('#quiz-result-summary-emoji')
 
