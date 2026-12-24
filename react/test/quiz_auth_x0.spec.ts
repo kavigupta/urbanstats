@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { target, test, waitForLoading } from './playwright_utils'
+import { target, test } from './playwright_utils'
 // eslint-disable-next-line no-restricted-syntax -- One of the two auth files
 import { corruptTokens, email, quizAuthFixture, signInLink, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_playwright_utils'
 import { addFriend, clickButtons, createUser, friends, goto, mockClipboard, restoreUser, runQuery, safeClearLocalStorage, safeReload, startingState } from './quiz_playwright_utils'
@@ -57,7 +57,6 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
         await page.locator('button', { hasText: /^Sign Out$/ }).click()
         // Quiz history should still be present
         await expect(played(page)).toBeVisible()
-        await waitForLoading(page)
     })
 
     test('sign in to google, clear local storage, reload, should require sign in', async ({ page }) => {

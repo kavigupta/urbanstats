@@ -42,11 +42,6 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
         }
     }
 
-    // Accepting the editor or toggling the custom script remounts the maps, which only get distinct labels for the accessibility check once they load
-    test.afterEach(async ({ page }) => {
-        await waitForLoading(page)
-    })
-
     const editTextBoxesButton = (page: Page): Locator => page.locator('button[data-test=edit-text-boxes]')
     const acceptButton = (page: Page): Locator => page.locator('button', { hasText: exactText('Accept') })
 
