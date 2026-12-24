@@ -9,7 +9,7 @@ function computedValue(page: Page, name: string): Locator {
     return page.locator(`input[data-test="computed-value"][data-test-name="${name}"]:not([inert] *)`)
 }
 
-/** Unlike `toHaveText`, this compares whitespace too. */
+// `expectCode` and `expectSelection` only look at the first editor, and only this test needs another one
 async function expectEditorText(page: Page, editorIndex: number, expected: string): Promise<void> {
     await expect.poll(() => nthEditor(page, editorIndex).textContent()).toBe(expected)
 }
