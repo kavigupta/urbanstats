@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { toggleCustomScript } from './mapper_playwright_utils'
+import { dragHandle, toggleCustomScript } from './mapper_playwright_utils'
 import { createUSSStatisticsPage, dataValues, drag, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
@@ -8,7 +8,6 @@ const loaded = { beforeEach: waitForLoading }
 const columnHeader = (page: Page, nth: number): Locator => page.locator('[data-test-id="sortable-column-header"]').nth(nth)
 const columnHeaderLink = (page: Page, nth: number): Locator => columnHeader(page, nth).locator('[data-test-id="statistic-link"]')
 const sortIndicator = (page: Page, nth: number): Locator => columnHeader(page, nth).locator('.testing-order-swap')
-const dragHandle = (page: Page, nth: number): Locator => page.locator('button[aria-roledescription="sortable"]:not([inert] *)').nth(nth)
 
 async function expectColumnNames(page: Page, names: string[]): Promise<void> {
     for (const [nth, name] of names.entries()) {

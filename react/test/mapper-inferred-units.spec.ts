@@ -1,20 +1,7 @@
-import { expect, Page, TestInfo } from '@playwright/test'
+import { expect } from '@playwright/test'
 
-import { errors } from './mapper_playwright_utils'
-import { urlFromCode } from './mapper_test_shared'
-import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-
-// Iceland and Urban Center by default, since they have little data to load
-function mapper(
-    testFn: typeof test.only,
-    name: string,
-    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
-    testBlock: (page: Page, testInfo: TestInfo) => Promise<void>,
-): void {
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, ({ page }, testInfo) => testBlock(page, testInfo))
-    })
-}
+import { errors, mapper } from './mapper_playwright_utils'
+import { screencap, test } from './playwright_utils'
 
 function drawing(data: string): string {
     return `cMap(data=${data}, scale=linearScale(), ramp=rampUridis)`

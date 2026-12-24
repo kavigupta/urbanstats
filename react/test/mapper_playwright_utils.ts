@@ -2,7 +2,20 @@ import fs from 'fs'
 
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
-import { download, saveImage, waitForLoading, waitForMapsToRender } from './playwright_utils'
+import { urlFromCode } from './mapper_test_shared'
+import { download, saveImage, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
+
+// Iceland and Urban Center by default, since they have little data to load
+export function mapper(
+    testFn: typeof test.only,
+    name: string,
+    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
+    testBlock: (page: Page, testInfo: TestInfo) => Promise<void>,
+): void {
+    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
+        testFn(name, ({ page }, testInfo) => testBlock(page, testInfo))
+    })
+}
 
 export function nthEditor(page: Page, n: number): Locator {
     return page.locator('pre[contenteditable="plaintext-only"]:not([inert] *)').nth(n)
@@ -69,6 +82,23 @@ export function mainCode(page: Page): Locator {
     return page.locator('#test-editor-body')
 }
 
+export async function expectMainCode(page: Page, code: string): Promise<void> {
+    await expect.poll(async () => (await mainCode(page).textContent())?.trim()).toBe(code.trim())
+}
+
+export async function checkTextboxesDirect(page: Page, names: string[], nth: number): Promise<void> {
+    for (const name of names) {
+        const checkbox = page.locator('div.checkbox-setting:not([inert] *)').getByRole('checkbox', { name, exact: true }).nth(nth)
+        const wasChecked = await checkbox.isChecked()
+        await checkbox.click()
+        await expect(checkbox, `Clicking ${name} did not toggle it`).toBeChecked({ checked: !wasChecked })
+    }
+}
+
+export function dragHandle(page: Page, nth: number): Locator {
+    return page.locator('button[aria-roledescription="sortable"]:not([inert] *)').nth(nth)
+}
+
 export async function expectNoErrors(page: Page): Promise<void> {
     await expect(errors(page)).toHaveCount(0)
 }
@@ -78,4 +108,13 @@ export async function downloadPNG(page: Page, testInfo: TestInfo): Promise<void>
     // Map content layers are only drawn once something waits for the maps
     await waitForMapsToRender(page)
     saveImage(testInfo, fs.readFileSync(await download(page, page.locator('button:not(:disabled)', { hasText: /^Export as PNG$/ }))))
+}
+
+export async function pointerDrag(locator: Locator, deltaX: number, deltaY: number): Promise<void> {
+    const box = (await locator.boundingBox())!
+    const downEvent = { pointerId: 1, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
+    const upEvent = { ...downEvent, clientX: downEvent.clientX + deltaX, clientY: downEvent.clientY + deltaY }
+    await locator.dispatchEvent('pointerdown', downEvent)
+    await locator.dispatchEvent('pointermove', upEvent)
+    await locator.dispatchEvent('pointerup', upEvent)
 }
