@@ -1,17 +1,6 @@
-import fs from 'fs'
-
 import { ClientFunction, Selector } from 'testcafe'
 
-import { urlFromCode } from './mapper_test_shared'
-import { saveString, waitForDownload, grabDownload, waitForLoading, urbanstatsFixture, safeReload, screencap } from './test_utils'
-
-async function saveGeojson(t: TestController, path: string): Promise<void> {
-    const laterThan = new Date().getTime()
-    // download the geojson by clicking the button
-    await t.click(Selector('button').withExactText('Export as GeoJSON'))
-    const mrdp = await waitForDownload(t, laterThan, '.geojson')
-    saveString(t, fs.readFileSync(mrdp, 'utf8'), path, 'json')
-}
+import { grabDownload, waitForLoading } from './test_utils'
 
 export async function downloadPNG(t: TestController): Promise<void> {
     await waitForLoading()
@@ -61,35 +50,6 @@ export async function drag(t: TestController, selector: Selector | string, delta
     const downEvent = { pointerId: 1, clientX: (elementRect.left + elementRect.right) / 2, clientY: (elementRect.bottom + elementRect.top) / 2 }
     const upEvent = { ...downEvent, clientX: downEvent.clientX + deltaX, clientY: downEvent.clientY + deltaY }
     await t.dispatchEvent(selector, 'pointerdown', downEvent).dispatchEvent(selector, 'pointermove', upEvent).dispatchEvent(selector, 'pointerup', upEvent)
-}
-
-export function testCode(testFn: () => TestFn, geographyKind: string, universe: string, code: string, name: string, includeGeojson: boolean = false): void {
-    const url = urlFromCode(geographyKind, universe, code)
-    urbanstatsFixture(name, url)
-
-    testFn()(name, async (t) => {
-        await t.expect(code.trim()).eql((await getCodeFromMainField()).trim())
-        await t.expect(getErrors()).eql([])
-        await toggleCustomScript(t)
-        // now in autoux mode
-        await t.expect(getErrors()).eql([])
-        await toggleCustomScript(t)
-        // now in custom mode
-        await t.expect(getErrors()).eql([])
-        await t.expect(code.trim()).eql((await getCodeFromMainField()).trim())
-        await toggleCustomScript(t)
-        // now in autoux mode
-        await t.expect(getErrors()).eql([])
-        await safeReload(t)
-        await toggleCustomScript(t)
-        // back to custom mode
-        await t.expect(code.trim()).eql((await getCodeFromMainField()).trim())
-        await screencap(t, { removeEntireMap: false })
-        if (includeGeojson) {
-            await saveGeojson(t, `mapping-geojson-${name}`)
-        }
-        await downloadPNG(t)
-    })
 }
 
 export const editInsetsButton = Selector('button[data-test=edit-insets]')

@@ -1,6 +1,5 @@
 import fs from 'fs'
 import path from 'path'
-import { gzipSync } from 'zlib'
 
 import chalkTemplate from 'chalk-template'
 import type { Protocol } from 'devtools-protocol'
@@ -135,16 +134,6 @@ export async function downloadImage(t: TestController): Promise<void> {
     await grabDownload(t, download, '.png')
 }
 
-export async function downloadCSV(t: TestController): Promise<string> {
-    const laterThan = Date.now()
-    const csvButton = Selector('button').withAttribute('aria-label', 'Export as CSV')
-    await t.click(csvButton)
-
-    const downloadedFilePath = await waitForDownload(t, laterThan, '.csv')
-    const csvContent = fs.readFileSync(downloadedFilePath, 'utf-8')
-    return csvContent
-}
-
 function mostRecentDownload(suffix: string): { path: string, mtime: number } | undefined {
     // get the most recent file in the downloads folder
     const files = fs.readdirSync(downloadsFolder())
@@ -189,20 +178,6 @@ function saveImage(t: TestController, image: Buffer): void {
 async function copyMostRecentFile(t: TestController, laterThan: number, suffix: string): Promise<void> {
     const mrdp = await waitForDownload(t, laterThan, suffix)
     saveImage(t, fs.readFileSync(mrdp))
-}
-
-/** Compared against the reference of the same name by `checkSnapshots`. */
-export function saveString(t: TestController, string: string, name: string, format: 'json' | 'txt' | 'csv', gzip = true): void {
-    switch (format) {
-        case 'json':
-            string = JSON.stringify(JSON.parse(string), null, 2)
-            break
-        case 'txt':
-        case 'csv':
-            break
-    }
-
-    saveSnapshot(t, `${t.browser.name}/${name}.${format}${gzip ? '.gz' : ''}`, gzip ? gzipSync(string) : string)
 }
 
 async function safeClearLocalStorage(t: TestController): Promise<void> {
@@ -416,10 +391,6 @@ export const mapper = (testFn: () => TestFn) => (
     // use Iceland and Urban Center as a quick test (less data to load)
     urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code))
     testFn()(name, testBlock)
-}
-
-export function dragHandle(n: number): Selector {
-    return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)
 }
 
 export async function wheel(t: TestController, selector: string, deltaY: number, offset: { x: number, y: number }): Promise<void> {
