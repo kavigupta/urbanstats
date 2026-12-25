@@ -26,7 +26,7 @@ export function checkSelector(label: RegExp): Selector {
     return checkbox
 }
 
-export async function checkBox(t: TestController, label: RegExp): Promise<void> {
+async function checkBox(t: TestController, label: RegExp): Promise<void> {
     await t.click(checkSelector(label))
 }
 
