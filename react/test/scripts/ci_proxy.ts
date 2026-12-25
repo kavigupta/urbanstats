@@ -123,12 +123,17 @@ export async function startProxy(): Promise<void> {
     let rawToken = token
     const readToken = process.env.READ_TOKEN
     if (readToken) {
-        const probe = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${branch.commit.sha}/index.html`, { method: 'HEAD', headers: { authorization: `Bearer ${readToken}` } })
-        if (probe.status >= 400 && probe.status < 500) {
-            console.warn(`READ_TOKEN got ${probe.status} from raw.githubusercontent, so the proxy uses GITHUB_TOKEN`)
+        // An invalid token gets 404, which the proxy doesn't retry, so anything but a 200 falls back
+        const probe = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${branch.commit.sha}/index.html`, {
+            method: 'HEAD',
+            headers: { authorization: `Bearer ${readToken}` },
+            signal: AbortSignal.timeout(10_000),
+        }).then(response => String(response.status), (error: unknown) => String(error))
+        if (probe === '200') {
+            rawToken = readToken
         }
         else {
-            rawToken = readToken
+            console.warn(`READ_TOKEN got ${probe} from raw.githubusercontent, so the proxy uses GITHUB_TOKEN`)
         }
     }
     console.warn(`Proxy is using ${rawToken === token ? 'GITHUB_TOKEN' : 'READ_TOKEN'} for raw.githubusercontent`)
