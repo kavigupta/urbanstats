@@ -1,33 +1,5 @@
-import { downloadPNG } from './mapper_playwright_utils'
-import { urlFromCode } from './mapper_test_shared'
-import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { expectMainCode, expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
-
-function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string): void {
-    urbanstatsFixture(name, urlFromCode(geographyKind, universe, code), { beforeEach: waitForLoading }, () => {
-        testFn(name, async ({ page }, testInfo) => {
-            await expectMainCode(page, code)
-            await expectNoErrors(page)
-            await toggleCustomScript(page)
-            // now in autoux mode
-            await expectNoErrors(page)
-            await toggleCustomScript(page)
-            // now in custom mode
-            await expectNoErrors(page)
-            await expectMainCode(page, code)
-            await toggleCustomScript(page)
-            // now in autoux mode
-            await expectNoErrors(page)
-            await page.reload()
-            await waitForLoading(page)
-            await toggleCustomScript(page)
-            // back to custom mode
-            await expectMainCode(page, code)
-            await screencap(page, testInfo, { removeEntireMap: false })
-            await downloadPNG(page, testInfo)
-        })
-    })
-}
+import { testCode } from './mapper_playwright_utils'
+import { test } from './playwright_utils'
 
 const codeFiltered = `
 regr = regression(y=commute_transit, x1=ln(density_pw_1km), weight=population);
@@ -41,7 +13,7 @@ cMap(
 )
 `
 
-testCode(test, 'County', 'USA', codeFiltered, 'code-filtered')
+testCode(test, 'County', 'USA', codeFiltered, 'code-filtered', false)
 
 const withOutline = `
 cMap(
@@ -53,7 +25,7 @@ cMap(
 )
 `
 
-testCode(test, 'County', 'USA', withOutline, 'with-outline')
+testCode(test, 'County', 'USA', withOutline, 'with-outline', false)
 
 const indiaEg = `
 cMap(
@@ -64,13 +36,13 @@ cMap(
 )
 `
 
-testCode(test, 'Urban Center', 'India', indiaEg, 'india-eg')
+testCode(test, 'Urban Center', 'India', indiaEg, 'india-eg', false)
 
 const pointMap = `
 pMap(data=hilliness, scale=linearScale(), ramp=rampUridis, basemap=noBasemap())
 `
 
-testCode(test, 'Urban Center', 'USA', pointMap, 'point-map')
+testCode(test, 'Urban Center', 'USA', pointMap, 'point-map', false)
 
 const cMapWithGlobalOpacity = `
 cMap(
@@ -86,7 +58,7 @@ cMap(
 )
 `
 
-testCode(test, 'County', 'USA', cMapWithGlobalOpacity, 'cmap-global-opacity')
+testCode(test, 'County', 'USA', cMapWithGlobalOpacity, 'cmap-global-opacity', false)
 
 const pMapWithGlobalOpacity = `
 pMap(
@@ -102,7 +74,7 @@ pMap(
 )
 `
 
-testCode(test, 'Urban Center', 'USA', pMapWithGlobalOpacity, 'pmap-global-opacity')
+testCode(test, 'Urban Center', 'USA', pMapWithGlobalOpacity, 'pmap-global-opacity', false)
 
 const cMapRGBWithGlobalOpacity = `
 cMapRGB(
@@ -115,7 +87,7 @@ cMapRGB(
 )
 `
 
-testCode(test, 'County', 'USA', cMapRGBWithGlobalOpacity, 'cmaprgb-global-opacity')
+testCode(test, 'County', 'USA', cMapRGBWithGlobalOpacity, 'cmaprgb-global-opacity', false)
 
 const cMapRGBWithAlphaChannel = `
 cMapRGB(
@@ -128,4 +100,4 @@ cMapRGB(
 )
 `
 
-testCode(test, 'County', 'USA', cMapRGBWithAlphaChannel, 'cmaprgb-alpha-channel')
+testCode(test, 'County', 'USA', cMapRGBWithAlphaChannel, 'cmaprgb-alpha-channel', false)

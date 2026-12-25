@@ -1,6 +1,5 @@
 import fs from 'fs'
 import path from 'path'
-import { gzipSync } from 'zlib'
 
 import chalkTemplate from 'chalk-template'
 import type { Protocol } from 'devtools-protocol'
@@ -179,20 +178,6 @@ function saveImage(t: TestController, image: Buffer): void {
 async function copyMostRecentFile(t: TestController, laterThan: number, suffix: string): Promise<void> {
     const mrdp = await waitForDownload(t, laterThan, suffix)
     saveImage(t, fs.readFileSync(mrdp))
-}
-
-/** Compared against the reference of the same name by `checkSnapshots`. */
-export function saveString(t: TestController, string: string, name: string, format: 'json' | 'txt' | 'csv', gzip = true): void {
-    switch (format) {
-        case 'json':
-            string = JSON.stringify(JSON.parse(string), null, 2)
-            break
-        case 'txt':
-        case 'csv':
-            break
-    }
-
-    saveSnapshot(t, `${t.browser.name}/${name}.${format}${gzip ? '.gz' : ''}`, gzip ? gzipSync(string) : string)
 }
 
 async function safeClearLocalStorage(t: TestController): Promise<void> {
