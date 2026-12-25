@@ -7,6 +7,9 @@
  * and then any files not generated, we'll proxy the request to a CI proxy that has a copy of densitydb.
  */
 
+import fs from 'fs/promises'
+import path from 'path'
+
 import compression from 'compression'
 import express from 'express'
 import { z } from 'zod'
@@ -28,7 +31,57 @@ function retryDelayMs(attempt: number, retryAfter: string | null): number {
     return Math.max(backoffMs, (Number(retryAfter) || 0) * 1000)
 }
 
+// Restored from the Actions cache, and what this lane fetched that the cache didn't have
+const cacheDirs = [process.env.URBANSTATS_DENSITYDB_CACHE, process.env.URBANSTATS_DENSITYDB_NEW_FILES].filter(dir => dir !== undefined)
+const newFilesDir = process.env.URBANSTATS_DENSITYDB_NEW_FILES
+// Per response, or would make a replayed response look stale
+const volatileHeaders = /^(date|expires|age|source-age|x-cache|x-cache-hits|x-timer|x-served-by|x-github-request-id|x-fastly-request-id)$/
+const requestCounts = { cache: 0, upstream: 0 }
+
+async function readCache(reqPath: string): Promise<{ headers: Record<string, string>, body: Buffer } | undefined> {
+    for (const dir of cacheDirs) {
+        try {
+            return {
+                headers: z.record(z.string()).parse(JSON.parse(await fs.readFile(path.join(dir, 'headers', reqPath), 'utf8'))),
+                body: await fs.readFile(path.join(dir, 'files', reqPath)),
+            }
+        }
+        catch {}
+    }
+    return undefined
+}
+
+async function writeNewFile(dir: string, reqPath: string, headers: Record<string, string>, body: Buffer): Promise<void> {
+    // Written to a temporary name first, so a concurrent request never reads half a file
+    for (const [kind, contents] of [['files', body], ['headers', JSON.stringify(headers)]] as const) {
+        const file = path.join(dir, kind, reqPath)
+        await fs.mkdir(path.dirname(file), { recursive: true })
+        const temporary = `${file}.${process.pid}.${Math.random()}.tmp`
+        await fs.writeFile(temporary, contents)
+        await fs.rename(temporary, file)
+    }
+}
+
+function send(req: express.Request, res: express.Response, status: number, headers: Record<string, string>, body: Buffer): void {
+    res.status(status).set(headers)
+        // Chrome failed a chunked 9MB shard with ERR_CACHE_WRITE_FAILURE
+        .set('content-length', String(body.length))
+    const fileExtension = (/\.(.+)$/.exec(req.path))?.[1]
+    const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
+    if (mimeType !== undefined) {
+        res.type(mimeType)
+    }
+    res.end(body)
+}
+
 async function proxyToRawGithub(sha: string, token: string, req: express.Request, res: express.Response): Promise<void> {
+    const cached = await readCache(req.path)
+    if (cached !== undefined) {
+        requestCounts.cache++
+        send(req, res, 200, cached.headers, cached.body)
+        return
+    }
+    requestCounts.upstream++
     const start = Date.now()
     for (let attempt = 1; ; attempt++) {
         const remainingMs = start + retryBudgetMs - Date.now()
@@ -75,15 +128,11 @@ async function proxyToRawGithub(sha: string, token: string, req: express.Request
         }
         // fetch has already decoded the body
         const dropped = ['content-security-policy', 'content-encoding', 'content-length', 'transfer-encoding', 'connection']
-        res.status(upstream.status).set(Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name))))
-            // Chrome failed a chunked 9MB shard with ERR_CACHE_WRITE_FAILURE
-            .set('content-length', String(body.length))
-        const fileExtension = (/\.(.+)$/.exec(req.path))?.[1]
-        const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
-        if (mimeType !== undefined) {
-            res.type(mimeType)
+        const headers = Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name)))
+        if (newFilesDir !== undefined && req.method === 'GET' && upstream.status === 200) {
+            await writeNewFile(newFilesDir, req.path, Object.fromEntries(Object.entries(headers).filter(([name]) => !volatileHeaders.test(name))), body)
         }
-        res.end(body)
+        send(req, res, upstream.status, headers, body)
         return
     }
 }
@@ -99,24 +148,30 @@ export async function startProxy(): Promise<void> {
      */
     const targetBranch = z.string().parse(process.env.URBANSTATS_BRANCH_NAME)
 
-    const { data: remoteBranches } = await octokit.rest.repos.listBranches({
-        owner: 'densitydb',
-        repo: 'densitydb.github.io',
-    })
+    // CI resolves this once per run, so that it matches the Actions cache's key
+    let sha = process.env.URBANSTATS_DENSITYDB_SHA
+    if (sha === undefined) {
+        const { data: remoteBranches } = await octokit.rest.repos.listBranches({
+            owner: 'densitydb',
+            repo: 'densitydb.github.io',
+        })
 
-    const branch = remoteBranches.find(({ name }) => name === targetBranch)
-        ?? remoteBranches.find(({ name }) => name === 'main')
-        ?? (() => { throw new Error('No main branch') })()
+        const branch = remoteBranches.find(({ name }) => name === targetBranch)
+            ?? remoteBranches.find(({ name }) => name === 'main')
+            ?? (() => { throw new Error('No main branch') })()
+        sha = branch.commit.sha
+    }
 
     // This is useful for debugging in case the proxy isn't working
-    console.warn(`Proxy is using branch ${branch.name} (${branch.commit.sha})`)
+    console.warn(`Proxy is using densitydb ${sha}`)
+    process.on('exit', () => { console.warn(`Proxy served ${requestCounts.cache} requests from the densitydb cache and ${requestCounts.upstream} from raw.githubusercontent`) })
 
     const app = express()
 
     app.use(compression({ enforceEncoding: 'gzip' }))
 
     app.use(express.static('test/density-db'))
-    app.get('*', (req, res, next) => { proxyToRawGithub(branch.commit.sha, token, req, res).catch(next) })
+    app.get('*', (req, res, next) => { proxyToRawGithub(sha, token, req, res).catch(next) })
 
     app.listen(port())
 }

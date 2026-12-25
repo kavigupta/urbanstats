@@ -180,12 +180,22 @@ jobs:
     runs-on: ubuntu-22.04
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      densitydb-sha: ${{ steps.densitydb-sha.outputs.sha }}
     steps:
       - *checkout
       - uses: ./.github/actions/node_modules
       - id: set-matrix
         run: echo "matrix=$(npx tsx test/scripts/list-e2e-tests.ts --test-durations='${{ vars.E2E_TEST_DURATIONS }}')" >> $GITHUB_OUTPUT
         working-directory: react
+      # Resolved once, so every lane's proxy fetches the same commit that keys the densitydb cache.
+      # The densitydb branch with this branch's name, else main, as in ci_proxy.ts.
+      - id: densitydb-sha
+        run: |
+          branches=$(gh api --paginate repos/densitydb/densitydb.github.io/branches --jq '.[] | "\(.name) \(.commit.sha)"')
+          sha=$(awk -v branch="$URBANSTATS_BRANCH_NAME" '$1 == branch { print $2 }' <<< "$branches")
+          sha=${sha:-$(awk '$1 == "main" { print $2 }' <<< "$branches")}
+          echo "Using densitydb $sha"
+          echo "sha=${sha:?}" >> $GITHUB_OUTPUT
 
   e2e:
     runs-on: ubuntu-22.04
@@ -202,6 +212,8 @@ jobs:
     timeout-minutes: 30
     env:
       IMAGE: ${{ needs.build-and-push-e2e-image.outputs.image }}
+      URBANSTATS_DENSITYDB_SHA: ${{ needs.list-e2e-tests.outputs.densitydb-sha }}
+      URBANSTATS_DENSITYDB_CACHE: ${{ github.workspace }}/densitydb-cache
     steps:
       - *checkout
       - run: git fetch origin ${{ github.base_ref }} --depth=1 # needed so test runner can diff tests against base ref
@@ -212,6 +224,11 @@ jobs:
         with:
           name: frontend-build
           path: react/test/density-db
+      - uses: actions/cache/restore@v4
+        with:
+          path: densitydb-cache
+          key: densitydb-${{ env.URBANSTATS_DENSITYDB_SHA }}-
+          restore-keys: densitydb-${{ env.URBANSTATS_DENSITYDB_SHA }}-
       - name: Run tests
         run: |
           # e2e lanes (post-comment.ts finds this step by its name, and its log by this line)
@@ -223,6 +240,7 @@ jobs:
             cp -r "$GITHUB_WORKSPACE/urbanstats-persistent-data" "/tmp/persistent-data-$1"
             docker run --rm \
               --env-file "$RUNNER_TEMP/lane.env" \
+              -e "URBANSTATS_DENSITYDB_NEW_FILES=$GITHUB_WORKSPACE/densitydb-new/lane$1" \
               -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
               -v "/tmp/persistent-data-$1:$GITHUB_WORKSPACE/urbanstats-persistent-data" \
               -v "$RUNNER_TEMP:$RUNNER_TEMP:ro" \
@@ -262,6 +280,14 @@ jobs:
           name: lane-logs-${{ github.run_attempt }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/lane*.log
           if-no-files-found: ignore
+      # What the proxy fetched that the cache didn't have, for save-densitydb-cache
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && (github.ref_name == github.event.repository.default_branch || github.head_ref == 'ci-densitydb-cache') }}
+        with:
+          name: densitydb-new-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: densitydb-new
+          if-no-files-found: ignore
+          retention-days: 1
       - id: artifact-name
         if: "!cancelled()"
         shell: bash
@@ -384,6 +410,40 @@ jobs:
         working-directory: react
         env:
           FINE_GRAINED_TOKEN_FOR_VARIABLES: ${{ secrets.FINE_GRAINED_TOKEN_FOR_VARIABLES }}
+
+  # A cache key can be saved only once, so one job saves what every e2e job fetched. PR runs read main's caches.
+  save-densitydb-cache:
+    runs-on: ubuntu-22.04
+    needs: [list-e2e-tests, e2e]
+    if: ${{ !cancelled() && needs.list-e2e-tests.result == 'success' && (github.ref_name == github.event.repository.default_branch || github.head_ref == 'ci-densitydb-cache') }}
+    env:
+      URBANSTATS_DENSITYDB_SHA: ${{ needs.list-e2e-tests.outputs.densitydb-sha }}
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: densitydb-cache
+          key: densitydb-${{ env.URBANSTATS_DENSITYDB_SHA }}-
+          restore-keys: densitydb-${{ env.URBANSTATS_DENSITYDB_SHA }}-
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: densitydb-new-*
+          path: densitydb-new
+          merge-multiple: true
+      - id: merge
+        run: |
+          shopt -s nullglob
+          mkdir -p densitydb-cache/files
+          lanes=(densitydb-new/*/)
+          for lane in "${lanes[@]}"; do
+            cp -R "$lane." densitydb-cache/
+          done
+          echo "new=${#lanes[@]}" >> $GITHUB_OUTPUT
+          echo "$(find densitydb-cache/files -type f | wc -l) files, $(du -sh densitydb-cache | cut -f1)"
+      - if: steps.merge.outputs.new != '0'
+        uses: actions/cache/save@v4
+        with:
+          path: densitydb-cache
+          key: densitydb-${{ env.URBANSTATS_DENSITYDB_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   run-unit-tests:
     runs-on: ubuntu-22.04
