@@ -4,6 +4,3 @@ allowBuilds:
   protobufjs: true
   workerd: true
   registry-js: false
-overrides:
-  # .testcaferc.json loads ../typescript from testcafe's real path, which under pnpm is testcafe's own copy
-  testcafe>typescript: $typescript

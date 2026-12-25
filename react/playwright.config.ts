@@ -19,7 +19,7 @@ export default defineConfig({
     timeout: 300_000,
     reporter: 'list',
     use: {
-        // Headed in run-e2e-tests.ts's Xvfb, like the TestCafe tests, so screenshots match the references
+        // Headed in run-e2e-tests.ts's Xvfb, as TestCafe took the references, so screenshots match them
         headless: false,
         viewport: { width: 1400, height: 800 },
         actionTimeout: 30_000,

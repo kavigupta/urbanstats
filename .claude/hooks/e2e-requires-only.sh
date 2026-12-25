@@ -26,7 +26,7 @@ while read -r pattern; do
     for file in "$base"/$pattern; do
       [[ -f "$file" ]] || continue
       found=1
-      # Wrappers like mapper-edit-text-boxes-mobile.test.ts keep their tests in a module they import.
+      # Wrappers like mapper-edit-text-boxes-mobile.spec.ts keep their tests in a module they import.
       sources=("$file")
       while read -r module; do
         [[ -f "$(dirname "$file")/$module.ts" ]] && sources+=("$(dirname "$file")/$module.ts")

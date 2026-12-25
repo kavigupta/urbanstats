@@ -2,14 +2,10 @@ import fs from 'fs'
 import { createRequire } from 'module'
 import path from 'path'
 
-// Imported by both TestCafe and Playwright tests, so this can't import either framework
-
-// TestCafe compiles this to CommonJS and Playwright to ESM, so neither `require` nor `import.meta` works in both
 export const axeSource = fs.readFileSync(createRequire(path.resolve('package.json')).resolve('axe-core/axe.min.js'), 'utf-8')
 
 export interface AxeViolation { id: string, help: string, targets: string[] }
 
-// The real Settings type makes TestCafe's compiler type-check much of src/ under its own options, which fails
 interface TestSettings {
     get: (key: 'colorblind_mode') => boolean
     setSetting: (key: 'colorblind_mode', value: boolean, save: boolean) => void

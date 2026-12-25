@@ -1,7 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { mapper } from './mapper_playwright_utils'
-import { urlFromCode } from './mapper_test_shared'
+import { mapper, urlFromCode } from './mapper_playwright_utils'
 import { downloadCSV, drag, getInput, replaceInput, saveSnapshot, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 import { checkSelector, checkTextboxesDirect, dragHandle, errors, expectCode, expectMainCode, expectNoErrors, mainCode, nthEditor, toggleCustomScript } from './uss_editor_playwright_utils'
 

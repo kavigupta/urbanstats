@@ -30,7 +30,7 @@ export async function runE2eTestsDocker(args: string[], hostArch: boolean, docke
             '--mount', 'type=tmpfs,dst=/urbanstats/react/node_modules',
             '-w', '/urbanstats/react',
             // RECORD_OG_TILES: the tile snapshots a card test needs are fetched by the test process, which is in here
-            ...(['PORT', 'TESTCAFE_PORT', 'RECORD_OG_TILES'].flatMap(envVar => process.env[envVar] ? ['-e', `${envVar}=${process.env[envVar]}`] : [])),
+            ...(['PORT', 'RECORD_OG_TILES'].flatMap(envVar => process.env[envVar] ? ['-e', `${envVar}=${process.env[envVar]}`] : [])),
             ...vnc ? ['-e', `URBANSTATS_VNC_PASSWORD=${vnc.password}`, '-e', `URBANSTATS_VNC_PORT=${vnc.port}`] : [],
             imageName,
             ...args,

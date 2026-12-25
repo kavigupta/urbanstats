@@ -1,8 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
 import { runTests } from './mapper-edit-insets'
-import { editInsetsButton, enabledButton, handle, map, maps, mouseDrag, pointerDrag, wheel } from './mapper_playwright_utils'
-import { urlFromCode, overlappingInsetsCode } from './mapper_test_shared'
+import { editInsetsButton, enabledButton, handle, map, maps, mouseDrag, overlappingInsetsCode, pointerDrag, urlFromCode, wheel } from './mapper_playwright_utils'
 import { downloadImage, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 import { expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
 

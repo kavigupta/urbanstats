@@ -1,5 +1,3 @@
-// Used by both the TestCafe and Playwright quiz tests, so this can't import either framework
-
 import path from 'path'
 
 import { execa } from 'execa'

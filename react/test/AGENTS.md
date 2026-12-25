@@ -21,7 +21,7 @@ That's the whole thing. In particular:
 - **Tests failing on main often mean a stale site repository.** Run `./refresh-site.sh`
   before investigating. It resets the site repository this checkout's watcher serves to
   `origin/main`, discarding any local commits, and waits for the rebuild.
-- `--test` is required. It may be a glob (`'test/mapper-*.test.ts'`); quote it so the
+- `--test` is required. It may be a glob (`'test/mapper-*.spec.ts'`); quote it so the
   shell doesn't expand it first. To narrow further, use `test.only` inside the test file.
   A hook rejects runs over files without `.only` unless the command contains
   `ALLOW_WHOLE_E2E_FILE=1`, which is for a first run of a file or when the user asks for it.
@@ -44,12 +44,6 @@ That's the whole thing. In particular:
 
   A `PreToolUse` hook in [`.claude/settings.json`](../../.claude/settings.json) rejects
   the piped form.
-
-## Playwright and TestCafe
-
-The suite is moving from TestCafe to Playwright. `test/<name>.spec.ts` files are Playwright
-tests and `test/<name>.test.ts` files are TestCafe tests. Write new tests in Playwright. The
-runner, `--test`, snapshots and CI treat both the same way. `--live` is TestCafe only.
 
 ## The snapshot diff viewer test
 
@@ -77,8 +71,8 @@ See [`../cf-og-worker/README.md`](../cf-og-worker/README.md).
 ## Ports
 
 Tests target `http://localhost:$PORT`, defaulting to 8000. A checkout that runs
-alongside another one sets `PORT` and `TESTCAFE_PORT` in `.envrc`, and `direnv`
-only applies those to interactive shells — so a non-interactive shell will silently
+alongside another one sets `PORT` in `.envrc`, and `direnv`
+only applies it to interactive shells — so a non-interactive shell will silently
 test against the wrong site (or fail to connect) unless you go through
 `direnv exec .`. `URBANSTATS_TEST_TARGET` overrides the URL entirely.
 
@@ -94,8 +88,7 @@ started any other way is reading a different database.
 
 ## Other flags
 
-`--live` watches the test file and re-runs it, and `--compare=true` runs the screenshot
-comparison. See [README.md](README.md) for the Docker modes in full, worked examples of
+`--compare=true` runs the screenshot comparison. See [README.md](README.md) for the Docker modes in full, worked examples of
 regenerating references, and the caveats on each.
 
 ## The memory tests

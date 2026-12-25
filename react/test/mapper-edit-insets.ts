@@ -2,8 +2,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { editInsetsButton, enabledButton, handle, map, mouseDrag, pointerDrag, wheel } from './mapper_playwright_utils'
-import { urlFromCode } from './mapper_test_shared'
+import { editInsetsButton, enabledButton, handle, map, mouseDrag, pointerDrag, urlFromCode, wheel } from './mapper_playwright_utils'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 import { toggleCustomScript } from './uss_editor_playwright_utils'
 

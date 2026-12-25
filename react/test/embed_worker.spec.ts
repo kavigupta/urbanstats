@@ -2,7 +2,7 @@ import { gzipSync } from 'zlib'
 
 import { expect, TestInfo } from '@playwright/test'
 
-import { overlappingInsetsCode } from './mapper_test_shared'
+import { overlappingInsetsCode } from './mapper_playwright_utils'
 import { noTiles, ogPort, runOgWorkerForTest, runTileServerForTest, snapshotTiles } from './og_worker_test_utils'
 import { saveImage, target, test, waitForLoading } from './playwright_utils'
 

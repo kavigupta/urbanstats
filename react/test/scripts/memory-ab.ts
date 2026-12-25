@@ -69,7 +69,7 @@ async function measure(out: string): Promise<number> {
                     '--browser=chromium',
                 ],
                 {
-                    env: { PORT: String(port), TESTCAFE_PORT: String(await freePortRun(2)) },
+                    env: { PORT: String(port) },
                     all: true,
                     reject: false,
                 },
@@ -87,27 +87,6 @@ async function measure(out: string): Promise<number> {
     finally {
         server.close()
     }
-}
-
-/** TestCafe wants a consecutive pair, and its default 1337 is often taken. */
-async function freePortRun(count: number): Promise<number> {
-    for (;;) {
-        const base = 20_000 + Math.floor(Math.random() * 40_000)
-        const servers = await Promise.all(Array.from({ length: count }, (_, i) => bind(base + i)))
-        const bound = servers.filter(server => server !== undefined)
-        await Promise.all(bound.map(server => new Promise((resolve) => { server.close(resolve) })))
-        if (servers.every(server => server !== undefined)) {
-            return base
-        }
-    }
-}
-
-function bind(port: number): Promise<net.Server | undefined> {
-    return new Promise((resolve) => {
-        const server = net.createServer()
-        server.once('error', () => { resolve(undefined) })
-        server.listen(port, () => { resolve(server) })
-    })
 }
 
 try {

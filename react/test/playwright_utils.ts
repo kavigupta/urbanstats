@@ -7,13 +7,13 @@ import chalkTemplate from 'chalk-template'
 import type { Protocol } from 'devtools-protocol'
 import xmlFormat from 'xml-formatter'
 
+import { port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
-import { target as sharedTarget } from './target'
 
-export const target = sharedTarget
+export const target = process.env.URBANSTATS_TEST_TARGET ?? `http://localhost:${port()}`
 
 export function comparisonPage(locations: string[]): string {
     const params = new URLSearchParams()
@@ -155,7 +155,7 @@ export function urbanstatsFixture(name: string, url: string, { beforeEach }: { b
     })
 }
 
-// `Chrome` is the browser folder TestCafe writes, so both frameworks share the reference snapshots
+// `Chrome` is the browser folder TestCafe wrote, which the reference snapshots kept
 export function snapshotsFolder(testInfo: TestInfo): string {
     // Not `testInfo.file`, which is the template for a test declared in one
     return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
