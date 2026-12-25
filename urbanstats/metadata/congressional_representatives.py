@@ -85,7 +85,7 @@ def load_party_pages(*, version: str) -> Dict[str, Dict[str, str]]:
         except urllib.error.HTTPError as error:
             if error.code < 500 or attempt == 4:
                 raise
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError):
             if attempt == 4:
                 raise
         time.sleep(2**attempt)
