@@ -1,8 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { mapper, urlFromCode } from './mapper_playwright_utils'
-import { downloadCSV, drag, getInput, replaceInput, saveSnapshot, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { checkSelector, checkTextboxesDirect, dragHandle, errors, expectCode, expectMainCode, expectNoErrors, mainCode, nthEditor, toggleCustomScript } from './uss_editor_playwright_utils'
+import { checkSelector, checkTextboxesDirect, dragHandle, errors, expectCode, expectMainCode, expectNoErrors, mainCode, nthEditor, toggleCustomScript } from './editor_test_utils'
+import { mapper, urlFromCode } from './mapper_test_utils'
+import { downloadCSV, drag, getInput, replaceInput, saveSnapshot, screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 async function expectMainCodeContains(page: Page, expected: string): Promise<void> {
     await expect.poll(() => mainCode(page).textContent()).toContain(expected)

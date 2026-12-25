@@ -7,9 +7,9 @@ import { z } from 'zod'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { snapshotsFolder, target, test, waitForLoading } from './playwright_utils'
-import { quizFixture } from './quiz_playwright_utils'
+import { quizFixture } from './quiz_test_utils'
 import { getTOTPWait, setTOTPWait } from './scripts/util'
+import { snapshotsFolder, target, test, waitForLoading } from './test_utils'
 
 export const email = 'urban.stats.test@pavonine.co'
 

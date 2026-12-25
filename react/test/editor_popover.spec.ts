@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { target, test, urbanstatsFixture } from './playwright_utils'
+import { target, test, urbanstatsFixture } from './test_utils'
 
 urbanstatsFixture('editor popover', `${target}/editor.html`, {}, () => {
     test('an open popover updates its value when the script finishes', async ({ page }) => {

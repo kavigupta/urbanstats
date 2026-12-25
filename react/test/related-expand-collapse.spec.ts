@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { linkWithExactText, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { linkWithExactText, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // California has 58 counties, so the "County" relationship group
 // will have >10 regions and show the expand/collapse button.

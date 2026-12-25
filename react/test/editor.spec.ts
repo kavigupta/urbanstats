@@ -1,7 +1,7 @@
 import { expect, Page, TestInfo } from '@playwright/test'
 
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { expectCode, expectSelection, expectSelectionIsNthEditor, nthEditor, typeInEditor } from './uss_editor_playwright_utils'
+import { expectCode, expectSelection, expectSelectionIsNthEditor, nthEditor, typeInEditor } from './editor_test_utils'
+import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const keyMapping = new Map<string, string>(Object.entries({
     '\n': 'Enter',

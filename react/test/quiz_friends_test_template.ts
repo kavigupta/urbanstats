@@ -1,7 +1,7 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
-import { target, test } from './playwright_utils'
-import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, quizScreencap, rename, restoreUser, safeReload, seededQuizFixture, startingState, submitFriend } from './quiz_playwright_utils'
+import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, quizScreencap, rename, restoreUser, safeReload, seededQuizFixture, startingState, submitFriend } from './quiz_test_utils'
+import { target, test } from './test_utils'
 
 function toBobPattern(alicePattern: string): string {
     return alicePattern.split('').map((c: string) => (c === 'y' ? 'n' : 'y')).join('')

@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { linkWithExactText, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { linkWithExactText, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const relatedSearchInput = (page: Page): Locator => page.locator('input[data-test-id=related-search]')
 

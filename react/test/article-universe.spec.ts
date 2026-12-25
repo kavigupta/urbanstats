@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { clickUniverseFlag, comparisonPage, createComparison, doSearch, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { clickUniverseFlag, comparisonPage, createComparison, doSearch, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

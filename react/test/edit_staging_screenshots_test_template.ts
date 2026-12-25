@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { comparisonPage, downloadImage, enterEditMode, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { comparisonPage, downloadImage, enterEditMode, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 /** Screenshots should leave out the edit tree and staging banner, which the reference images check. */
 

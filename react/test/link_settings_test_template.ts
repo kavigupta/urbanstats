@@ -1,7 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
 import { editButton, filterBox } from './edit_mode_test_template'
-import { enterEditMode, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './playwright_utils'
+import { enterEditMode, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './test_utils'
 
 const stagingControls = '[data-test-id=staging_controls]'
 const histogramPanel = '.histogram-svg-panel'

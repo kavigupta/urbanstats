@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { screencap, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './playwright_utils'
+import { screencap, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './test_utils'
 
 function mobileArticle(url: string): { beforeEach: (page: Page) => Promise<void> } {
     return {

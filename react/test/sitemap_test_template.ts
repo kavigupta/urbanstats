@@ -4,7 +4,7 @@ import { APIRequestContext, expect } from '@playwright/test'
 
 import { DefaultMap } from '../src/utils/DefaultMap'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 export async function loadSitemap(request: APIRequestContext): Promise<string[]> {
     // The server gzips robots.txt with a Content-Encoding the client undoes, but the sitemaps are .gz files

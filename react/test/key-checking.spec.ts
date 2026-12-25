@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { takeFailTestConsoleMessages, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { takeFailTestConsoleMessages, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // The checking lives in an rspack alias over `react`, so only the served bundle exercises it
 urbanstatsFixture('key checking', `${target}/`, { beforeEach: waitForLoading }, () => {

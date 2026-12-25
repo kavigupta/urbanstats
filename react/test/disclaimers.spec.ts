@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const onlyUSAndCanadaCensus = 'AkWGLJMDBPzz5'
 

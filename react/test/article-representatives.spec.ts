@@ -1,6 +1,6 @@
 import { expect, Locator } from '@playwright/test'
 
-import { checkTextboxes, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkTextboxes, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // TestCafe's scrollIntoView leaves 50px between the element and the pane's edge, which the references show
 async function scrollIntoPane(element: Locator): Promise<void> {

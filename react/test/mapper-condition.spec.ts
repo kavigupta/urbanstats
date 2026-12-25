@@ -1,8 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { mapper } from './mapper_playwright_utils'
-import { getInput, replaceInput, screencap, test } from './playwright_utils'
-import { checkSelector, checkTextboxesDirect, errors, expectCode, mainCode, toggleCustomScript, typeInEditor } from './uss_editor_playwright_utils'
+import { checkSelector, checkTextboxesDirect, errors, expectCode, mainCode, toggleCustomScript, typeInEditor } from './editor_test_utils'
+import { mapper } from './mapper_test_utils'
+import { getInput, replaceInput, screencap, test } from './test_utils'
 
 const base = 'cMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)'
 

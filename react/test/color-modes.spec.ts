@@ -1,8 +1,8 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkTextboxes, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { clickButtons, quizFixture, quizScreencap, replaceLocalStorage } from './quiz_playwright_utils'
 import { exampleQuizHistory } from './quiz_test_shared'
+import { clickButtons, quizFixture, quizScreencap, replaceLocalStorage } from './quiz_test_utils'
+import { checkTextboxes, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 async function screencapAllModes(page: Page, take: (options: { suffix: string }) => Promise<void>): Promise<void> {
     // isVisible doesn't wait for the menu to appear

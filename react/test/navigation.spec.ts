@@ -1,6 +1,6 @@
 import { expect, Locator, Page, Route } from '@playwright/test'
 
-import { clickMapFeature, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { clickMapFeature, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

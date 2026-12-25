@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const pollutionTag = 'FGeQWrY52z2nuK'
 

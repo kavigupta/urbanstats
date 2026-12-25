@@ -5,9 +5,9 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { handle, maps, settingsFromURL } from './mapper_playwright_utils'
-import { clickMapFeature, download, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
-import { expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
+import { expectNoErrors, toggleCustomScript } from './editor_test_utils'
+import { handle, maps, settingsFromURL } from './mapper_test_utils'
+import { clickMapFeature, download, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

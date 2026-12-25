@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkTextboxes, comparisonPage, createComparison, dataValues, downloadCSV, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './playwright_utils'
+import { checkTextboxes, comparisonPage, createComparison, dataValues, downloadCSV, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './test_utils'
 
 const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'

@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveHistogram, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './playwright_utils'
+import { checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveHistogram, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './test_utils'
 
 // Loading at this size, rather than resizing afterwards, renders the universe flag as TestCafe's resized window did
 const mobileViewport = { width: 400, height: 800 }

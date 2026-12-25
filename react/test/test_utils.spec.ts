@@ -2,7 +2,7 @@ import { expect, Page } from '@playwright/test'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function getTestingId(page: Page): Promise<string | undefined> {
     return page.evaluate(() => (window as unknown as TestWindow).testUtils.testIterationId)

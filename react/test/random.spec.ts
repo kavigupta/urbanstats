@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkSidebarTextboxes, clickUniverseFlag, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './playwright_utils'
+import { checkSidebarTextboxes, clickUniverseFlag, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './test_utils'
 
 const repeats = 15
 

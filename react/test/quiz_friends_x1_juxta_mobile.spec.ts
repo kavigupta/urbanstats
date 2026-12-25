@@ -1,5 +1,5 @@
-import { test } from './playwright_utils'
 import { quizFriendsTest } from './quiz_friends_test_template'
+import { test } from './test_utils'
 
 const aliceJuxta99 = 'yyyyn'
 const aliceJuxta98 = 'nynyy'

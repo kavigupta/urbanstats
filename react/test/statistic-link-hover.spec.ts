@@ -1,4 +1,4 @@
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 urbanstatsFixture('statistic name link', `${target}/article.html?longname=Indianapolis+IN+HRR%2C+USA`, { beforeEach: waitForLoading }, () => {
     test('hovering a statistic name underlines it', async ({ page }, testInfo) => {

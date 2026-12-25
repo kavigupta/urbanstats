@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { waitForLoading } from './playwright_utils'
+import { waitForLoading } from './test_utils'
 
 export function nthEditor(page: Page, n: number): Locator {
     return page.locator('pre[contenteditable="plaintext-only"]:not([inert] *)').nth(n)

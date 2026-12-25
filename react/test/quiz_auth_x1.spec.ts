@@ -1,9 +1,9 @@
 import { expect, Page } from '@playwright/test'
 
-import { target, test, waitForLoading } from './playwright_utils'
 // eslint-disable-next-line no-restricted-syntax -- One of the two auth files
-import { email, quizAuthFixture, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_playwright_utils'
-import { addFriend, clickButtons, createUser, friends, removeFriend, restoreUser, safeReload, startingState } from './quiz_playwright_utils'
+import { email, quizAuthFixture, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_test_utils'
+import { addFriend, clickButtons, createUser, friends, removeFriend, restoreUser, safeReload, startingState } from './quiz_test_utils'
+import { target, test, waitForLoading } from './test_utils'
 
 const played = (page: Page, count: number): ReturnType<Page['locator']> => page.locator('div', { hasText: new RegExp(`^${count}Played$`) }).first()
 

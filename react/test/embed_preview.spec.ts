@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
 import { ogPort, runOgWorkerForTest } from './og_worker_test_utils'
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const article = '/article.html?longname=San Marino city, California, USA'
 const otherArticle = '/article.html?longname=Chicago city, Illinois, USA'

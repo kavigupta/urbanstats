@@ -3,7 +3,7 @@ import chalkTemplate from 'chalk-template'
 
 import { DefaultMap } from '../src/utils/DefaultMap'
 
-import { expectLocationWithoutSettings, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { expectLocationWithoutSettings, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 async function networkUsage(page: Page): Promise<(label: string) => Promise<number>> {
     const cdpSession = await page.context().newCDPSession(page)

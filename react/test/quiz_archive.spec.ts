@@ -2,8 +2,8 @@ import { expect, Page } from '@playwright/test'
 
 import { colorThemes } from '../src/page_template/color-themes'
 
-import { linkWithExactText, screencap, target, test, waitForLoading } from './playwright_utils'
-import { clickButtons, quizFixture, runQuery, safeReload } from './quiz_playwright_utils'
+import { clickButtons, quizFixture, runQuery, safeReload } from './quiz_test_utils'
+import { linkWithExactText, screencap, target, test, waitForLoading } from './test_utils'
 
 const win = { choices: ['A', 'A', 'A', 'A', 'A'], correct_pattern: [true, true, true, true, true] }
 const fourWins = { choices: ['A', 'A', 'A', 'A'], correct_pattern: [true, true, true, true] }

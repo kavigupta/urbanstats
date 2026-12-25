@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { dataValues, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { dataValues, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function tableOf(values: string): string {
     return `${target}/statistic.html?uss=${encodeURIComponent(`customNode(""); condition (true); table(columns=[column(values=${values})])`)}&article_type=Judicial+Circuit&start=1&amount=3&order=descending&universe=USA`

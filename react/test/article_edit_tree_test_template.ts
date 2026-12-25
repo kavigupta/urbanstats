@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { enterEditMode, exitEditMode, screencap, target, test, uncheckAllCategories, urbanstatsFixture } from './playwright_utils'
+import { enterEditMode, exitEditMode, screencap, target, test, uncheckAllCategories, urbanstatsFixture } from './test_utils'
 
 export const filterBox = '[data-test-id=edit-mode-filter]'
 

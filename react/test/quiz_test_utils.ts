@@ -7,8 +7,8 @@ import { execa } from 'execa'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { screencap, urbanstatsFixture, waitForLoading } from './playwright_utils'
 import { quizDatabase, runForTest } from './quiz_test_shared'
+import { screencap, urbanstatsFixture, waitForLoading } from './test_utils'
 
 export async function replaceLocalStorage(page: Page, newLocalStorage: Record<string, string>): Promise<void> {
     await page.evaluate((items) => {
