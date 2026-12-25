@@ -1,7 +1,8 @@
 import { expect } from '@playwright/test'
 
-import { errors, mapper } from './mapper_playwright_utils'
+import { mapper } from './mapper_playwright_utils'
 import { screencap, test } from './playwright_utils'
+import { errors } from './uss_editor_playwright_utils'
 
 function drawing(data: string): string {
     return `cMap(data=${data}, scale=linearScale(), ramp=rampUridis)`

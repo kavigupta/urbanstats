@@ -1,3 +1,4 @@
+import { test } from './playwright_utils'
 import { quizFriendsTest } from './quiz_friends_test_template'
 
 const aliceJuxta99 = 'yyyyn'
@@ -8,6 +9,7 @@ const retro11 = 'quiz.html#date=11&mode=retro'
 const retro10 = 'quiz.html#date=10&mode=retro'
 
 quizFriendsTest(
+    test,
     {
         name: 'retro',
         alicePattern: aliceRetro11,

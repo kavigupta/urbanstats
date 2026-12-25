@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { errors } from './mapper_playwright_utils'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { errors } from './uss_editor_playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

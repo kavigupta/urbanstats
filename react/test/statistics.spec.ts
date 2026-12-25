@@ -3,8 +3,8 @@ import { parse } from 'csv-parse/sync'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { checkTextboxesDirect, errors, expectCode, expectSelection, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange } from './mapper_playwright_utils'
 import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, getInput, replaceInput, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkTextboxesDirect, errors, expectCode, expectSelection, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange } from './uss_editor_playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -666,7 +666,7 @@ urbanstatsFixture('statistic page uss navigation tests', `${target}/statistic.ht
         await typeInEditor(page, 1, '+')
         await waitForLoading(page)
         await expect(errors(page)).toHaveText(['Parse error: Unexpected end of input at 1:16'])
-        await screencap(page, testInfo, { scrollPaneTo: errors(page) })
+        await screencap(page, testInfo, { scrollPaneTo: { pane: splitLeft(page), subject: errors(page) } })
     })
 
     test('add filter', async ({ page }, testInfo) => {
@@ -1260,7 +1260,7 @@ urbanstatsFixture('table with subscript/superscript syntax', createUSSStatistics
 urbanstatsFixture('table with warning', `${target}/statistic.html?uss=customNode%28""%29%3B%0Acondition+%28true%29%0Atable%28%0A++++columns%3D%5Bcolumn%28values%3DcustomNode%28"x+%3D+density_pw_1km+%2F+density_pw_2km%5Cnx%5Cn"%29%29%5D%0A%29&article_type=County&start=6&amount=5&universe=California%2C+USA&edit=true`, loaded, () => {
     test('warning', async ({ page }, testInfo) => {
         await expect(errors(page)).toHaveText(['Name could not be derived for column 0, please pass name="<your name here>" to column(...)'])
-        await screencap(page, testInfo, { scrollPaneTo: errors(page) })
+        await screencap(page, testInfo, { scrollPaneTo: { pane: splitLeft(page), subject: errors(page) } })
         // switch to view mode
         await button(page, 'view').click()
         await waitForLoading(page)

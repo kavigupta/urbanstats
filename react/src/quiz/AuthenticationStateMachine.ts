@@ -119,7 +119,7 @@ export class AuthenticationStateMachine {
     }
     /* eslint-enable react-hooks/rules-of-hooks */
 
-    private syncScheduler = new SyncScheduler(1000, () => this.syncProfileInBackground(), localProfileKey, (busy) => {
+    private syncScheduler = new SyncScheduler(() => this.syncProfileInBackground(), localProfileKey, (busy) => {
         TestUtils.shared.testSyncing = busy
     })
 

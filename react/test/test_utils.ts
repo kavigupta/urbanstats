@@ -34,20 +34,9 @@ export async function checkTextboxesDirect(t: TestController, txts: string[], nt
         })
     }
 }
-export async function waitForQuizLoading(t: TestController): Promise<void> {
-    // Wait for various components that need to load
-    while (await Selector(`[data-test-loading-quiz=true]`).exists) {
-        // this really shouldn't take that long to load, a few extra checks should be fine
-        await t.wait(100)
-    }
-}
 
 export async function waitForLoading(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))()
-}
-
-export async function debugLog(): Promise<{ tab: string, categories: string, text: string }[]> {
-    return ClientFunction(() => (window as unknown as TestWindow).testUtils.debugLog())()
 }
 
 export async function waitForMapsToRender(): Promise<void> {
@@ -205,7 +194,7 @@ export function saveString(t: TestController, string: string, name: string, form
     saveSnapshot(t, `${t.browser.name}/${name}.${format}${gzip ? '.gz' : ''}`, gzip ? gzipSync(string) : string)
 }
 
-export async function safeClearLocalStorage(t: TestController): Promise<void> {
+async function safeClearLocalStorage(t: TestController): Promise<void> {
     await flaky(t, () =>
         ClientFunction(() => {
             (window as unknown as TestWindow).testUtils.safeClearLocalStorage()
@@ -354,16 +343,8 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
         })
 }
 
-let totalTOTPWait = 0
-
-// A flaky block containing a TOTP wait would otherwise spend its whole budget sleeping, and never get a second attempt
-export function creditTOTPWait(wait: number): void {
-    totalTOTPWait += wait
-}
-
 export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Promise<T> {
     const start = Date.now()
-    const startTOTPWait = totalTOTPWait
     while (true) {
         try {
             return await doThing()
@@ -374,7 +355,7 @@ export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Pr
                 path: `${t.browser.name}/${t.test.name}.flaky.error.png`,
                 fullPage: true,
             })
-            if (Date.now() - (totalTOTPWait - startTOTPWait) > start + 30 * 1000) {
+            if (Date.now() > start + 30 * 1000) {
                 console.error(chalkTemplate`{red flaky timed out}`)
                 throw error
             }
@@ -428,7 +409,7 @@ function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: str
 }
 
 // Gets the non-extension part of the test file, e.g. if running search.test.ts -> search
-export function getCurrentTest(t: TestController): string {
+function getCurrentTest(t: TestController): string {
     // @ts-expect-error -- TestCafe private API
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- TestCafe private API
     const testFileName: string = t.testRun.test.testFile.filename

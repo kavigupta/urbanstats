@@ -2,8 +2,9 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { checkSelector, checkTextboxesDirect, expectCode, mapper, toggleCustomScript, typeInEditor } from './mapper_playwright_utils'
+import { mapper } from './mapper_playwright_utils'
 import { downloadImage, getInput, linkWithExactText, replaceInput, screencap, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './playwright_utils'
+import { checkSelector, checkTextboxesDirect, expectCode, toggleCustomScript, typeInEditor } from './uss_editor_playwright_utils'
 
 function addVectorElementButton(page: Page): Locator {
     return page.locator('button[data-test-id="test-add-vector-element-button"]:not([inert] *)')
