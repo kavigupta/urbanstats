@@ -15,7 +15,7 @@ import { port } from '../../port'
 
 import { github } from './github-utils'
 
-const attempts = 5
+const attempts = 7
 const attemptTimeoutMs = 10_000
 const minAttemptTimeoutMs = 2_000
 // Under Playwright's 30s action and navigation timeouts
@@ -24,7 +24,7 @@ const throttlingHeaders = /^(retry-after|x-ratelimit-.*|x-github-request-id|via|
 
 // GitHub sends Retry-After in seconds
 function retryDelayMs(attempt: number, retryAfter: string | null): number {
-    const backoffMs = 1000 * 2 ** (attempt - 1) * (0.5 + Math.random() / 2)
+    const backoffMs = Math.min(1000 * 2 ** (attempt - 1), 4000) * (0.5 + Math.random() / 2)
     return Math.max(backoffMs, (Number(retryAfter) || 0) * 1000)
 }
 
