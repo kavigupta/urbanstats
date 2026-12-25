@@ -2,9 +2,10 @@ import fs from 'fs'
 
 import { expect, Page } from '@playwright/test'
 
-import { checkSelector, downloadPNG, errors, expectCode, expectMainCode, mainCode, mapper, nthEditor, toggleCustomScript, typeInEditor } from './mapper_playwright_utils'
+import { downloadPNG, mapper } from './mapper_playwright_utils'
 import { settingsFromURL } from './mapper_test_shared'
 import { getInput, replaceInput, screencap, test, waitForLoading } from './playwright_utils'
+import { checkSelector, errors, expectCode, expectMainCode, mainCode, nthEditor, toggleCustomScript, typeInEditor } from './uss_editor_playwright_utils'
 
 // The map keeps the last value that parsed, so the screenshots depend on which prefixes of the typed value it drew
 async function typeIntoInput(page: Page, original: string, replacement: string): Promise<void> {
@@ -21,11 +22,6 @@ async function reload(page: Page): Promise<void> {
     await page.reload()
     await waitForLoading(page)
 }
-
-// Until the mapper finishes loading, its maps all have the same label, which fails the end-of-test accessibility check
-test.afterEach(async ({ page }) => {
-    await waitForLoading(page)
-})
 
 mapper(test, 'custom ramp', { code: 'customNode("");\ncondition (true)\ncMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page, testInfo) => {
     await replaceInput(page, 'Uridis', 'Custom Ramp')
