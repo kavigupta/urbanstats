@@ -120,7 +120,7 @@ function mostRecentDownload(suffix: string): { path: string, mtime: number } | u
     return { path: latest, mtime }
 }
 
-export async function waitForDownload(t: TestController, laterThan: number, suffix: string): Promise<string> {
+async function waitForDownload(t: TestController, laterThan: number, suffix: string): Promise<string> {
     while (true) {
         const download = mostRecentDownload(suffix)
         if (download !== undefined && download.mtime > laterThan) {
@@ -317,14 +317,6 @@ async function flaky<T>(t: TestController, doThing: () => Promise<T>): Promise<T
             }
         }
     }
-}
-
-export async function safeReload(t: TestController): Promise<void> {
-    // eslint-disable-next-line no-restricted-syntax -- This is the utility that replaces location.reload()
-    await t.eval(() => setTimeout(() => { location.reload() }, 0))
-    await flaky(t, async () => {
-        await waitForLoading() // This is flaky since the page can unload while it's running
-    })
 }
 
 function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {

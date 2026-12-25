@@ -114,11 +114,12 @@ export function EditMapperPanel(props: { mapSettings: MapSettings, counts: Count
         // Compressing is async, so a superseded run must not overwrite the URL of a later one.
         let stale = false
         if (props.mapSettings !== mapSettings) {
+            TestUtils.shared.startLoading('mapper settings URL')
             void base64Gzip(jsonedSettings).then((encodedSettings) => {
                 if (!stale) {
                     navContext.unsafeUpdateCurrentDescriptor({ settings: encodedSettings, kind: 'mapper' }, { history: 'replaceState' })
                 }
-            })
+            }).finally(() => { void TestUtils.shared.finishLoading('mapper settings URL') })
         }
         return () => { stale = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- props.view won't be set except from the navigator
