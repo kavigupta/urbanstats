@@ -1,25 +1,14 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import {
-    checkSelector, errors, expectNoErrors, expectSelectionIsNthEditor, mainCode, mapper, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange,
-} from './mapper_playwright_utils'
+import { mapper } from './mapper_playwright_utils'
 import { getInput, replaceInput, screencap, test } from './playwright_utils'
+import {
+    checkSelector, errors, expectCode, expectNoErrors, expectSelection, expectSelectionIsNthEditor, mainCode, nthEditor, toggleCustomScript, typeInEditor,
+    waitForSelectionChange,
+} from './uss_editor_playwright_utils'
 
 function computedValue(page: Page, name: string): Locator {
     return page.locator(`input[data-test="computed-value"][data-test-name="${name}"]:not([inert] *)`)
-}
-
-// `expectCode` and `expectSelection` only look at the first editor, and only this test needs another one
-async function expectEditorText(page: Page, editorIndex: number, expected: string): Promise<void> {
-    await expect.poll(() => nthEditor(page, editorIndex).textContent()).toBe(expected)
-}
-
-async function expectCaret(page: Page, editorIndex: number, offset: number): Promise<void> {
-    await expectSelectionIsNthEditor(page, editorIndex)
-    await expect.poll(() => page.evaluate(() => {
-        const selection = window.getSelection()
-        return { anchor: selection?.anchorOffset, focus: selection?.focusOffset }
-    })).toEqual({ anchor: offset, focus: offset })
 }
 
 async function typeLineAtStart(page: Page, editorIndex: number, text: string): Promise<void> {
@@ -176,19 +165,19 @@ function undoRedoTest(testFn: typeof test.only, name: string, mobile: boolean): 
         await page.waitForTimeout(2000)
 
         await doUndo(page)
-        await expectEditorText(page, 1, 'rampUridis\n')
-        await expectEditorText(page, 0, '"Hello, World"\ndensity_pw_1km\n')
-        await expectCaret(page, 1, 0)
+        await expectCode(page, 'rampUridis\n', 1)
+        await expectCode(page, '"Hello, World"\ndensity_pw_1km\n', 0)
+        await expectSelection(page, { anchor: 0, focus: 0 }, 1)
 
         await doUndo(page)
         await expect(getInput(page, 'Uridis')).toBeVisible()
-        await expectEditorText(page, 0, '"Hello, World"\ndensity_pw_1km\n')
+        await expectCode(page, '"Hello, World"\ndensity_pw_1km\n', 0)
         await expect(nthEditor(page, 1)).toHaveCount(0)
         await expectSelectionIsNthEditor(page, null)
 
         await doUndo(page)
-        await expectEditorText(page, 0, 'density_pw_1km\n')
-        await expectCaret(page, 0, 0)
+        await expectCode(page, 'density_pw_1km\n', 0)
+        await expectSelection(page, { anchor: 0, focus: 0 }, 0)
 
         await doUndo(page)
         await expect(getInput(page, 'PW Density (r=1km)')).toBeVisible()
@@ -214,21 +203,21 @@ function undoRedoTest(testFn: typeof test.only, name: string, mobile: boolean): 
         await expectSelectionIsNthEditor(page, null)
 
         await doRedo(page)
-        await expectEditorText(page, 0, 'density_pw_1km\n')
-        await expectCaret(page, 0, 0)
+        await expectCode(page, 'density_pw_1km\n', 0)
+        await expectSelection(page, { anchor: 0, focus: 0 }, 0)
 
         await doRedo(page)
-        await expectEditorText(page, 0, '"Hello, World"\ndensity_pw_1km\n')
+        await expectCode(page, '"Hello, World"\ndensity_pw_1km\n', 0)
         await expectSelectionIsNthEditor(page, null)
 
         await doRedo(page)
-        await expectEditorText(page, 1, 'rampUridis\n')
-        await expectCaret(page, 1, 0)
+        await expectCode(page, 'rampUridis\n', 1)
+        await expectSelection(page, { anchor: 0, focus: 0 }, 1)
 
         await doRedo(page)
-        await expectEditorText(page, 1, '"Hello, World"\nrampUridis\n')
+        await expectCode(page, '"Hello, World"\nrampUridis\n', 1)
         // The caret stays at the start of the line after the inserted one
-        await expectCaret(page, 1, 1)
+        await expectSelection(page, { anchor: 1, focus: 1 }, 1)
 
         if (mobile) {
             await expect(undoButton(page)).toBeEnabled()

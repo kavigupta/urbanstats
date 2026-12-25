@@ -1,6 +1,7 @@
-import { downloadPNG, expectMainCode, expectNoErrors, toggleCustomScript } from './mapper_playwright_utils'
+import { downloadPNG } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
 import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { expectMainCode, expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
 
 function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string): void {
     urbanstatsFixture(name, urlFromCode(geographyKind, universe, code), { beforeEach: waitForLoading }, () => {

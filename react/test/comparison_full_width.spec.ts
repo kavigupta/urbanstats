@@ -50,7 +50,6 @@ urbanstatsFixture('wide comparison', comparisonPage(cities.slice(0, 4)), {
 
         await expect(page.locator(sidebar)).toBeVisible()
         await expect(page.locator(hamburgerMenu)).toHaveCount(0)
-        await waitForLoading(page)
     })
 })
 

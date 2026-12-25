@@ -59,8 +59,6 @@ function archiveTest(testFn: typeof test.only, name: string, keys: [string, stri
             await waitForLoading(page)
             await expect(page.locator('div', { hasText: /^Played$/ }).locator('xpath=preceding-sibling::*[1]')).toHaveText('3')
             await expect(page.locator('div', { hasText: /^Current Streak \(3\+\)$/ }).locator('xpath=preceding-sibling::*[1]')).toHaveText('1')
-            // The friends section is dimmed while it loads, which axe reports as low contrast
-            await waitForLoading(page)
         })
     })
 }
@@ -88,8 +86,6 @@ function nextToLiveTest(testFn: typeof test.only, name: string, live: () => numb
             await expect(page.locator('#quiz-timer')).toBeVisible()
             await expect(linkWithExactText(page, 'Next Quiz')).toHaveCount(0)
             await expect(linkWithExactText(page, 'Previous Quiz')).toBeVisible()
-            // The friends section is dimmed while it loads, which axe reports as low contrast
-            await waitForLoading(page)
         })
     })
 }

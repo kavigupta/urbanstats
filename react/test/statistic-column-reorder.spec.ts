@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { dragHandle, toggleCustomScript } from './mapper_playwright_utils'
 import { createUSSStatisticsPage, dataValues, drag, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { dragHandle, toggleCustomScript } from './uss_editor_playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
