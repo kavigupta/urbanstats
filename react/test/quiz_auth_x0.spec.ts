@@ -96,9 +96,10 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
         await goto(page, quiz650)
         await clickButtons(page, ['a', 'a', 'a', 'a', 'a']) // 3 / 5
         await addFriend(page, 'Alice', email)
-        await expect(friends(page)).toHaveText([
+        // toHaveText would treat the non-breaking spaces as ordinary ones
+        await expect.poll(() => friends(page).allTextContents()).toEqual([
             'YounynyyCopy Link',
-            'AliceAsk Alice to add youRemove',
+            'AliceAsk\u00a0Alice\u00a0to add youRemove',
         ])
 
         // But Bob completes the quiz, adds charlie
@@ -145,6 +146,7 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
             { type: 'alert', message: 'Friend added: spudwaffle !' },
         ])
         await expect(friends(page)).toHaveText([/^You.*Copy Link$/, 'spudwaffleAsk spudwaffle to add youRemove'])
+        expect(await friends(page).nth(1).textContent()).toBe('spudwaffleAsk\u00a0spudwaffle\u00a0to add youRemove')
     })
 
     test('a sign out the server never receives says so, rather than looking like it worked', async ({ page }) => {
