@@ -1,11 +1,9 @@
-import { expect, Locator, Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 
 import { target, test } from './playwright_utils'
-import { divWithText, friends, quizFixture, rename, restoreUser, safeReload, setupMultipleFriends } from './quiz_playwright_utils'
+import { divWithExactText, divWithText, friends, quizFixture, rename, restoreUser, safeReload, setupMultipleFriends } from './quiz_playwright_utils'
 
 const today = 'quiz.html#date=99'
-
-const divWithExactText = (page: Page, text: string): Locator => page.locator('div', { hasText: new RegExp(`^${text}$`) }).first()
 
 quizFixture('friends renaming test', `${target}/${today}`, {}, () => {
     test('friends-renaming-basic', async ({ page }) => {

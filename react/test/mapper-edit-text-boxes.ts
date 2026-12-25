@@ -1,8 +1,9 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { expectCode, expectNoErrors, pointerDrag, toggleCustomScript, waitForSelectionChange } from './mapper_playwright_utils'
+import { pointerDrag } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { expectCode, expectNoErrors, toggleCustomScript, waitForSelectionChange } from './uss_editor_playwright_utils'
 
 function exactText(text: string): RegExp {
     return new RegExp(`^${text}$`)
@@ -14,11 +15,6 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await page.setViewportSize({ width: 400, height: 800 })
         }
     }
-
-    // Accepting the editor or toggling the custom script remounts the maps, which only get distinct labels for the accessibility check once they load
-    test.afterEach(async ({ page }) => {
-        await waitForLoading(page)
-    })
 
     const editTextBoxesButton = (page: Page): Locator => page.locator('button[data-test=edit-text-boxes]')
     const acceptButton = (page: Page): Locator => page.locator('button', { hasText: exactText('Accept') })

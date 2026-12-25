@@ -1,7 +1,7 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
-import { checkSelector, toggleCustomScript } from './mapper_playwright_utils'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkSelector, toggleCustomScript } from './uss_editor_playwright_utils'
 
 function expandButton(page: Page, name?: string): Locator {
     if (name) {
@@ -17,13 +17,9 @@ async function checkBox(page: Page, label: RegExp): Promise<void> {
 }
 
 async function screencapBottomOfSettings(page: Page, testInfo: TestInfo): Promise<void> {
-    await screencap(page, testInfo, { locator: page.locator('[data-test=split-left]'), scrollPaneTo: page.locator('button[data-test=edit-text-boxes]') })
+    const pane = page.locator('[data-test=split-left]')
+    await screencap(page, testInfo, { locator: pane, scrollPaneTo: { pane, subject: page.locator('button[data-test=edit-text-boxes]') } })
 }
-
-// Until the mapper finishes loading, its maps all have the same label, which fails the end-of-test accessibility check
-test.afterEach(async ({ page }) => {
-    await waitForLoading(page)
-})
 
 urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoading }, () => {
     test('expanded when checking insets, click expand button to collapse', async ({ page }, testInfo) => {
