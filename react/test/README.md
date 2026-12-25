@@ -18,7 +18,7 @@
   the tests that passed. A test that failed leaves its references alone, since it stopped
   before producing all of them.
 
-  Reference strings — the CSV, XML and GeoJSON a test saves with `saveString` — live in the
+  Reference strings — the CSV, XML and GeoJSON a test saves with `saveSnapshot` — live in the
   same tree and regenerate the same way. Nothing checks them without `--compare=true`.
 
 - Look at a local run's diffs in the same viewer the PR comment links to. A run that finds
