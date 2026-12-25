@@ -9,41 +9,11 @@ import { ClientFunction, Selector } from 'testcafe'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
-import { urlFromCode } from './mapper_test_shared'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 import { target as sharedTarget } from './target'
 
 export const target = sharedTarget
 export const getLocation = ClientFunction(() => document.location.href)
-
-export async function checkTextboxesDirect(t: TestController, txts: string[], nth: number = 0): Promise<void> {
-    for (const txt of txts) {
-        const checkbox = Selector('div.checkbox-setting:not([inert] *)')
-        // filter for label
-            .filter(node => node.querySelector('label')!.innerText === txt, { txt })
-        // get nth
-            .nth(nth)
-        // find checkbox
-            .find('input')
-        // a click that lands while the panel is still moving misses, leaving the setting as it was
-        await flaky(t, async () => {
-            const wasChecked = await checkbox.checked
-            await t.click(checkbox)
-            await t.expect(checkbox.checked).eql(!wasChecked, `Clicking ${txt} did not toggle it`)
-        })
-    }
-}
-const hamburgerMenu = Selector('div').withAttribute('class', 'hamburgermenu')
-
-export async function withHamburgerMenu(t: TestController, block: () => Promise<void>): Promise<void> {
-    if (await hamburgerMenu.exists) {
-        await t.click(hamburgerMenu)
-    }
-    await block()
-    if (await hamburgerMenu.exists) {
-        await t.click(hamburgerMenu)
-    }
-}
 
 export async function waitForLoading(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))()
@@ -121,7 +91,7 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
     }
 }
 
-export async function grabDownload(t: TestController, button: Selector, suffix: string): Promise<void> {
+async function grabDownload(t: TestController, button: Selector, suffix: string): Promise<void> {
     // Map content layers are only drawn once something waits for the maps
     await waitForMapsToRender()
     const laterThan = new Date().getTime()
@@ -373,16 +343,6 @@ function getCurrentTest(t: TestController): string {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- TestCafe private API
     const testFileName: string = t.testRun.test.testFile.filename
     return /([^/]+)\.test\.ts$/.exec(testFileName)![1]
-}
-
-export const mapper = (testFn: () => TestFn) => (
-    name: string,
-    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
-    testBlock: (t: TestController) => Promise<void>,
-): void => {
-    // use Iceland and Urban Center as a quick test (less data to load)
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code))
-    testFn()(name, testBlock)
 }
 
 export async function wheel(t: TestController, selector: string, deltaY: number, offset: { x: number, y: number }): Promise<void> {
