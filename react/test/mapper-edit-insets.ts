@@ -2,51 +2,10 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { editInsetsButton, handle, map, pointerDrag } from './mapper_playwright_utils'
+import { editInsetsButton, enabledButton, handle, map, mouseDrag, pointerDrag, wheel } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 import { toggleCustomScript } from './uss_editor_playwright_utils'
-
-export function enabledButton(page: Page, text: string): Locator {
-    return page.locator('button:not(:disabled)', { hasText: new RegExp(`^${text}$`) })
-}
-
-// MapLibre pans on mouse events, which `pointerDrag` doesn't send
-export async function mouseDrag(page: Page, locator: Locator, offset: { x: number, y: number }, deltaX: number, deltaY: number): Promise<void> {
-    const box = (await locator.boundingBox())!
-    const start = { x: box.x + offset.x, y: box.y + offset.y }
-    await page.mouse.move(start.x, start.y)
-    await page.mouse.down()
-    // The reference screenshots were taken with drags that stopped at the viewport's edge
-    const viewport = page.viewportSize()!
-    const end = {
-        x: Math.min(Math.max(start.x + deltaX, 0), viewport.width - 1),
-        y: Math.min(Math.max(start.y + deltaY, 0), viewport.height - 1),
-    }
-    await page.mouse.move(end.x, end.y, { steps: 20 })
-    // MapLibre adds inertia from the moves in the last 160ms before the release
-    await page.waitForTimeout(200)
-    await page.mouse.up()
-    // MapLibre only sees a release over the map. Otherwise the pan ends at the next move without a button.
-    await page.mouse.move(start.x, start.y)
-}
-
-export async function wheel(page: Page, selector: string, deltaY: number, offset: { x: number, y: number }): Promise<void> {
-    await page.evaluate(async ({ selector: mapSelector, deltaY: delta, offset: { x, y } }) => {
-        const element = document.querySelector(`${mapSelector} .maplibregl-canvas-container`)!
-        const elementRect = element.getBoundingClientRect()
-        const eventLocation = {
-            clientX: ((elementRect.left + elementRect.right) / 2) + x,
-            clientY: ((elementRect.bottom + elementRect.top) / 2) + y,
-        }
-        // A drag that starts before the zoom animation ends would cut it short
-        const mapObj = (window as unknown as TestWindow).testUtils.maps.get(document.querySelector(mapSelector)!.id)!
-        const zoomEnded = mapObj.once('zoomend')
-        // Magic constant simulates a scroll wheel so our events are processed properly
-        element.dispatchEvent(new WheelEvent('wheel', { deltaY: delta * 4.000244140625, ...eventLocation }))
-        await zoomEnded
-    }, { selector, deltaY, offset })
-}
 
 export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 1): void {
     const resize = async (page: Page): Promise<void> => {
