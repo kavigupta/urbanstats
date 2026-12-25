@@ -2,9 +2,10 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { editInsetsButton, handle, map, pointerDrag, toggleCustomScript } from './mapper_playwright_utils'
+import { editInsetsButton, handle, map, pointerDrag } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { toggleCustomScript } from './uss_editor_playwright_utils'
 
 export function enabledButton(page: Page, text: string): Locator {
     return page.locator('button:not(:disabled)', { hasText: new RegExp(`^${text}$`) })
@@ -198,11 +199,6 @@ export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 
 
     const move = { x: 200, y: -200 }
     const resizeBy = 50
-
-    // Accepting the editor or toggling the custom script remounts the maps, which only get distinct labels for the accessibility check once they load
-    test.afterEach(async ({ page }) => {
-        await waitForLoading(page)
-    })
 
     urbanstatsFixture(`default map`, `${target}/mapper.html`, fixtureOptions, () => {
         insetsEditTest(test, {
