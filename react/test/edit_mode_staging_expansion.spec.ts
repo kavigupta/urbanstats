@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 
-import { categoryToggleButton, filterBox, interactableGroupCheckbox } from './article_edit_tree_test_template'
+import { categoryToggleButton, interactableGroupCheckbox } from './article_edit_tree_test_template'
+import { filterBox, stagingControls } from './edit_mode_test_template'
 import { enterEditMode, target, test, urbanstatsFixture } from './test_utils'
 
 /**
@@ -10,7 +11,6 @@ import { enterEditMode, target, test, urbanstatsFixture } from './test_utils'
 
 const californiaPage = `${target}/article.html?longname=California%2C+USA`
 
-const stagingControls = '[data-test-id=staging_controls]'
 const vacancy = interactableGroupCheckbox('vacancy')
 const hispanic = interactableGroupCheckbox('hispanic')
 

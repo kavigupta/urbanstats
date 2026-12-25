@@ -1,7 +1,7 @@
-import { expect, Locator, Page } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
 import { errors } from './editor_test_utils'
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { geographies, geographyRows, rowInput, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -16,18 +16,6 @@ function url(over: { universe: string, geographyKind: string }[]): string {
         edit: 'true',
     })
     return `${target}/statistic.html?${params.toString()}`
-}
-
-function geographies(...universes: string[]): { universe: string, geographyKind: string }[] {
-    return universes.map(universe => ({ universe, geographyKind: 'Subnational Region' }))
-}
-
-function geographyRows(page: Page): Locator {
-    return page.locator('[data-test-id=test-geography-row]')
-}
-
-function rowInput(page: Page, row: number, which: 0 | 1): Locator {
-    return geographyRows(page).nth(row).locator('input').nth(which)
 }
 
 function locationGeographies(page: Page): unknown {

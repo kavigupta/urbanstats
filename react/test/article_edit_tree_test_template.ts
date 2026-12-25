@@ -1,8 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
+import { filterBox } from './edit_mode_test_template'
 import { enterEditMode, exitEditMode, screencap, target, test, uncheckAllCategories, urbanstatsFixture } from './test_utils'
-
-export const filterBox = '[data-test-id=edit-mode-filter]'
 
 function categoryCheckbox(categoryId: string): string {
     return `[data-test-id=edit_category_${categoryId}]`

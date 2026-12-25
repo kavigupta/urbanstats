@@ -1,12 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, comparisonPage, createComparison, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { articleUrl, checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, comparisonPage, createComparison, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
-
-function articleUrl(longname: string): string {
-    return `/article.html?longname=${encodeURIComponent(longname).replace(/%20/g, '+')}`
-}
 
 function editablePercentile(page: Page): Locator {
     return page.locator('div[data-test-id="statistic-percentile"]').first().locator('span.editable_content')

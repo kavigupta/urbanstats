@@ -25,6 +25,32 @@ export function createUSSStatisticsPage(uss: string, start = 1, amount = 20, uni
     return `${target}/statistic.html?uss=${encodeURIComponent(uss)}&article_type=${encodeURIComponent(articleType)}&start=${start}&amount=${amount}&universe=${encodeURIComponent(universe)}`
 }
 
+/** Thirteen judicial circuits, so that a page of them is quick to draw. */
+export function tableOf(values: string): string {
+    return `${target}/statistic.html?uss=${encodeURIComponent(`customNode(""); condition (true); table(columns=[column(values=${values})])`)}&article_type=Judicial+Circuit&start=1&amount=3&order=descending&universe=USA`
+}
+
+export function articleUrl(longname: string): string {
+    return `/article.html?longname=${encodeURIComponent(longname).replace(/%20/g, '+')}`
+}
+
+export async function openUniverseSelector(page: Page): Promise<void> {
+    await page.locator('img.universe-selector').click()
+    await expect(page.locator('img.universe-selector-option').first()).toBeVisible()
+}
+
+export function geographies(...universes: string[]): { universe: string, geographyKind: string }[] {
+    return universes.map(universe => ({ universe, geographyKind: 'Subnational Region' }))
+}
+
+export function geographyRows(page: Page): Locator {
+    return page.locator('[data-test-id=test-geography-row]')
+}
+
+export function rowInput(page: Page, row: number, which: 0 | 1): Locator {
+    return geographyRows(page).nth(row).locator('input').nth(which)
+}
+
 let screenshotNumber = 0
 
 const failTestConsoleMessagesByPage = new WeakMap<Page, string[]>()

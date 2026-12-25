@@ -4,7 +4,7 @@ import { parse } from 'csv-parse/sync'
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
 import { checkTextboxesDirect, errors, expectCode, expectSelection, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange } from './editor_test_utils'
-import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, getInput, replaceInput, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, getInput, openUniverseSelector, replaceInput, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -56,11 +56,6 @@ async function expectParamsWithoutUSS(page: Page, expected: Record<string, strin
         params.delete('uss')
         return Object.fromEntries(params)
     }).toEqual(expected)
-}
-
-async function openUniverseSelector(page: Page): Promise<void> {
-    await page.locator('img.universe-selector').click()
-    await expect(page.locator('img.universe-selector-option').first()).toBeVisible()
 }
 
 function universeOption(page: Page, universe: string): Locator {

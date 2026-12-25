@@ -1,15 +1,10 @@
 import fs from 'fs'
-import { createRequire } from 'module'
-import path from 'path'
 
-export const axeSource = fs.readFileSync(createRequire(path.resolve('package.json')).resolve('axe-core/axe.min.js'), 'utf-8')
+import type { Settings } from '../src/page_template/settings'
+
+export const axeSource = fs.readFileSync(new URL(import.meta.resolve('axe-core/axe.min.js')), 'utf-8')
 
 export interface AxeViolation { id: string, help: string, targets: string[] }
-
-interface TestSettings {
-    get: (key: 'colorblind_mode') => boolean
-    setSetting: (key: 'colorblind_mode', value: boolean, save: boolean) => void
-}
 
 /**
  * Serialized and run in the browser, so it can't refer to anything outside itself.
@@ -22,7 +17,7 @@ export function runAxeInPage({ axeSource: source }: { axeSource: string }): Prom
     }
     const axe = (window as unknown as { axe: typeof import('axe-core') }).axe
     axe.configure({ rules: [{ id: 'color-contrast', selector: '[data-axe-contrast]' }] })
-    const settings = (window as unknown as { testSettings: TestSettings | undefined }).testSettings
+    const settings = (window as unknown as { testSettings: Settings | undefined }).testSettings
     // The main bundle creates the settings and removes the loading page, which looks the same in colorblind mode
     if ((settings === undefined) !== (document.getElementById('loading') !== null)) {
         throw new Error('testSettings should be missing on the loading page and nowhere else')

@@ -3,13 +3,9 @@ import { expect, Locator, Page } from '@playwright/test'
 import { sanitize } from '../src/utils/paths'
 import { shardBytesFullNum } from '../src/utils/shardHash'
 
-import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, downloadCSV, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
+import { articleUrl, checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, downloadCSV, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
-
-function articleUrl(longname: string): string {
-    return `/article.html?longname=${encodeURIComponent(longname).replace(/%20/g, '+')}`
-}
 
 function withExactText(page: Page, tag: 'span' | 'h1', text: string): Locator {
     return page.locator(tag, { hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first()
