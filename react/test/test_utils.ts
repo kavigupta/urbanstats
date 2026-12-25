@@ -87,7 +87,6 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
     }
 }
 
-/** Puts a file the browser never wrote in front of the snapshot comparison. */
 async function safeClearLocalStorage(t: TestController): Promise<void> {
     await flaky(t, () =>
         ClientFunction(() => {
