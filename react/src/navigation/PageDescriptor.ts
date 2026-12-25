@@ -23,6 +23,7 @@ import { allGroups, CategoryIdentifier, StatPath, statsTree } from '../page_temp
 import { OauthCallbackPanel } from '../quiz/OauthCallbackPanel'
 import type { ArchivePanel } from '../quiz/archive-panel'
 import { getDailyOffsetNumber, getRetrostatOffsetNumber, isArchiveDate } from '../quiz/dates'
+import type { JuxtaorderPanel, JuxtaorderPuzzle } from '../quiz/juxtaorder'
 import type {
     QuizQuestionsModel, CustomQuizContent, JuxtaQuestionJSON,
     QuizDescriptor, RetroQuestionJSON, QuizHistory,
@@ -245,6 +246,13 @@ const snapshotDiffViewerSchema = z.object({
     index: z.optional(z.coerce.number()),
 })
 
+const juxtaorderSchema = z.object({
+    date: z.optional(z.coerce.number().int()),
+})
+
+// Percent-encoded, as URL.pathname gives it
+const juxtaorderPathname = encodeURI('/juxtaörder.html')
+
 const embedPreviewSchema = z.object({
     target: z.optional(z.string()),
     ogPort: z.optional(z.coerce.number()),
@@ -266,6 +274,7 @@ export const pageDescriptorSchema = z.union([
     z.object({ kind: z.literal('oauthCallback'), params: z.record(z.string()) }),
     z.object({ kind: z.literal('snapshotDiffViewer') }).and(snapshotDiffViewerSchema),
     z.object({ kind: z.literal('embedPreview') }).and(embedPreviewSchema),
+    z.object({ kind: z.literal('juxtaorder') }).and(juxtaorderSchema),
 ])
 
 export type PageDescriptor = z.infer<typeof pageDescriptorSchema>
@@ -305,6 +314,7 @@ export type PageData =
     | { kind: 'initialLoad', descriptor: PageDescriptor }
     | { kind: 'snapshotDiffViewer', artifactId?: string, hash?: string, base?: string, head?: string, tests?: string, index: number, panel: typeof SnapshotDiffViewerPanel }
     | { kind: 'embedPreview', target: string, ogPort: number, panel: typeof EmbedPreviewPanel }
+    | { kind: 'juxtaorder', puzzle: JuxtaorderPuzzle, panel: typeof JuxtaorderPanel }
 
 export function pageDescriptorFromURL(url: URL): PageDescriptor {
     /**
@@ -349,6 +359,8 @@ export function pageDescriptorFromURL(url: URL): PageDescriptor {
             return { kind: 'snapshotDiffViewer', ...snapshotDiffViewerSchema.parse(params) }
         case '/embed-preview.html':
             return { kind: 'embedPreview', ...embedPreviewSchema.parse(params) }
+        case juxtaorderPathname:
+            return { kind: 'juxtaorder', ...juxtaorderSchema.parse(params) }
         default:
             throw new Error('404 not found')
     }
@@ -498,6 +510,10 @@ export function urlFromPageDescriptor(pageDescriptor: ExceptionalPageDescriptor)
                 target: pageDescriptor.target,
                 ogPort: pageDescriptor.ogPort?.toString(),
             }
+            break
+        case 'juxtaorder':
+            pathname = juxtaorderPathname
+            searchParams = { date: pageDescriptor.date?.toString() }
     }
     // eslint-disable-next-line no-restricted-syntax -- Core navigation functions
     const result = new URL(window.location.origin)
@@ -902,6 +918,14 @@ export async function loadPageDescriptor(newDescriptor: PageDescriptor, settings
                 newPageDescriptor: newDescriptor,
                 effects: () => undefined,
             }
+        case 'juxtaorder': {
+            const { sampleJuxtaorder, JuxtaorderPanel } = await import('../quiz/juxtaorder')
+            return {
+                pageData: { kind: 'juxtaorder', puzzle: await sampleJuxtaorder(newDescriptor.date ?? 0), panel: JuxtaorderPanel },
+                newPageDescriptor: newDescriptor,
+                effects: () => undefined,
+            }
+        }
     }
 }
 
@@ -951,5 +975,7 @@ export function pageTitle(pageData: PageData): string {
             return 'Snapshot Diff Viewer'
         case 'embedPreview':
             return 'Embed Preview'
+        case 'juxtaorder':
+            return 'Juxtaörder'
     }
 }

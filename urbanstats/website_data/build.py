@@ -308,6 +308,7 @@ def build_urbanstats(
         "oauth-callback",
         "snapshot-diff-viewer",
         "embed-preview",
+        "juxtaörder",
     ]:
         with open(f"{site_folder}/{entrypoint}.html", "w") as f_entry:
             f_entry.write(html_index())
