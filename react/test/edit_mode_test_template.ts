@@ -5,6 +5,8 @@ import { screencap, test, uncheckAllCategories, urbanstatsFixture, waitForLoadin
 export const editButton = '[data-test-id=edit-mode-edit]'
 export const doneButton = '[data-test-id=edit-mode-done]'
 export const filterBox = '[data-test-id=edit-mode-filter]'
+// Above the table rather than on it, so it stays out of the table's horizontal scroll.
+export const stagingControls = '[data-test-id=staging_controls]'
 // Population is a single-stat group, so its row is the one carrying the group checkbox.
 export const populationGroup = '[data-test-id=edit_group_population]'
 
@@ -31,8 +33,6 @@ export function editModeSharedTests(spec: {
     expectedPlotSeries: string[]
     congressional: { page: string, expectedRegions: string[] }
 }): void {
-    // Above the table rather than on it, so it stays out of the table's horizontal scroll.
-    const stagingControls = '[data-test-id=staging_controls]'
     const mainCategory = '[data-test-id=edit_category_main]'
     const clearFilterButton = '[data-test-id=edit-mode-filter-clear]'
     const warning = '[data-test-id=article-warning]'

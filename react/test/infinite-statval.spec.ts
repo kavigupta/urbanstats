@@ -1,10 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { dataValues, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
-
-function tableOf(values: string): string {
-    return `${target}/statistic.html?uss=${encodeURIComponent(`customNode(""); condition (true); table(columns=[column(values=${values})])`)}&article_type=Judicial+Circuit&start=1&amount=3&order=descending&universe=USA`
-}
+import { dataValues, screencap, tableOf, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 urbanstatsFixture('a quantity over zero', tableOf('population / 0'), { beforeEach: waitForLoading }, () => {
     test('an unbounded value is written as an infinity, not as a missing one', async ({ page }, testInfo) => {

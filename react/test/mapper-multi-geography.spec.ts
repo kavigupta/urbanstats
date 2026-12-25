@@ -1,13 +1,13 @@
 import fs from 'fs'
 import { gzipSync } from 'zlib'
 
-import { expect, Locator, Page } from '@playwright/test'
+import { expect, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { expectNoErrors, toggleCustomScript } from './editor_test_utils'
 import { handle, maps, settingsFromURL } from './mapper_test_utils'
-import { clickMapFeature, download, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
+import { clickMapFeature, download, geographies, geographyRows, rowInput, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -15,18 +15,6 @@ const code = 'cMap(data=population, scale=linearScale(), ramp=rampUridis, basema
 
 function url(settings: object): string {
     return `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(JSON.stringify({ ...settings, script: { uss: code } })).toString('base64'))}`
-}
-
-function geographies(...universes: string[]): { universe: string, geographyKind: string }[] {
-    return universes.map(universe => ({ universe, geographyKind: 'Subnational Region' }))
-}
-
-function geographyRows(page: Page): Locator {
-    return page.locator('[data-test-id=test-geography-row]')
-}
-
-function rowInput(page: Page, row: number, which: 0 | 1): Locator {
-    return geographyRows(page).nth(row).locator('input').nth(which)
 }
 
 function settingsGeographies(page: Page): unknown {

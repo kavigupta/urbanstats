@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { dataValues, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { dataValues, tableOf, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -12,11 +12,6 @@ async function rows(page: Page): Promise<string[]> {
 
 function columnName(page: Page): Locator {
     return page.locator('[data-test-id="statistic-link"]')
-}
-
-/** Thirteen judicial circuits, so that a page of them is quick to draw. */
-function tableOf(values: string): string {
-    return `${target}/statistic.html?uss=${encodeURIComponent(`customNode(""); condition (true); table(columns=[column(values=${values})])`)}&article_type=Judicial+Circuit&start=1&amount=3&order=descending&universe=USA`
 }
 
 urbanstatsFixture('people over an area', tableOf('population / area'), loaded, () => {

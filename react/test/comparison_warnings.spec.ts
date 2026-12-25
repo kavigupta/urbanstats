@@ -1,8 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test'
 
+import { filterBox } from './edit_mode_test_template'
 import { comparisonPage, screencap, selectMainWithoutYears, selectOnlyCategory, test, urbanstatsFixture, withEditMode } from './test_utils'
 
-const filterBox = '[data-test-id=edit-mode-filter]'
 const warningEditAction = '[data-test-id=warning-edit-action]'
 const warningName = '[data-test-id=article-warning-name]'
 
