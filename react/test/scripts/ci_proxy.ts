@@ -31,12 +31,20 @@ function retryDelayMs(attempt: number, retryAfter: string | null): number {
 async function proxyToRawGithub(sha: string, token: string, req: express.Request, res: express.Response): Promise<void> {
     const start = Date.now()
     for (let attempt = 1; ; attempt++) {
+        const remainingMs = start + retryBudgetMs - Date.now()
+        // Times out a stall before headers. A slow body read only stops at the end of the budget.
+        const headersTimeout = new AbortController()
+        const headersTimeoutMs = Math.min(attemptTimeoutMs, remainingMs)
+        const headersTimer = setTimeout(() => { headersTimeout.abort(new Error(`no response headers after ${headersTimeoutMs}ms`)) }, headersTimeoutMs)
         const result = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${sha}${req.path}`, {
             method: req.method,
             headers: { authorization: `Bearer ${token}` },
-            signal: AbortSignal.timeout(Math.min(attemptTimeoutMs, start + retryBudgetMs - Date.now())),
+            signal: AbortSignal.any([headersTimeout.signal, AbortSignal.timeout(remainingMs)]),
         })
-            .then(async upstream => ({ upstream, body: Buffer.from(await upstream.arrayBuffer()) }))
+            .then(async (upstream) => {
+                clearTimeout(headersTimer)
+                return { upstream, body: Buffer.from(await upstream.arrayBuffer()) }
+            })
             .catch((error: unknown) => ({ error }))
         if ('error' in result || !result.upstream.ok) {
             let retryable = true
