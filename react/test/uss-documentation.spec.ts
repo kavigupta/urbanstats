@@ -2,7 +2,7 @@ import { expect, Page } from '@playwright/test'
 
 import { constantCategories } from '../src/urban-stats-script/documentation-category'
 
-import { nthEditor } from './editor_test_utils'
+import { nthEditor, waitForSelectionChange } from './editor_test_utils'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function describeSelection(page: Page): Promise<{ isCollapsed: boolean, anchor: string, focus: string, activeElement: string }> {
@@ -16,16 +16,6 @@ function describeSelection(page: Page): Promise<{ isCollapsed: boolean, anchor: 
             activeElement: describeNode(document.activeElement),
         }
     })
-}
-
-/**
- * The editor learns of a new selection from an event that arrives after the key press or click.
- * Playwright can act before that, and the editor then restores its old selection, which can move the focus.
- */
-async function waitForSelectionChange(page: Page): Promise<void> {
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
-    // Goes around the event loop enough times for React to render the new selection
-    await waitForLoading(page)
 }
 
 urbanstatsFixture('uss documentation', `${target}/uss-documentation.html`, { beforeEach: waitForLoading }, () => {
