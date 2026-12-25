@@ -78,7 +78,7 @@ run as `i386` binaries under emulation. Chromium and Node, where the time goes, 
 `--docker-options` passes whitespace-separated options through to `docker run`. GitHub's runners have
 four cores, so capping the container's is a way to tell whether a failure is timing-dependent:
 
-`npm run test:e2e -- '--test=test/mapper-ux_x1.test.ts' --docker=host-arch --browser=chromium --docker-options='--cpus 2'`
+`npm run test:e2e -- '--test=test/mapper-ux_x1.spec.ts' --docker=host-arch --browser=chromium --docker-options='--cpus 2'`
 
 Write each option in its `--flag value` form. `zodcli` drops everything after a second `=`, so
 `--docker-options=--cpus=2` silently arrives as `--cpus` alone.
