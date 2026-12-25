@@ -38,6 +38,7 @@ export async function takeFailTestConsoleMessages(page: Page, expected: number):
 
 let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
 let a11yCheckMs = 0
+const endOfTestLoadingTimeoutMs = 15000
 
 // Violations fail the test once its body is done, so they don't hide failures later in the test
 async function checkA11y(page: Page, state: string): Promise<void> {
@@ -107,6 +108,16 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
 
+        if (page.url().startsWith(target)) {
+            // Bounded, since some tests end with a request held open
+            const settled = await page.evaluate(timeoutMs => Promise.race([
+                (window as unknown as TestWindow).testUtils.waitForLoading('end of test').then(() => true),
+                new Promise<boolean>((resolve) => { setTimeout(() => { resolve(false) }, timeoutMs) }),
+            ]), endOfTestLoadingTimeoutMs)
+            if (!settled) {
+                console.warn(chalkTemplate`{gray Loading did not settle within ${endOfTestLoadingTimeoutMs}ms of the end of the test}`)
+            }
+        }
         await checkA11y(page, 'end of test')
         console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
         if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
