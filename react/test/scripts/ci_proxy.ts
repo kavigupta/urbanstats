@@ -16,6 +16,7 @@ import { port } from '../../port'
 import { github } from './github-utils'
 
 const attempts = 5
+const attemptTimeoutMs = 10_000
 // Under Playwright's 30s action and navigation timeouts
 const retryBudgetMs = 20_000
 const throttlingHeaders = /^(retry-after|x-ratelimit-.*|x-github-request-id|via|x-served-by|x-cache)$/
@@ -29,21 +30,37 @@ function retryDelayMs(attempt: number, retryAfter: string | null): number {
 async function proxyToRawGithub(sha: string, token: string, req: express.Request, res: express.Response): Promise<void> {
     const start = Date.now()
     for (let attempt = 1; ; attempt++) {
-        const upstream = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${sha}${req.path}`, {
+        const result = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${sha}${req.path}`, {
             method: req.method,
             headers: { authorization: `Bearer ${token}` },
+            signal: AbortSignal.timeout(attemptTimeoutMs),
         })
-        const body = Buffer.from(await upstream.arrayBuffer())
-        if (!upstream.ok) {
-            const logged = [...upstream.headers].filter(([name]) => throttlingHeaders.test(name)).map(([name, value]) => `${name}=${value}`)
-            console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} on attempt ${attempt}: ${logged.join(' ')} ${JSON.stringify(body.subarray(0, 200).toString())}`)
-            const delayMs = retryDelayMs(attempt, upstream.headers.get('retry-after'))
-            const retryable = upstream.status >= 500 || upstream.status === 429
+            .then(async upstream => ({ upstream, body: Buffer.from(await upstream.arrayBuffer()) }))
+            .catch((error: unknown) => ({ error }))
+        if ('error' in result || !result.upstream.ok) {
+            let retryable = true
+            let retryAfter = null
+            if ('error' in result) {
+                const cause = result.error instanceof Error ? result.error.cause : undefined
+                console.warn(`raw.githubusercontent failed for ${req.path} on attempt ${attempt}: ${String(result.error)} ${cause instanceof Error ? String(cause) : ''}`)
+            }
+            else {
+                const { upstream, body } = result
+                const logged = [...upstream.headers].filter(([name]) => throttlingHeaders.test(name)).map(([name, value]) => `${name}=${value}`)
+                console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} on attempt ${attempt}: ${logged.join(' ')} ${JSON.stringify(body.subarray(0, 200).toString())}`)
+                retryable = upstream.status >= 500 || upstream.status === 429
+                retryAfter = upstream.headers.get('retry-after')
+            }
+            const delayMs = retryDelayMs(attempt, retryAfter)
             if (retryable && attempt < attempts && Date.now() + delayMs - start < retryBudgetMs) {
                 await new Promise(resolve => setTimeout(resolve, delayMs))
                 continue
             }
+            if ('error' in result) {
+                throw result.error
+            }
         }
+        const { upstream, body } = result
         if (attempt > 1) {
             console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} after ${attempt} attempts and ${Date.now() - start}ms`)
         }
