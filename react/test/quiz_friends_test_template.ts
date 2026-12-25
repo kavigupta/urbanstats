@@ -1,6 +1,6 @@
-import { expect, Locator, Page, TestInfo } from '@playwright/test'
+import { expect, Page, TestInfo } from '@playwright/test'
 
-import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, quizScreencap, rename, restoreUser, safeReload, seededQuizFixture, startingState, submitFriend } from './quiz_test_utils'
+import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, quizScreencap, removeButtons, rename, restoreUser, safeReload, seededQuizFixture, startingState, submitFriend } from './quiz_test_utils'
 import { target, test } from './test_utils'
 
 function toBobPattern(alicePattern: string): string {
@@ -11,8 +11,6 @@ function toCharliePattern(alicePattern: string): string {
     const bobPattern = toBobPattern(alicePattern)
     return alicePattern[0] + bobPattern[1] + alicePattern[2] + bobPattern[3] + alicePattern[4]
 }
-
-const removeButtons = (page: Page): Locator => page.getByRole('button', { name: 'Remove', exact: true })
 
 export function quizFriendsTest(
     testFn: typeof test.only,

@@ -2,7 +2,7 @@ import { expect, Page } from '@playwright/test'
 
 import { colorThemes } from '../src/page_template/color-themes'
 
-import { clickButtons, quizFixture, runQuery, safeReload } from './quiz_test_utils'
+import { clickButtons, goto, quizFixture, runQuery, safeReload } from './quiz_test_utils'
 import { linkWithExactText, screencap, target, test, waitForLoading } from './test_utils'
 
 const win = { choices: ['A', 'A', 'A', 'A', 'A'], correct_pattern: [true, true, true, true, true] }
@@ -55,8 +55,7 @@ function archiveTest(testFn: typeof test.only, name: string, keys: [string, stri
             await screencap(page, testInfo, { locator: cell.locator('xpath=../..') })
 
             await page.evaluate(() => { localStorage.removeItem('testQuizArchive') })
-            await page.goto(`${target}/${liveUrl}`)
-            await waitForLoading(page)
+            await goto(page, `${target}/${liveUrl}`)
             await expect(page.locator('div', { hasText: /^Played$/ }).locator('xpath=preceding-sibling::*[1]')).toHaveText('3')
             await expect(page.locator('div', { hasText: /^Current Streak \(3\+\)$/ }).locator('xpath=preceding-sibling::*[1]')).toHaveText('1')
         })

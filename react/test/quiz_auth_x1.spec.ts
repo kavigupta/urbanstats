@@ -2,19 +2,10 @@ import { expect, Page } from '@playwright/test'
 
 // eslint-disable-next-line no-restricted-syntax -- One of the two auth files
 import { email, quizAuthFixture, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_test_utils'
-import { addFriend, clickButtons, createUser, friends, removeFriend, restoreUser, safeReload, startingState } from './quiz_test_utils'
-import { target, test, waitForLoading } from './test_utils'
-
-const played = (page: Page, count: number): ReturnType<Page['locator']> => page.locator('div', { hasText: new RegExp(`^${count}Played$`) }).first()
+import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, removeFriend, restoreUser, safeReload, startingState } from './quiz_test_utils'
+import { target, test } from './test_utils'
 
 const friendName = (page: Page, name: string): ReturnType<Page['locator']> => page.locator('b', { hasText: new RegExp(`^${name}$`) })
-
-const scoreRow = (page: Page, emojis: string): ReturnType<Page['locator']> => page.locator('div', { hasText: new RegExp(`^${emojis}$`) }).first()
-
-async function goto(page: Page, url: string): Promise<void> {
-    await page.goto(url)
-    await waitForLoading(page)
-}
 
 quizAuthFixture('no state', `${target}/quiz.html#enableAuth=true`, {}, () => {
     test('sync quiz progress two devices', async ({ page }) => {
@@ -22,17 +13,17 @@ quizAuthFixture('no state', `${target}/quiz.html#enableAuth=true`, {}, () => {
         await createUser(page, 'Alice', '0a', state)
         await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
         await urbanStatsGoogleSignIn(page)
-        await expect(played(page, 1)).toBeAttached()
+        await expect(divWithExactText(page, '1Played')).toBeAttached()
         await createUser(page, 'Bob', '0b', state)
         await urbanStatsGoogleSignIn(page)
         await goto(page, `${target}/quiz.html#date=650`)
         await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
         await goto(page, `${target}/quiz.html`)
-        await expect(played(page, 2)).toBeAttached()
+        await expect(divWithExactText(page, '2Played')).toBeAttached()
         await waitForSync(page)
         await restoreUser(page, 'Alice', state)
         await waitForSync(page)
-        await expect(played(page, 2)).toBeAttached()
+        await expect(divWithExactText(page, '2Played')).toBeAttached()
     })
 
     test('sync friends two devices', async ({ page }) => {
@@ -69,22 +60,22 @@ quizAuthFixture('no state', `${target}/quiz.html#enableAuth=true`, {}, () => {
         // Play and get a higher score
         await goto(page, `${target}/quiz.html#date=650`)
         await clickButtons(page, ['a', 'a', 'a', 'a', 'a']) // 3 / 5
-        await expect(scoreRow(page, '🟥🟩🟥🟩🟩')).toBeAttached()
+        await expect(divWithExactText(page, '🟥🟩🟥🟩🟩')).toBeAttached()
         await urbanStatsGoogleSignIn(page)
 
         // Simulate playing on another device with a lower score
         await createUser(page, 'Bob', '0b', state)
         await goto(page, `${target}/quiz.html#date=650`)
         await clickButtons(page, ['b', 'b', 'b', 'b', 'b']) // 2 / 5
-        await expect(scoreRow(page, '🟩🟥🟩🟥🟥')).toBeAttached()
+        await expect(divWithExactText(page, '🟩🟥🟩🟥🟥')).toBeAttached()
         await urbanStatsGoogleSignIn(page)
         await goto(page, `${target}/quiz.html#date=650`)
-        await expect(scoreRow(page, '🟩🟥🟩🟥🟥')).toBeAttached()
+        await expect(divWithExactText(page, '🟩🟥🟩🟥🟥')).toBeAttached()
 
         // Restore original user and check merged score is the lowest
         await restoreUser(page, 'Alice', state)
         await waitForSync(page)
-        await expect(scoreRow(page, '🟩🟥🟩🟥🟥')).toBeAttached()
+        await expect(divWithExactText(page, '🟩🟥🟩🟥🟥')).toBeAttached()
     })
 
     test(`friends with associated pair of ids`, async ({ page }) => {

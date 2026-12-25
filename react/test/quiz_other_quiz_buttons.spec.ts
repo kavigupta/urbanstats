@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { clickButtons, quizFixture } from './quiz_test_utils'
+import { clickButtons, goto, quizFixture } from './quiz_test_utils'
 import { target, test, waitForLoading } from './test_utils'
 
 quizFixture('buttons to other quizzes on juxta completion', `${target}/quiz.html`, {}, () => {
@@ -26,8 +26,7 @@ quizFixture('buttons to other quizzes on juxta completion', `${target}/quiz.html
         await expect(retroButton).toHaveCount(0)
 
         // Navigate back to juxta, should not show retro button
-        await page.goto(`${target}/quiz.html`)
-        await waitForLoading(page)
+        await goto(page, `${target}/quiz.html`)
 
         await expect(infiniteButton).toBeVisible()
         await expect(juxtaButton).toHaveCount(0)

@@ -2,13 +2,8 @@ import { expect, Page } from '@playwright/test'
 
 // eslint-disable-next-line no-restricted-syntax -- One of the two auth files
 import { corruptTokens, email, quizAuthFixture, signInLink, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_test_utils'
-import { exampleQuizHistory } from './quiz_test_shared'
-import { addFriend, clickButtons, createUser, friends, goto, mockClipboard, restoreUser, runQuery, safeClearLocalStorage, safeReload, startingState } from './quiz_test_utils'
+import { addFriend, clickButtons, createUser, divWithExactText, divWithText, exampleQuizHistory, friends, goto, mockClipboard, restoreUser, runQuery, safeClearLocalStorage, safeReload, startingState } from './quiz_test_utils'
 import { target, test } from './test_utils'
-
-const played = (page: Page): ReturnType<Page['locator']> => page.locator('div', { hasText: /^51Played$/ }).first()
-
-const signedInText = (page: Page): ReturnType<Page['locator']> => page.locator('div', { hasText: `Signed in with ${email}.` }).first()
 
 function recordDialogs(page: Page): { type: string, message: string }[] {
     const dialogs: { type: string, message: string }[] = []
@@ -27,7 +22,7 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
     test('sign in to google, clear local storage, sign in again, syncs', async ({ page }) => {
         await urbanStatsGoogleSignIn(page)
         await expect(signOutLink(page)).toBeVisible()
-        await expect(signedInText(page)).toBeVisible()
+        await expect(divWithText(page, `Signed in with ${email}.`)).toBeVisible()
 
         await signOutLink(page).click()
         await safeClearLocalStorage(page)
@@ -36,27 +31,27 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
         await urbanStatsGoogleSignIn(page)
         await goto(page, quiz650)
 
-        await expect(played(page)).toBeVisible()
+        await expect(divWithExactText(page, '51Played')).toBeVisible()
     })
 
     test('sign in to google, corrupt tokens, should require sign in, and can sign in again', async ({ page }) => {
         await urbanStatsGoogleSignIn(page)
         await corruptTokens(page)
         await urbanStatsGoogleSignIn(page)
-        await expect(signedInText(page)).toBeVisible()
+        await expect(divWithText(page, `Signed in with ${email}.`)).toBeVisible()
     })
 
     test('sign in to google, corrupt tokens, choose to sign out, quiz history is maintained', async ({ page }) => {
         await goto(page, quiz650)
-        await expect(played(page)).toBeVisible()
+        await expect(divWithExactText(page, '51Played')).toBeVisible()
         await expect(signInLink(page)).toHaveCount(2) // Nag banner
         await urbanStatsGoogleSignIn(page)
         await goto(page, quiz650)
-        await expect(played(page)).toBeVisible()
+        await expect(divWithExactText(page, '51Played')).toBeVisible()
         await corruptTokens(page)
         await page.locator('button', { hasText: /^Sign Out$/ }).click()
         // Quiz history should still be present
-        await expect(played(page)).toBeVisible()
+        await expect(divWithExactText(page, '51Played')).toBeVisible()
     })
 
     test('sign in to google, clear local storage, reload, should require sign in', async ({ page }) => {
@@ -69,18 +64,18 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
 
     test('sign in to google, sign out, quiz history is maintained, sign in again, quiz history is still maintained', async ({ page }) => {
         await goto(page, quiz650)
-        await expect(played(page)).toBeVisible()
+        await expect(divWithExactText(page, '51Played')).toBeVisible()
         await expect(signInLink(page)).toHaveCount(2) // Nag banner
         await page.locator('div[title="Dismiss"]').click()
         await urbanStatsGoogleSignIn(page)
         await goto(page, quiz650)
-        await expect(played(page)).toBeVisible()
+        await expect(divWithExactText(page, '51Played')).toBeVisible()
         await signOutLink(page).click()
-        await expect(played(page)).toBeVisible()
+        await expect(divWithExactText(page, '51Played')).toBeVisible()
         await expect(signInLink(page)).toHaveCount(1) // No Nag banner
         await urbanStatsGoogleSignIn(page)
         await goto(page, quiz650)
-        await expect(played(page)).toBeVisible()
+        await expect(divWithExactText(page, '51Played')).toBeVisible()
     })
 
     test(`friends with email`, async ({ page }) => {
@@ -154,7 +149,7 @@ quizAuthFixture('existing state', `${target}/quiz.html#enableAuth=true`, {
         const dialogs = recordDialogs(page)
         await page.route(url => url.href.includes('/juxtastat/dissociate_email'), route => route.abort())
         await signOutLink(page).click()
-        await expect(signedInText(page)).toBeVisible()
+        await expect(divWithText(page, `Signed in with ${email}.`)).toBeVisible()
         await expect.poll(() => dialogs.map(dialog => dialog.type)).toEqual(['alert'])
     })
 

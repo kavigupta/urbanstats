@@ -3,8 +3,7 @@ import { gzipSync } from 'zlib'
 
 import { expect, Locator, Page } from '@playwright/test'
 
-import { exampleQuizHistory, quizBackendPort } from './quiz_test_shared'
-import { clickButtons, mockClipboard, quizScreencap, runQuery, safeClearLocalStorage, safeReload, seededQuizFixture } from './quiz_test_utils'
+import { clickButtons, exampleQuizHistory, goto, mockClipboard, quizBackendPort, quizScreencap, runQuery, safeClearLocalStorage, safeReload, seededQuizFixture } from './quiz_test_utils'
 import { download, screencap, target, test, waitForLoading } from './test_utils'
 
 type Platform = 'desktop' | 'mobile'
@@ -33,11 +32,6 @@ async function expectInnerText(locator: Locator, expected: string): Promise<void
 async function checkText(page: Page, words: string, emoji: string): Promise<void> {
     await expectInnerText(page.locator('#quiz-result-summary-words'), words)
     await expectInnerText(page.locator('#quiz-result-summary-emoji'), emoji)
-}
-
-async function goto(page: Page, path: string): Promise<void> {
-    await page.goto(`${target}${path}`)
-    await waitForLoading(page)
 }
 
 function buttonWithText(page: Page, text: string): Locator {
@@ -357,7 +351,7 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
             })
 
             testFn('quiz-retrostat-retrostat-reporting', async ({ page }) => {
-                await goto(page, '/quiz.html#mode=retro&date=38')
+                await goto(page, `${target}/quiz.html#mode=retro&date=38`)
                 await safeReload(page)
                 await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
                 const expectedQuizHistory = exampleQuizHistory(87, 93, 27, 33)
@@ -431,15 +425,15 @@ export function quizTest(testFn: typeof test.only, { platform }: { platform: Pla
                 // true true true true false
                 await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
                 // go to the next quiz via changing the href
-                await goto(page, '/quiz.html#date=91')
+                await goto(page, `${target}/quiz.html#date=91`)
                 await checkText(page, 'Good! 🙃 3/5', '🟩🟥🟩🟥🟩')
-                await goto(page, '/quiz.html#date=92')
+                await goto(page, `${target}/quiz.html#date=92`)
                 await checkText(page, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
-                await goto(page, '/quiz.html#date=93')
+                await goto(page, `${target}/quiz.html#date=93`)
                 await checkText(page, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
-                await goto(page, '/quiz.html#date=94')
+                await goto(page, `${target}/quiz.html#date=94`)
                 await checkText(page, 'Better luck next time! 🫤 2/5', '🟥🟥🟥🟩🟩')
-                await goto(page, '/quiz.html#date=95')
+                await goto(page, `${target}/quiz.html#date=95`)
                 await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
             })
         },
@@ -572,7 +566,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
                 await uploadQuizHistory(page, expectedExportWithoutDate)
                 await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
 
-                await goto(page, '/quiz.html#mode=retro&date=38')
+                await goto(page, `${target}/quiz.html#mode=retro&date=38`)
                 // Should transfer over retro results
                 await checkText(page, 'Good! 🙃 3/5', '🟩🟥🟩🟥🟩')
                 expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('quiz_history')!) as Record<string, { archive?: true }>).W38.archive)).toBe(true)
@@ -584,16 +578,16 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
                 expect(await page.evaluate(() => localStorage.getItem('secure_id'))).toBe('baddecaf')
 
                 // Quiz 91 should still be there
-                await goto(page, '/quiz.html#date=91')
+                await goto(page, `${target}/quiz.html#date=91`)
                 await checkText(page, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
 
                 // Retro 39 should still be there
-                await goto(page, '/quiz.html#mode=retro&date=39')
+                await goto(page, `${target}/quiz.html#mode=retro&date=39`)
                 await checkText(page, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
             })
 
             testFn('import quiz progress conflict', async ({ page }) => {
-                await goto(page, '/quiz.html#date=91')
+                await goto(page, `${target}/quiz.html#date=91`)
                 await checkText(page, 'Perfect! 🔥 5/5', '🟩🟩🟩🟩🟩')
 
                 const dialogs: { type: string, message: string, url: string }[] = []
@@ -656,14 +650,14 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
                 await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
 
                 // Score not increased although import is better
-                await goto(page, '/quiz.html#mode=retro&date=39')
+                await goto(page, `${target}/quiz.html#mode=retro&date=39`)
                 await checkText(page, 'Impressively Bad Job! 🤷 0/5', '🟥🟥🟥🟥🟥')
 
                 // Non-conflicing imported quizes exist
-                await goto(page, '/quiz.html#date=90')
+                await goto(page, `${target}/quiz.html#date=90`)
                 await checkText(page, 'Excellent! 😊 4/5', '🟩🟩🟩🟩🟥')
 
-                await goto(page, '/quiz.html#mode=retro&date=40')
+                await goto(page, `${target}/quiz.html#mode=retro&date=40`)
                 await checkText(page, 'No! No!! 😠 1/5', '🟩🟥🟥🟥🟥')
 
                 // Should transfer over the user id
@@ -674,7 +668,7 @@ export function quizTestImportExport(testFn: typeof test.only, { platform }: { p
             })
 
             testFn('support old retro links', async ({ page }) => {
-                await goto(page, '/quiz.html?mode=retro')
+                await goto(page, `${target}/quiz.html?mode=retro`)
                 await expect(page.locator('[class*=headertext]', { hasText: /Retrostat W\d*/ }).first()).toBeVisible()
             })
         },
