@@ -10,12 +10,10 @@ interface Request { sync: Sync, resolve: () => void, reject: (error: unknown) =>
 // One sync at a time, since concurrent ones can each create a Drive profile file, or upload out of order
 export class SyncScheduler {
     private running = false
-    private timeout: ReturnType<typeof setTimeout> | undefined
     private dirty = false
     private requests: Request[] = []
 
     constructor(
-        private readonly delay: number,
         private readonly backgroundSync: Sync,
         private readonly localProfileKey: () => string | undefined,
         private readonly onBusy: (busy: boolean) => void,
@@ -28,7 +26,7 @@ export class SyncScheduler {
         }
         else {
             debugLog(`sync triggered by ${trigger}`)
-            this.schedule()
+            void this.start()
         }
     }
 
@@ -43,18 +41,7 @@ export class SyncScheduler {
         return done
     }
 
-    private schedule(): void {
-        clearTimeout(this.timeout)
-        this.timeout = setTimeout(() => {
-            this.timeout = undefined
-            void this.start()
-        }, this.delay)
-        this.onBusy(true)
-    }
-
     private async start(): Promise<void> {
-        clearTimeout(this.timeout)
-        this.timeout = undefined
         this.running = true
         const requests = this.requests
         this.requests = []
@@ -70,12 +57,9 @@ export class SyncScheduler {
         this.running = false
         const dirty = this.dirty
         this.dirty = false
-        if (this.requests.length > 0) {
-            void this.start()
-        }
         // The sync's own merge also triggers `changed`, so only resync if the profile changed since
-        else if (dirty && this.localProfileKey() !== synced) {
-            this.schedule()
+        if (this.requests.length > 0 || (dirty && this.localProfileKey() !== synced)) {
+            void this.start()
         }
         else {
             this.onBusy(false)
