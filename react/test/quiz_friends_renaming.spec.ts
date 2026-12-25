@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
-import { target, test } from './playwright_utils'
-import { divWithExactText, divWithText, friends, quizFixture, rename, restoreUser, safeReload, setupMultipleFriends } from './quiz_playwright_utils'
+import { divWithExactText, divWithText, friends, quizFixture, rename, restoreUser, safeReload, setupMultipleFriends } from './quiz_test_utils'
+import { target, test } from './test_utils'
 
 const today = 'quiz.html#date=99'
 

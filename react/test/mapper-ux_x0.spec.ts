@@ -1,11 +1,11 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { mapper } from './mapper_playwright_utils'
-import { getInput, replaceInput, screencap, test } from './playwright_utils'
 import {
     checkSelector, errors, expectCode, expectNoErrors, expectSelection, expectSelectionIsNthEditor, mainCode, nthEditor, toggleCustomScript, typeInEditor,
     waitForSelectionChange,
-} from './uss_editor_playwright_utils'
+} from './editor_test_utils'
+import { mapper } from './mapper_test_utils'
+import { getInput, replaceInput, screencap, test } from './test_utils'
 
 function computedValue(page: Page, name: string): Locator {
     return page.locator(`input[data-test="computed-value"][data-test-name="${name}"]:not([inert] *)`)

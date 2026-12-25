@@ -2,9 +2,9 @@ import { gzipSync } from 'zlib'
 
 import { expect, TestInfo } from '@playwright/test'
 
-import { overlappingInsetsCode } from './mapper_playwright_utils'
+import { overlappingInsetsCode } from './mapper_test_utils'
 import { noTiles, ogPort, runOgWorkerForTest, runTileServerForTest, snapshotTiles } from './og_worker_test_utils'
-import { saveImage, target, test, waitForLoading } from './playwright_utils'
+import { saveImage, target, test, waitForLoading } from './test_utils'
 
 const article = '/article.html?longname=San Marino city, California, USA'
 const comparison = '/comparison.html?longnames=["San Marino city, California, USA","Chicago city, Illinois, USA"]'

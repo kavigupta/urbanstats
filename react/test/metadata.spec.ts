@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { checkTextboxes, comparisonPage, dataValues, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkTextboxes, comparisonPage, dataValues, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const sanMarinoArticle = `${target}/article.html?longname=San+Marino+city%2C+California%2C+USA`
 

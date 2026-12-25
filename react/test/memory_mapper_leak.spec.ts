@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { memoryUsage, replaceInput, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { memoryUsage, replaceInput, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoading }, () => {
     test('USA zip and back', async ({ page }) => {

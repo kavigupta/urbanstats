@@ -111,7 +111,7 @@ export default tseslint.config(
                 },
                 {
                     selector: 'MemberExpression[object.name=location][property.name=reload]',
-                    message: 'Do not reload the page. Navigate with the Navigator, or in tests use `safeReload` from quiz_playwright_utils.',
+                    message: 'Do not reload the page. Navigate with the Navigator, or in tests use `safeReload` from quiz_test_utils.',
                 },
                 {
                     selector: 'MemberExpression[property.name=replaceState]',

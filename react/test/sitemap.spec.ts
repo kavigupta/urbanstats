@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 import { loadSitemap } from './sitemap_test_template'
+import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 urbanstatsFixture('home page', target, { beforeEach: waitForLoading }, () => {
     test('sitemap contains all links in sidebar', async ({ page, request }) => {

@@ -2,7 +2,7 @@ import fs from 'fs'
 
 import { expect, Page } from '@playwright/test'
 
-import { download, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { download, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 async function downloadDebugLog(page: Page): Promise<{ tab: string, text: string }[]> {
     const [userAgent, ...lines] = fs.readFileSync(await download(page, page.getByRole('link', { name: 'Download debug log', exact: true })), 'utf-8').trim().split('\n')

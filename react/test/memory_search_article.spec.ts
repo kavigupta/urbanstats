@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
 import { californiaArticleSize, homePageSize, searchSize } from './memory_limits'
-import { memoryUsage, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { memoryUsage, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 urbanstatsFixture('home page', `${target}/`, { beforeEach: waitForLoading }, () => {
     test('go to article and return to under memory limit', async ({ page }) => {

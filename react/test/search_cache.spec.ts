@@ -2,7 +2,7 @@ import { expect, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 // Queues the worker's conflicting transactions on the search cache until releaseSearchCache
 async function holdSearchCache(page: Page, mode: IDBTransactionMode): Promise<void> {

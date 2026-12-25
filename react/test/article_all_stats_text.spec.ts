@@ -1,4 +1,4 @@
-import { checkAllCategoryBoxes, downloadCSV, saveSnapshot, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkAllCategoryBoxes, downloadCSV, saveSnapshot, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function parseCSVRow(line: string): string[] {
     return Array.from(line.matchAll(/"((?:[^"]|"")*)"/g), match => match[1].replaceAll('""', '"'))

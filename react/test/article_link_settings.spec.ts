@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
 import { linkSettingsTests } from './link_settings_test_template'
-import { screencap, target, test, urbanstatsFixture } from './playwright_utils'
+import { screencap, target, test, urbanstatsFixture } from './test_utils'
 
 linkSettingsTests('/article.html?longname=California%2C+USA')
 

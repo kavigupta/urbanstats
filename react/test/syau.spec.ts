@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { mockClipboard, safeReload } from './quiz_playwright_utils'
+import { mockClipboard, safeReload } from './quiz_test_utils'
+import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function syauInput(page: Page): Locator {
     return page.locator('input[id="syau-input"]')

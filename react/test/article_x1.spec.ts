@@ -3,7 +3,7 @@ import { expect, Locator, Page } from '@playwright/test'
 import { sanitize } from '../src/utils/paths'
 import { shardBytesFullNum } from '../src/utils/shardHash'
 
-import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, downloadCSV, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
+import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, downloadCSV, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

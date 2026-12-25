@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { target, test, urbanstatsFixture } from './playwright_utils'
+import { target, test, urbanstatsFixture } from './test_utils'
 
 urbanstatsFixture('text box typing', `${target}/mapper.html`, {}, () => {
     test('typing is not scrambled when React runs effects late', async ({ page }) => {

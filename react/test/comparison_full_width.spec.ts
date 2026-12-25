@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { comparisonPage, screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { comparisonPage, screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const sidebar = '.left_panel'
 const hamburgerMenu = '.hamburgermenu'

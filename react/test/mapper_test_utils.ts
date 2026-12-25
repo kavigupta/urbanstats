@@ -5,8 +5,8 @@ import { Locator, Page, TestInfo } from '@playwright/test'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { download, saveImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
-import { expectMainCode, expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
+import { expectMainCode, expectNoErrors, toggleCustomScript } from './editor_test_utils'
+import { download, saveImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
 
 export function urlFromCode(geographyKind: string, universe: string, code: string): string {
     const settingsJSON = JSON.stringify({

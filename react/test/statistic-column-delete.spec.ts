@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { createUSSStatisticsPage, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { createUSSStatisticsPage, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

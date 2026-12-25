@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { screencap, test, uncheckAllCategories, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { screencap, test, uncheckAllCategories, urbanstatsFixture, waitForLoading } from './test_utils'
 
 export const editButton = '[data-test-id=edit-mode-edit]'
 export const doneButton = '[data-test-id=edit-mode-done]'

@@ -1,6 +1,6 @@
 import { expect, JSHandle, Locator, Page } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const placeholder = 'Enter Urban Stats Script'
 

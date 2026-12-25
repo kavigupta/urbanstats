@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { target, test, urbanstatsFixture } from './playwright_utils'
+import { target, test, urbanstatsFixture } from './test_utils'
 
 urbanstatsFixture('mapper computed values', `${target}/mapper.html`, {}, () => {
     for (const width of [1400, 400]) {

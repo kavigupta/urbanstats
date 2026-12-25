@@ -1,7 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
 import { categoryToggleButton, interactableGroupCheckbox } from './article_edit_tree_test_template'
-import { enterEditMode, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { enterEditMode, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 /**
  * Regression test for https://github.com/kavigupta/urbanstats/issues/1978

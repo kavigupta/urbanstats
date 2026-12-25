@@ -3,8 +3,8 @@ import { expect, Page } from '@playwright/test'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { editButton } from './edit_mode_test_template'
-import { comparisonPage, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { quizFixture } from './quiz_playwright_utils'
+import { quizFixture } from './quiz_test_utils'
+import { comparisonPage, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 async function idleUsage(page: Page): Promise<{ infiniteAnimations: string[], animationFrames: number, taskMs: number }> {
     const cdpSession = await page.context().newCDPSession(page)

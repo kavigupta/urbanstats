@@ -6,8 +6,8 @@ import { fileURLToPath } from 'url'
 import { expect, Locator, Page } from '@playwright/test'
 import { execa, ExecaChildProcess } from 'execa'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
 import { freePort } from './scripts/run-e2e-tests-docker'
+import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // The git endpoints and a local run's snapshots are served by the dev server, which CI doesn't
 // otherwise run. Its own output path keeps it from overwriting the scripts of a dev server that's

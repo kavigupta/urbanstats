@@ -1,4 +1,4 @@
-import { expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture } from './playwright_utils'
+import { expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture } from './test_utils'
 
 function symlinkTest(name: string, link: string, expected: string): void {
     urbanstatsFixture(name, `${target}${link}`, {}, () => {

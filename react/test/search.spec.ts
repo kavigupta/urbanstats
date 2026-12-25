@@ -2,7 +2,7 @@ import { expect, Locator, Page, Worker } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { comparisonPage, createComparison, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
+import { comparisonPage, createComparison, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

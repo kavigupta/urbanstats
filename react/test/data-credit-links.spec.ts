@@ -2,7 +2,7 @@ import { expect, Page } from '@playwright/test'
 
 import { colorThemes } from '../src/page_template/color-themes'
 
-import { linkWithExactText, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { linkWithExactText, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // A space in the type name is what exercises the percent-encoding round trip between href and element id
 const typeWithSpace = 'Urban Center'

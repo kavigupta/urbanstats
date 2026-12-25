@@ -150,7 +150,7 @@ export class TestUtils {
 export interface TestWindow {
     'testUtils': TestUtils
     '%hammerhead%': unknown
-    // Set by test/playwright_utils.ts
+    // Set by test/test_utils.ts
     'playwrightTest': true | undefined
 }
 

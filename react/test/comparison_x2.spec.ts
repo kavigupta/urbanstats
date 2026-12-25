@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { comparisonPage, drag, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { comparisonPage, drag, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // Test data for drag and drop tests
 const china = 'China'

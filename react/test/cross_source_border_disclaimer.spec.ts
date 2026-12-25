@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const disclaimer = '[data-test-id="cross-source-border-disclaimer"]'
 const disclaimerLink = '[data-test-id="cross-source-border-link"]'

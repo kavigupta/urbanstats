@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test'
 
-import { urlFromCode } from './mapper_playwright_utils'
-import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { expectMainCode } from './uss_editor_playwright_utils'
+import { expectMainCode } from './editor_test_utils'
+import { urlFromCode } from './mapper_test_utils'
+import { screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const code = `pMap(
     data=density_pw_1km,

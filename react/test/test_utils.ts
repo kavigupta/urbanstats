@@ -184,7 +184,7 @@ export async function saveHistogram(page: Page, testInfo: TestInfo, name: string
 }
 
 export async function waitForLoading(page: Page): Promise<void> {
-    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('playwright_utils'))
+    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))
 }
 
 export async function dataValues(page: Page): Promise<string[]> {

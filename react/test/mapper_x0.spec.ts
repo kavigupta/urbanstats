@@ -1,5 +1,5 @@
-import { testCode } from './mapper_playwright_utils'
-import { test } from './playwright_utils'
+import { testCode } from './mapper_test_utils'
+import { test } from './test_utils'
 
 const codeFiltered = `
 regr = regression(y=commute_transit, x1=ln(density_pw_1km), weight=population);

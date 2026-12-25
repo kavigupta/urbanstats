@@ -2,9 +2,9 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { editInsetsButton, enabledButton, handle, map, mouseDrag, pointerDrag, urlFromCode, wheel } from './mapper_playwright_utils'
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
-import { toggleCustomScript } from './uss_editor_playwright_utils'
+import { toggleCustomScript } from './editor_test_utils'
+import { editInsetsButton, enabledButton, handle, map, mouseDrag, pointerDrag, urlFromCode, wheel } from './mapper_test_utils'
+import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 export function runTests(platform: 'desktop' | 'mobile', shard = 0, numShards = 1): void {
     const resize = async (page: Page): Promise<void> => {

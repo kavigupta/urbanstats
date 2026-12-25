@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
-import { target, test, waitForLoading } from './playwright_utils'
-import { clickButtons, quizFixture } from './quiz_playwright_utils'
+import { clickButtons, quizFixture } from './quiz_test_utils'
+import { target, test, waitForLoading } from './test_utils'
 
 quizFixture('buttons to other quizzes on juxta completion', `${target}/quiz.html`, {}, () => {
     test('navigate around quizzes', async ({ page }) => {

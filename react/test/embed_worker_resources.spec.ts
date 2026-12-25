@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
 import { measuredPort, ogRenderCost, ogWorkerBundleCost, runOgWorkerForTest } from './og_worker_test_utils'
-import { test } from './playwright_utils'
+import { test } from './test_utils'
 
 const article = '/article.html?longname=San Marino city, California, USA'
 // Two regions close enough to share a map, which is what makes this the expensive comparison.

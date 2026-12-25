@@ -4,7 +4,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { checkTextboxes, doSearch, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkTextboxes, doSearch, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const testLocation = `${target}/article.html?longname=San+Marino+city%2C+California%2C+USA`
 

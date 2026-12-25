@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 /**
  * The data credit page keeps the hash in its descriptor, so the router sees it. The hash change also

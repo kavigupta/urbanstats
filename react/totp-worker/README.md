@@ -1,7 +1,7 @@
 # TOTP slot worker
 
 Hands the e2e sign-in tests a TOTP time slot each, at `https://dev-totp.urbanstats.org/totp-slot`.
-`popTOTP` in [`../test/quiz_auth_playwright_utils.ts`](../test/quiz_auth_playwright_utils.ts) is the only caller.
+`popTOTP` in [`../test/quiz_auth_test_utils.ts`](../test/quiz_auth_test_utils.ts) is the only caller.
 
 Google will not accept a TOTP code twice, so tests that sign in concurrently cannot all use the
 current 30-second step. A Durable Object holds a cursor over steps; each request takes the next one

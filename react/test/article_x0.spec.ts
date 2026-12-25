@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, comparisonPage, createComparison, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, comparisonPage, createComparison, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const loaded = { beforeEach: waitForLoading }
 

@@ -2,9 +2,9 @@ import fs from 'fs'
 
 import { expect, Page } from '@playwright/test'
 
-import { downloadPNG, mapper, settingsFromURL } from './mapper_playwright_utils'
-import { getInput, replaceInput, screencap, test, waitForLoading } from './playwright_utils'
-import { checkSelector, errors, expectCode, expectMainCode, mainCode, nthEditor, toggleCustomScript, typeInEditor } from './uss_editor_playwright_utils'
+import { checkSelector, errors, expectCode, expectMainCode, mainCode, nthEditor, toggleCustomScript, typeInEditor } from './editor_test_utils'
+import { downloadPNG, mapper, settingsFromURL } from './mapper_test_utils'
+import { getInput, replaceInput, screencap, test, waitForLoading } from './test_utils'
 
 // The map keeps the last value that parsed, so the screenshots depend on which prefixes of the typed value it drew
 async function typeIntoInput(page: Page, original: string, replacement: string): Promise<void> {
