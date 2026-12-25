@@ -9,7 +9,6 @@ import { ClientFunction, Selector } from 'testcafe'
 import type { TestWindow } from '../src/utils/TestUtils'
 
 import { AxeViolation, axeSource, runAxeInPage } from './axe'
-import { urlFromCode } from './mapper_test_shared'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 import { target as sharedTarget } from './target'
 
@@ -92,7 +91,7 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
     }
 }
 
-export async function grabDownload(t: TestController, button: Selector, suffix: string): Promise<void> {
+async function grabDownload(t: TestController, button: Selector, suffix: string): Promise<void> {
     // Map content layers are only drawn once something waits for the maps
     await waitForMapsToRender()
     const laterThan = new Date().getTime()
@@ -344,16 +343,6 @@ function getCurrentTest(t: TestController): string {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- TestCafe private API
     const testFileName: string = t.testRun.test.testFile.filename
     return /([^/]+)\.test\.ts$/.exec(testFileName)![1]
-}
-
-export const mapper = (testFn: () => TestFn) => (
-    name: string,
-    { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
-    testBlock: (t: TestController) => Promise<void>,
-): void => {
-    // use Iceland and Urban Center as a quick test (less data to load)
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code))
-    testFn()(name, testBlock)
 }
 
 export async function wheel(t: TestController, selector: string, deltaY: number, offset: { x: number, y: number }): Promise<void> {
