@@ -15,16 +15,12 @@ export function checkSelector(label: RegExp): Selector {
     return checkbox
 }
 
-export async function checkBox(t: TestController, label: RegExp): Promise<void> {
+async function checkBox(t: TestController, label: RegExp): Promise<void> {
     await t.click(checkSelector(label))
 }
 
 export async function toggleCustomScript(t: TestController): Promise<void> {
     await checkBox(t, /^Enable custom script/)
-}
-
-export function getCodeFromMainField(): Promise<string> {
-    return Selector('#test-editor-body').textContent
 }
 
 export function getErrors(): Promise<string[]> {
