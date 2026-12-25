@@ -3,9 +3,7 @@ import { expect, Locator, Page } from '@playwright/test'
 import { sanitize } from '../src/utils/paths'
 import { shardBytesFullNum } from '../src/utils/shardHash'
 
-import { articleUrl, checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, downloadCSV, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { articleUrl, checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, downloadCSV, goto, loaded, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
 
 function withExactText(page: Page, tag: 'span' | 'h1', text: string): Locator {
     return page.locator(tag, { hasText: new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first()
@@ -26,8 +24,7 @@ urbanstatsFixture('weather F', `${target}/article.html?longname=California%2C+US
 
     test('paste C link', async ({ page }, testInfo) => {
         await checkSidebarTextboxes(page, ['Simple Ordinals']) // to save settings
-        await page.goto(`${target}/article.html?longname=California%2C+USA&s=jV3GG2h8Vfs`)
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html?longname=California%2C+USA&s=jV3GG2h8Vfs`)
         await expect(page.locator('[data-test-id=staging_controls]')).toBeAttached()
         await expect(withExactText(page, 'span', '26.9')).toBeAttached()
         await screencap(page, testInfo)
@@ -202,8 +199,7 @@ urbanstatsFixture('edge case hashes', `${target}${articleUrl(edgeCaseHashes[0].l
             expect(hash, `hash("${entry.longname}")`).toBe(entry.expectedHash)
         }
         for (const entry of edgeCaseHashes) {
-            await page.goto(`${target}${articleUrl(entry.longname)}`)
-            await waitForLoading(page)
+            await goto(page, `${target}${articleUrl(entry.longname)}`)
             await checkAllCategoryBoxes(page)
             await expect(withExactText(page, 'span', entry.expectedCompactness)).toBeAttached()
         }

@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { comparisonPage, downloadImage, enterEditMode, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { comparisonPage, downloadImage, enterEditMode, goto, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 /** Screenshots should leave out the edit tree and staging banner, which the reference images check. */
 
@@ -15,8 +15,7 @@ async function enterStagingMode(page: Page): Promise<void> {
     await year2010.click()
     await expect.poll(() => page.url()).not.toBe(linkWith2010)
 
-    await page.goto(linkWith2010)
-    await waitForLoading(page)
+    await goto(page, linkWith2010)
     await expect(page.locator('[data-test-id=staging_controls]'), 'the page should be showing the staging banner to leave out').toBeVisible()
 }
 

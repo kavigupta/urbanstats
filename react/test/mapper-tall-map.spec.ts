@@ -1,6 +1,6 @@
 import { expectNoErrors } from './editor_test_utils'
 import { downloadPNG, urlFromCode } from './mapper_test_utils'
-import { screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, screencap, test, urbanstatsFixture } from './test_utils'
 
 // Argentina is much taller than it is wide, so it is laid out at 1200 tall rather than 1200 wide.
 const argentina = `
@@ -14,7 +14,7 @@ pMap(
 )
 `
 
-urbanstatsFixture('tall map', urlFromCode('Urban Center', 'Argentina', argentina), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('tall map', urlFromCode('Urban Center', 'Argentina', argentina), loaded, () => {
     test('tall-map-argentina', async ({ page }, testInfo) => {
         await expectNoErrors(page)
         await screencap(page, testInfo, { removeEntireMap: false })

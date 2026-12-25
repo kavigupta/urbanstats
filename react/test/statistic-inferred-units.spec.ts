@@ -1,8 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { dataValues, tableOf, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { dataValues, loaded, tableOf, target, test, urbanstatsFixture } from './test_utils'
 
 async function rows(page: Page): Promise<string[]> {
     const values = await dataValues(page)

@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, saveHistogram, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './test_utils'
+import { checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadHistogram, downloadImage, goto, loaded, saveHistogram, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './test_utils'
 
 // Loading at this size, rather than resizing afterwards, renders the universe flag as TestCafe's resized window did
 const mobileViewport = { width: 400, height: 800 }
@@ -26,7 +26,7 @@ async function selectPlotMode(page: Page, mode: 'Distribution' | 'Monthly'): Pro
     await page.locator('[data-test-id=plot_mode]').selectOption({ label: mode })
 }
 
-urbanstatsFixture('article check and uncheck test', `${target}/article.html?longname=New+York+Urban+Center%2C+USA&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('article check and uncheck test', `${target}/article.html?longname=New+York+Urban+Center%2C+USA&universe=world`, loaded, () => {
     test.use({ viewport: mobileViewport })
 
     test('histogram-article-check-uncheck', async ({ page }) => {
@@ -40,7 +40,7 @@ urbanstatsFixture('article check and uncheck test', `${target}/article.html?long
     })
 })
 
-urbanstatsFixture('article test', `${target}/article.html?longname=Germany&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('article test', `${target}/article.html?longname=Germany&universe=world`, loaded, () => {
     test.use({ viewport: mobileViewport })
 
     test('histogram-basic-article', async ({ page }, testInfo) => {
@@ -64,7 +64,7 @@ urbanstatsFixture('article test', `${target}/article.html?longname=Germany&unive
     })
 })
 
-urbanstatsFixture('comparison test heterogenous', comparisonPage(['San Marino city, California, USA', pasadena, swSGV]), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test heterogenous', comparisonPage(['San Marino city, California, USA', pasadena, swSGV]), loaded, () => {
     test.use({ viewport: mobileViewport })
 
     test('histogram-basic-comparison', async ({ page }, testInfo) => {
@@ -75,7 +75,7 @@ urbanstatsFixture('comparison test heterogenous', comparisonPage(['San Marino ci
     })
 })
 
-urbanstatsFixture('comparison test heterogenous with nan', comparisonPage(['India', 'China', pasadena]), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test heterogenous with nan', comparisonPage(['India', 'China', pasadena]), loaded, () => {
     test.use({ viewport: mobileViewport })
 
     test('histogram-basic-comparison-nan', async ({ page }, testInfo) => {
@@ -86,7 +86,7 @@ urbanstatsFixture('comparison test heterogenous with nan', comparisonPage(['Indi
     })
 })
 
-urbanstatsFixture('comparison test heterogenous with nan in the middle', comparisonPage(['India', pasadena, 'China']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test heterogenous with nan in the middle', comparisonPage(['India', pasadena, 'China']), loaded, () => {
     test.use({ viewport: mobileViewport })
 
     test('histogram-basic-comparison-nan-middle', async ({ page }, testInfo) => {
@@ -103,7 +103,7 @@ urbanstatsFixture('comparison test heterogenous with nan in the middle', compari
 // the region without valid partner data to mislabel its series with a bare year
 // (e.g. "2020") instead of "Rain", producing a bogus extra entry in the shared legend.
 
-urbanstatsFixture('comparison test monthly plot with mismatched pair validity', comparisonPage(['Singapore', 'Canada']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test monthly plot with mismatched pair validity', comparisonPage(['Singapore', 'Canada']), loaded, () => {
     test('histogram-monthly-comparison-mismatched-pair-validity', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Rainfall"]').click()
@@ -124,7 +124,7 @@ urbanstatsFixture('comparison test monthly plot with mismatched pair validity', 
 })
 
 // Same mismatched validity, but with a third (also-valid) region in the mix.
-urbanstatsFixture('comparison test monthly plot with mismatched pair validity, three regions', comparisonPage(['Singapore', 'Canada', 'Russia']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test monthly plot with mismatched pair validity, three regions', comparisonPage(['Singapore', 'Canada', 'Russia']), loaded, () => {
     test('histogram-monthly-comparison-mismatched-pair-validity-triple', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Rainfall"]').click()
@@ -134,7 +134,7 @@ urbanstatsFixture('comparison test monthly plot with mismatched pair validity, t
 
 // Both regions lack the partner stat (neither has valid snowfall) -- the dashed
 // overlay line should simply not appear, rather than crashing or mislabeling.
-urbanstatsFixture('comparison test monthly plot with symmetric invalid pair', comparisonPage(['Singapore', 'Malaysia']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test monthly plot with symmetric invalid pair', comparisonPage(['Singapore', 'Malaysia']), loaded, () => {
     test('histogram-monthly-comparison-symmetric-invalid-pair', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Rainfall"]').click()
@@ -146,7 +146,7 @@ urbanstatsFixture('comparison test monthly plot with symmetric invalid pair', co
 // still show Singapore's valid Rain data -- not drop the region from the chart entirely, which
 // was a real bug: pullRelevantPlotProps used to bail out as soon as the *own* stat (Snowfall) had
 // no data, without ever checking whether the pair partner (Rainfall) did.
-urbanstatsFixture('comparison test monthly plot expanding the invalid side of the pair', comparisonPage(['Singapore', 'Canada']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test monthly plot expanding the invalid side of the pair', comparisonPage(['Singapore', 'Canada']), loaded, () => {
     test('histogram-monthly-comparison-expand-invalid-own-stat', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Snowfall [rain-equivalent]"]').click()
@@ -164,7 +164,7 @@ urbanstatsFixture('comparison test monthly plot expanding the invalid side of th
 
 // A different pair (high/low temperature, both valid) for general coverage of the
 // cross-stat pairing mechanism beyond rain/snow.
-urbanstatsFixture('comparison test monthly plot with high/low temperature pair', comparisonPage(['USA', 'Canada']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test monthly plot with high/low temperature pair', comparisonPage(['USA', 'Canada']), loaded, () => {
     test('histogram-monthly-comparison-temperature-pair', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Mean high temp"]').click()
@@ -187,7 +187,7 @@ urbanstatsFixture('comparison test monthly plot with high/low temperature pair',
 // to the monthly overlay ("Monthly") -- which is otherwise untested. The high/low overlay is
 // deliberately excluded from Distribution mode (pairedInFor: ['monthly_time_series']), so
 // switching modes and back should toggle the "Low" series on and off without losing state.
-urbanstatsFixture('comparison test temperature distribution mode switch', comparisonPage(['USA', 'Canada']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test temperature distribution mode switch', comparisonPage(['USA', 'Canada']), loaded, () => {
     test('histogram-temperature-distribution-mode-switch', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Mean high temp"]').click()
@@ -204,7 +204,7 @@ urbanstatsFixture('comparison test temperature distribution mode switch', compar
 
 // Distribution mode for a single article (no cross-region legend, no pairing) --
 // exercises TemperatureHistogramPlot outside of a comparison.
-urbanstatsFixture('article test temperature distribution mode', `${target}/article.html?longname=Germany&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('article test temperature distribution mode', `${target}/article.html?longname=Germany&universe=world`, loaded, () => {
     test('histogram-temperature-distribution-article', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Mean high temp"]').click()
@@ -218,7 +218,7 @@ urbanstatsFixture('article test temperature distribution mode', `${target}/artic
 // of always spanning the fixed global bin range (-40F to 140F, 19 boundary ticks). Pasadena's
 // real climate never approaches either extreme, so if clipping regresses, the axis would widen
 // back out to the full range and the -40F/140F boundary ticks would reappear.
-urbanstatsFixture('article test temperature distribution axis clipping', `${target}/article.html?${new URLSearchParams({ longname: pasadena }).toString()}`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('article test temperature distribution axis clipping', `${target}/article.html?${new URLSearchParams({ longname: pasadena }).toString()}`, loaded, () => {
     test('histogram-temperature-distribution-clips-axis', async ({ page }) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Mean high temp"]').click()
@@ -235,7 +235,7 @@ urbanstatsFixture('article test temperature distribution axis clipping', `${targ
 // Regression coverage for converting monthly precipitation values to imperial units
 // (rainfall/snowfall are stored in metric and converted for display) -- combined with
 // the mismatched-pair-validity regions to make sure the two don't interact badly.
-urbanstatsFixture('comparison test monthly plot with imperial units, precipitation', comparisonPage(['Singapore', 'Canada']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test monthly plot with imperial units, precipitation', comparisonPage(['Singapore', 'Canada']), loaded, () => {
     test('histogram-monthly-comparison-imperial-units-precipitation', async ({ page }, testInfo) => {
         await checkSidebarTextboxes(page, ['Use Imperial Units'])
         await checkTextboxes(page, ['Weather'])
@@ -248,7 +248,7 @@ urbanstatsFixture('comparison test monthly plot with imperial units, precipitati
 // separate "Temperatures" dropdown, not the "Use Imperial Units" checkbox). Exercises
 // both the metric (Celsius) and imperial (Fahrenheit) conversion branches for the
 // monthly high/low temperature overlay.
-urbanstatsFixture('comparison test monthly plot with imperial units, temperature', comparisonPage(['USA', 'Canada']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test monthly plot with imperial units, temperature', comparisonPage(['USA', 'Canada']), loaded, () => {
     test('histogram-monthly-comparison-imperial-units-temperature', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Mean high temp"]').click()
@@ -262,7 +262,7 @@ urbanstatsFixture('comparison test monthly plot with imperial units, temperature
     })
 })
 
-urbanstatsFixture('germany default', `${target}/article.html?longname=Germany&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('germany default', `${target}/article.html?longname=Germany&universe=world`, loaded, () => {
     // just one temperature checked
     test('histogram-monthly-article-just-high-temp', async ({ page }, testInfo) => {
         await checkIndividualStat(page, 'Weather', 'Mean high temp')
@@ -326,7 +326,7 @@ urbanstatsFixture('germany default', `${target}/article.html?longname=Germany&un
 urbanstatsFixture(
     'comparison test temperature distribution, extreme climates',
     `${target}/comparison.html?${new URLSearchParams({ longnames: JSON.stringify(['San Luis city, Arizona, USA', 'Utqiaġvik city, Alaska, USA']) }).toString()}`,
-    { beforeEach: waitForLoading },
+    loaded,
     () => {
         test('histogram-temperature-distribution-comparison-extreme-climates', async ({ page }, testInfo) => {
             // the combining-diacritic longname (Utqiaġvik) takes a little longer to resolve than a plain-ASCII one
@@ -346,7 +346,7 @@ urbanstatsFixture(
     },
 )
 
-urbanstatsFixture('article test with no snow at all', `${target}/article.html?longname=Singapore&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('article test with no snow at all', `${target}/article.html?longname=Singapore&universe=world`, loaded, () => {
     test('histogram-monthly-article-snow-when-none', async ({ page }) => {
         await checkIndividualStat(page, 'Weather', 'Snowfall [rain-equivalent]')
         await expect(page.locator('div', { hasText: /^Singapore$/ }).first(), 'rest of the page should still work fine').toBeVisible()
@@ -358,14 +358,13 @@ urbanstatsFixture('article test with no snow at all', `${target}/article.html?lo
 // persists across navigation, not scoped to the currently-viewed region). Previously,
 // expanding Snowfall on Canada (which has valid snow) and then navigating to Singapore
 // (which has none) would leave the Snowfall plot visibly expanded on Singapore's page
-urbanstatsFixture('expand snow on a valid region, then navigate to one with none', `${target}/article.html?longname=Canada&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('expand snow on a valid region, then navigate to one with none', `${target}/article.html?longname=Canada&universe=world`, loaded, () => {
     test('histogram-monthly-expanded-state-does-not-leak-to-invalid-region', async ({ page }) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Snowfall [rain-equivalent]"]').click()
         await expect(page.locator('.histogram-svg-panel')).toHaveCount(1)
 
-        await page.goto(`${target}/article.html?longname=Singapore&universe=world`)
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html?longname=Singapore&universe=world`)
         await expect(page.locator('div', { hasText: /^Singapore$/ }).first()).toBeVisible()
         await expect(page.locator('[aria-label="Expand Snowfall [rain-equivalent]"]'), 'no toggle for a region with no valid snowfall data, even with a leftover "expanded" setting').toHaveCount(0)
         await expect(page.locator('.histogram-svg-panel')).toHaveCount(0)
@@ -374,7 +373,7 @@ urbanstatsFixture('expand snow on a valid region, then navigate to one with none
 
 // Both Rain and Snow checked (via "Weather") on a single, non-comparison article with valid
 // data for both -- the paired overlay mechanism doesn't require a comparison.
-urbanstatsFixture('article test with both rain and snow', `${target}/article.html?longname=Canada&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('article test with both rain and snow', `${target}/article.html?longname=Canada&universe=world`, loaded, () => {
     test('histogram-monthly-article-both-rain-snow', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Rainfall"]').click()
@@ -388,7 +387,7 @@ urbanstatsFixture('article test with both rain and snow', `${target}/article.htm
 // A comparison where BOTH regions have fully valid rain and snow data (unlike the
 // mismatched/symmetric-invalid tests above, which are specifically about invalid data) --
 // general coverage of the clean, common case for a rain/snow comparison.
-urbanstatsFixture('comparison test with both rain and snow, both valid', comparisonPage(['Canada', 'Russia']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison test with both rain and snow, both valid', comparisonPage(['Canada', 'Russia']), loaded, () => {
     test('histogram-monthly-comparison-both-rain-snow-valid', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Weather'])
         await page.locator('[aria-label="Expand Rainfall"]').click()

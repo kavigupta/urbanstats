@@ -1,9 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
 import { errors } from './editor_test_utils'
-import { geographies, geographyRows, rowInput, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { geographies, geographyRows, loaded, rowInput, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const uss = 'customNode(""); condition (true); table(columns=[column(values=population)])'
 

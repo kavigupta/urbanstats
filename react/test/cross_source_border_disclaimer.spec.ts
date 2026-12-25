@@ -1,11 +1,9 @@
 import { expect } from '@playwright/test'
 
-import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { downloadImage, loaded, screencap, target, test, urbanstatsFixture } from './test_utils'
 
 const disclaimer = '[data-test-id="cross-source-border-disclaimer"]'
 const disclaimerLink = '[data-test-id="cross-source-border-link"]'
-const loaded = { beforeEach: waitForLoading }
-
 // A statistic set whose regions can straddle a data source border (Urban Center) drops the
 // regions that do from the ranking. The type localizes to "US Urban Center" in universe USA.
 

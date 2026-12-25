@@ -2,7 +2,7 @@ import { expect, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
+import { loaded, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 // Queues the worker's conflicting transactions on the search cache until releaseSearchCache
 async function holdSearchCache(page: Page, mode: IDBTransactionMode): Promise<void> {
@@ -41,7 +41,7 @@ async function blurSearchField(page: Page): Promise<void> {
     await page.waitForTimeout(500) // onBlur is delayed
 }
 
-urbanstatsFixture('search cache', `${target}/`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('search cache', `${target}/`, loaded, () => {
     test('search index cache write survives the worker being dropped', async ({ page }) => {
         // Lets the worker read the cache but not write it
         await holdSearchCache(page, 'readonly')

@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
 import { mockClipboard, safeReload } from './quiz_test_utils'
-import { downloadImage, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { downloadImage, loaded, screencap, target, test, urbanstatsFixture } from './test_utils'
 
 function syauInput(page: Page): Locator {
     return page.locator('input[id="syau-input"]')
@@ -33,7 +33,7 @@ async function assertText(page: Page, expected: string): Promise<void> {
 }
 
 function syauFixture(name: string, hash: string, body: () => void): void {
-    urbanstatsFixture(name, `${target}/syau.html${hash}`, { beforeEach: waitForLoading }, body)
+    urbanstatsFixture(name, `${target}/syau.html${hash}`, loaded, body)
 }
 
 syauFixture('california-cities', '#typ=City&universe=California%2C+USA', () => {

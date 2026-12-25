@@ -1,6 +1,6 @@
 import { expect, JSHandle, Locator, Page } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, target, test, urbanstatsFixture } from './test_utils'
 
 const placeholder = 'Enter Urban Stats Script'
 
@@ -40,7 +40,7 @@ async function rerenderFromResult(page: Page, releaseScripts: JSHandle<() => voi
     await expect.poll(() => oldContents.evaluate(element => element.isConnected)).toBe(false)
 }
 
-urbanstatsFixture('editor selection', `${target}/uss-documentation.html`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('editor selection', `${target}/uss-documentation.html`, loaded, () => {
     test.beforeEach(async ({ page }) => {
         await expect(firstResult(page)).toHaveText('22')
     })

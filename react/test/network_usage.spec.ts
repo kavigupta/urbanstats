@@ -3,7 +3,7 @@ import chalkTemplate from 'chalk-template'
 
 import { DefaultMap } from '../src/utils/DefaultMap'
 
-import { expectLocationWithoutSettings, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
+import { expectLocationWithoutSettings, loaded, target, test, urbanstatsFixture, waitForSelectedSearchResult } from './test_utils'
 
 async function networkUsage(page: Page): Promise<(label: string) => Promise<number>> {
     const cdpSession = await page.context().newCDPSession(page)
@@ -67,7 +67,7 @@ async function networkUsage(page: Page): Promise<(label: string) => Promise<numb
     }
 }
 
-urbanstatsFixture('home page', `${target}/`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('home page', `${target}/`, loaded, () => {
     test('under network limit home page navigate to california', async ({ page }) => {
         const flushNetworkUsage = await networkUsage(page)
         await page.goto(`${target}/`)

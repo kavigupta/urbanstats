@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, screencap, target, test, urbanstatsFixture } from './test_utils'
 
 /**
  * The data credit page keeps the hash in its descriptor, so the router sees it. The hash change also
@@ -13,7 +13,7 @@ async function crash(page: Page): Promise<void> {
 // React rethrows what the error boundary caught
 test.use({ allowedPageErrors: ['crash for testing'] })
 
-urbanstatsFixture('error boundary', `${target}/data-credit.html`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('error boundary', `${target}/data-credit.html`, loaded, () => {
     test('displays the url and a symbolicated stack', async ({ page }, testInfo) => {
         const errorScreen = page.locator('[data-test-id=uncaughtError]')
         await crash(page)

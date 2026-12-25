@@ -1,6 +1,6 @@
 import { expect, Request } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, target, test, urbanstatsFixture } from './test_utils'
 
 function isChunk(url: string): boolean {
     return url.includes('/scripts/') && url.endsWith('.js') && !url.endsWith('/scripts/index.js') && !url.endsWith('/scripts/loading.js')
@@ -15,7 +15,7 @@ const loadOfEntry = loadOf('/scripts/index.js')
 const loadOfPage = loadOf('/data-credit.html')
 
 // `page.route` also turns off the HTTP cache, so cached chunks still reach the handler
-urbanstatsFixture('stale bundle', `${target}/`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('stale bundle', `${target}/`, loaded, () => {
     test('a chunk that a deploy replaced reloads the page and recovers', async ({ page }) => {
         let replacedChunk: string | undefined
         let entryLoads = 0

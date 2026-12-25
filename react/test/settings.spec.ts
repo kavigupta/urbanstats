@@ -4,7 +4,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { checkTextboxes, doSearch, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { checkTextboxes, doSearch, goto, loaded, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const testLocation = `${target}/article.html?longname=San+Marino+city%2C+California%2C+USA`
 
@@ -34,8 +34,7 @@ urbanstatsFixture('settings regression test', testLocation, {
         const savedSettings = fs.readFileSync('test/assets/saved-settings-1.json', 'utf-8')
         await page.evaluate((settings) => { localStorage.setItem('settings', settings) }, savedSettings)
         // Not a reload, since the settings param would keep the old settings
-        await page.goto(testLocation)
-        await waitForLoading(page)
+        await goto(page, testLocation)
     },
 }, () => {
     test('check-settings-loaded', async ({ page }, testInfo) => {
@@ -83,7 +82,7 @@ urbanstatsFixture('settings regression test', testLocation, {
     })
 })
 
-urbanstatsFixture('plot mode settings link', `${target}/article.html?longname=Germany&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('plot mode settings link', `${target}/article.html?longname=Germany&universe=world`, loaded, () => {
     test('plot-mode-carries-over-settings-link', async ({ page }) => {
         const modeSelect = page.locator('[data-test-id=plot_mode]')
         // The distribution plot is per-day, the monthly one is a series over months
@@ -99,8 +98,7 @@ urbanstatsFixture('plot mode settings link', `${target}/article.html?longname=Ge
 
         const link = page.url()
         await page.evaluate(() => { (window as unknown as TestWindow).testUtils.safeClearLocalStorage() })
-        await page.goto(link)
-        await waitForLoading(page)
+        await goto(page, link)
 
         await expect(modeSelect, 'link should reopen in the distribution view').toHaveValue('temperature_histogram')
         await expect(distributionLabel, 'link should restore the distribution plot, not the monthly one').toBeVisible()

@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 
 import { expectMainCode } from './editor_test_utils'
 import { urlFromCode } from './mapper_test_utils'
-import { screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const code = `pMap(
     data=density_pw_1km,
@@ -13,7 +13,7 @@ const code = `pMap(
     basemap=noBasemap()
 )`
 
-urbanstatsFixture('mapper view mode', urlFromCode('Urban Center', 'Argentina', code), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('mapper view mode', urlFromCode('Urban Center', 'Argentina', code), loaded, () => {
     test('view opens a viewer whose edit button returns to the editor', async ({ page }, testInfo) => {
         const popup = page.waitForEvent('popup')
         await page.locator('button', { hasText: /^View$/ }).click()

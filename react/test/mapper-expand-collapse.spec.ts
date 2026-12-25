@@ -1,7 +1,7 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
 import { checkSelector, toggleCustomScript } from './editor_test_utils'
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function expandButton(page: Page, name?: string): Locator {
     if (name) {
@@ -17,7 +17,7 @@ async function screencapBottomOfSettings(page: Page, testInfo: TestInfo): Promis
     await screencap(page, testInfo, { locator: pane, scrollPaneTo: { pane, subject: page.locator('button[data-test=edit-text-boxes]') } })
 }
 
-urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('mapper', `${target}/mapper.html`, loaded, () => {
     test('expanded when checking insets, click expand button to collapse', async ({ page }, testInfo) => {
         await expect(checkSelector(page, /Insets/)).toBeVisible()
         await expect(expandButton(page)).toHaveCount(0) // No expand arrows initially
@@ -77,7 +77,7 @@ urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoadin
     }
 })
 
-urbanstatsFixture('mapper with collapsed insets', `${target}/mapper.html?settings=H4sIAAAAAAAAA12QTWvDMAyG%2F0rwKYFcdu3IoeywldFRGjIG8yiabTJRRzaWvVJC%2FvucpuwQH4z0vC%2F6GkVvXB%2FA%2F1xfkbTYiDZ9E0R0BLY4mj4HohaJ8NcENlnv2m0GrAL6KDajSMyZqsTRDW9Om1IKKapHScqRxrlQUcaQTJXJHnwpqchPQ4RGG2KM15O%2FnB7OQ70orMCaxiIZCO0cl9VdCTD4Zv66gBr5TpHYRG4gRdd93AbIjTl3VHF3k8rPxfhvfnIUc3mKYPMy9Up9TjCs2SGZEN0RlTvYxF37vls7XuACiGu6tcBnWOBXVRdSjFJKoZy14NnoOdnMx5nyySRVYpr%2BAB4FYM6RAQAA`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('mapper with collapsed insets', `${target}/mapper.html?settings=H4sIAAAAAAAAA12QTWvDMAyG%2F0rwKYFcdu3IoeywldFRGjIG8yiabTJRRzaWvVJC%2FvucpuwQH4z0vC%2F6GkVvXB%2FA%2F1xfkbTYiDZ9E0R0BLY4mj4HohaJ8NcENlnv2m0GrAL6KDajSMyZqsTRDW9Om1IKKapHScqRxrlQUcaQTJXJHnwpqchPQ4RGG2KM15O%2FnB7OQ70orMCaxiIZCO0cl9VdCTD4Zv66gBr5TpHYRG4gRdd93AbIjTl3VHF3k8rPxfhvfnIUc3mKYPMy9Up9TjCs2SGZEN0RlTvYxF37vls7XuACiGu6tcBnWOBXVRdSjFJKoZy14NnoOdnMx5nyySRVYpr%2BAB4FYM6RAQAA`, loaded, () => {
     test('compatibility with links', async ({ page }) => {
         await expect(expandButton(page, 'insets')).toHaveAttribute('data-test-state', 'false')
     })

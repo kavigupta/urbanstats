@@ -3,11 +3,9 @@ import { expect, Page } from '@playwright/test'
 import { expectNoErrors, toggleCustomScript } from './editor_test_utils'
 import { runTests } from './mapper-edit-insets'
 import { editInsetsButton, enabledButton, handle, map, maps, mouseDrag, overlappingInsetsCode, pointerDrag, urlFromCode, wheel } from './mapper_test_utils'
-import { downloadImage, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { downloadImage, loaded, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 runTests('desktop', 0, 2)
-
-const fixtureOptions = { beforeEach: waitForLoading }
 
 function aspectRatio(page: Page): Promise<number> {
     return page.evaluate(() => {
@@ -21,7 +19,7 @@ urbanstatsFixture('usa no basemap', urlFromCode('County', 'USA', `cMap(
     scale=linearScale(),
     ramp=rampUridis,
     basemap=noBasemap()
-)`), fixtureOptions, () => {
+)`), loaded, () => {
     test('accepting normalizes the screen bounds, which stay put while editing', async ({ page }, testInfo) => {
         await toggleCustomScript(page)
 
@@ -107,7 +105,7 @@ urbanstatsFixture('usa no basemap', urlFromCode('County', 'USA', `cMap(
     })
 })
 
-urbanstatsFixture('overlapping insets', urlFromCode('County', 'USA', overlappingInsetsCode), fixtureOptions, () => {
+urbanstatsFixture('overlapping insets', urlFromCode('County', 'USA', overlappingInsetsCode), loaded, () => {
     test('an inset covers the border of the inset under it in the export', async ({ page }, testInfo) => {
         await downloadImage(page, testInfo)
     })
@@ -125,7 +123,7 @@ const twoMainMapsCode = `cMap(
     ])
 )`
 
-urbanstatsFixture('two main maps', urlFromCode('County', 'USA', twoMainMapsCode), fixtureOptions, () => {
+urbanstatsFixture('two main maps', urlFromCode('County', 'USA', twoMainMapsCode), loaded, () => {
     // Deleting a main map takes its small insets with it, which only a cell of a split groups
     test('a main map can only be deleted alone in a cell of a split', async ({ page }) => {
         await toggleCustomScript(page)
@@ -154,7 +152,7 @@ const narrowSplitCode = `cMap(
     ])
 )`
 
-urbanstatsFixture('narrow split', urlFromCode('County', 'USA', narrowSplitCode), fixtureOptions, () => {
+urbanstatsFixture('narrow split', urlFromCode('County', 'USA', narrowSplitCode), loaded, () => {
     test('dragging the divider of a narrow split keeps both cells', async ({ page }) => {
         await toggleCustomScript(page)
         await editInsetsButton(page).click()

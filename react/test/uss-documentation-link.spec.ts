@@ -2,7 +2,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { checkSelector, toggleCustomScript } from './editor_test_utils'
 import { mapper } from './mapper_test_utils'
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, target, test, urbanstatsFixture } from './test_utils'
 
 function docButton(page: Page): Locator {
     return page.locator('a[title="USS Documentation"]:not([inert] *)')
@@ -24,7 +24,7 @@ mapper(test, 'uss documentation button not present outside custom script mode', 
     await expect(docButton(page)).toHaveCount(0)
 })
 
-urbanstatsFixture('uss docs page has no documentation button', `${target}/uss-documentation.html`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('uss docs page has no documentation button', `${target}/uss-documentation.html`, loaded, () => {
     test('uss documentation button not present on docs page', async ({ page }) => {
         await expect(page.locator('#pageState_current_descriptor_kind')).toHaveValue('ussDocumentation')
         await expect(docButton(page)).toHaveCount(0)

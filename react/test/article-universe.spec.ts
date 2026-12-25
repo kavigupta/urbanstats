@@ -1,8 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { clickUniverseFlag, comparisonPage, createComparison, doSearch, expectLocationWithoutSettings, openUniverseSelector, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { clickUniverseFlag, comparisonPage, createComparison, doSearch, expectLocationWithoutSettings, loaded, openUniverseSelector, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 urbanstatsFixture('article universe selector test', `${target}/article.html?longname=San+Marino+city%2C+California%2C+USA`, loaded, () => {
     test('article-universe-selector-test-california', async ({ page }, testInfo) => {

@@ -1,7 +1,7 @@
 import { expect, Page, TestInfo } from '@playwright/test'
 
 import { expectCode, expectSelection, expectSelectionIsNthEditor, nthEditor, typeInEditor } from './editor_test_utils'
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const keyMapping = new Map<string, string>(Object.entries({
     '\n': 'Enter',
@@ -40,8 +40,6 @@ async function checkCode(page: Page, testInfo: TestInfo, code: string, expected:
     await expectResult(page, expected)
     await screencap(page, testInfo, { locator: page.locator('#test-editor-panel') })
 }
-
-const loaded = { beforeEach: waitForLoading }
 
 urbanstatsFixture('editor test', `${target}/editor.html`, loaded, () => {
     test('basic arithmetic', async ({ page }, testInfo) => {

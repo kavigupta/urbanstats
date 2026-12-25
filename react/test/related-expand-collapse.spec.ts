@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test'
 
-import { linkWithExactText, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { linkWithExactText, loaded, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // California has 58 counties, so the "County" relationship group
 // will have >10 regions and show the expand/collapse button.
-urbanstatsFixture('related expand collapse', `${target}/article.html?longname=California%2C+USA`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('related expand collapse', `${target}/article.html?longname=California%2C+USA`, loaded, () => {
     test('related group with more than 10 regions shows More button initially', async ({ page }) => {
         await expect(linkWithExactText(page, 'More').first()).toBeVisible()
         await expect(linkWithExactText(page, 'Less')).toHaveCount(0)

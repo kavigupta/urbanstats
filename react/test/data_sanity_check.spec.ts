@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const pollutionTag = 'FGeQWrY52z2nuK'
 
@@ -23,7 +23,7 @@ async function goToExtremeArticle(page: Page): Promise<void> {
     }
 }
 
-urbanstatsFixture('pollution', `${target}/article.html?longname=California%2C+USA&s=${pollutionTag}`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('pollution', `${target}/article.html?longname=California%2C+USA&s=${pollutionTag}`, loaded, () => {
     test('pollution-not-negative-test', async ({ page }) => {
         await goToExtremeArticle(page)
         await expect(page.locator('span.testing-statistic-value')).toHaveText(['0.00'])

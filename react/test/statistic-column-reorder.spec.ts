@@ -1,9 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
 import { dragHandle, toggleCustomScript } from './editor_test_utils'
-import { createUSSStatisticsPage, dataValues, drag, test, urbanstatsFixture, waitForLoading } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { createUSSStatisticsPage, dataValues, drag, loaded, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const columnHeader = (page: Page, nth: number): Locator => page.locator('[data-test-id="sortable-column-header"]').nth(nth)
 const columnHeaderLink = (page: Page, nth: number): Locator => columnHeader(page, nth).locator('[data-test-id="statistic-link"]')

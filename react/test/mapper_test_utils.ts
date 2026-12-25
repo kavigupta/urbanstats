@@ -6,7 +6,7 @@ import { Locator, Page, TestInfo } from '@playwright/test'
 import { TestWindow } from '../src/utils/TestUtils'
 
 import { expectMainCode, expectNoErrors, toggleCustomScript } from './editor_test_utils'
-import { download, saveImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
+import { download, loaded, saveImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
 
 export function urlFromCode(geographyKind: string, universe: string, code: string): string {
     const settingsJSON = JSON.stringify({
@@ -43,7 +43,7 @@ export function mapper(
     { code, geo = 'Urban Center', universe = 'Iceland' }: { code: string, geo?: string, universe?: string },
     testBlock: (page: Page, testInfo: TestInfo) => Promise<void>,
 ): void {
-    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), { beforeEach: waitForLoading }, () => {
+    urbanstatsFixture(`quick-${code}`, urlFromCode(geo, universe, code), loaded, () => {
         testFn(name, ({ page }, testInfo) => testBlock(page, testInfo))
     })
 }
@@ -72,7 +72,7 @@ export function handle(page: Page, mapNumber: number, pos: 'move' | 'topRight' |
 }
 
 export function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string, includeGeojson: boolean): void {
-    urbanstatsFixture(name, urlFromCode(geographyKind, universe, code), { beforeEach: waitForLoading }, () => {
+    urbanstatsFixture(name, urlFromCode(geographyKind, universe, code), loaded, () => {
         testFn(name, async ({ page }, testInfo) => {
             await expectMainCode(page, code)
             await expectNoErrors(page)

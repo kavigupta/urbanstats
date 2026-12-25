@@ -2,7 +2,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { checkSelector, checkTextboxesDirect, dragHandle, errors, expectCode, expectMainCode, expectNoErrors, mainCode, nthEditor, toggleCustomScript } from './editor_test_utils'
 import { mapper, urlFromCode } from './mapper_test_utils'
-import { downloadCSV, drag, getInput, replaceInput, saveSnapshot, screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { downloadCSV, drag, getInput, loaded, replaceInput, saveSnapshot, screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 async function expectMainCodeContains(page: Page, expected: string): Promise<void> {
     await expect.poll(() => mainCode(page).textContent()).toContain(expected)
@@ -81,7 +81,7 @@ const simpleMapCodeForConvert = `cMap(data=density_pw_1km, scale=linearScale(), 
 const expectedSimpleTableCode = `table(columns=[column(values=density_pw_1km)])
 `
 
-urbanstatsFixture('convert-map-to-table', urlFromCode('County', 'California, USA', simpleMapCodeForConvert), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('convert-map-to-table', urlFromCode('County', 'California, USA', simpleMapCodeForConvert), loaded, () => {
     test('convert-map-to-table', async ({ page }) => {
         // The mapper starts in custom mode
         await toggleCustomScript(page)
@@ -106,7 +106,7 @@ const expectedTableWithCondition = `condition (population > 100000)
 table(columns=[column(values=density_pw_1km)])
 `
 
-urbanstatsFixture('convert-map-to-table-preserves-condition', urlFromCode('County', 'California, USA', mapWithConditionForConvert), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('convert-map-to-table-preserves-condition', urlFromCode('County', 'California, USA', mapWithConditionForConvert), loaded, () => {
     test('convert-map-to-table-preserves-condition', async ({ page }) => {
         // The mapper starts in custom mode
         await toggleCustomScript(page)
@@ -125,19 +125,19 @@ async function expectNoConvertToTableButton(page: Page): Promise<void> {
     await expect(convertToTableButton(page)).toHaveCount(0)
 }
 
-urbanstatsFixture('convert-map-to-table-button-hidden - not a map', urlFromCode('County', 'California, USA', 'linearScale()'), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('convert-map-to-table-button-hidden - not a map', urlFromCode('County', 'California, USA', 'linearScale()'), loaded, () => {
     test('convert-map-to-table-button-hidden-for-non-map', async ({ page }) => {
         await expectNoConvertToTableButton(page)
     })
 })
 
-urbanstatsFixture('convert-map-to-table-button-hidden - cMap without data', urlFromCode('County', 'California, USA', 'cMap(scale=linearScale())'), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('convert-map-to-table-button-hidden - cMap without data', urlFromCode('County', 'California, USA', 'cMap(scale=linearScale())'), loaded, () => {
     test('convert-map-to-table-button-hidden-for-cmap-without-data', async ({ page }) => {
         await expectNoConvertToTableButton(page)
     })
 })
 
-urbanstatsFixture('convert-map-to-table-button-hidden - identifier', urlFromCode('County', 'California, USA', 'density_pw_1km'), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('convert-map-to-table-button-hidden - identifier', urlFromCode('County', 'California, USA', 'density_pw_1km'), loaded, () => {
     test('convert-map-to-table-button-hidden-for-identifier', async ({ page }) => {
         await expectNoConvertToTableButton(page)
     })
@@ -244,7 +244,7 @@ mapper(test, 'assignments displayed on error result', { code: 'x=1' }, async (pa
     await expect(page.locator('pre', { hasText: /^1$/ })).toHaveCount(1)
 })
 
-urbanstatsFixture('mapper-csv-export', urlFromCode('County', 'USA', 'condition(population > 100000); cMap(data=density_pw_1km / population, scale=logScale(), ramp=rampUridis, basemap=noBasemap())'), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('mapper-csv-export', urlFromCode('County', 'USA', 'condition(population > 100000); cMap(data=density_pw_1km / population, scale=logScale(), ramp=rampUridis, basemap=noBasemap())'), loaded, () => {
     test('mapper-csv-export', async ({ page }, testInfo) => {
         saveSnapshot(testInfo, 'csv-export-mapper.csv', await downloadCSV(page))
     })
@@ -261,7 +261,7 @@ clusterMap(
 )
 `
 
-urbanstatsFixture('cluster-map-population-filter-steps', urlFromCode('County', 'USA', clusterMapPopulationFilterBase), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('cluster-map-population-filter-steps', urlFromCode('County', 'USA', clusterMapPopulationFilterBase), loaded, () => {
     test('cluster-map-population-filter-steps', async ({ page }, testInfo) => {
         await expectNoErrors(page)
         await toggleCustomScript(page) // switch to Auto UX (custom unchecked)

@@ -2,9 +2,7 @@ import { expect, Locator, Page, Worker } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { comparisonPage, createComparison, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { comparisonPage, createComparison, expectLocationWithoutSettings, goto, loaded, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 const sanMarinoPage = `${target}/article.html?longname=San+Marino+city%2C+California%2C+USA`
 
@@ -105,8 +103,7 @@ urbanstatsFixture('shorter article test', sanMarinoPage, loaded, () => {
 
     test('on mobile, closes the sidebar when you search', async ({ page }) => {
         await page.setViewportSize({ width: 400, height: 800 })
-        await page.goto(`${target}/article.html?longname=San+Jose+Urban+Center%2C+USA`) // Need to navigate to an article first, otherwise the page change closes the sidebar
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html?longname=San+Jose+Urban+Center%2C+USA`) // Need to navigate to an article first, otherwise the page change closes the sidebar
         await page.locator('.hamburgermenu').click()
         await expect(page.locator('.sidebar_mobile')).toBeVisible()
         await search(page, 'Santa Rosa, CA')

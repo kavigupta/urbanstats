@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkTextboxes, comparisonPage, createComparison, dataValues, downloadCSV, downloadImage, expectLocationWithoutSettings, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './test_utils'
+import { checkTextboxes, comparisonPage, createComparison, dataValues, downloadCSV, downloadImage, expectLocationWithoutSettings, goto, loaded, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult, withEditMode } from './test_utils'
 
 const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
@@ -115,7 +115,7 @@ const neither = 'AkWGLJ6mbMkR7'
 urbanstatsFixture(
     'comparison-non-overlapping-population-stats',
     `${target}/comparison.html?longnames=%5B"Cambridge+city%2C+Massachusetts%2C+USA"%2C"Chinandega%2C+Nicaragua"%5D&s=${onlyUSAndCanadaCensus}`,
-    { beforeEach: waitForLoading },
+    loaded,
     () => {
         test('comparison-2-non-overlapping-population-stats', async ({ page }, testInfo) => {
             // no overlap: both are forced onto the screen
@@ -134,7 +134,7 @@ urbanstatsFixture(
 urbanstatsFixture(
     'comparison-both-american-states-population-stats',
     `${target}/comparison.html?longnames=%5B"Cambridge+city%2C+Massachusetts%2C+USA"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
-    { beforeEach: waitForLoading },
+    loaded,
     () => {
         test('comparison-both-american-states-population-stats', async ({ page }) => {
             // both are American states: only National Census is forced onto the screen
@@ -149,7 +149,7 @@ urbanstatsFixture(
 urbanstatsFixture(
     'comparison-american-vs-canada-population-stats',
     `${target}/comparison.html?longnames=%5B"Ontario%2C+Canada"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
-    { beforeEach: waitForLoading },
+    loaded,
     () => {
         test('comparison-american-vs-canada-population-stats', async ({ page }) => {
             // forces GHSL onto the screen. National Census is only enabled by the checkbox
@@ -170,7 +170,7 @@ urbanstatsFixture(
 urbanstatsFixture(
     'comparison-american-vs-australia-population-stats',
     `${target}/comparison.html?longnames=%5B"New+South+Wales%2C+Australia"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
-    { beforeEach: waitForLoading },
+    loaded,
     () => {
         test('comparison-american-vs-australia-population-stats', async ({ page }) => {
             expect(await checkboxStatus(page, 'National Census')).toBe('enabled')
@@ -190,7 +190,7 @@ let ghslLocation: string
 urbanstatsFixture(
     'comparison-american-vs-international-population-stats',
     `${target}/comparison.html?longnames=%5B"Delhi%2C+India"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
-    { beforeEach: waitForLoading },
+    loaded,
     () => {
         test('comparison-american-vs-international-population-stats', async ({ page }) => {
             // forces GHSL onto the screen. National Census is only enabled by the checkbox
@@ -211,8 +211,7 @@ urbanstatsFixture(
         })
 
         test('settings param works correctly on url with just ghsl source checked', async ({ page }, testInfo) => {
-            await page.goto(ghslLocation)
-            await waitForLoading(page)
+            await goto(page, ghslLocation)
             await withEditMode(page, async () => {
                 await expect(page.locator('[data-test-id="edit_source Population National Census"]')).not.toBeChecked()
                 await expect(page.locator('[data-test-id="edit_source Population GHSL"]')).toBeChecked()
@@ -225,7 +224,7 @@ urbanstatsFixture(
 urbanstatsFixture(
     'comparison-usa-vs-usa',
     `${target}/comparison.html?longnames=%5B"Massachusetts%2C+USA"%2C"California%2C+USA"%5D&s=${onlyUSAndCanadaCensus}`,
-    { beforeEach: waitForLoading },
+    loaded,
     () => {
         test('comparison-usa-vs-usa', async ({ page }) => {
             // both are American states: nothing is forced onto the screen

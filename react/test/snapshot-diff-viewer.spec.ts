@@ -7,7 +7,7 @@ import { expect, Locator, Page } from '@playwright/test'
 import { execa, ExecaChildProcess } from 'execa'
 
 import { freePort } from './scripts/run-e2e-tests-docker'
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { goto, target, test, urbanstatsFixture } from './test_utils'
 
 // The git endpoints and a local run's snapshots are served by the dev server, which CI doesn't
 // otherwise run. Its own output path keeps it from overwriting the scripts of a dev server that's
@@ -26,8 +26,7 @@ let tempDir: string
 let devServerUrl: string
 
 async function openViewer(page: Page, params: Record<string, string>): Promise<void> {
-    await page.goto(`${devServerUrl}/snapshot-diff-viewer.html?${new URLSearchParams(params).toString()}`)
-    await waitForLoading(page)
+    await goto(page, `${devServerUrl}/snapshot-diff-viewer.html?${new URLSearchParams(params).toString()}`)
 }
 
 function withExactText(page: Page, selector: string, text: string): Locator {

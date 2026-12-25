@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { checkTextboxes, comparisonPage, downloadHistogram, downloadImage, expectLocationWithoutSettings, saveHistogram, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
+import { checkTextboxes, comparisonPage, downloadHistogram, downloadImage, expectLocationWithoutSettings, goto, loaded, saveHistogram, screencap, target, test, urbanstatsFixture, waitForSelectedSearchResult } from './test_utils'
 
 const upperSGV = 'Upper San Gabriel Valley CCD [CCD], Los Angeles County, California, USA'
 const pasadena = 'Pasadena CCD [CCD], Los Angeles County, California, USA'
@@ -71,7 +71,7 @@ async function expectTooltipBelowFrameTopAndLegend(page: Page, tipGroup: string)
 }
 
 // Pinned tooltips survive the mouse leaving, appear in downloads, and clear on navigation.
-urbanstatsFixture('histogram pinned tooltip', `${target}/article.html?longname=Germany&universe=world`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram pinned tooltip', `${target}/article.html?longname=Germany&universe=world`, loaded, () => {
     test('histogram-pinned-tooltip', async ({ page }, testInfo) => {
         const toggle = page.locator('.expand-toggle').first()
         const panel = histogramPanel(page)
@@ -162,8 +162,7 @@ urbanstatsFixture('histogram pinned tooltip', `${target}/article.html?longname=G
         await histogramPanel(page).click({ position: { x: 500, y: 200 } })
         await expect(pinnedTip(page)).toHaveCount(1)
 
-        await page.goto(`${target}/article.html?longname=France&universe=world`)
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html?longname=France&universe=world`)
         await expect(histogramPanel(page), 'the expanded state itself is a setting, so it persists').toBeVisible()
         await expect(pinnedTip(page), 'the pin is not persistent state, and does not survive a navigation').toHaveCount(0)
     })
@@ -171,7 +170,7 @@ urbanstatsFixture('histogram pinned tooltip', `${target}/article.html?longname=G
 
 // A cumulative relative histogram starts at 100%, where Plot would draw a tall tooltip under the
 // settings bar (#2083). It belongs below its point and the legend.
-urbanstatsFixture('tooltip against the top of the frame', comparisonPage(['China', 'USA', 'Japan', 'Indonesia']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('tooltip against the top of the frame', comparisonPage(['China', 'USA', 'Japan', 'Indonesia']), loaded, () => {
     test('histogram-tooltip-top-of-frame', async ({ page }, testInfo) => {
         // the GHS-POP row, since it is the one every country has data for -- the census rows would
         // leave a single series, and a lone series draws no legend to run into
@@ -192,7 +191,7 @@ urbanstatsFixture('tooltip against the top of the frame', comparisonPage(['China
 })
 
 // the same, pinned, which outlives the pointer and so can go in a full-page screenshot and the download
-urbanstatsFixture('pinned tooltip against the top of the frame', comparisonPage(['Canada', 'USA', 'Mexico', 'Germany']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('pinned tooltip against the top of the frame', comparisonPage(['Canada', 'USA', 'Mexico', 'Germany']), loaded, () => {
     test('histogram-pinned-tooltip-top-of-frame', async ({ page }, testInfo) => {
         await page.locator('.expand-toggle').first().click()
         await expect(page.locator('[data-test-id=histogram_relative]'), 'relative histograms are on by default, which is what puts the left of the curve at 100%').toBeChecked()
@@ -209,7 +208,7 @@ urbanstatsFixture('pinned tooltip against the top of the frame', comparisonPage(
     })
 })
 
-urbanstatsFixture('comparison ordering test', `${target}/comparison.html?longnames=%5B%22USA%22%2C%22United+Kingdom%22%5D`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('comparison ordering test', `${target}/comparison.html?longnames=%5B%22USA%22%2C%22United+Kingdom%22%5D`, loaded, () => {
     test('histogram-ordering', async ({ page }, testInfo) => {
         await expect(page.locator('.expand-toggle')).toHaveCount(2)
         await page.locator('.expand-toggle').nth(1).click()
@@ -218,13 +217,13 @@ urbanstatsFixture('comparison ordering test', `${target}/comparison.html?longnam
     })
 })
 
-urbanstatsFixture('bar histogram test', `${target}/article.html?longname=Santa+Clarita+city%2C+California%2C+USA&s=6TunChoK92PzC9tD`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('bar histogram test', `${target}/article.html?longname=Santa+Clarita+city%2C+California%2C+USA&s=6TunChoK92PzC9tD`, loaded, () => {
     test('histogram-bar', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
     })
 })
 
-urbanstatsFixture('bar histogram comparison test', `${target}/comparison.html?longnames=%5B"China"%2C"USA"%5D&s=2EoPvrZ42dy2gxh`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('bar histogram comparison test', `${target}/comparison.html?longnames=%5B"China"%2C"USA"%5D&s=2EoPvrZ42dy2gxh`, loaded, () => {
     test('histogram-bar-comparison', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
     })
@@ -236,19 +235,19 @@ urbanstatsFixture('bar histogram comparison test', `${target}/comparison.html?lo
     })
 })
 
-urbanstatsFixture('histogram axis labels not clipped', `${target}/comparison.html?longnames=%5B%22Canada%22%2C%22USA%22%2C%22Mexico%22%2C%22Germany%22%5D&s=879GMNZfJ19PW2KpGDBZj`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram axis labels not clipped', `${target}/comparison.html?longnames=%5B%22Canada%22%2C%22USA%22%2C%22Mexico%22%2C%22Germany%22%5D&s=879GMNZfJ19PW2KpGDBZj`, loaded, () => {
     test('histogram-axis-labels-not-clipped', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
     })
 })
 
-urbanstatsFixture('scrolling transpose comparison', `${target}/comparison.html?longnames=%5B%22Santa+Clarita+city%2C+California%2C+USA%22%2C%22Santa+Clara+city%2C+California%2C+USA%22%2C%22Boston+city%2C+Massachusetts%2C+USA%22%2C%22San+Francisco+city%2C+California%2C+USA%22%2C%22Denver+city%2C+Colorado%2C+USA%22%5D&s=SAaYfgWFPJQ2WHM3`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('scrolling transpose comparison', `${target}/comparison.html?longnames=%5B%22Santa+Clarita+city%2C+California%2C+USA%22%2C%22Santa+Clara+city%2C+California%2C+USA%22%2C%22Boston+city%2C+Massachusetts%2C+USA%22%2C%22San+Francisco+city%2C+California%2C+USA%22%2C%22Denver+city%2C+Colorado%2C+USA%22%5D&s=SAaYfgWFPJQ2WHM3`, loaded, () => {
     test('histogram-transpose-download', async ({ page }, testInfo) => {
         await downloadHistogram(page, testInfo, 0)
     })
 })
 
-urbanstatsFixture('transpose histograms', `${target}/comparison.html?longnames=%5B"China"%2C"USA"%2C"Japan"%2C"Indonesia"%5D&s=2EoPvrZ42d9b5wf`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('transpose histograms', `${target}/comparison.html?longnames=%5B"China"%2C"USA"%2C"Japan"%2C"Indonesia"%5D&s=2EoPvrZ42d9b5wf`, loaded, () => {
     test('transpose-histograms', async ({ page }, testInfo) => {
         const relative = page.locator('[data-test-id=histogram_relative]')
 
@@ -276,7 +275,7 @@ urbanstatsFixture('transpose histograms', `${target}/comparison.html?longnames=%
     })
 })
 
-urbanstatsFixture('histogram add region test', comparisonPage([upperSGV, pasadena]), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram add region test', comparisonPage([upperSGV, pasadena]), loaded, () => {
     test('histogram-add-region-search-works', async ({ page }, testInfo) => {
         await page.locator('.expand-toggle').click()
 
@@ -292,7 +291,7 @@ urbanstatsFixture('histogram add region test', comparisonPage([upperSGV, pasaden
     })
 })
 
-urbanstatsFixture('histogram add region test starting from article', pasadenaArticle, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram add region test starting from article', pasadenaArticle, loaded, () => {
     test('histogram-add-region-search-works-from-article', async ({ page }) => {
         await page.locator('.expand-toggle').click()
 
@@ -304,7 +303,7 @@ urbanstatsFixture('histogram add region test starting from article', pasadenaArt
     })
 })
 
-urbanstatsFixture('histogram add region test with multiple years', pasadenaArticle, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram add region test with multiple years', pasadenaArticle, loaded, () => {
     test('histogram-add-region-multiple-years', async ({ page }) => {
         // Enable multiple years to create subseries
         await checkTextboxes(page, ['2020', '2010'])
@@ -319,7 +318,7 @@ urbanstatsFixture('histogram add region test with multiple years', pasadenaArtic
     })
 })
 
-urbanstatsFixture('histogram duplicate', comparisonPage([pasadena, pasadena]), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram duplicate', comparisonPage([pasadena, pasadena]), loaded, () => {
     test('histogram-duplicate-articles', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['2020', '2010'])
         await page.locator('.expand-toggle').first().click()
@@ -327,7 +326,7 @@ urbanstatsFixture('histogram duplicate', comparisonPage([pasadena, pasadena]), {
     })
 })
 
-urbanstatsFixture('histogram article multiple years', pasadenaArticle, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram article multiple years', pasadenaArticle, loaded, () => {
     test('histogram-article-multiple-years', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['2020', '2010', '2000'])
         await page.locator('.expand-toggle').first().click()
@@ -349,7 +348,7 @@ urbanstatsFixture('histogram article multiple years', pasadenaArticle, { beforeE
     })
 })
 
-urbanstatsFixture('histogram comparison multiple years', comparisonPage([pasadena, upperSGV]), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram comparison multiple years', comparisonPage([pasadena, upperSGV]), loaded, () => {
     test('histogram-comparison-multiple-years', async ({ page }, testInfo) => {
         await page.locator('.expand-toggle').click()
         await screencap(page, testInfo)
@@ -361,7 +360,7 @@ urbanstatsFixture('histogram comparison multiple years', comparisonPage([pasaden
     })
 })
 
-urbanstatsFixture('histogram comparison with country with only one year', comparisonPage([pasadena, upperSGV, 'Canada', 'Germany']), { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('histogram comparison with country with only one year', comparisonPage([pasadena, upperSGV, 'Canada', 'Germany']), loaded, () => {
     test('histogram-comparison-multiple-years-and-nan', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['2000', '2010'])
         await page.locator('.expand-toggle').first().click()

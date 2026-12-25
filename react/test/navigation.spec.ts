@@ -1,8 +1,6 @@
 import { expect, Locator, Page, Route } from '@playwright/test'
 
-import { clickMapFeature, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { clickMapFeature, goto, loaded, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 function link(page: Page, text: string): Locator {
     return page.getByRole('link', { name: text, exact: true })
@@ -37,8 +35,7 @@ urbanstatsFixture('navigation test', `${target}/`, loaded, () => {
         const articleHeader = (name: RegExp): Locator => page.locator('.headertext', { hasText: name })
         const statisticHeader = page.locator('.subheadertext', { hasText: /^Population \[National Census\]$/ })
 
-        await page.goto(`${target}/article.html?longname=Texas%2C+USA`)
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html?longname=Texas%2C+USA`)
         await expect(articleHeader(/Texas/)).toBeVisible()
         await scrollTo(page, 200)
         await link(page, 'Population').click()
@@ -86,16 +83,14 @@ urbanstatsFixture('navigation test', `${target}/`, loaded, () => {
     })
 
     test('navigates to hash', async ({ page }, testInfo) => {
-        await page.goto(`${target}/data-credit.html#explanation_population`)
-        await waitForLoading(page)
+        await goto(page, `${target}/data-credit.html#explanation_population`)
         await expect(page).toHaveURL(`${target}/data-credit.html#explanation_population`)
         await screencap(page, testInfo, { fullPage: false })
     })
 
     test('navigates to hash 2', async ({ page }, testInfo) => {
         // One at the bottom of the page to really that the scroll position holds up as things load
-        await page.goto(`${target}/data-credit.html#explanation_gpw`)
-        await waitForLoading(page)
+        await goto(page, `${target}/data-credit.html#explanation_gpw`)
         await expect(page).toHaveURL(`${target}/data-credit.html#explanation_gpw`)
         await screencap(page, testInfo, { fullPage: false })
     })
@@ -222,15 +217,13 @@ urbanstatsFixture('loading tests', `${target}/`, loaded, () => {
     })
 
     test('invalid url', async ({ page }, testInfo) => {
-        await page.goto(`${target}/article.html`)
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html`)
         await expect(page.locator('li', { hasText: /^Parameter longname is Required$/ })).toBeVisible()
         await screencap(page, testInfo, { wait: false })
     })
 
     test('loading error', async ({ page }, testInfo) => {
-        await page.goto(`${target}/article.html?longname=Kalamazoo+city%2C+Michigan%2C+US`) // Should be USA
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html?longname=Kalamazoo+city%2C+Michigan%2C+US`) // Should be USA
         await expect(page.locator('h1', { hasText: /^Error Loading Page$/ })).toBeVisible()
         await screencap(page, testInfo, { wait: false })
     })

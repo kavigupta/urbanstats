@@ -3,7 +3,7 @@ import { expect, Page } from '@playwright/test'
 import { constantCategories } from '../src/urban-stats-script/documentation-category'
 
 import { nthEditor, waitForSelectionChange } from './editor_test_utils'
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, screencap, target, test, urbanstatsFixture } from './test_utils'
 
 function describeSelection(page: Page): Promise<{ isCollapsed: boolean, anchor: string, focus: string, activeElement: string }> {
     return page.evaluate(() => {
@@ -18,7 +18,7 @@ function describeSelection(page: Page): Promise<{ isCollapsed: boolean, anchor: 
     })
 }
 
-urbanstatsFixture('uss documentation', `${target}/uss-documentation.html`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('uss documentation', `${target}/uss-documentation.html`, loaded, () => {
     test('undo is scoped by editor', async ({ page }) => {
         const placeholder = 'Enter Urban Stats Script\n'
         const result = page.locator('#test-editor-panel').first().locator('#test-editor-result')

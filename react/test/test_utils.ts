@@ -213,6 +213,13 @@ export async function waitForLoading(page: Page): Promise<void> {
     await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))
 }
 
+export const loaded = { beforeEach: waitForLoading }
+
+export async function goto(page: Page, url: string): Promise<void> {
+    await page.goto(url)
+    await waitForLoading(page)
+}
+
 export async function dataValues(page: Page): Promise<string[]> {
     return await page.locator('span[class*=testing-statistic-value]').allInnerTexts()
 }
