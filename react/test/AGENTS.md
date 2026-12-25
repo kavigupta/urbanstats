@@ -30,7 +30,7 @@ That's the whole thing. In particular:
 - **A run that finds changed snapshots prints a link to the snapshot diff viewer**, covering only the
   tests it ran. The page needs the dev server up, since that is what serves the local
   `changed_snapshots`, `delta` and `reference_test_snapshots`. To accept what the run produced without
-  rerunning it: `npm run update-snapshots -- '--test=test/mapper-ux_x1.test.ts'`.
+  rerunning it: `npm run update-snapshots -- '--test=test/mapper-ux_x1.spec.ts'`.
 - **To see how references changed between git refs**, with no test run, open the viewer with
   `?base=<ref>&head=<ref>`, or just `?base=<ref>` for the working tree. It computes the deltas
   itself, with CI's tolerances.
