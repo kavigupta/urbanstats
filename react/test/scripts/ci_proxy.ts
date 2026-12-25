@@ -131,6 +131,7 @@ async function proxyToRawGithub(sha: string, token: string, req: express.Request
         const headers = Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name)))
         if (newFilesDir !== undefined && req.method === 'GET' && upstream.status === 200) {
             await writeNewFile(newFilesDir, req.path, Object.fromEntries(Object.entries(headers).filter(([name]) => !volatileHeaders.test(name))), body)
+                .catch((error: unknown) => { console.warn(`Couldn't cache ${req.path}: ${String(error)}`) })
         }
         send(req, res, upstream.status, headers, body)
         return
