@@ -52,18 +52,3 @@ export async function typeInEditor(t: TestController, n: number, text: string, c
     }
     await typeTextWithKeys(t, text)
 }
-
-export const getSelectionAnchor = ClientFunction(() => window.getSelection()?.anchorOffset)
-
-export const getSelectionFocus = ClientFunction(() => window.getSelection()?.focusOffset)
-
-export function selectionIsNthEditor(n: number | null): Promise<boolean> {
-    return ClientFunction(() => {
-        if (n === null) {
-            return document.activeElement === document.body
-        }
-        else {
-            return document.activeElement === document.querySelectorAll('pre[contenteditable="plaintext-only"]:not([inert] *)').item(n)
-        }
-    }, { dependencies: { n } })()
-}
