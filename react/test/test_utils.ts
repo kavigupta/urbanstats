@@ -17,24 +17,6 @@ import { target as sharedTarget } from './target'
 export const target = sharedTarget
 export const getLocation = ClientFunction(() => document.location.href)
 
-export async function checkTextboxesDirect(t: TestController, txts: string[], nth: number = 0): Promise<void> {
-    for (const txt of txts) {
-        const checkbox = Selector('div.checkbox-setting:not([inert] *)')
-        // filter for label
-            .filter(node => node.querySelector('label')!.innerText === txt, { txt })
-        // get nth
-            .nth(nth)
-        // find checkbox
-            .find('input')
-        // a click that lands while the panel is still moving misses, leaving the setting as it was
-        await flaky(t, async () => {
-            const wasChecked = await checkbox.checked
-            await t.click(checkbox)
-            await t.expect(checkbox.checked).eql(!wasChecked, `Clicking ${txt} did not toggle it`)
-        })
-    }
-}
-
 export async function waitForLoading(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))()
 }
