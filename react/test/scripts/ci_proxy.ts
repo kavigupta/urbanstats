@@ -7,16 +7,58 @@
  * and then any files not generated, we'll proxy the request to a CI proxy that has a copy of densitydb.
  */
 
-import { OutgoingHttpHeaders } from 'http'
-
 import compression from 'compression'
 import express from 'express'
-import proxy from 'express-http-proxy'
 import { z } from 'zod'
 
 import { port } from '../../port'
 
 import { github } from './github-utils'
+
+const attempts = 5
+// Under Playwright's 30s action and navigation timeouts
+const retryBudgetMs = 20_000
+const throttlingHeaders = /^(retry-after|x-ratelimit-.*|x-github-request-id|via|x-served-by|x-cache)$/
+
+// GitHub sends Retry-After in seconds
+function retryDelayMs(attempt: number, retryAfter: string | null): number {
+    const backoffMs = 1000 * 2 ** (attempt - 1) * (0.5 + Math.random() / 2)
+    return Math.max(backoffMs, (Number(retryAfter) || 0) * 1000)
+}
+
+async function proxyToRawGithub(sha: string, token: string, req: express.Request, res: express.Response): Promise<void> {
+    const start = Date.now()
+    for (let attempt = 1; ; attempt++) {
+        const upstream = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${sha}${req.path}`, {
+            method: req.method,
+            headers: { authorization: `Bearer ${token}` },
+        })
+        const body = Buffer.from(await upstream.arrayBuffer())
+        if (!upstream.ok) {
+            const logged = [...upstream.headers].filter(([name]) => throttlingHeaders.test(name)).map(([name, value]) => `${name}=${value}`)
+            console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} on attempt ${attempt}: ${logged.join(' ')} ${JSON.stringify(body.subarray(0, 200).toString())}`)
+            const delayMs = retryDelayMs(attempt, upstream.headers.get('retry-after'))
+            const retryable = upstream.status >= 500 || upstream.status === 429
+            if (retryable && attempt < attempts && Date.now() + delayMs - start < retryBudgetMs) {
+                await new Promise(resolve => setTimeout(resolve, delayMs))
+                continue
+            }
+        }
+        if (attempt > 1) {
+            console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} after ${attempt} attempts and ${Date.now() - start}ms`)
+        }
+        // fetch has already decoded the body
+        const dropped = ['content-security-policy', 'content-encoding', 'content-length', 'transfer-encoding', 'connection']
+        res.status(upstream.status).set(Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name))))
+        const fileExtension = (/\.(.+)$/.exec(req.path))?.[1]
+        const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
+        if (mimeType !== undefined) {
+            res.type(mimeType)
+        }
+        res.end(body)
+        return
+    }
+}
 
 export async function startProxy(): Promise<void> {
     const token = z.string().parse(process.env.GITHUB_TOKEN)
@@ -45,26 +87,8 @@ export async function startProxy(): Promise<void> {
 
     app.use(compression({ enforceEncoding: 'gzip' }))
 
-    app.use(express.static('test/density-db'), proxy('https://raw.githubusercontent.com', {
-        proxyReqPathResolver: req => `/densitydb/densitydb.github.io/${branch.commit.sha}${req.path}`,
-        proxyReqOptDecorator(proxyReqOpts) {
-            proxyReqOpts.headers = { ...proxyReqOpts.headers as OutgoingHttpHeaders, authorization: `Bearer ${token}` }
-            return proxyReqOpts
-        },
-        userResHeaderDecorator(headers, userReq, userRes, proxyReq, proxyRes) {
-            if ((proxyRes.statusCode ?? 500) >= 400) {
-                console.warn(`raw.githubusercontent answered ${proxyRes.statusCode} for ${userReq.path}`)
-            }
-            const fileExtension = (/\.(.+)$/.exec(userReq.path))?.[1]
-            const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-restricted-syntax -- We're removing the context-security-policy header via destructuring
-            const { 'content-security-policy': _, ...filteredHeaders } = headers
-            return {
-                ...filteredHeaders,
-                'content-type': mimeType ?? headers['content-type'],
-            }
-        },
-    }))
+    app.use(express.static('test/density-db'))
+    app.get('*', (req, res, next) => { proxyToRawGithub(branch.commit.sha, token, req, res).catch(next) })
 
     app.listen(port())
 }
