@@ -7,9 +7,7 @@ import type { TestWindow } from '../src/utils/TestUtils'
 
 import { expectNoErrors, toggleCustomScript } from './editor_test_utils'
 import { handle, maps, settingsFromURL } from './mapper_test_utils'
-import { clickMapFeature, download, geographies, geographyRows, rowInput, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { clickMapFeature, download, geographies, geographyRows, loaded, rowInput, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './test_utils'
 
 const code = 'cMap(data=population, scale=linearScale(), ramp=rampUridis, basemap=noBasemap())'
 

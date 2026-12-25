@@ -1,7 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
 import { categoryToggleButton, interactableGroupCheckbox } from './article_edit_tree_test_template'
-import { enterEditMode, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { enterEditMode, goto, target, test, urbanstatsFixture } from './test_utils'
 
 /**
  * Regression test for https://github.com/kavigupta/urbanstats/issues/1978
@@ -20,8 +20,7 @@ const californiaPage = `${target}/article.html?longname=California%2C+USA`
 const torontoPage = `${target}/article.html?longname=Toronto+CDR%2C+Ontario%2C+Canada`
 
 async function navigate(page: Page, url: string): Promise<void> {
-    await page.goto(url)
-    await waitForLoading(page)
+    await goto(page, url)
 }
 
 urbanstatsFixture('cross-page category checkbox', californiaPage, {}, () => {

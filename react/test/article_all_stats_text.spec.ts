@@ -1,4 +1,4 @@
-import { checkAllCategoryBoxes, downloadCSV, saveSnapshot, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { checkAllCategoryBoxes, downloadCSV, loaded, saveSnapshot, target, test, urbanstatsFixture } from './test_utils'
 
 function parseCSVRow(line: string): string[] {
     return Array.from(line.matchAll(/"((?:[^"]|"")*)"/g), match => match[1].replaceAll('""', '"'))
@@ -18,7 +18,7 @@ for (const [name, longname] of [
     ['sydney-sua', 'Sydney SUA, Australia'],
     ['india', 'India'],
 ]) {
-    urbanstatsFixture(`all stats text ${name}`, `${target}/article.html?longname=${encodeURIComponent(longname)}`, { beforeEach: waitForLoading }, () => {
+    urbanstatsFixture(`all stats text ${name}`, `${target}/article.html?longname=${encodeURIComponent(longname)}`, loaded, () => {
         test(`${name}-all-stats-text`, async ({ page }, testInfo) => {
             await checkAllCategoryBoxes(page)
             saveSnapshot(testInfo, `${name}-all-stats.txt`, transposeCSV(await downloadCSV(page)))

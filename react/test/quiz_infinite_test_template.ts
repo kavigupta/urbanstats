@@ -3,8 +3,8 @@ import { globSync } from 'glob'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { clickButtons, friends, goto, mockClipboard, quizFixture, quizScreencap, replaceLocalStorage, runForTest, runQuery, safeReload } from './quiz_test_utils'
-import { screencap, target, test, waitForLoading } from './test_utils'
+import { clickButtons, friends, mockClipboard, quizFixture, quizScreencap, replaceLocalStorage, runForTest, runQuery, safeReload } from './quiz_test_utils'
+import { goto, screencap, target, test, waitForLoading } from './test_utils'
 
 type Answers = Map<string, ('a' | 'b')[]>
 

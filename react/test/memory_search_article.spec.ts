@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test'
 
 import { californiaArticleSize, homePageSize, searchSize } from './memory_limits'
-import { memoryUsage, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
+import { loaded, memoryUsage, target, test, urbanstatsFixture, waitForSelectedSearchResult } from './test_utils'
 
-urbanstatsFixture('home page', `${target}/`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('home page', `${target}/`, loaded, () => {
     test('go to article and return to under memory limit', async ({ page }) => {
         expect(await memoryUsage(page)).toBeLessThan(homePageSize)
         await page.locator('#searchbox').click()

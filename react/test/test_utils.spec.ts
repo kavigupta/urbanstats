@@ -2,7 +2,7 @@ import { expect, Page } from '@playwright/test'
 
 import { TestWindow } from '../src/utils/TestUtils'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, target, test, urbanstatsFixture } from './test_utils'
 
 function getTestingId(page: Page): Promise<string | undefined> {
     return page.evaluate(() => (window as unknown as TestWindow).testUtils.testIterationId)
@@ -10,7 +10,7 @@ function getTestingId(page: Page): Promise<string | undefined> {
 
 let testingId: string | undefined
 
-urbanstatsFixture('test_utils', target, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('test_utils', target, loaded, () => {
     test('we are in testing mode', async ({ page }) => {
         expect(await page.evaluate(() => (window as unknown as TestWindow).testUtils.isTesting)).toBe(true)
     })

@@ -2,8 +2,8 @@ import { expect, Page } from '@playwright/test'
 
 // eslint-disable-next-line no-restricted-syntax -- One of the two auth files
 import { email, quizAuthFixture, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_test_utils'
-import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, removeFriend, restoreUser, safeReload, startingState } from './quiz_test_utils'
-import { target, test } from './test_utils'
+import { addFriend, clickButtons, createUser, divWithExactText, friends, removeFriend, restoreUser, safeReload, startingState } from './quiz_test_utils'
+import { goto, target, test } from './test_utils'
 
 const friendName = (page: Page, name: string): ReturnType<Page['locator']> => page.locator('b', { hasText: new RegExp(`^${name}$`) })
 

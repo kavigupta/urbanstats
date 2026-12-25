@@ -4,9 +4,7 @@ import { parse } from 'csv-parse/sync'
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
 import { checkTextboxesDirect, errors, expectCode, expectSelection, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange } from './editor_test_utils'
-import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, getInput, openUniverseSelector, replaceInput, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, getInput, loaded, openUniverseSelector, replaceInput, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function button(page: Page, testId: string): Locator {
     return page.locator(`button[data-test-id="${testId}"]`)

@@ -1,8 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { articleUrl, checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, comparisonPage, createComparison, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { articleUrl, checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, comparisonPage, createComparison, downloadImage, expectLocationWithoutSettings, goto, loaded, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function editablePercentile(page: Page): Locator {
     return page.locator('div[data-test-id="statistic-percentile"]').first().locator('span.editable_content')
@@ -201,8 +199,7 @@ urbanstatsFixture('lr overall', `${target}/article.html?longname=Nairobi+%28Cent
         await expectLocationWithoutSettings(page, `${target}/article.html?longname=Nairobi+%28Center%29+5MPC%2C+Kenya`)
         await waitForLoading(page)
         // least compact region
-        await page.goto(`${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt&s=D9dego8tisfjWgh`)
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt&s=D9dego8tisfjWgh`)
         // check that nextOverallCompactness is disabled
         await expect(nextOverallCompactness).toBeDisabled()
         // check that nextOverallCompactness does nothing when clicked

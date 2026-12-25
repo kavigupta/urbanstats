@@ -4,13 +4,13 @@ import { testUndoChunking } from '../src/utils/undo-chunking'
 
 import { checkSelector, checkTextboxesDirect, expectCode, mainCode, toggleCustomScript, typeInEditor } from './editor_test_utils'
 import { mapper } from './mapper_test_utils'
-import { downloadImage, getInput, linkWithExactText, replaceInput, screencap, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './test_utils'
+import { downloadImage, getInput, linkWithExactText, loaded, replaceInput, screencap, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './test_utils'
 
 function addVectorElementButton(page: Page): Locator {
     return page.locator('button[data-test-id="test-add-vector-element-button"]:not([inert] *)')
 }
 
-urbanstatsFixture('mapper default', `${target}/mapper.html`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('mapper default', `${target}/mapper.html`, loaded, () => {
     test('showing a popover does not clip in split view', async ({ page }, testInfo) => {
         await toggleCustomScript(page)
         await page.locator('span', { hasText: /^linearScale/ }).first().hover()
@@ -74,7 +74,7 @@ urbanstatsFixture('mapper default', `${target}/mapper.html`, { beforeEach: waitF
     })
 })
 
-urbanstatsFixture('mapper default', `${target}/mapper.html?settings=H4sIAAAAAAAAAy2NwQrCMAxAf2Xk1MEuXpUd9Cp6cOw2GHENM7ilpWkVGf67HS6H8HgPkgVGcmNA%2F%2FicWSzsoUl3wchOcCpuNGaACpLwi4JS7m1zzEKHwD7CfoGkmu2QNLr56iyZDjooD50MTiyvhwoTQ6Iymwt600mRx2LE2pIox0%2Fv3%2F3uOVf%2FogNOVE8shKFZ2ZRbCTj7el1tYMu62Tsqzehrcac%2FmfyphO%2F3B5Qv%2BrjbAAAA`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('mapper default', `${target}/mapper.html?settings=H4sIAAAAAAAAAy2NwQrCMAxAf2Xk1MEuXpUd9Cp6cOw2GHENM7ilpWkVGf67HS6H8HgPkgVGcmNA%2F%2FicWSzsoUl3wchOcCpuNGaACpLwi4JS7m1zzEKHwD7CfoGkmu2QNLr56iyZDjooD50MTiyvhwoTQ6Iymwt600mRx2LE2pIox0%2Fv3%2F3uOVf%2FogNOVE8shKFZ2ZRbCTj7el1tYMu62Tsqzehrcac%2FmfyphO%2F3B5Qv%2BrjbAAAA`, loaded, () => {
     test('download file via site screencap button', async ({ page }, testInfo) => {
         await downloadImage(page, testInfo)
     })

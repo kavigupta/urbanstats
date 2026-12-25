@@ -4,7 +4,7 @@ import { APIRequestContext, expect } from '@playwright/test'
 
 import { DefaultMap } from '../src/utils/DefaultMap'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { goto, target, test, urbanstatsFixture } from './test_utils'
 
 export async function loadSitemap(request: APIRequestContext): Promise<string[]> {
     // The server gzips robots.txt with a Content-Encoding the client undoes, but the sitemaps are .gz files
@@ -55,8 +55,7 @@ export function visitSitemapLinks(testFn: typeof test.only, shard: number, numSh
                     continue
                 }
                 console.warn(url)
-                await page.goto(url)
-                await waitForLoading(page)
+                await goto(page, url)
                 const descriptorKind = page.locator('#pageState_current_descriptor_kind')
                 await expect(descriptorKind).toBeAttached()
                 await expect(descriptorKind).not.toHaveValue('error')

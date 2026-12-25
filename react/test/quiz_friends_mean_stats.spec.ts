@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { addFriend, clickButtons, friends, goto, quizFixture, restoreUser, startingState } from './quiz_test_utils'
-import { screencap, target, test } from './test_utils'
+import { addFriend, clickButtons, friends, quizFixture, restoreUser, startingState } from './quiz_test_utils'
+import { goto, screencap, target, test } from './test_utils'
 
 const meanStatisticsButton = (page: Page): Locator => page.locator('button', { hasText: /^Mean Statistics$/ })
 

@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { comparisonPage, screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { comparisonPage, loaded, screencap, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const sidebar = '.left_panel'
 const hamburgerMenu = '.hamburgermenu'
@@ -28,9 +28,7 @@ const cities = [
     'Boston city, Massachusetts, USA',
 ]
 
-urbanstatsFixture('narrow comparison', comparisonPage(cities.slice(0, 3)), {
-    beforeEach: waitForLoading,
-}, () => {
+urbanstatsFixture('narrow comparison', comparisonPage(cities.slice(0, 3)), loaded, () => {
     test('a narrow comparison keeps the sidebar', async ({ page }) => {
         await expect(page.locator(sidebar)).toBeVisible()
         await expect(page.locator(hamburgerMenu)).toHaveCount(0)
@@ -38,9 +36,7 @@ urbanstatsFixture('narrow comparison', comparisonPage(cities.slice(0, 3)), {
     })
 })
 
-urbanstatsFixture('wide comparison', comparisonPage(cities.slice(0, 4)), {
-    beforeEach: waitForLoading,
-}, () => {
+urbanstatsFixture('wide comparison', comparisonPage(cities.slice(0, 4)), loaded, () => {
     test('a wide comparison goes full width without scrolling', async ({ page }) => {
         await expect(page.locator(hamburgerMenu)).toBeVisible()
         await expect(page.locator(sidebar)).toHaveCount(0)
@@ -53,9 +49,7 @@ urbanstatsFixture('wide comparison', comparisonPage(cities.slice(0, 4)), {
     })
 })
 
-urbanstatsFixture('very wide comparison', comparisonPage(cities), {
-    beforeEach: waitForLoading,
-}, () => {
+urbanstatsFixture('very wide comparison', comparisonPage(cities), loaded, () => {
     test('a comparison too wide for full width scrolls', async ({ page }) => {
         await expect(page.locator(hamburgerMenu)).toBeVisible()
         await expect(page.locator(sidebar)).toHaveCount(0)

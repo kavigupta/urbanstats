@@ -1,9 +1,9 @@
 import { expect } from '@playwright/test'
 
 import { loadSitemap } from './sitemap_test_template'
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, target, test, urbanstatsFixture } from './test_utils'
 
-urbanstatsFixture('home page', target, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('home page', target, loaded, () => {
     test('sitemap contains all links in sidebar', async ({ page, request }) => {
         const sidebarLinks = page.locator('.left_panel a[href]')
         await expect(sidebarLinks.first()).toBeVisible()

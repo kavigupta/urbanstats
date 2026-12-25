@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
 import { ogPort, runOgWorkerForTest } from './og_worker_test_utils'
-import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { goto, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const article = '/article.html?longname=San Marino city, California, USA'
 const otherArticle = '/article.html?longname=Chicago city, Illinois, USA'
@@ -53,8 +53,7 @@ urbanstatsFixture('embed preview', previewPage(article), {
     })
 
     test('embed-preview-juxtastat', async ({ page }) => {
-        await page.goto(previewPage('/quiz.html'))
-        await waitForLoading(page)
+        await goto(page, previewPage('/quiz.html'))
         const card = page.locator('[data-test-id=embed-card]')
         await expect(card).toContainText('Juxtastat', { timeout: 30_000 })
         await expect(card).toContainText('New quiz every day')

@@ -4,7 +4,7 @@ import { expect, TestInfo } from '@playwright/test'
 
 import { overlappingInsetsCode } from './mapper_test_utils'
 import { noTiles, ogPort, runOgWorkerForTest, runTileServerForTest, snapshotTiles } from './og_worker_test_utils'
-import { saveImage, target, test, waitForLoading } from './test_utils'
+import { goto, saveImage, target, test } from './test_utils'
 
 const article = '/article.html?longname=San Marino city, California, USA'
 const comparison = '/comparison.html?longnames=["San Marino city, California, USA","Chicago city, Illinois, USA"]'
@@ -94,8 +94,7 @@ test.beforeAll(async () => {
 
 // Nothing here goes through the dev panel, which is embed_preview's; the browser is barely used.
 test.beforeEach(async ({ page }) => {
-    await page.goto(`${target}/index.html`)
-    await waitForLoading(page)
+    await goto(page, `${target}/index.html`)
 })
 
 test('embed-worker-article-card', async ({}, testInfo) => {
@@ -104,8 +103,7 @@ test('embed-worker-article-card', async ({}, testInfo) => {
 
 test('embed-worker-card-cut-off', async ({ page }, testInfo) => {
     // The rows the card is drawn from are the article's own, so this is the premise of the shot.
-    await page.goto(`${target}${manyStats}`)
-    await waitForLoading(page)
+    await goto(page, `${target}${manyStats}`)
     await expect(page.locator('[data-test-id=statistic-link]').nth(6)).toBeAttached()
     await snapshotCard(testInfo, manyStats)
 })

@@ -2,8 +2,8 @@ import { expect, Page } from '@playwright/test'
 
 // eslint-disable-next-line no-restricted-syntax -- One of the two auth files
 import { corruptTokens, email, quizAuthFixture, signInLink, signOutLink, urbanStatsGoogleSignIn, waitForSync } from './quiz_auth_test_utils'
-import { addFriend, clickButtons, createUser, divWithExactText, divWithText, exampleQuizHistory, friends, goto, mockClipboard, restoreUser, runQuery, safeClearLocalStorage, safeReload, startingState } from './quiz_test_utils'
-import { target, test } from './test_utils'
+import { addFriend, clickButtons, createUser, divWithExactText, divWithText, exampleQuizHistory, friends, mockClipboard, restoreUser, runQuery, safeClearLocalStorage, safeReload, startingState } from './quiz_test_utils'
+import { goto, target, test } from './test_utils'
 
 function recordDialogs(page: Page): { type: string, message: string }[] {
     const dialogs: { type: string, message: string }[] = []

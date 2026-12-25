@@ -1,6 +1,6 @@
-import { screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { loaded, screencap, target, test, urbanstatsFixture } from './test_utils'
 
-urbanstatsFixture('statistic name link', `${target}/article.html?longname=Indianapolis+IN+HRR%2C+USA`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('statistic name link', `${target}/article.html?longname=Indianapolis+IN+HRR%2C+USA`, loaded, () => {
     test('hovering a statistic name underlines it', async ({ page }, testInfo) => {
         const populationLink = page.locator('a[data-test-id=statistic-link]', { hasText: /^Population$/ })
         await populationLink.hover()

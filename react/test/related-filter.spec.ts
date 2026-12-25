@@ -1,12 +1,12 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { linkWithExactText, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { linkWithExactText, loaded, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const relatedSearchInput = (page: Page): Locator => page.locator('input[data-test-id=related-search]')
 
 // California, USA has many different related region types (counties, cities,
 // congressional districts, etc.) making it a good target for filter tests.
-urbanstatsFixture('related filter', `${target}/article.html?longname=California%2C+USA`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('related filter', `${target}/article.html?longname=California%2C+USA`, loaded, () => {
     test('filter input is present', async ({ page }) => {
         await expect(relatedSearchInput(page)).toBeVisible()
         await expect(relatedSearchInput(page)).toHaveAttribute('placeholder', 'Filter Related Regions')

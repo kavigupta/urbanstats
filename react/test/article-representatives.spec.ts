@@ -1,6 +1,6 @@
 import { expect, Locator } from '@playwright/test'
 
-import { checkTextboxes, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { checkTextboxes, downloadImage, expectLocationWithoutSettings, loaded, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // TestCafe's scrollIntoView leaves 50px between the element and the pane's edge, which the references show
 async function scrollIntoPane(element: Locator): Promise<void> {
@@ -18,14 +18,14 @@ async function scrollIntoPane(element: Locator): Promise<void> {
     })
 }
 
-urbanstatsFixture('special elections', `${target}/article.html?longname=TN-07+%282023%29%2C+USA`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('special elections', `${target}/article.html?longname=TN-07+%282023%29%2C+USA`, loaded, () => {
     test('special elections', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Election'])
         await screencap(page, testInfo)
     })
 })
 
-urbanstatsFixture('collapsed pair of representatives', `${target}/article.html?longname=02139%2C+USA`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('collapsed pair of representatives', `${target}/article.html?longname=02139%2C+USA`, loaded, () => {
     test('collapsed pair of representatives', async ({ page }, testInfo) => {
         await checkTextboxes(page, ['Election'])
         await screencap(page, testInfo)
@@ -34,7 +34,7 @@ urbanstatsFixture('collapsed pair of representatives', `${target}/article.html?l
 
 const justRepresentatives = 'NA2DTaUCMnYKzp4HWm'
 
-urbanstatsFixture('just representatives on 02139', `${target}/article.html?longname=02139%2C+USA&s=${justRepresentatives}`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('just representatives on 02139', `${target}/article.html?longname=02139%2C+USA&s=${justRepresentatives}`, loaded, () => {
     test('just-02139-screencaps', async ({ page }, testInfo) => {
         await screencap(page, testInfo)
         await downloadImage(page, testInfo)
@@ -78,7 +78,7 @@ urbanstatsFixture('just representatives on 02139 in 2020', `${target}/article.ht
     })
 })
 
-urbanstatsFixture('check does not crash regression test', `${target}/article.html?longname=02139%2C+USA&s=26oTpiy62xM4ioScvUR`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('check does not crash regression test', `${target}/article.html?longname=02139%2C+USA&s=26oTpiy62xM4ioScvUR`, loaded, () => {
     test('check does not crash regression test', async ({ page }) => {
         await expect(page.locator('span', { hasText: /Ayanna Pressley/ }).first()).toBeAttached()
     })
@@ -91,7 +91,7 @@ urbanstatsFixture('5 zip comparison', `${target}/comparison.html?longnames=%5B%2
     })
 })
 
-urbanstatsFixture('hartford ct', `${target}/article.html?longname=Hartford city%2C+Connecticut%2C+USA&s=${justRepresentatives}`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('hartford ct', `${target}/article.html?longname=Hartford city%2C+Connecticut%2C+USA&s=${justRepresentatives}`, loaded, () => {
     test('in hartford ct larson appears once', async ({ page }, testInfo) => {
         const larson = page.locator('a', { hasText: /Larson/ })
         await expect(larson.first()).toBeAttached()
@@ -105,7 +105,7 @@ urbanstatsFixture('hartford ct', `${target}/article.html?longname=Hartford city%
     })
 })
 
-urbanstatsFixture('Maynard CDP', `${target}/article.html?longname=Maynard+CDP%2C+Massachusetts%2C+USA&s=${justRepresentatives}`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('Maynard CDP', `${target}/article.html?longname=Maynard+CDP%2C+Massachusetts%2C+USA&s=${justRepresentatives}`, loaded, () => {
     test('maynard cdps', async ({ page }) => {
         await page.locator('a', { hasText: /MA-05/ }).first().click()
         await expectLocationWithoutSettings(page, `${target}/article.html?longname=MA-05+%282023%29%2C+USA`)
@@ -126,7 +126,7 @@ urbanstatsFixture('even stupider table', `${target}/article.html?longname=New+Yo
     })
 })
 
-urbanstatsFixture('just representatives dark mode', `${target}/article.html?longname=02139%2C+USA&s=${justRepresentatives}`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('just representatives dark mode', `${target}/article.html?longname=02139%2C+USA&s=${justRepresentatives}`, loaded, () => {
     test('just-02139-darkmode-screenshot-download', async ({ page }, testInfo) => {
         const themeSelect = page.locator('.theme-setting select')
         // selectOption leaves the focus where it was, unlike a user choosing a theme

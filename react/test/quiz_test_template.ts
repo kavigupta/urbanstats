@@ -3,8 +3,8 @@ import { gzipSync } from 'zlib'
 
 import { expect, Locator, Page } from '@playwright/test'
 
-import { clickButtons, exampleQuizHistory, goto, mockClipboard, quizBackendPort, quizScreencap, runQuery, safeClearLocalStorage, safeReload, seededQuizFixture } from './quiz_test_utils'
-import { download, screencap, target, test, waitForLoading } from './test_utils'
+import { clickButtons, exampleQuizHistory, mockClipboard, quizBackendPort, quizScreencap, runQuery, safeClearLocalStorage, safeReload, seededQuizFixture } from './quiz_test_utils'
+import { download, goto, screencap, target, test, waitForLoading } from './test_utils'
 
 type Platform = 'desktop' | 'mobile'
 

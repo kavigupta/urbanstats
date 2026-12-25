@@ -1,14 +1,13 @@
 import { expect, Page } from '@playwright/test'
 
-import { screencap, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './test_utils'
+import { goto, screencap, target, test, urbanstatsFixture, withHamburgerMenu } from './test_utils'
 
 function mobileArticle(url: string): { beforeEach: (page: Page) => Promise<void> } {
     return {
         beforeEach: async (page) => {
             await page.setViewportSize({ width: 400, height: 800 })
             // Must navigate AFTER resize otherwise settings are not applied correctly
-            await page.goto(url)
-            await waitForLoading(page)
+            await goto(page, url)
         },
     }
 }

@@ -2,7 +2,7 @@ import { expect, Page } from '@playwright/test'
 
 import { colorThemes } from '../src/page_template/color-themes'
 
-import { linkWithExactText, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+import { linkWithExactText, loaded, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 // A space in the type name is what exercises the percent-encoding round trip between href and element id
 const typeWithSpace = 'Urban Center'
@@ -24,7 +24,7 @@ async function shapefileRow(page: Page, name: string): Promise<{ viewportTop: nu
     }, name)
 }
 
-urbanstatsFixture('article map attribution', `${target}/article.html?longname=Boston+Urban+Center%2C+USA`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('article map attribution', `${target}/article.html?longname=Boston+Urban+Center%2C+USA`, loaded, () => {
     test('map attribution links to the shapefile row', async ({ page }, testInfo) => {
         const link = linkWithExactText(page, `What is an ${typeWithSpace}?`)
         await expect(link).toHaveAttribute('href', `${target}/data-credit.html#shapefile_Urban%20Center`)
@@ -41,7 +41,7 @@ urbanstatsFixture('article map attribution', `${target}/article.html?longname=Bo
     })
 })
 
-urbanstatsFixture('shapefile anchor', `${target}/data-credit.html`, { beforeEach: waitForLoading }, () => {
+urbanstatsFixture('shapefile anchor', `${target}/data-credit.html`, loaded, () => {
     test('an unanchored shapefile row is not highlighted', async ({ page }) => {
         await expect(page.locator(`[id="shapefile_${typeWithSpace}"]`)).toBeAttached()
         expect((await shapefileRow(page, typeWithSpace))!.background).not.toEqual(highlight)

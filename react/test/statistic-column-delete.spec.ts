@@ -1,8 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { createUSSStatisticsPage, test, urbanstatsFixture, waitForLoading } from './test_utils'
-
-const loaded = { beforeEach: waitForLoading }
+import { createUSSStatisticsPage, loaded, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 const columnHeaderLink = (page: Page, nth: number): Locator => page.locator('[data-test-id="statistic-link"]').nth(nth)
 const sortIndicator = (page: Page, nth: number): Locator => page.locator('.testing-order-swap').nth(nth)
