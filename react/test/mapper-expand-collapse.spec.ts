@@ -21,11 +21,6 @@ async function screencapBottomOfSettings(page: Page, testInfo: TestInfo): Promis
     await screencap(page, testInfo, { locator: pane, scrollPaneTo: { pane, subject: page.locator('button[data-test=edit-text-boxes]') } })
 }
 
-// Until the mapper finishes loading, its maps all have the same label, which fails the end-of-test accessibility check
-test.afterEach(async ({ page }) => {
-    await waitForLoading(page)
-})
-
 urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoading }, () => {
     test('expanded when checking insets, click expand button to collapse', async ({ page }, testInfo) => {
         await expect(checkSelector(page, /Insets/)).toBeVisible()

@@ -1,6 +1,6 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
-import { target, test, waitForLoading } from './playwright_utils'
+import { target, test } from './playwright_utils'
 import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, quizScreencap, rename, restoreUser, safeReload, seededQuizFixture, startingState, submitFriend } from './quiz_playwright_utils'
 
 function toBobPattern(alicePattern: string): string {
@@ -187,8 +187,6 @@ export function quizFriendsTest(
             await goto(page, `${target}/${other}`)
             await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
             await expect(friends(page)).toHaveText([`You${aliceOtherPattern}Copy Link`, 'BobNot Done YetRemove'])
-            // The friends section is dimmed while it loads, which axe reports as low contrast
-            await waitForLoading(page)
         })
     })
 }
