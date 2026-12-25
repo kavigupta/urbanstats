@@ -12,10 +12,6 @@ function expandButton(page: Page, name?: string): Locator {
     }
 }
 
-async function checkBox(page: Page, label: RegExp): Promise<void> {
-    await checkSelector(page, label).click()
-}
-
 async function screencapBottomOfSettings(page: Page, testInfo: TestInfo): Promise<void> {
     const pane = page.locator('[data-test=split-left]')
     await screencap(page, testInfo, { locator: pane, scrollPaneTo: { pane, subject: page.locator('button[data-test=edit-text-boxes]') } })
@@ -25,7 +21,7 @@ urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoadin
     test('expanded when checking insets, click expand button to collapse', async ({ page }, testInfo) => {
         await expect(checkSelector(page, /Insets/)).toBeVisible()
         await expect(expandButton(page)).toHaveCount(0) // No expand arrows initially
-        await checkBox(page, /Insets/)
+        await checkSelector(page, /Insets/).click()
         await expect(expandButton(page, 'insets')).toHaveAttribute('data-test-state', 'true')
         await screencapBottomOfSettings(page, testInfo)
         await expandButton(page, 'insets').click()
@@ -59,14 +55,14 @@ urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoadin
         })
 
         test(`edit ${humanName} after first checking`, async ({ page }) => {
-            await checkBox(page, new RegExp(humanName))
+            await checkSelector(page, new RegExp(humanName)).click()
             await expect(expandButton(page, argName)).toHaveAttribute('data-test-state', 'true')
             await editAddAccept(page)
             await expect(expandButton(page, argName)).toHaveAttribute('data-test-state', 'true')
         })
 
         test(`edit ${humanName} after first checking and collapsing`, async ({ page }) => {
-            await checkBox(page, new RegExp(humanName))
+            await checkSelector(page, new RegExp(humanName)).click()
             await expandButton(page, argName).click()
             await expect(expandButton(page, argName)).toHaveAttribute('data-test-state', 'false')
             await editAddAccept(page)

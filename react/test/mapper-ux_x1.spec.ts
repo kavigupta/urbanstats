@@ -2,7 +2,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { checkSelector, checkTextboxesDirect, expectCode, toggleCustomScript, typeInEditor } from './editor_test_utils'
+import { checkSelector, checkTextboxesDirect, expectCode, mainCode, toggleCustomScript, typeInEditor } from './editor_test_utils'
 import { mapper } from './mapper_test_utils'
 import { downloadImage, getInput, linkWithExactText, replaceInput, screencap, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './test_utils'
 
@@ -16,7 +16,7 @@ urbanstatsFixture('mapper default', `${target}/mapper.html`, { beforeEach: waitF
         await page.locator('span', { hasText: /^linearScale/ }).first().hover()
         await page.waitForTimeout(1000)
         const doc = page.locator('div', { hasText: /^Creates a linear scale/ }).first()
-        const editor = page.locator('#test-editor-body')
+        const editor = mainCode(page)
         await expect(doc).toBeVisible()
         const docBox = (await doc.boundingBox())!
         const editorBox = (await editor.boundingBox())!
