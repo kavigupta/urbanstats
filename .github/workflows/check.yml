@@ -194,7 +194,7 @@ jobs:
       - build-frontend
       - list-e2e-tests
     # Each matrix entry is a few lanes (see list-e2e-tests.ts), each run in its own container on the host, so that they don't
-    # share ports, the proxy, /tmp, the downloads folder or the quiz backend.
+    # share ports, the proxy, /tmp or the quiz backend.
     strategy:
       fail-fast: false
       matrix:
@@ -231,7 +231,7 @@ jobs:
               "git config --global --add safe.directory '*' && npm run test:e2e -- \
                 --proxy=true \
                 --browser=chromium \
-                --test='test/$2.{test,spec}.ts' \
+                --test='test/$2.spec.ts' \
                 --headless=true \
                 --compare=true \
                 --time-limit-seconds=500 \

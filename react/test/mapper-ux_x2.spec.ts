@@ -2,8 +2,7 @@ import fs from 'fs'
 
 import { expect, Page } from '@playwright/test'
 
-import { downloadPNG, mapper } from './mapper_playwright_utils'
-import { settingsFromURL } from './mapper_test_shared'
+import { downloadPNG, mapper, settingsFromURL } from './mapper_playwright_utils'
 import { getInput, replaceInput, screencap, test, waitForLoading } from './playwright_utils'
 import { checkSelector, errors, expectCode, expectMainCode, mainCode, nthEditor, toggleCustomScript, typeInEditor } from './uss_editor_playwright_utils'
 

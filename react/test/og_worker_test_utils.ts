@@ -7,7 +7,7 @@ import { gunzipSync, gzipSync } from 'zlib'
 import { execa } from 'execa'
 import { WebSocket } from 'ws'
 
-import { target } from './target'
+import { target } from './playwright_utils'
 
 // Matches OG_PORT's default in cf-og-worker/preview.sh and ogPort's default in PageDescriptor.
 export const ogPort = 8787
