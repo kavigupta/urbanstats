@@ -1,7 +1,7 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
-import { checkSelector, toggleCustomScript } from './mapper_playwright_utils'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkSelector, toggleCustomScript } from './uss_editor_playwright_utils'
 
 function expandButton(page: Page, name?: string): Locator {
     if (name) {

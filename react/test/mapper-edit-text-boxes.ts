@@ -1,8 +1,9 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { expectCode, expectNoErrors, pointerDrag, toggleCustomScript, waitForSelectionChange } from './mapper_playwright_utils'
+import { pointerDrag } from './mapper_playwright_utils'
 import { urlFromCode } from './mapper_test_shared'
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { expectCode, expectNoErrors, toggleCustomScript, waitForSelectionChange } from './uss_editor_playwright_utils'
 
 function exactText(text: string): RegExp {
     return new RegExp(`^${text}$`)
