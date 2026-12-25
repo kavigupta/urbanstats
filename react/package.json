@@ -56,7 +56,6 @@
     "csv-parse": "^6.1.0",
     "devtools-protocol": "0.0.1109433",
     "diff": "^8.0.2",
-    "downloads-folder": "^3.0.3",
     "eslint": "^9.39.5",
     "eslint-import-resolver-typescript": "^3.6.3",
     "eslint-plugin-import": "^2.29.1",

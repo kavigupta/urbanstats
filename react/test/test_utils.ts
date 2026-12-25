@@ -1,9 +1,5 @@
-import fs from 'fs'
-import path from 'path'
-
 import chalkTemplate from 'chalk-template'
 import type { Protocol } from 'devtools-protocol'
-import downloadsFolder from 'downloads-folder'
 import { ClientFunction, Selector } from 'testcafe'
 
 import type { TestWindow } from '../src/utils/TestUtils'
@@ -12,14 +8,14 @@ import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 import { target as sharedTarget } from './target'
 
-export const target = sharedTarget
-export const getLocation = ClientFunction(() => document.location.href)
+const target = sharedTarget
+const getLocation = ClientFunction(() => document.location.href)
 
 export async function waitForLoading(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))()
 }
 
-export async function waitForMapsToRender(): Promise<void> {
+async function waitForMapsToRender(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForMapsToRender())()
 }
 
@@ -89,65 +85,6 @@ export async function screencap(t: TestController, { fullPage = true, wait = tru
             fullPage,
         })
     }
-}
-
-async function grabDownload(t: TestController, button: Selector, suffix: string): Promise<void> {
-    // Map content layers are only drawn once something waits for the maps
-    await waitForMapsToRender()
-    const laterThan = new Date().getTime()
-    await t.click(button)
-    await copyMostRecentFile(t, laterThan, suffix)
-}
-
-export async function downloadImage(t: TestController): Promise<void> {
-    const download = Selector('button').withAttribute('aria-label', 'Take screenshot')
-    await grabDownload(t, download, '.png')
-}
-
-function mostRecentDownload(suffix: string): { path: string, mtime: number } | undefined {
-    // get the most recent file in the downloads folder
-    const files = fs.readdirSync(downloadsFolder())
-    const sorted = files
-        .filter(x => !x.startsWith('.') && !x.endsWith('.crdownload') && x.endsWith(suffix))
-        .map(x => path.join(downloadsFolder(), x))
-        .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
-    if (sorted.length === 0) {
-        return undefined
-    }
-    const latest = sorted[0]
-    const mtime = fs.statSync(latest).mtimeMs
-    return { path: latest, mtime }
-}
-
-async function waitForDownload(t: TestController, laterThan: number, suffix: string): Promise<string> {
-    while (true) {
-        const download = mostRecentDownload(suffix)
-        if (download !== undefined && download.mtime > laterThan) {
-            return download.path
-        }
-        console.warn(chalkTemplate`{yellow No file found in downloads folder, waiting for download to complete}`)
-        // wait for the download to finish
-        await t.wait(100)
-    }
-}
-
-/** Puts a file the browser never wrote in front of the snapshot comparison. */
-function saveSnapshot(t: TestController, relativePath: string, contents: Buffer | string): void {
-    // @ts-expect-error -- TestCafe doesn't have a public API for the screenshots folder
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- TestCafe doesn't have a public API for the screenshots folder
-    const snapshotsFolder: string = t.testRun.opts.screenshots.path ?? (() => { throw new Error() })()
-    const dest = path.join(snapshotsFolder, relativePath)
-    fs.mkdirSync(path.dirname(dest), { recursive: true })
-    fs.writeFileSync(dest, contents)
-}
-
-function saveImage(t: TestController, image: Buffer): void {
-    saveSnapshot(t, screenshotPath(t), image)
-}
-
-async function copyMostRecentFile(t: TestController, laterThan: number, suffix: string): Promise<void> {
-    const mrdp = await waitForDownload(t, laterThan, suffix)
-    saveImage(t, fs.readFileSync(mrdp))
 }
 
 async function safeClearLocalStorage(t: TestController): Promise<void> {
@@ -343,19 +280,6 @@ function getCurrentTest(t: TestController): string {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- TestCafe private API
     const testFileName: string = t.testRun.test.testFile.filename
     return /([^/]+)\.test\.ts$/.exec(testFileName)![1]
-}
-
-export async function wheel(t: TestController, selector: string, deltaY: number, offset: { x: number, y: number }): Promise<void> {
-    return ClientFunction(() => {
-        const element = document.querySelector(`${selector} .maplibregl-canvas-container`)!
-        const elementRect = element.getBoundingClientRect()
-        const eventLocation = {
-            clientX: ((elementRect.left + elementRect.right) / 2) + offset.x,
-            clientY: ((elementRect.bottom + elementRect.top) / 2) + offset.y,
-        }
-        // Magic constant simulates a scroll wheel so our events are processed properly
-        element.dispatchEvent(new WheelEvent('wheel', { deltaY: deltaY * 4.000244140625, ...eventLocation }))
-    }, { dependencies: { selector, deltaY, offset } })()
 }
 
 const runAxe = ClientFunction(runAxeInPage)

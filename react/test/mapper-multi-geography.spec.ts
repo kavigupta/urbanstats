@@ -5,6 +5,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
+import { handle, maps } from './mapper_playwright_utils'
 import { settingsFromURL } from './mapper_test_shared'
 import { clickMapFeature, download, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
 import { expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
@@ -31,14 +32,6 @@ function rowInput(page: Page, row: number, which: 0 | 1): Locator {
 
 function settingsGeographies(page: Page): unknown {
     return (settingsFromURL(page.url()) as { geographies: unknown }).geographies
-}
-
-function maps(page: Page): Locator {
-    return page.locator('[id^="map-"]')
-}
-
-function handle(page: Page, mapNumber: number, pos: 'add'): Locator {
-    return page.locator(`[id^="map-${mapNumber}"] [data-test="${pos}"]`)
 }
 
 urbanstatsFixture('far apart geographies', url({ geographies: geographies('USA', 'France') }), loaded, () => {
