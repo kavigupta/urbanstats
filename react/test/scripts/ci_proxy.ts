@@ -7,16 +7,86 @@
  * and then any files not generated, we'll proxy the request to a CI proxy that has a copy of densitydb.
  */
 
-import { OutgoingHttpHeaders } from 'http'
-
 import compression from 'compression'
 import express from 'express'
-import proxy from 'express-http-proxy'
 import { z } from 'zod'
 
 import { port } from '../../port'
 
 import { github } from './github-utils'
+
+const attempts = 7
+const attemptTimeoutMs = 10_000
+const minAttemptTimeoutMs = 2_000
+// Under Playwright's 30s action and navigation timeouts
+const retryBudgetMs = 20_000
+const throttlingHeaders = /^(retry-after|x-ratelimit-.*|x-github-request-id|via|x-served-by|x-cache)$/
+
+// GitHub sends Retry-After in seconds
+function retryDelayMs(attempt: number, retryAfter: string | null): number {
+    const backoffMs = Math.min(1000 * 2 ** (attempt - 1), 4000) * (0.5 + Math.random() / 2)
+    return Math.max(backoffMs, (Number(retryAfter) || 0) * 1000)
+}
+
+async function proxyToRawGithub(sha: string, token: string, req: express.Request, res: express.Response): Promise<void> {
+    const start = Date.now()
+    for (let attempt = 1; ; attempt++) {
+        const remainingMs = start + retryBudgetMs - Date.now()
+        // Times out a stall before headers. A slow body read only stops at the end of the budget.
+        const headersTimeout = new AbortController()
+        const headersTimeoutMs = Math.min(attemptTimeoutMs, remainingMs)
+        const headersTimer = setTimeout(() => { headersTimeout.abort(new Error(`no response headers after ${headersTimeoutMs}ms`)) }, headersTimeoutMs)
+        const result = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${sha}${req.path}`, {
+            method: req.method,
+            headers: { authorization: `Bearer ${token}` },
+            signal: AbortSignal.any([headersTimeout.signal, AbortSignal.timeout(remainingMs)]),
+        })
+            .then(async (upstream) => {
+                clearTimeout(headersTimer)
+                return { upstream, body: Buffer.from(await upstream.arrayBuffer()) }
+            })
+            .catch((error: unknown) => ({ error }))
+        if ('error' in result || !result.upstream.ok) {
+            let retryable = true
+            let retryAfter = null
+            if ('error' in result) {
+                const cause = result.error instanceof Error ? result.error.cause : undefined
+                console.warn(`raw.githubusercontent failed for ${req.path} on attempt ${attempt}: ${String(result.error)} ${cause instanceof Error ? String(cause) : ''}`)
+            }
+            else {
+                const { upstream, body } = result
+                const logged = [...upstream.headers].filter(([name]) => throttlingHeaders.test(name)).map(([name, value]) => `${name}=${value}`)
+                console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} on attempt ${attempt}: ${logged.join(' ')} ${JSON.stringify(body.subarray(0, 200).toString())}`)
+                retryable = upstream.status >= 500 || upstream.status === 429
+                retryAfter = upstream.headers.get('retry-after')
+            }
+            const delayMs = retryDelayMs(attempt, retryAfter)
+            if (retryable && attempt < attempts && start + retryBudgetMs - Date.now() - delayMs >= minAttemptTimeoutMs) {
+                await new Promise(resolve => setTimeout(resolve, delayMs))
+                continue
+            }
+            if ('error' in result) {
+                throw result.error
+            }
+        }
+        const { upstream, body } = result
+        if (attempt > 1) {
+            console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} after ${attempt} attempts and ${Date.now() - start}ms`)
+        }
+        // fetch has already decoded the body
+        const dropped = ['content-security-policy', 'content-encoding', 'content-length', 'transfer-encoding', 'connection']
+        res.status(upstream.status).set(Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name))))
+            // Chrome failed a chunked 9MB shard with ERR_CACHE_WRITE_FAILURE
+            .set('content-length', String(body.length))
+        const fileExtension = (/\.(.+)$/.exec(req.path))?.[1]
+        const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
+        if (mimeType !== undefined) {
+            res.type(mimeType)
+        }
+        res.end(body)
+        return
+    }
+}
 
 export async function startProxy(): Promise<void> {
     const token = z.string().parse(process.env.GITHUB_TOKEN)
@@ -45,26 +115,8 @@ export async function startProxy(): Promise<void> {
 
     app.use(compression({ enforceEncoding: 'gzip' }))
 
-    app.use(express.static('test/density-db'), proxy('https://raw.githubusercontent.com', {
-        proxyReqPathResolver: req => `/densitydb/densitydb.github.io/${branch.commit.sha}${req.path}`,
-        proxyReqOptDecorator(proxyReqOpts) {
-            proxyReqOpts.headers = { ...proxyReqOpts.headers as OutgoingHttpHeaders, authorization: `Bearer ${token}` }
-            return proxyReqOpts
-        },
-        userResHeaderDecorator(headers, userReq, userRes, proxyReq, proxyRes) {
-            if ((proxyRes.statusCode ?? 500) >= 400) {
-                console.warn(`raw.githubusercontent answered ${proxyRes.statusCode} for ${userReq.path}`)
-            }
-            const fileExtension = (/\.(.+)$/.exec(userReq.path))?.[1]
-            const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-restricted-syntax -- We're removing the context-security-policy header via destructuring
-            const { 'content-security-policy': _, ...filteredHeaders } = headers
-            return {
-                ...filteredHeaders,
-                'content-type': mimeType ?? headers['content-type'],
-            }
-        },
-    }))
+    app.use(express.static('test/density-db'))
+    app.get('*', (req, res, next) => { proxyToRawGithub(branch.commit.sha, token, req, res).catch(next) })
 
     app.listen(port())
 }
