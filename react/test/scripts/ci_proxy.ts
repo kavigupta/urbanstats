@@ -7,8 +7,6 @@
  * and then any files not generated, we'll proxy the request to a CI proxy that has a copy of densitydb.
  */
 
-import { OutgoingHttpHeaders } from 'http'
-
 import compression from 'compression'
 import express from 'express'
 import proxy from 'express-http-proxy'
@@ -48,7 +46,7 @@ export async function startProxy(): Promise<void> {
     app.use(express.static('test/density-db'), proxy('https://raw.githubusercontent.com', {
         proxyReqPathResolver: req => `/densitydb/densitydb.github.io/${branch.commit.sha}${req.path}`,
         proxyReqOptDecorator(proxyReqOpts) {
-            proxyReqOpts.headers = { ...proxyReqOpts.headers as OutgoingHttpHeaders, authorization: `Bearer ${token}` }
+            proxyReqOpts.headers = { ...proxyReqOpts.headers, authorization: `Bearer ${token}` }
             return proxyReqOpts
         },
         userResHeaderDecorator(headers, userReq, userRes, proxyReq, proxyRes) {
