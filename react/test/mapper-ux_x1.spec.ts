@@ -56,6 +56,7 @@ urbanstatsFixture('mapper default', `${target}/mapper.html`, { beforeEach: waitF
             await linkWithExactText(page, constant).click()
             const docPage = await popup
             await expect(docPage).toHaveURL(`${target}/uss-documentation.html?doc=${docSubpage}#${constant}`)
+            await docPage.waitForLoadState()
             await screencap(docPage, testInfo, { fullPage: false, removeEntireMap: false })
         })
     }
