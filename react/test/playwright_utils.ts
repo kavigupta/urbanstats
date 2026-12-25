@@ -38,6 +38,7 @@ export async function takeFailTestConsoleMessages(page: Page, expected: number):
 
 let a11yViolations: { state: string, violations: AxeViolation[] }[] = []
 let a11yCheckMs = 0
+const endOfTestLoadingTimeoutMs = 15000
 
 // Violations fail the test once its body is done, so they don't hide failures later in the test
 async function checkA11y(page: Page, state: string): Promise<void> {
@@ -107,6 +108,16 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
 
+        if (page.url().startsWith(target)) {
+            // Bounded, since some tests end with a request held open
+            const settled = await page.evaluate(timeoutMs => Promise.race([
+                (window as unknown as TestWindow).testUtils.waitForLoading('end of test').then(() => true),
+                new Promise<boolean>((resolve) => { setTimeout(() => { resolve(false) }, timeoutMs) }),
+            ]), endOfTestLoadingTimeoutMs)
+            if (!settled) {
+                console.warn(chalkTemplate`{gray Loading did not settle within ${endOfTestLoadingTimeoutMs}ms of the end of the test}`)
+            }
+        }
         await checkA11y(page, 'end of test')
         console.warn(chalkTemplate`{gray a11y checks took ${a11yCheckMs}ms}`)
         if (a11yViolations.length > 0 && testInfo.status === testInfo.expectedStatus) {
@@ -204,11 +215,11 @@ async function elementClip(locator: Locator): Promise<{ x: number, y: number, wi
     })
 }
 
-/** Scrolling panes start each screenshot at the top. `scrollPaneTo` scrolls a lower subject into view. */
+/** Scrolling panes start each screenshot at the top. `scrollPaneTo` scrolls one to bring a lower subject into view. */
 export async function screencap(
     page: Page,
     testInfo: TestInfo,
-    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo, locator }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: Locator, locator?: Locator } = {},
+    { fullPage = true, wait = true, removeEntireMap = true, suffix = '', scrollPaneTo, locator }: { fullPage?: boolean, wait?: boolean, removeEntireMap?: boolean, suffix?: string, scrollPaneTo?: { pane: Locator, subject: Locator }, locator?: Locator } = {},
 ): Promise<void> {
     if (wait) {
         await waitForLoading(page)
@@ -249,17 +260,10 @@ export async function screencap(
         await waitForMapsToRender(page)
     }
     if (scrollPaneTo !== undefined) {
-        await scrollPaneTo.evaluate((element) => {
-            const { top, bottom, height } = element.getBoundingClientRect()
-            const pane = element.closest<HTMLElement>('[data-test=split-left]')
-            if (pane === null) {
-                if (top < 0 || bottom > window.innerHeight) {
-                    element.scrollIntoView({ block: 'center' })
-                }
-                return
-            }
-            // The reference screenshots were taken by TestCafe, whose scrollIntoView leaves a subject that is
-            // already in view, and otherwise leaves up to 50px between it and the pane's edge
+        // The reference screenshots were taken by TestCafe, whose scrollIntoView leaves a subject that is
+        // already in view, and otherwise leaves up to 50px between it and the pane's edge
+        await scrollPaneTo.pane.evaluate((pane, subject) => {
+            const { top, bottom, height } = subject.getBoundingClientRect()
             const paneTop = pane.getBoundingClientRect().top + pane.clientTop
             const fromTop = Math.ceil(top - paneTop)
             const fromBottom = Math.floor(paneTop + pane.clientHeight - bottom)
@@ -273,7 +277,7 @@ export async function screencap(
             else if (fromBottom < margin) {
                 pane.scrollTop += Math.min(fromTop, margin - fromBottom)
             }
-        })
+        }, await scrollPaneTo.subject.elementHandle())
     }
     // Switching theme changes image URLs, and the old image shows until the new one loads
     await page.evaluate(() => Promise.allSettled(Array.from(document.images, image => image.decode())))

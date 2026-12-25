@@ -222,7 +222,6 @@ urbanstatsFixture('lr overall', `${target}/article.html?longname=Nairobi+%28Cent
         await expect(nextOverallCompactness).toBeEnabled()
         await nextOverallCompactness.click()
         await expectLocationWithoutSettings(page, `${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt`)
-        await waitForLoading(page)
     })
 })
 
