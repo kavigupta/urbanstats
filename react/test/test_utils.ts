@@ -353,7 +353,7 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
         })
 }
 
-export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Promise<T> {
+async function flaky<T>(t: TestController, doThing: () => Promise<T>): Promise<T> {
     const start = Date.now()
     while (true) {
         try {
@@ -379,20 +379,6 @@ export async function safeReload(t: TestController): Promise<void> {
     await flaky(t, async () => {
         await waitForLoading() // This is flaky since the page can unload while it's running
     })
-}
-
-export async function clickMapFeature(r: RegExp): Promise<void> {
-    return ClientFunction(() => {
-        for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const feature of features) {
-                if (r.test(feature)) {
-                    clickFeature(feature)
-                    return
-                }
-            }
-        }
-        throw new Error(`No feature clicked, none matching ${r}`)
-    }, { dependencies: { r } })()
 }
 
 function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
