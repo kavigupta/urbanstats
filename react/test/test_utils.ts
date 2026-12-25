@@ -8,8 +8,8 @@ import { AxeViolation, axeSource, runAxeInPage } from './axe'
 import { getA11yOnlyFailures, setA11yOnlyFailures } from './scripts/util'
 import { target as sharedTarget } from './target'
 
-export const target = sharedTarget
-export const getLocation = ClientFunction(() => document.location.href)
+const target = sharedTarget
+const getLocation = ClientFunction(() => document.location.href)
 
 export async function waitForLoading(): Promise<void> {
     return ClientFunction(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))()
