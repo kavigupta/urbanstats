@@ -194,10 +194,14 @@ export async function rename(page: Page, nth: number, name: string): Promise<voi
     await field.press('Enter')
 }
 
-export async function addFriend(page: Page, friendName: string, friendID: string): Promise<void> {
+export async function submitFriend(page: Page, friendName: string, friendID: string): Promise<void> {
     await page.getByPlaceholder('Friend Name').fill(friendName)
     await page.getByPlaceholder('Friend ID or Email').fill(friendID)
     await page.getByRole('button', { name: 'Add', exact: true }).click()
+}
+
+export async function addFriend(page: Page, friendName: string, friendID: string): Promise<void> {
+    await submitFriend(page, friendName, friendID)
     // The friend is only added after a server request, which clears the fields
     await expect(page.getByPlaceholder('Friend Name')).toHaveValue('')
 }
