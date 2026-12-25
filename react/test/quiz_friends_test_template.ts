@@ -1,7 +1,7 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
 import { target, test, waitForLoading } from './playwright_utils'
-import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, quizScreencap, rename, restoreUser, safeReload, seededQuizFixture, startingState } from './quiz_playwright_utils'
+import { addFriend, clickButtons, createUser, divWithExactText, friends, goto, quizScreencap, rename, restoreUser, safeReload, seededQuizFixture, startingState, submitFriend } from './quiz_playwright_utils'
 
 function toBobPattern(alicePattern: string): string {
     return alicePattern.split('').map((c: string) => (c === 'y' ? 'n' : 'y')).join('')
@@ -110,17 +110,17 @@ export function quizFriendsTest(
             const state = await aliceBobFriends(page, undefined)
             await restoreUser(page, 'Alice', state)
             // the same user under a different name
-            await addFriend(page, 'Bob2', '000000b')
+            await submitFriend(page, 'Bob2', '000000b')
             await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
             await expect(divWithExactText(page, 'Friend ID or Email 000000b already exists as Bob')).toBeVisible()
             // a duplicate name
-            await addFriend(page, 'Bob', 'abc')
+            await submitFriend(page, 'Bob', 'abc')
             await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
             await expect(divWithExactText(page, 'Friend name already exists')).toBeVisible()
-            await addFriend(page, '', 'abc')
+            await submitFriend(page, '', 'abc')
             await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
             await expect(divWithExactText(page, 'Friend name cannot be empty')).toBeVisible()
-            await addFriend(page, 'Bob2', '')
+            await submitFriend(page, 'Bob2', '')
             await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
             await expect(divWithExactText(page, 'Friend ID or Email cannot be empty')).toBeVisible()
             await addFriend(page, 'Charlie', '000000c')
@@ -134,12 +134,12 @@ export function quizFriendsTest(
         testFn(`${props.name}-friends-invalid-id`, async ({ page }) => {
             const state = await aliceBobFriends(page, undefined)
             await restoreUser(page, 'Alice', state)
-            await addFriend(page, 'Bob2', 'this id does not work')
+            await submitFriend(page, 'Bob2', 'this id does not work')
             await expect(divWithExactText(page, 'Invalid Friend ID or Email')).toBeVisible()
             await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
             await safeReload(page)
             await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-            await addFriend(page, 'Bob3', '000000b   ')
+            await submitFriend(page, 'Bob3', '000000b   ')
             // duplicate error
             await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
             await expect(divWithExactText(page, 'Friend ID or Email 000000b already exists as Bob')).toBeVisible()
