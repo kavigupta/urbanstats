@@ -100,7 +100,7 @@ Follow the repo setup instructions above again for the new copy.
 
 Make a second copy of `~/densitydb.github.io`, e.g. `~/densitydb.github.io.2`.
 
-Add a `PORT` environment variable to `.envrc` in `urbanstats2` that are different from the defaults:
+Add a `PORT` environment variable to `.envrc` in `urbanstats2` that is different from the default:
 
 ```
 source venv/bin/activate
