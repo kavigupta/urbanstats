@@ -1,5 +1,7 @@
 import json
 import math
+import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from dataclasses import dataclass
@@ -74,8 +76,19 @@ def load_party_pages(*, version: str) -> Dict[str, Dict[str, str]]:
         "https://raw.githubusercontent.com/kavigupta/"
         f"all-congressional-representatives/{version}/party_pages.json"
     )
-    with urllib.request.urlopen(party_pages_url) as response:
-        party_pages = json.load(response)
+    # raw.githubusercontent's CDN sometimes answers 503 Backend.max_conn reached for a few seconds
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(party_pages_url, timeout=30) as response:
+                party_pages = json.load(response)
+            break
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == 4:
+                raise
+        except urllib.error.URLError:
+            if attempt == 4:
+                raise
+        time.sleep(2**attempt)
     return {
         party: {
             "party_color": page["party_color"],
