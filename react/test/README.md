@@ -4,11 +4,14 @@
 
   `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.spec.ts'`
 
-- Run tests in a CI-equivalent Docker container, and debug the resulting page:
+- Run tests in a CI-equivalent Docker container, and debug the page while a test runs:
 
   `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.spec.ts' --docker --browser=chromium --remote-debugging-port=9222`
 
   Visit `chrome://inspect` in your local browser, and click "Inspect" to connect and interact.
+  Playwright closes the browser when the file finishes, so to look at a page after the test has
+  acted on it, add `test.setTimeout(0)` and `await page.waitForTimeout(1e9)` to a `test.only` test
+  at the point you want to stop.
 
 - Regenerate the reference snapshots, instead of commenting `!updateSnapshots` on a PR:
 
