@@ -5,8 +5,7 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { handle, maps } from './mapper_playwright_utils'
-import { settingsFromURL } from './mapper_test_shared'
+import { handle, maps, settingsFromURL } from './mapper_playwright_utils'
 import { clickMapFeature, download, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
 import { expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
 

@@ -211,7 +211,7 @@ export async function loadFeatureFromConsolidatedShard(shardUrl: string, longnam
 }
 
 function pullKey(arr: number[], key: string): number {
-    const idx = statistic_path_list.indexOf(key as ElementOf<typeof statistic_path_list>)
+    const idx = statistic_path_list.indexOf(key as (typeof statistic_path_list)[number])
     if (idx === -1) {
         throw new Error(`statistic path not found: ${key}`)
     }
