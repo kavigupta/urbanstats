@@ -3,7 +3,8 @@ import { parse } from 'csv-parse/sync'
 
 import { testUndoChunking } from '../src/utils/undo-chunking'
 
-import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, errors, expectCode, expectSelection, getInput, nthEditor, replaceInput, saveSnapshot, screencap, target, test, typeInEditor, urbanstatsFixture, waitForLoading, waitForSelectionChange } from './playwright_utils'
+import { createUSSStatisticsPage, doSearch, downloadCSV, downloadImage, getInput, replaceInput, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkTextboxesDirect, errors, expectCode, expectSelection, nthEditor, toggleCustomScript, typeInEditor, waitForSelectionChange } from './uss_editor_playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -72,19 +73,6 @@ async function addColumn(page: Page, query: string): Promise<void> {
     await expect(page.locator('[data-test-id=selected-search-result]')).toContainText(query, { ignoreCase: true })
     await page.keyboard.press('Enter')
     await waitForLoading(page)
-}
-
-async function checkTextboxesDirect(page: Page, names: string[], nth = 0): Promise<void> {
-    for (const name of names) {
-        const checkbox = page.locator('div.checkbox-setting:not([inert] *)').getByRole('checkbox', { name, exact: true }).nth(nth)
-        const wasChecked = await checkbox.isChecked()
-        await checkbox.click()
-        await expect(checkbox, `Clicking ${name} did not toggle it`).toBeChecked({ checked: !wasChecked })
-    }
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).click()
 }
 
 async function addVectorElement(page: Page): Promise<void> {
@@ -413,7 +401,7 @@ urbanstatsFixture('edit starting from a statname page', `${target}/statistic.htm
         await expect(page.locator('#test-editor-result')).toHaveCount(0) // no error box
         await screencap(page, testInfo)
         // set the name
-        await checkTextboxesDirect(page, ['Name', 'Unit'])
+        await checkTextboxesDirect(page, ['Name', 'Unit'], 0)
         await page.locator('textarea:not([inert] *)').first().fill('Density Ratio')
         await expect(page.locator('#test-editor-result')).toHaveCount(0) // still no error box
         await screencap(page, testInfo)
@@ -678,11 +666,11 @@ urbanstatsFixture('statistic page uss navigation tests', `${target}/statistic.ht
         await typeInEditor(page, 1, '+')
         await waitForLoading(page)
         await expect(errors(page)).toHaveText(['Parse error: Unexpected end of input at 1:16'])
-        await screencap(page, testInfo, { scrollPaneTo: errors(page) })
+        await screencap(page, testInfo, { scrollPaneTo: { pane: splitLeft(page), subject: errors(page) } })
     })
 
     test('add filter', async ({ page }, testInfo) => {
-        await checkTextboxesDirect(page, ['Filter?'])
+        await checkTextboxesDirect(page, ['Filter?'], 0)
         await replaceInput(page, 'Comparison', 'Custom Expression')
         await typeInEditor(page, 0, 'population>1m', { clear: true })
         await waitForLoading(page)
@@ -691,7 +679,7 @@ urbanstatsFixture('statistic page uss navigation tests', `${target}/statistic.ht
     })
 
     test('add filter that kicks you to an earlier page', async ({ page }, testInfo) => {
-        await checkTextboxesDirect(page, ['Filter?'])
+        await checkTextboxesDirect(page, ['Filter?'], 0)
         await replaceInput(page, 'Comparison', 'Custom Expression')
         await typeInEditor(page, 0, 'population>6m', { clear: true }) // only one county matches
         await waitForLoading(page)
@@ -736,7 +724,7 @@ urbanstatsFixture('statistic page uss navigation tests', `${target}/statistic.ht
             skip_empty_lines: true,
         })
 
-        await checkTextboxesDirect(page, ['Hide Ordinals/Percentiles'])
+        await checkTextboxesDirect(page, ['Hide Ordinals/Percentiles'], 0)
 
         await waitForLoading(page)
 
@@ -841,7 +829,7 @@ urbanstatsFixture('render many columns', `${target}/statistic.html?uss=customNod
     test('change title', async ({ page }, testInfo) => {
         await button(page, 'edit').click()
         await waitForLoading(page)
-        await checkTextboxesDirect(page, ['Title'])
+        await checkTextboxesDirect(page, ['Title'], 0)
         await page.locator('textarea[placeholder="Enter string"]').last().fill('Custom Title')
         await waitForLoading(page)
         await screencap(page, testInfo)
@@ -1204,7 +1192,7 @@ urbanstatsFixture('states', `${target}/statistic.html?statname=Area&article_type
 
 urbanstatsFixture('filter', `${target}/statistic.html?uss=customNode%28%22%22%29%3B%0Acondition+%28customNode%28%22true%22%29%29%0Atable%28columns%3D%5Bcolumn%28values%3Darea%29%5D%29&article_type=Subnational+Region&start=1&amount=20&universe=USA&edit=true`, loaded, () => {
     test('type in filter should preserve spaces', async ({ page }) => {
-        await checkTextboxesDirect(page, ['Filter?'])
+        await checkTextboxesDirect(page, ['Filter?'], 0)
         await replaceInput(page, 'Comparison', 'Custom Expression')
         await typeInEditor(page, 0, 'population > 10m', { clear: true })
         await expectCode(page, 'population > 10m\n')
@@ -1272,7 +1260,7 @@ urbanstatsFixture('table with subscript/superscript syntax', createUSSStatistics
 urbanstatsFixture('table with warning', `${target}/statistic.html?uss=customNode%28""%29%3B%0Acondition+%28true%29%0Atable%28%0A++++columns%3D%5Bcolumn%28values%3DcustomNode%28"x+%3D+density_pw_1km+%2F+density_pw_2km%5Cnx%5Cn"%29%29%5D%0A%29&article_type=County&start=6&amount=5&universe=California%2C+USA&edit=true`, loaded, () => {
     test('warning', async ({ page }, testInfo) => {
         await expect(errors(page)).toHaveText(['Name could not be derived for column 0, please pass name="<your name here>" to column(...)'])
-        await screencap(page, testInfo, { scrollPaneTo: errors(page) })
+        await screencap(page, testInfo, { scrollPaneTo: { pane: splitLeft(page), subject: errors(page) } })
         // switch to view mode
         await button(page, 'view').click()
         await waitForLoading(page)

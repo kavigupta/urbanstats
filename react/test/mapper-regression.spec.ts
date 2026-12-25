@@ -1,8 +1,8 @@
-import fs from 'fs'
+import { expect } from '@playwright/test'
 
-import { expect, Page, TestInfo } from '@playwright/test'
-
-import { download, saveImage, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
+import { downloadPNG } from './mapper_playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { expectNoErrors, mainCode, toggleCustomScript } from './uss_editor_playwright_utils'
 
 const urls = {
     'somewhatComplicatedRegression': '/mapper.html?settings=H4sIAAAAAAAAA1VQ22rDMAz9FWEYOGBK0q5dL3iw7XFse%2Bj2tIziOCI1S2zjS5tS%2Bu9z2kGpH%2BSjoyN0pCNp0DRO2O3hVemaLMmLiTocCCNRqx06j4n7Wj8lwkunbCDLI4neJ1ZGH0z3bmqkJXHYOOAwfOi9MpoeuDRdFwNughPaq8CgL3iraY1DdtjY%2Fab47TIGe1TNNnBrbGxFSL1ZSbJVqaXRtRpyoDezrkJ4hCJPL%2BmzpH8TltYiCH4j7%2F99jZIzVUfR%2BlVZ6j71MPBStMhbpVG49YBpJ3qejwoGEnVAx%2FOkcqKzfAhfTtXKM2hFhS0v07HOG8LnZUMQldkhYG9RhovBSnisIYHr4hl83%2F2UhJ1rnbBcm%2BcLommWiWGwk46nfXBRho8LQaVpjeOuqWjOIB%2BNi%2BlsPhs%2F3E%2FzxTyfLCYMiustUz3LyOn0Bx84HTfgAQAA',
@@ -14,26 +14,14 @@ const urls = {
     'translucentRamp': '/mapper.html?settings=H4sIAAAAAAAAA4WSXWvDIBSG%2F4p4ZUBKkuajzfBi7eXYBiu7WkaxRlJposGPllL632eSrrDANhGVc87znqPHC6y5qjXt9ucnIStYwLVy0p4hhk6KI9eGDzYpObOCOYvB%2B%2BbRew3TorOwuEBnjA9hzljVvqiKoxKWMHgoJVOyElYoCZDVjgfe8kw7VErgR0UtJRWXRtjztjtto0OLR49htOGkEZJTvenPKLh5NG078iORT2G8NrNv3oU%2ByjHucqSN4wUIMWCqUboAut6hcJYuYwzC2Tyd91uepRhQ4s3BFU%2FJWZxO4BuVLP9np2gY5z2UJeO2yP5g8ymcJtE9462KX%2BBoQubxcN1sPpQcLZI76cHPwDfp9q47anhLOyLVajyhHWWHWvufUK17RdILevlxepHgG1XO9p0i90a8jgY0VEKGddV4NQxOXNR7SyL%2FDwJ4vX4BmQRSIXoCAAA%3D',
 }
 
-async function downloadPNG(page: Page, testInfo: TestInfo): Promise<void> {
-    await waitForLoading(page)
-    // Map content layers are only drawn once something waits for the maps
-    await waitForMapsToRender(page)
-    saveImage(testInfo, fs.readFileSync(await download(page, page.locator('button:not(:disabled)', { hasText: /^Export as PNG$/ }))))
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).locator('..').locator('input[type="checkbox"]').click()
-}
-
 function regressionTest(testFn: typeof test.only, name: keyof typeof urls, code: string): void {
     urbanstatsFixture(name, `${target}${urls[name]}`, { beforeEach: waitForLoading }, () => {
         testFn(name, async ({ page }, testInfo) => {
-            const errors = page.locator('#test-editor-result:not([inert] *)')
-            await expect(errors).toHaveCount(0)
+            await expectNoErrors(page)
             await downloadPNG(page, testInfo)
             await toggleCustomScript(page)
-            await expect(errors).toHaveCount(0)
-            await expect.poll(() => page.locator('#test-editor-body').first().textContent()).toBe(code)
+            await expectNoErrors(page)
+            await expect.poll(() => mainCode(page).first().textContent()).toBe(code)
         })
     })
 }

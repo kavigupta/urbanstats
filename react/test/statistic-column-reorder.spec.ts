@@ -1,13 +1,13 @@
 import { expect, Locator, Page } from '@playwright/test'
 
 import { createUSSStatisticsPage, dataValues, drag, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { dragHandle, toggleCustomScript } from './uss_editor_playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
 const columnHeader = (page: Page, nth: number): Locator => page.locator('[data-test-id="sortable-column-header"]').nth(nth)
 const columnHeaderLink = (page: Page, nth: number): Locator => columnHeader(page, nth).locator('[data-test-id="statistic-link"]')
 const sortIndicator = (page: Page, nth: number): Locator => columnHeader(page, nth).locator('.testing-order-swap')
-const dragHandle = (page: Page, nth: number): Locator => page.locator('button[aria-roledescription="sortable"]:not([inert] *)').nth(nth)
 
 async function expectColumnNames(page: Page, names: string[]): Promise<void> {
     for (const [nth, name] of names.entries()) {
@@ -19,10 +19,6 @@ async function dragHandles(page: Page, from: number, to: number): Promise<void> 
     // The mouse can only reach handles on screen, and with the first at the top of the pane the third is too
     await dragHandle(page, 0).evaluate((handle) => { handle.scrollIntoView({ block: 'start' }) })
     await drag(page, dragHandle(page, from), dragHandle(page, to))
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).click()
 }
 
 const twoColumnUSS = `table(

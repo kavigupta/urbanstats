@@ -1,9 +1,9 @@
 import fs from 'fs'
-import { gunzipSync, gzipSync } from 'zlib'
 
 import { ClientFunction, Selector } from 'testcafe'
 
-import { target, saveString, waitForDownload, grabDownload, waitForLoading, urbanstatsFixture, safeReload, screencap } from './test_utils'
+import { urlFromCode } from './mapper_test_shared'
+import { saveString, waitForDownload, grabDownload, waitForLoading, urbanstatsFixture, safeReload, screencap } from './test_utils'
 
 async function saveGeojson(t: TestController, path: string): Promise<void> {
     const laterThan = new Date().getTime()
@@ -32,22 +32,6 @@ export async function checkBox(t: TestController, label: RegExp): Promise<void> 
 
 export async function toggleCustomScript(t: TestController): Promise<void> {
     await checkBox(t, /^Enable custom script/)
-}
-
-export function urlFromCode(geographyKind: string, universe: string, code: string): string {
-    const settingsJSON = JSON.stringify({
-        geographies: [{ universe, geographyKind }],
-        script: {
-            uss: code,
-        },
-    })
-    const url = `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
-    return url
-}
-
-export function settingsFromURL(url: string): unknown {
-    const encodedSettings = new URL(url).searchParams.get('settings') ?? (() => { throw new Error('no settings') })()
-    return JSON.parse(gunzipSync(Buffer.from(encodedSettings, 'base64')).toString())
 }
 
 export function getCodeFromMainField(): Promise<string> {

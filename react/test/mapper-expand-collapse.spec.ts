@@ -1,6 +1,7 @@
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 
 import { screencap, target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { checkSelector, toggleCustomScript } from './uss_editor_playwright_utils'
 
 function expandButton(page: Page, name?: string): Locator {
     if (name) {
@@ -11,20 +12,13 @@ function expandButton(page: Page, name?: string): Locator {
     }
 }
 
-function checkSelector(page: Page, label: RegExp): Locator {
-    return page.locator('label:not([inert] *)', { hasText: label }).locator('..').locator('input[type="checkbox"]')
-}
-
 async function checkBox(page: Page, label: RegExp): Promise<void> {
     await checkSelector(page, label).click()
 }
 
-async function toggleCustomScript(page: Page): Promise<void> {
-    await checkBox(page, /^Enable custom script/)
-}
-
 async function screencapBottomOfSettings(page: Page, testInfo: TestInfo): Promise<void> {
-    await screencap(page, testInfo, { locator: page.locator('[data-test=split-left]'), scrollPaneTo: page.locator('button[data-test=edit-text-boxes]') })
+    const pane = page.locator('[data-test=split-left]')
+    await screencap(page, testInfo, { locator: pane, scrollPaneTo: { pane, subject: page.locator('button[data-test=edit-text-boxes]') } })
 }
 
 urbanstatsFixture('mapper', `${target}/mapper.html`, { beforeEach: waitForLoading }, () => {

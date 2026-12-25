@@ -1,36 +1,12 @@
-import fs from 'fs'
-import { gzipSync } from 'zlib'
-
-import { expect, Page } from '@playwright/test'
-
-import { download, saveImage, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
-
-function urlFromCode(geographyKind: string, universe: string, code: string): string {
-    const settingsJSON = JSON.stringify({
-        geographies: [{ universe, geographyKind }],
-        script: {
-            uss: code,
-        },
-    })
-    return `${target}/mapper.html?settings=${encodeURIComponent(gzipSync(settingsJSON).toString('base64'))}`
-}
-
-async function expectCodeInMainField(page: Page, code: string): Promise<void> {
-    await expect.poll(async () => (await page.locator('#test-editor-body').textContent())?.trim()).toBe(code.trim())
-}
-
-async function expectNoErrors(page: Page): Promise<void> {
-    await expect(page.locator('#test-editor-result:not([inert] *)')).toHaveCount(0)
-}
-
-async function toggleCustomScript(page: Page): Promise<void> {
-    await page.locator('label:not([inert] *)', { hasText: /^Enable custom script/ }).locator('..').locator('input[type="checkbox"]').click()
-}
+import { downloadPNG } from './mapper_playwright_utils'
+import { urlFromCode } from './mapper_test_shared'
+import { screencap, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { expectMainCode, expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
 
 function testCode(testFn: typeof test.only, geographyKind: string, universe: string, code: string, name: string): void {
     urbanstatsFixture(name, urlFromCode(geographyKind, universe, code), { beforeEach: waitForLoading }, () => {
         testFn(name, async ({ page }, testInfo) => {
-            await expectCodeInMainField(page, code)
+            await expectMainCode(page, code)
             await expectNoErrors(page)
             await toggleCustomScript(page)
             // now in autoux mode
@@ -38,7 +14,7 @@ function testCode(testFn: typeof test.only, geographyKind: string, universe: str
             await toggleCustomScript(page)
             // now in custom mode
             await expectNoErrors(page)
-            await expectCodeInMainField(page, code)
+            await expectMainCode(page, code)
             await toggleCustomScript(page)
             // now in autoux mode
             await expectNoErrors(page)
@@ -46,11 +22,9 @@ function testCode(testFn: typeof test.only, geographyKind: string, universe: str
             await waitForLoading(page)
             await toggleCustomScript(page)
             // back to custom mode
-            await expectCodeInMainField(page, code)
+            await expectMainCode(page, code)
             await screencap(page, testInfo, { removeEntireMap: false })
-            await waitForLoading(page)
-            await waitForMapsToRender(page)
-            saveImage(testInfo, fs.readFileSync(await download(page, page.locator('button:not(:disabled)', { hasText: /^Export as PNG$/ }))))
+            await downloadPNG(page, testInfo)
         })
     })
 }

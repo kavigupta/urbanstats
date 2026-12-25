@@ -1,4 +1,5 @@
-import { downloadPNG, getErrors, urlFromCode } from './mapper-utils'
+import { downloadPNG, getErrors } from './mapper-utils'
+import { urlFromCode } from './mapper_test_shared'
 import { screencap, urbanstatsFixture } from './test_utils'
 
 // Argentina is much taller than it is wide, so it is laid out at 1200 tall rather than 1200 wide.
