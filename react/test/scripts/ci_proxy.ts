@@ -17,6 +17,7 @@ import { github } from './github-utils'
 
 const attempts = 5
 const attemptTimeoutMs = 10_000
+const minAttemptTimeoutMs = 2_000
 // Under Playwright's 30s action and navigation timeouts
 const retryBudgetMs = 20_000
 const throttlingHeaders = /^(retry-after|x-ratelimit-.*|x-github-request-id|via|x-served-by|x-cache)$/
@@ -33,7 +34,7 @@ async function proxyToRawGithub(sha: string, token: string, req: express.Request
         const result = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${sha}${req.path}`, {
             method: req.method,
             headers: { authorization: `Bearer ${token}` },
-            signal: AbortSignal.timeout(attemptTimeoutMs),
+            signal: AbortSignal.timeout(Math.min(attemptTimeoutMs, start + retryBudgetMs - Date.now())),
         })
             .then(async upstream => ({ upstream, body: Buffer.from(await upstream.arrayBuffer()) }))
             .catch((error: unknown) => ({ error }))
@@ -52,7 +53,7 @@ async function proxyToRawGithub(sha: string, token: string, req: express.Request
                 retryAfter = upstream.headers.get('retry-after')
             }
             const delayMs = retryDelayMs(attempt, retryAfter)
-            if (retryable && attempt < attempts && Date.now() + delayMs - start < retryBudgetMs) {
+            if (retryable && attempt < attempts && start + retryBudgetMs - Date.now() - delayMs >= minAttemptTimeoutMs) {
                 await new Promise(resolve => setTimeout(resolve, delayMs))
                 continue
             }
