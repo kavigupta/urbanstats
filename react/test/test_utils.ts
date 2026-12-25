@@ -354,7 +354,7 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
         })
 }
 
-export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Promise<T> {
+async function flaky<T>(t: TestController, doThing: () => Promise<T>): Promise<T> {
     const start = Date.now()
     while (true) {
         try {

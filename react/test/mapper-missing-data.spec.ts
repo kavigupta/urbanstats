@@ -1,7 +1,8 @@
 import { expect, Page, TestInfo } from '@playwright/test'
 
-import { checkSelector, expectNoErrors, mainCode, mapper, toggleCustomScript } from './mapper_playwright_utils'
+import { mapper } from './mapper_playwright_utils'
 import { screencap, test, waitForMapsToRender } from './playwright_utils'
+import { checkSelector, expectNoErrors, mainCode, toggleCustomScript } from './uss_editor_playwright_utils'
 
 async function toggleMissingDataScreenshots(page: Page, testInfo: TestInfo): Promise<void> {
     await expectNoErrors(page)

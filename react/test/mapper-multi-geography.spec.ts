@@ -5,9 +5,9 @@ import { expect, Locator, Page } from '@playwright/test'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { expectNoErrors, toggleCustomScript } from './mapper_playwright_utils'
 import { settingsFromURL } from './mapper_test_shared'
 import { clickMapFeature, download, screencap, target, test, urbanstatsFixture, waitForLoading, waitForMapsToRender } from './playwright_utils'
+import { expectNoErrors, toggleCustomScript } from './uss_editor_playwright_utils'
 
 const loaded = { beforeEach: waitForLoading }
 
@@ -70,9 +70,6 @@ urbanstatsFixture('the header keeps a universe only while there is one', url({ g
         await expect(universeFlag).toBeVisible()
         await page.locator('[data-test-id=test-add-geography-button]').click()
         await expect(universeFlag).toHaveCount(0)
-        // The maps are rebuilt for the new geography, and the end-of-test accessibility check can catch them half-labelled
-        await waitForLoading(page)
-        await waitForMapsToRender(page)
     })
 })
 
