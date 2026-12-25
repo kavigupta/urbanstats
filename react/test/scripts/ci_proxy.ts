@@ -67,6 +67,8 @@ async function proxyToRawGithub(sha: string, token: string, req: express.Request
         // fetch has already decoded the body
         const dropped = ['content-security-policy', 'content-encoding', 'content-length', 'transfer-encoding', 'connection']
         res.status(upstream.status).set(Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name))))
+            // Chrome failed a chunked 9MB shard with ERR_CACHE_WRITE_FAILURE
+            .set('content-length', String(body.length))
         const fileExtension = (/\.(.+)$/.exec(req.path))?.[1]
         const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
         if (mimeType !== undefined) {
