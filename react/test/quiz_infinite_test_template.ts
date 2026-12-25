@@ -106,7 +106,6 @@ async function expectYourBestScores(page: Page, expected: string): Promise<void>
 
 async function clickAmount(page: Page, amount: string, nth: number): Promise<void> {
     await page.locator('.quiz-audience-statistics-displayed', { hasText: amount }).nth(nth).click()
-    await waitForLoading(page)
 }
 
 async function lives(page: Page): Promise<('Y' | 'N')[]> {
