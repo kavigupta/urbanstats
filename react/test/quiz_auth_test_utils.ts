@@ -7,7 +7,7 @@ import { z } from 'zod'
 
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { quizFixture } from './quiz_test_utils'
+import { goto, quizFixture } from './quiz_test_utils'
 import { getTOTPWait, setTOTPWait } from './scripts/util'
 import { snapshotsFolder, target, test, waitForLoading } from './test_utils'
 
@@ -213,8 +213,7 @@ export async function urbanStatsGoogleSignIn(page: Page): Promise<void> {
         }
         console.warn(`Sign in failed: ${await popup.locator('code').innerText()}. Retrying...`)
         await popup.close()
-        await page.goto(`${target}/quiz.html`)
-        await waitForLoading(page)
+        await goto(page, `${target}/quiz.html`)
     }
     await expect(signedInHeading(popup)).toBeAttached()
     const closed = popup.waitForEvent('close')
@@ -228,8 +227,7 @@ export async function urbanStatsGoogleSignIn(page: Page): Promise<void> {
         }
     }
     await closed
-    await page.goto(`${target}/quiz.html`)
-    await waitForLoading(page)
+    await goto(page, `${target}/quiz.html`)
     await waitForSync(page)
 }
 
@@ -237,8 +235,7 @@ export function quizAuthFixture(name: string, url: string, newLocalStorage: Reco
     quizFixture(name, url, newLocalStorage, () => {
         test.beforeEach(async ({ page }) => {
             await googleSignIn(page)
-            await page.goto(url)
-            await waitForLoading(page)
+            await goto(page, url)
         })
         body()
     })

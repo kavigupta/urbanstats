@@ -1,14 +1,81 @@
 import { exec } from 'child_process'
 import fs from 'fs/promises'
+import path from 'path'
 import { promisify } from 'util'
 
 import { expect, Locator, Page, TestInfo } from '@playwright/test'
 import { execa } from 'execa'
 
+import { persistentPort, port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { quizDatabase, runForTest } from './quiz_test_shared'
 import { screencap, urbanstatsFixture, waitForLoading } from './test_utils'
+
+export const quizBackendPort = persistentPort(port())
+const quizDatabase = path.resolve(`../urbanstats-persistent-data/test-${port()}.sqlite3`)
+
+export async function runForTest(): Promise<void> {
+    if (quizBackendPort > 65535) {
+        throw new Error(`PORT=${port()} puts the quiz backend on ${quizBackendPort}, which doesn't exist. Use a site port up to 18956.`)
+    }
+    if (!(await isServerAvailable())) {
+        console.warn(`No quiz server found on port ${quizBackendPort}. Starting new quiz server...`)
+        // The script execs uvicorn, so cleanup kills the server itself
+        void execa('bash', ['../urbanstats-persistent-data/run_for_test.sh', `${quizBackendPort}`], {
+            stdio: 'inherit',
+            cleanup: true,
+            env: { URBANSTATS_PERSISTENT_DB: quizDatabase },
+        })
+        await waitForServerToBeAvailable()
+        console.warn('Quiz server started.')
+    }
+    else {
+        console.warn(`Quiz server found on port ${quizBackendPort}. Using existing quiz server.`)
+    }
+}
+
+async function isServerAvailable(): Promise<boolean> {
+    try {
+        await fetch(`http://localhost:${quizBackendPort}`)
+        return true
+    }
+    catch {
+        return false
+    }
+}
+async function waitForServerToBeAvailable(): Promise<void> {
+    while (!(await isServerAvailable())) {
+        await new Promise(resolve => setTimeout(resolve, 100))
+    }
+}
+
+// eslint-disable-next-line no-restricted-syntax -- Persisted data
+type QuizHistory = Record<string | number, { choices: ('A' | 'B')[], correct_pattern: [boolean, boolean, boolean, boolean, boolean] }>
+
+export function exampleQuizHistory(minQuiz: number, maxQuiz: number, minRetro?: number, maxRetro?: number): QuizHistory {
+    const quizHistory: QuizHistory = {}
+    for (let i = minQuiz; i <= maxQuiz; i++) {
+        quizHistory[i] = {
+            choices: ['A', 'A', 'A', 'A', 'A'],
+            correct_pattern: [true, true, true, i % 3 === 1, i % 4 === 1],
+        }
+    }
+    if (minQuiz <= 62 && maxQuiz >= 62) {
+        quizHistory[62] = {
+            choices: ['A', 'A', 'A', 'A', 'A'],
+            correct_pattern: [false, false, false, false, false],
+        }
+    }
+    if (minRetro && maxRetro) {
+        for (let i = minRetro; i <= maxRetro; i++) {
+            quizHistory[`W${i}`] = {
+                choices: ['A', 'A', 'A', 'A', 'A'],
+                correct_pattern: [true, true, true, i % 3 === 1, i % 4 === 1],
+            }
+        }
+    }
+    return quizHistory
+}
 
 export async function replaceLocalStorage(page: Page, newLocalStorage: Record<string, string>): Promise<void> {
     await page.evaluate((items) => {
@@ -206,9 +273,10 @@ export async function addFriend(page: Page, friendName: string, friendID: string
     await expect(page.getByPlaceholder('Friend Name')).toHaveValue('')
 }
 
+export const removeButtons = (page: Page): Locator => page.getByRole('button', { name: 'Remove', exact: true })
+
 export async function removeFriend(page: Page, nth: number): Promise<void> {
-    const removeButtons = page.getByRole('button', { name: 'Remove', exact: true })
-    const count = await removeButtons.count()
-    await removeButtons.nth(nth).click()
-    await expect(removeButtons).toHaveCount(count - 1)
+    const count = await removeButtons(page).count()
+    await removeButtons(page).nth(nth).click()
+    await expect(removeButtons(page)).toHaveCount(count - 1)
 }

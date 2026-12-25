@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { addFriend, clickButtons, friends, quizFixture, restoreUser, startingState } from './quiz_test_utils'
-import { screencap, target, test, waitForLoading } from './test_utils'
+import { addFriend, clickButtons, friends, goto, quizFixture, restoreUser, startingState } from './quiz_test_utils'
+import { screencap, target, test } from './test_utils'
 
 const meanStatisticsButton = (page: Page): Locator => page.locator('button', { hasText: /^Mean Statistics$/ })
 
@@ -69,8 +69,7 @@ function quizFriendsMeanStatsTestTemplate(
 
             await makeAliceBobFriends(page, props.alicePattern, props.bobPattern, state)
             await restoreUser(page, 'Alice', state)
-            await page.goto(`${target}/${today.replaceAll('1', '50')}`)
-            await waitForLoading(page)
+            await goto(page, `${target}/${today.replaceAll('1', '50')}`)
             await meanStatisticsButton(page).click()
             await expect(friends(page)).toHaveText([`You2.945010/38`, `Bob2.965030/30Remove`])
             await screencap(page, testInfo)

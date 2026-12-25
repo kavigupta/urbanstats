@@ -1,7 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { exampleQuizHistory } from './quiz_test_shared'
-import { clickButtons, quizFixture, quizScreencap, replaceLocalStorage } from './quiz_test_utils'
+import { clickButtons, exampleQuizHistory, quizFixture, quizScreencap, replaceLocalStorage } from './quiz_test_utils'
 import { checkTextboxes, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 async function screencapAllModes(page: Page, take: (options: { suffix: string }) => Promise<void>): Promise<void> {
