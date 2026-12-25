@@ -23,10 +23,6 @@ export async function toggleCustomScript(t: TestController): Promise<void> {
     await checkBox(t, /^Enable custom script/)
 }
 
-export function getCodeFromMainField(): Promise<string> {
-    return Selector('#test-editor-body').textContent
-}
-
 export function getErrors(): Promise<string[]> {
     return ClientFunction(() =>
         Array.from(document.querySelectorAll('#test-editor-result:not([inert] *)')).map(element => element.textContent!),
