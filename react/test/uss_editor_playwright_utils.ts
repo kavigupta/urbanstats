@@ -11,8 +11,8 @@ export function errors(page: Page): Locator {
 }
 
 /** Unlike `toHaveText`, this compares whitespace too. */
-export async function expectCode(page: Page, expected: string): Promise<void> {
-    await expect.poll(() => nthEditor(page, 0).textContent()).toBe(expected)
+export async function expectCode(page: Page, expected: string, editorIndex = 0): Promise<void> {
+    await expect.poll(() => nthEditor(page, editorIndex).textContent()).toBe(expected)
 }
 
 /**
@@ -46,13 +46,22 @@ export async function typeInEditor(page: Page, n: number, text: string, { clear 
     await page.keyboard.type(text)
 }
 
-/** Checks the selection of the first editor. */
-export async function expectSelection(page: Page, expected: { anchor: number, focus: number }): Promise<void> {
-    await expect(nthEditor(page, 0)).toBeFocused()
+/** Checks that the editor is focused and has this selection. */
+export async function expectSelection(page: Page, expected: { anchor: number, focus: number }, editorIndex = 0): Promise<void> {
+    await expect(nthEditor(page, editorIndex)).toBeFocused()
     await expect.poll(() => page.evaluate(() => {
         const selection = window.getSelection()
         return { anchor: selection?.anchorOffset, focus: selection?.focusOffset }
     })).toEqual(expected)
+}
+
+export async function expectSelectionIsNthEditor(page: Page, index: number | null): Promise<void> {
+    if (index === null) {
+        await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true)
+    }
+    else {
+        await expect(nthEditor(page, index)).toBeFocused()
+    }
 }
 
 export function checkSelector(page: Page, label: RegExp): Locator {

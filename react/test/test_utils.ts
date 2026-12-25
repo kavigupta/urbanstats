@@ -267,8 +267,7 @@ async function printFailedNetworkRequests(t: TestController): Promise<void> {
     cdp.Network.on('loadingFailed', (event) => {
         const inFlightRequest = inFlight.get(event.requestId)
         inFlight.delete(event.requestId)
-        // `inspector` means withInterceptedRequests failed this one on purpose
-        if (event.canceled || event.blockedReason === 'inspector') {
+        if (event.canceled) {
             return
         }
         const { sent, response } = inFlightRequest ?? {}
@@ -343,7 +342,7 @@ export function urbanstatsFixture(name: string, url: string, beforeEach?: (t: Te
         })
 }
 
-export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Promise<T> {
+async function flaky<T>(t: TestController, doThing: () => Promise<T>): Promise<T> {
     const start = Date.now()
     while (true) {
         try {
@@ -363,30 +362,12 @@ export async function flaky<T>(t: TestController, doThing: () => Promise<T>): Pr
     }
 }
 
-export function pageDescriptorKind(): Promise<string | undefined> {
-    return Selector('#pageState_current_descriptor_kind').value
-}
-
 export async function safeReload(t: TestController): Promise<void> {
     // eslint-disable-next-line no-restricted-syntax -- This is the utility that replaces location.reload()
     await t.eval(() => setTimeout(() => { location.reload() }, 0))
     await flaky(t, async () => {
         await waitForLoading() // This is flaky since the page can unload while it's running
     })
-}
-
-export async function clickMapFeature(r: RegExp): Promise<void> {
-    return ClientFunction(() => {
-        for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const feature of features) {
-                if (r.test(feature)) {
-                    clickFeature(feature)
-                    return
-                }
-            }
-        }
-        throw new Error(`No feature clicked, none matching ${r}`)
-    }, { dependencies: { r } })()
 }
 
 function cdpSessionWithSessionId<T extends Object>(cdpSession: T, sessionId: string): T {
@@ -428,43 +409,6 @@ export const mapper = (testFn: () => TestFn) => (
 
 export function dragHandle(n: number): Selector {
     return Selector('button[aria-roledescription="sortable"]:not([inert] *)').nth(n)
-}
-
-type RequestHandler = (request: Protocol.Network.Request) => 'continue' | 'fail'
-
-const interceptors = new WeakMap<object, (h: RequestHandler) => void>()
-
-// Exists to simplify request interception for tests, since Fetch CDP is carried over between tests
-export async function withInterceptedRequests(t: TestController, requestHandler: RequestHandler, testBlock: () => void | Promise<void>): Promise<void> {
-    const cdp = await t.getCurrentCDPSession()
-    let interceptor = interceptors.get(cdp)
-    if (interceptor === undefined) {
-        // Interceptor's default state is to continue
-        let interceptorRequestHandler: RequestHandler = () => 'continue'
-        interceptor = (newRequestHandler) => {
-            interceptorRequestHandler = newRequestHandler
-        }
-        cdp.Fetch.on('requestPaused', async ({ requestId, request }) => {
-            switch (interceptorRequestHandler(request)) {
-                case 'continue':
-                    await cdp.Fetch.continueRequest({ requestId })
-                    break
-                case 'fail':
-                    await cdp.Fetch.failRequest({ requestId, errorReason: 'BlockedByClient' })
-                    break
-            }
-        })
-        interceptors.set(cdp, interceptor)
-    }
-    interceptor(requestHandler)
-    await cdp.Fetch.enable({})
-    try {
-        await testBlock()
-    }
-    finally {
-        interceptor(() => 'continue')
-        await cdp.Fetch.disable()
-    }
 }
 
 export async function wheel(t: TestController, selector: string, deltaY: number, offset: { x: number, y: number }): Promise<void> {
