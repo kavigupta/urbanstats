@@ -20,6 +20,7 @@ const attemptTimeoutMs = 10_000
 const minAttemptTimeoutMs = 2_000
 // Under Playwright's 30s action and navigation timeouts
 const retryBudgetMs = 20_000
+const edgeCache = { hits: 0, responses: 0 }
 const throttlingHeaders = /^(retry-after|x-ratelimit-.*|x-github-request-id|via|x-served-by|x-cache)$/
 
 // GitHub sends Retry-After in seconds
@@ -73,6 +74,13 @@ async function proxyToRawGithub(sha: string, token: string, req: express.Request
         if (attempt > 1) {
             console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} after ${attempt} attempts and ${Date.now() - start}ms`)
         }
+        edgeCache.responses++
+        if (upstream.headers.get('x-cache')?.startsWith('HIT')) {
+            edgeCache.hits++
+        }
+        if (edgeCache.responses % 100 === 0) {
+            console.warn(`raw.githubusercontent edge cache: ${edgeCache.hits} hits in ${edgeCache.responses} responses`)
+        }
         // fetch has already decoded the body
         const dropped = ['content-security-policy', 'content-encoding', 'content-length', 'transfer-encoding', 'connection']
         res.status(upstream.status).set(Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name))))
@@ -111,12 +119,26 @@ export async function startProxy(): Promise<void> {
     // This is useful for debugging in case the proxy isn't working
     console.warn(`Proxy is using branch ${branch.name} (${branch.commit.sha})`)
 
+    // raw.githubusercontent caches per token, and each job's GITHUB_TOKEN is different, so jobs only share its cache with one token
+    let rawToken = token
+    const readToken = process.env.READ_TOKEN
+    if (readToken) {
+        const probe = await fetch(`https://raw.githubusercontent.com/densitydb/densitydb.github.io/${branch.commit.sha}/index.html`, { method: 'HEAD', headers: { authorization: `Bearer ${readToken}` } })
+        if (probe.status >= 400 && probe.status < 500) {
+            console.warn(`READ_TOKEN got ${probe.status} from raw.githubusercontent, so the proxy uses GITHUB_TOKEN`)
+        }
+        else {
+            rawToken = readToken
+        }
+    }
+    console.warn(`Proxy is using ${rawToken === token ? 'GITHUB_TOKEN' : 'READ_TOKEN'} for raw.githubusercontent`)
+
     const app = express()
 
     app.use(compression({ enforceEncoding: 'gzip' }))
 
     app.use(express.static('test/density-db'))
-    app.get('*', (req, res, next) => { proxyToRawGithub(branch.commit.sha, token, req, res).catch(next) })
+    app.get('*', (req, res, next) => { proxyToRawGithub(branch.commit.sha, rawToken, req, res).catch(next) })
 
     app.listen(port())
 }
