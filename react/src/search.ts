@@ -453,7 +453,7 @@ function searchResultFor(searchIndex: NormalizedSearchIndex, i: number, decoder:
     }
 }
 
-type SemanticStatSearch = (query: string, numResults: number) => SemanticStatMatch[]
+type SemanticStatSearch = (query: string) => SemanticStatMatch[]
 
 // Fuzzy results worse than this rank below semantic results
 const maxGoodMatchScore = 0.15
@@ -462,13 +462,13 @@ const minSimilarity = 0.55
 
 function addSemanticStatResults(scoredResults: ScoredSearchResult[], semanticSearch: SemanticStatSearch, statEntries: DefaultMap<number, number[]>, searchIndex: NormalizedSearchIndex, params: SearchParams): SearchResult[] {
     const decoder = new TextDecoder()
-    const semantic = semanticSearch(params.unnormalizedPattern, 2).filter(match => match.similarity >= minSimilarity).flatMap((match) => {
+    const semantic = semanticSearch(params.unnormalizedPattern).filter(match => match.similarity >= minSimilarity).flatMap((match) => {
         const entries = statEntries.get(match.statisticIndex).filter(i => isAllowedToBeShown(searchIndex.typeIndicies[i], params.showSettings))
         const entry = entries.find(i => searchIndex.typeIndicies[i] === match.typeIndex)
             ?? entries.find(i => searchIndex.typeIndicies[i] === params.prioritizeTypeIndex)
             ?? entries.at(0)
         return entry === undefined ? [] : [searchResultFor(searchIndex, entry, decoder)]
-    })
+    }).slice(0, 2)
     const merged = [
         ...scoredResults.filter(scored => scored.normalizedMatchScore <= maxGoodMatchScore).map(scored => scored.result),
         ...semantic,

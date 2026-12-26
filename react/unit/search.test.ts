@@ -77,6 +77,7 @@ nthResult(test)(0, 'agriculture by riding', 'Natural resources and agriculture o
 nthResult(test)(0, 'smokers by county', 'Smoking % by County', undefined, 'allUniverses') // no words in common
 nthResult(test)(0, 'smokers', 'Smoking % by City', 'City', 'allUniverses')
 nthResult(test)(0, 'dewitt', 'DeWitt County, Texas, USA', undefined, 'allUniverses') // embeds close to "Mean high dewpt"
+nthResult(test)(1, 'farm jobs', 'Employed in Agriculture, forestry, fishing and hunting % by CA Census Division', undefined, 'Canada') // the closest match has no Canadian data
 
 void test('do not leave slow mode on', () => {
     assert.equal(simulateSlowSearchDelayMs, undefined)

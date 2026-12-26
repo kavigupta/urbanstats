@@ -80,11 +80,11 @@ const typeWords = typesInOrder.map(type => normalize(type).split(' ').map(singul
 
 export interface SemanticStatMatch { statisticIndex: number, typeIndex: number | undefined, similarity: number }
 
-export async function loadStatSemanticSearch(): Promise<(query: string, numResults: number) => SemanticStatMatch[]> {
+export async function loadStatSemanticSearch(): Promise<(query: string) => SemanticStatMatch[]> {
     const embed = await loadEmbedder()
     const statVectors = statistic_name_list.map(embed)
 
-    return (query, numResults) => {
+    return (query) => {
         let queryWords = normalize(query).split(' ').filter(word => word !== '')
         const singularQueryWords = queryWords.map(singular)
 
@@ -111,6 +111,5 @@ export async function loadStatSemanticSearch(): Promise<(query: string, numResul
                 similarity: vector.reduce((total, value, i) => total + value * queryVector[i], 0),
             }))
             .sort((first, second) => second.similarity - first.similarity)
-            .slice(0, numResults)
     }
 }

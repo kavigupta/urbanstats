@@ -89,7 +89,7 @@ const queries: [string, VariableName[]][] = [
 void test('most queries find their statistic in the top 5', async () => {
     const search = await loadStatSemanticSearch()
     const misses = queries.filter(([query, expected]) => {
-        const found = search(query, 5).map(match => match.statisticIndex)
+        const found = search(query).slice(0, 5).map(match => match.statisticIndex)
         return !statistic_variables_info.variableNames.some(({ varName, index }) => expected.includes(varName) && found.includes(index))
     }).map(([query]) => query)
     // The model has no world knowledge, so it is expected to miss some, e.g. "food deserts"
