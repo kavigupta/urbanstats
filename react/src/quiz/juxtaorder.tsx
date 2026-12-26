@@ -14,7 +14,7 @@ import { QuizMap, renderQuestion } from './quiz-question'
 const numRegions = 5
 
 export interface JuxtaorderPuzzle {
-    date: number
+    debug: number
     // Slot i must beat slot i + 1 on questions[i]
     questions: string[]
     // Shuffled; values[i][j] is regions[j]'s value for questions[i]
@@ -35,7 +35,7 @@ function satisfies(order: number[], stats: number[], value: (stat: number, geo: 
     return stats.every((stat, i) => value(stat, order[i]) > value(stat, order[i + 1]))
 }
 
-export async function sampleJuxtaorder(date: number): Promise<JuxtaorderPuzzle> {
+export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle> {
     const quiz = quiz_infinite.reduce((a, b) => a.juxtaVersion > b.juxtaVersion ? a : b)
     const [tronches, data] = await Promise.all([
         Promise.all(quiz.questionDistribution[0].map(chunk => loadProtobuf(chunk.path, 'QuizQuestionTronche'))),
@@ -57,7 +57,7 @@ export async function sampleJuxtaorder(date: number): Promise<JuxtaorderPuzzle> 
         }
     }
 
-    const rng = seedrandom(`juxtaorder-${date}`)
+    const rng = seedrandom(`juxtaorder-${debug}`)
     const choose = <T,>(xs: T[]): T => xs[Math.floor(rng() * xs.length)]
     const perms = permutations(numRegions)
     for (let attempt = 0; attempt < 1_000_000; attempt++) {
@@ -90,7 +90,7 @@ export async function sampleJuxtaorder(date: number): Promise<JuxtaorderPuzzle> 
         const longnames = shuffled.map(g => quiz.allGeographies[g])
         const articles = await loadArticlesFromPossibleSymlink(longnames)
         return {
-            date,
+            debug,
             questions: stats.map(s => quiz.statQuestionNames[s]),
             regions: articles.map((article, i) => ({ longname: longnames[i], shortname: article.shortname })),
             values: stats.map(s => shuffled.map(g => value(s, g))),
@@ -232,11 +232,11 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     const shareRef = useRef<HTMLButtonElement>(null)
     const produceSummary = (): Promise<[string, string]> => Promise.resolve([
         [
-            `Juxtaörder ${puzzle.date}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
+            `Juxtaörder ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
             '',
             ...history.map(guess => guess.results.map(x => x ? colors.juxtastat.correctEmoji : colors.juxtastat.incorrectEmoji).join('')),
         ].join('\n'),
-        `https://urbanstats.org/juxtaörder.html?date=${puzzle.date}`,
+        `https://urbanstats.org/juxtaörder.html?debug=${puzzle.debug}`,
     ])
 
     return (
