@@ -25,7 +25,7 @@ interface MapProps {
     interactive?: boolean
 }
 
-export function QuizMap({ longname, color, attribution, style, interactive }: MapProps): ReactNode {
+export function QuizMap({ longname, color, attribution, style, interactive = true }: MapProps): ReactNode {
     const [mapRef, setMapRef] = useState<MapRef | null>(null)
 
     const { features, geometries } = usePolygonFeatures(useMemo(() => [
