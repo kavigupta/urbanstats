@@ -6,6 +6,7 @@ import { loadProtobuf } from '../load_json'
 import { useColors } from '../page_template/colors'
 import { PageTemplate } from '../page_template/template'
 import { loadArticlesFromPossibleSymlink } from '../utils/symlinks'
+import { zIndex } from '../utils/zIndex'
 
 import { renderQuestion } from './quiz-question'
 
@@ -71,6 +72,10 @@ export async function sampleJuxtaorder(date: number): Promise<JuxtaorderPuzzle> 
         if (geos.length !== numRegions || new Set(geos).size !== numRegions || new Set(stats).size !== stats.length) {
             continue
         }
+        // A missing value would lose every comparison, ruling out orders for reasons the player can't see
+        if (geos.some(g => stats.some(stat => Number.isNaN(value(stat, g))))) {
+            continue
+        }
         const numSolutions = perms.filter(p => satisfies(p.map(i => geos[i]), stats, value)).length
         if (numSolutions !== 1) {
             continue
@@ -94,9 +99,10 @@ export async function sampleJuxtaorder(date: number): Promise<JuxtaorderPuzzle> 
 export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): ReactNode {
     const colors = useColors()
     const [slots, setSlots] = useState<(number | undefined)[]>(Array(numRegions).fill(undefined))
+    // Results of the guess currently in the slots, which is locked once confirmed
     const [results, setResults] = useState<boolean[] | undefined>(undefined)
-    const [guesses, setGuesses] = useState(0)
-    const [dragging, setDragging] = useState<number | undefined>(undefined)
+    const [history, setHistory] = useState<{ order: number[], results: boolean[] }[]>([])
+    const [drag, setDrag] = useState<{ region: number, startX: number, startY: number, x: number, y: number } | undefined>(undefined)
 
     const place = (region: number, target: number | undefined): void => {
         const source = slots.indexOf(region)
@@ -109,39 +115,58 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
             }
         }
         setSlots(newSlots)
-        setResults(undefined)
     }
 
-    const dropTarget = (target: number | undefined): React.HTMLAttributes<HTMLDivElement> => ({
-        onDragOver: (e) => { e.preventDefault() },
-        onDrop: (e) => {
-            e.preventDefault()
-            if (dragging !== undefined) {
-                place(dragging, target)
-            }
-            setDragging(undefined)
-        },
-    })
+    const drop = (x: number, y: number): void => {
+        if (drag === undefined) {
+            return
+        }
+        // The dragged chip is under the pointer, so look past it
+        const target = document.elementsFromPoint(x, y).find(el => el instanceof HTMLElement && el.dataset.slot !== undefined) as HTMLElement | undefined
+        if (target !== undefined) {
+            place(drag.region, target.dataset.slot === 'pool' ? undefined : Number(target.dataset.slot))
+        }
+        setDrag(undefined)
+    }
 
-    const chip = (region: number): ReactNode => (
-        <div
-            key={region}
-            draggable
-            onDragStart={() => { setDragging(region) }}
-            onDragEnd={() => { setDragging(undefined) }}
-            title={puzzle.regions[region].longname}
-            style={{
-                padding: '0.5em 1em',
-                borderRadius: '0.5em',
-                background: colors.unselectedButton,
-                color: colors.textMain,
-                cursor: 'grab',
-                userSelect: 'none',
-            }}
-        >
-            {puzzle.regions[region].shortname}
-        </div>
-    )
+    const chip = (region: number, interactive: boolean): ReactNode => {
+        const dragged = interactive && drag?.region === region
+        const handlers: React.HTMLAttributes<HTMLDivElement> = interactive && results === undefined
+            ? {
+                    onPointerDown: (e) => {
+                        e.currentTarget.setPointerCapture(e.pointerId)
+                        setDrag({ region, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
+                    },
+                    onPointerMove: (e) => {
+                        if (dragged) {
+                            setDrag({ ...drag, x: e.clientX, y: e.clientY })
+                        }
+                    },
+                    onPointerUp: (e) => { drop(e.clientX, e.clientY) },
+                    onPointerCancel: () => { setDrag(undefined) },
+                }
+            : {}
+        return (
+            <div
+                key={region}
+                {...handlers}
+                title={puzzle.regions[region].longname}
+                style={{
+                    padding: '0.5em 1em',
+                    borderRadius: '0.5em',
+                    background: colors.unselectedButton,
+                    color: colors.textMain,
+                    cursor: handlers.onPointerDown === undefined ? undefined : dragged ? 'grabbing' : 'grab',
+                    userSelect: 'none',
+                    touchAction: 'none',
+                    position: 'relative',
+                    ...(dragged ? { zIndex: zIndex.juxtaorderDraggedRegion, transform: `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)` } : {}),
+                }}
+            >
+                {puzzle.regions[region].shortname}
+            </div>
+        )
+    }
 
     const boxStyle: React.CSSProperties = {
         minHeight: '3em',
@@ -153,43 +178,73 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         justifyContent: 'center',
     }
 
+    // Only the live board's boxes carry data-slot, so drops can't land in a previous guess
+    const board = (order: (number | undefined)[], boardResults: boolean[] | undefined, live: boolean): ReactNode => order.map((region, i) => (
+        <React.Fragment key={i}>
+            <div data-slot={live ? i : undefined} style={boxStyle}>
+                {region !== undefined ? chip(region, live) : undefined}
+            </div>
+            {i < puzzle.questions.length
+                ? (
+                        <div style={{ padding: '0.5em 1em' }}>
+                            {boardResults !== undefined ? (boardResults[i] ? '✅ ' : '❌ ') : '▲ '}
+                            {renderQuestion(puzzle.questions[i])}
+                        </div>
+                    )
+                : undefined}
+        </React.Fragment>
+    ))
+
     const pool = puzzle.regions.map((_, i) => i).filter(i => !slots.includes(i))
     const filled = slots.every(x => x !== undefined)
 
     const confirm = (): void => {
         const order = slots as number[]
-        const r = puzzle.values.map((values, i) => values[order[i]] > values[order[i + 1]])
-        setResults(r)
-        setGuesses(guesses + 1)
+        setResults(puzzle.values.map((values, i) => values[order[i]] > values[order[i + 1]]))
     }
+
+    const tryAgain = (): void => {
+        setHistory([...history, { order: slots as number[], results: results! }])
+        setResults(undefined)
+    }
+
+    const solved = results?.every(x => x) ?? false
+    const guesses = history.length + 1
 
     return (
         <PageTemplate>
             <div style={{ maxWidth: '40em', margin: 'auto' }}>
                 <h1>Juxtaörder</h1>
                 <p>Drag the regions into the boxes so that each region beats the one below it on the question between them.</p>
-                <div {...dropTarget(undefined)} style={{ ...boxStyle, gap: '0.5em', flexWrap: 'wrap', marginBottom: '1em' }}>
-                    {pool.map(chip)}
+                <div data-slot="pool" style={{ ...boxStyle, gap: '0.5em', flexWrap: 'wrap', marginBottom: '1em' }}>
+                    {pool.map(region => chip(region, true))}
                 </div>
-                {slots.map((region, i) => (
-                    <React.Fragment key={i}>
-                        <div {...dropTarget(i)} style={boxStyle}>
-                            {region !== undefined ? chip(region) : undefined}
-                        </div>
-                        {i < puzzle.questions.length
-                            ? (
-                                    <div style={{ padding: '0.5em 1em' }}>
-                                        {results !== undefined ? (results[i] ? '✅ ' : '❌ ') : '▲ '}
-                                        {renderQuestion(puzzle.questions[i])}
+                {board(slots, results, true)}
+                {results === undefined
+                    ? (
+                            <button disabled={!filled} onClick={confirm} style={{ marginTop: '1em', padding: '0.5em 1em' }}>
+                                Confirm
+                            </button>
+                        )
+                    : solved
+                        ? <p>{`Solved in ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}!`}</p>
+                        : (
+                                <button onClick={tryAgain} style={{ marginTop: '1em', padding: '0.5em 1em' }}>
+                                    Try again
+                                </button>
+                            )}
+                {history.length > 0
+                    ? (
+                            <>
+                                <h2>Previous guesses</h2>
+                                {history.map((guess, g) => (
+                                    <div key={g} style={{ marginBottom: '2em' }}>
+                                        {board(guess.order, guess.results, false)}
                                     </div>
-                                )
-                            : undefined}
-                    </React.Fragment>
-                ))}
-                <button disabled={!filled} onClick={confirm} style={{ marginTop: '1em', padding: '0.5em 1em' }}>
-                    Confirm
-                </button>
-                {results?.every(x => x) ? <p>{`Solved in ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}!`}</p> : undefined}
+                                ))}
+                            </>
+                        )
+                    : undefined}
             </div>
         </PageTemplate>
     )
