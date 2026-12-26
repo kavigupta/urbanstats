@@ -1,4 +1,4 @@
-import { comparisonPage, downloadCSV, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForSelectedSearchResult } from './playwright_utils'
+import { comparisonPage, downloadCSV, downloadImage, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForSelectedSearchResult } from './test_utils'
 
 urbanstatsFixture('transpose comparision', `${target}/comparison.html?longnames=%5B%22China%22%2C%22USA%22%2C%22Japan%22%2C%22Indonesia%22%5D&s=6TunChiToWxwZeDP`, {}, () => {
     test('renders transpose comparision', async ({ page }, testInfo) => {

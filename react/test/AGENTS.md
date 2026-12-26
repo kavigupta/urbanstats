@@ -21,7 +21,7 @@ That's the whole thing. In particular:
 - **Tests failing on main often mean a stale site repository.** Run `./refresh-site.sh`
   before investigating. It resets the site repository this checkout's watcher serves to
   `origin/main`, discarding any local commits, and waits for the rebuild.
-- `--test` is required. It may be a glob (`'test/mapper-*.test.ts'`); quote it so the
+- `--test` is required. It may be a glob (`'test/mapper-*.spec.ts'`); quote it so the
   shell doesn't expand it first. To narrow further, use `test.only` inside the test file.
   A hook rejects runs over files without `.only` unless the command contains
   `ALLOW_WHOLE_E2E_FILE=1`, which is for a first run of a file or when the user asks for it.
@@ -30,7 +30,7 @@ That's the whole thing. In particular:
 - **A run that finds changed snapshots prints a link to the snapshot diff viewer**, covering only the
   tests it ran. The page needs the dev server up, since that is what serves the local
   `changed_snapshots`, `delta` and `reference_test_snapshots`. To accept what the run produced without
-  rerunning it: `npm run update-snapshots -- '--test=test/mapper-ux_x1.test.ts'`.
+  rerunning it: `npm run update-snapshots -- '--test=test/mapper-ux_x1.spec.ts'`.
 - **To see how references changed between git refs**, with no test run, open the viewer with
   `?base=<ref>&head=<ref>`, or just `?base=<ref>` for the working tree. It computes the deltas
   itself, with CI's tolerances.
@@ -45,15 +45,9 @@ That's the whole thing. In particular:
   A `PreToolUse` hook in [`.claude/settings.json`](../../.claude/settings.json) rejects
   the piped form.
 
-## Playwright and TestCafe
-
-The suite is moving from TestCafe to Playwright. `test/<name>.spec.ts` files are Playwright
-tests and `test/<name>.test.ts` files are TestCafe tests. Write new tests in Playwright. The
-runner, `--test`, snapshots and CI treat both the same way. `--live` is TestCafe only.
-
 ## The snapshot diff viewer test
 
-`snapshot-diff-viewer.test.ts` also starts a server of its own: a second dev server on a free port,
+`snapshot-diff-viewer.spec.ts` also starts a server of its own: a second dev server on a free port,
 with its own output path and a local run it builds in a temporary directory, so it leaves the
 running dev server and your `changed_snapshots` alone.
 
@@ -62,9 +56,9 @@ running dev server and your `changed_snapshots` alone.
 These are the exception to the rule above: they need a second server, the embed Worker, and they
 start it themselves.
 
-- `embed_worker.test.ts` reuses a Worker already listening on 8787 and otherwise starts one, taking
+- `embed_worker.spec.ts` reuses a Worker already listening on 8787 and otherwise starts one, taking
   it down with the runner. Starting your own first with `npm run og-preview` saves the wait.
-- `embed_worker_resources.test.ts` starts a Worker of its own on 8797, so that nothing else's
+- `embed_worker_resources.spec.ts` starts a Worker of its own on 8797, so that nothing else's
   requests land in what it measures. It can run alongside anything using the shared one.
 - The card screenshots are the Worker's PNG itself, drawn from the vector tiles snapshotted in
   `test/assets/og-tiles` rather than from openfreemap, so openfreemap's next planet build cannot
@@ -77,20 +71,29 @@ See [`../cf-og-worker/README.md`](../cf-og-worker/README.md).
 ## Ports
 
 Tests target `http://localhost:$PORT`, defaulting to 8000. A checkout that runs
-alongside another one sets `PORT` and `TESTCAFE_PORT` in `.envrc`, and `direnv`
-only applies those to interactive shells — so a non-interactive shell will silently
+alongside another one sets `PORT` in `.envrc`, and `direnv`
+only applies it to interactive shells — so a non-interactive shell will silently
 test against the wrong site (or fail to connect) unless you go through
 `direnv exec .`. `URBANSTATS_TEST_TARGET` overrides the URL entirely.
 
+## The quiz tests
+
+The quiz tests start their own backend (`urbanstats-persistent-data`) on `$PORT + 46579`, so
+54579 for the default 8000, with its database in `urbanstats-persistent-data/test-$PORT.sqlite3`,
+and stop it when the run ends. The site works out the same backend port from the port it is
+served on, so runs on different site ports get separate backends and databases and can run at
+the same time. `PORT` can be at most 18956, since the backend port can't pass 65535. Don't start
+a backend yourself: a run reuses whatever is already listening on its backend port, and one
+started any other way is reading a different database.
+
 ## Other flags
 
-`--live` watches the test file and re-runs it, and `--compare=true` runs the screenshot
-comparison. See [README.md](README.md) for the Docker modes in full, worked examples of
+`--compare=true` runs the screenshot comparison. See [README.md](README.md) for the Docker modes in full, worked examples of
 regenerating references, and the caveats on each.
 
 ## The memory tests
 
-`memory_*.test.ts` need `--docker=ci` and a production bundle, and the ceiling they assert fails
+The `memory_*` tests need `--docker=ci` and a production bundle, and the ceiling they assert fails
 locally whatever the code does — read [MEMORY.md](MEMORY.md) before touching one.
 `npm run test:memory-ab -- --site=<site-folder> --test=<test> --base=<ref> --head=<ref>` measures
 two refs and prints the delta.

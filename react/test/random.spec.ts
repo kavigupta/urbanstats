@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { checkSidebarTextboxes, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './playwright_utils'
+import { checkSidebarTextboxes, clickUniverseFlag, target, test, urbanstatsFixture, waitForLoading, withHamburgerMenu } from './test_utils'
 
 const repeats = 15
 
@@ -29,10 +29,6 @@ async function assertCorrect(page: Page): Promise<void> {
     await assertIsArticle(page)
     assertNoSetUniverse(page)
     assertNoSpecials(page)
-}
-
-async function clickUniverseFlag(page: Page, universe: string): Promise<void> {
-    await page.locator(`img.universe-selector-option[src="/icons/flags/${encodeURIComponent(universe)}.png"]`).click()
 }
 
 urbanstatsFixture('random-usa-by-population', `${target}/random.html?sampleby=population&universe=USA`, {}, () => {

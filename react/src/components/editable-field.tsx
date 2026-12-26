@@ -44,8 +44,12 @@ export function EditableString(props: {
 
     const selectAll = (): void => {
         setTimeout(() => {
+            // An error message can remount the field before this runs
+            if (contentEditable.current === null) {
+                return
+            }
             const range = document.createRange()
-            range.selectNodeContents(contentEditable.current!)
+            range.selectNodeContents(contentEditable.current)
             const selection = window.getSelection()
             selection?.removeAllRanges()
             selection?.addRange(range)

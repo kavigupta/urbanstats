@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  fontnik: true
+  protobufjs: true
+  workerd: true
+  registry-js: false

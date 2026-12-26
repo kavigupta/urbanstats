@@ -1,30 +1,25 @@
-import { existsSync } from 'fs'
 import fs from 'fs/promises'
-import os from 'os'
 import path from 'path'
 
 import chalkTemplate from 'chalk-template'
 import { execa, ExecaChildProcess } from 'execa'
 import { globSync } from 'glob'
-import createTestCafe from 'testcafe'
 import { z } from 'zod'
 import { argumentParser } from 'zodcli'
 
 import { port } from '../../port'
 
 import { checkSnapshots } from './check-snapshots'
-import { chromeArgs } from './chrome-args'
 import { startProxy } from './ci_proxy'
 import { github } from './github-utils'
 import { runE2eTestsDocker } from './run-e2e-tests-docker'
-import { testCafePorts } from './testcafe-ports'
-import { booleanArgument, changedSnapshots, getTOTPWait, setTOTPWait, testFile, TestHistory, TestResult, testsFromGlobs, updateReferences, writeChangedSnapshotsManifest } from './util'
+import { booleanArgument, changedSnapshots, getA11yOnlyFailures, getTOTPWait, setA11yOnlyFailures, setTOTPWait, testFile, TestHistory, TestResult, testsFromGlobs, updateReferences, writeChangedSnapshotsManifest } from './util'
 
 const options = argumentParser({
     options: z.object({
         proxy: booleanArgument({ defaultValue: false }),
         browser: z.union([z.literal('chrome'), z.literal('chromium')]).default('chrome'),
-        test: z.array(z.string()).default(() => { throw new Error(`Missing --test=<glob> argument. E.g. npm run test:e2e -- --test='test/*.test.ts'`) }),
+        test: z.array(z.string()).default(() => { throw new Error(`Missing --test=<glob> argument. E.g. npm run test:e2e -- --test='test/*.spec.ts'`) }),
         headless: booleanArgument({ defaultValue: true }),
         video: booleanArgument({ defaultValue: false }),
         compare: booleanArgument({ defaultValue: false }),
@@ -33,7 +28,6 @@ const options = argumentParser({
         timeLimitSeconds: z.optional(z.coerce.number().int()), // Enforced at 1x if the test file has changed compared to `baseRef`. Otherwise, enforced at 2x
         tries: z.optional(z.coerce.number().int()).default(1), // Enforced at 1x if the test file has changed compared to `baseRef`. Otherwise, enforced at 2x
         baseRef: z.optional(z.string()),
-        live: booleanArgument({ defaultValue: false }),
         // `ci` runs tests in an environment very similar to the CI. `host-arch` builds that environment for the
         // host's architecture instead, which is much faster on an ARM Mac, but renders differently enough that
         // `--compare` no longer matches the reference screenshots.
@@ -75,9 +69,9 @@ if (options.proxy) {
     await startProxy()
 }
 
-const testcafe = await createTestCafe('localhost', ...testCafePorts())
-
 const testHistory: TestHistory = []
+
+const playwrightReport = path.resolve('test-results/report.json')
 
 const gh = process.env.GITHUB_ACTIONS ? await github() : undefined
 
@@ -125,7 +119,7 @@ for (const test of tests) {
                     console.warn(`::endgroup::`)
                 }
                 // The next attempt deletes these. Kept apart from them so they can't become references.
-                await Promise.all(globSync([`test_snapshots/${test}/**/*.error.png`, `{delta,changed_snapshots}/${test}/**`], { nodir: true, ignore: 'changed_snapshots/**/*.error.png' })
+                await Promise.all(globSync([`test_snapshots/${test}/**/*.error.png`, `{delta,changed_snapshots,debug_logs}/${test}/**`], { nodir: true, ignore: 'changed_snapshots/**/*.error.png' })
                     .map(file => fs.cp(file, `failed_attempts/${test}/${retries + 1}/${file}`)))
                 retries++
         }
@@ -214,35 +208,13 @@ async function testFileDidChange(test: string): Promise<boolean> {
     })
 }
 
-function testCafeRunner(test: string): Runner {
-    let runner = testcafe[options.live ? 'createLiveModeRunner' : 'createRunner']()
-        .src(testFile(test))
-        .browsers([`chrome:${options.browser}${options.remoteDebuggingPort ? `:cdpPort=${options.remoteDebuggingPort}` : ''} ${[
-            ...chromeArgs,
-            ...(options.remoteDebuggingPort ? [`--remote-debugging-port=${options.remoteDebuggingPort}`] : []),
-        ].join(' ')}`])
-        // Explicitly interpolate test here so we don't add the error to the directory
-        // Pattern is only used for take on fail, we make our own pattern otherwise
-        .screenshots(`test_snapshots/${test}`, true, `\${BROWSER}/\${TEST}.error.png`)
-
-    if (options.video) {
-        runner = runner.video(`videos/${test}`, {
-            pathPattern: '${BROWSER}/${TEST}.mp4',
-        })
-    }
-
-    return runner
-}
-
 function playwrightProcess(test: string): ExecaChildProcess {
-    if (options.live) {
-        throw new Error(`--live is only for TestCafe tests. To iterate on ${testFile(test)}, narrow it with test.only.`)
-    }
-    return execa('playwright', ['test', testFile(test), ...(options.video ? [`--output=videos/${test}`] : [])], {
+    return execa('playwright', ['test', testFile(test), '--reporter=list,json', ...(options.video ? [`--output=videos/${test}`] : [])], {
         preferLocal: true,
         stdio: 'inherit',
         reject: false,
         env: {
+            PLAYWRIGHT_JSON_OUTPUT_FILE: playwrightReport,
             URBANSTATS_E2E_BROWSER: options.browser,
             URBANSTATS_E2E_VIDEO: options.video ? '1' : '0',
             ...(options.remoteDebuggingPort ? { URBANSTATS_E2E_REMOTE_DEBUGGING_PORT: `${options.remoteDebuggingPort}` } : {}),
@@ -250,48 +222,59 @@ function playwrightProcess(test: string): ExecaChildProcess {
     })
 }
 
+async function playwrightFailures({ exitCode }: { exitCode: number }): Promise<number> {
+    if (exitCode === 0) {
+        return 0
+    }
+    const report = await fs.readFile(playwrightReport, 'utf-8').catch(() => undefined)
+    const unexpected = report === undefined ? 0 : z.object({ stats: z.object({ unexpected: z.number() }) }).parse(JSON.parse(report)).stats.unexpected
+    // A file that doesn't load fails without any of its tests failing
+    return Math.max(unexpected, 1)
+}
+
 async function runTest(test: string): Promise<TestResult> {
     // Remove artifacts for test
-    await Promise.all(globSync(`{test_snapshots,delta,videos,changed_snapshots}/${test}/**`, { nodir: true }).map(file => fs.rm(file)))
+    await Promise.all(globSync(`{test_snapshots,delta,videos,changed_snapshots,debug_logs}/${test}/**`, { nodir: true }).map(file => fs.rm(file)))
 
     // Reset TOTP wait
     await setTOTPWait(test, 0)
+    await setA11yOnlyFailures(test, 0)
+    await fs.rm(playwrightReport, { force: true })
 
-    await waitForReleasedChromeProfiles()
-
-    const playwright = testFile(test).endsWith('.spec.ts') ? playwrightProcess(test) : undefined
+    const playwright = playwrightProcess(test)
 
     const runningTests = (async () => {
         const start = Date.now()
-        const assertionsPassed = playwright !== undefined
-            ? (await playwright).exitCode === 0
-            : await testCafeRunner(test).run({
-                assertionTimeout: 5000,
-                selectorTimeout: 5000,
-                disableMultipleWindows: true,
-            }) === 0
-        return { status: 'ran' as const, assertionsPassed, duration: Date.now() - start }
+        const failed = await playwrightFailures(await playwright)
+        return { status: 'ran' as const, failed, duration: Date.now() - start }
     })()
 
-    const timeLimitSeconds = options.live ? 1_000_000 : (options.timeLimitSeconds ?? 10_000) * (await testFileDidChange(test) ? 1 : 2)
+    const timeLimitSeconds = (options.timeLimitSeconds ?? 10_000) * (await testFileDidChange(test) ? 1 : 2)
 
     const result = await withTimeout(runningTests, async () => timeLimitSeconds + await getTOTPWait(test))
 
     // Waited for, so the next attempt doesn't share the display or snapshots with a dying one
-    if (result.status === 'timeout' && playwright !== undefined) {
+    if (result.status === 'timeout') {
         playwright.kill()
         await playwright
     }
 
-    const snapshotsPassed = await maybeCompare(test, result.status === 'ran' && result.assertionsPassed)
+    // The accessibility check runs after the test body, so those tests still produced all their snapshots
+    const a11yOnly = result.status === 'ran' && result.failed > 0 && result.failed === await getA11yOnlyFailures(test)
+
+    const snapshotsPassed = await maybeCompare(test, result.status === 'ran' && (result.failed === 0 || a11yOnly))
 
     if (result.status === 'timeout') {
         return { ...result, timeLimitSeconds }
     }
 
     // A test that fails stops early, so its snapshots aren't comparable
-    if (!result.assertionsPassed) {
+    if (result.failed > 0 && !a11yOnly) {
         return { status: 'failure', duration: result.duration, reason: 'assertions' }
+    }
+
+    if (a11yOnly) {
+        return { status: 'failure', duration: result.duration, reason: snapshotsPassed ? 'a11y' : 'a11y+snapshots' }
     }
 
     if (!snapshotsPassed) {
@@ -330,23 +313,6 @@ async function maybeCompare(test: string, success: boolean): Promise<boolean> {
     }
 
     return true
-}
-
-/**
- * TestCafe unlocks the last test's Chrome profile before deleting it, and deleting it kills any Chrome
- * whose arguments name it. A browser launched in between reuses the unlocked profile and dies with it.
- */
-async function waitForReleasedChromeProfiles(): Promise<void> {
-    const root = path.join(os.tmpdir(), 'testcafe')
-    const deadline = Date.now() + 15_000
-    while (Date.now() < deadline) {
-        const released = (await fs.readdir(root).catch(() => []))
-            .filter(dir => dir.startsWith('chrome-profile-') && !existsSync(path.join(root, dir, '.testcafe-lockfile')))
-        if (released.length === 0) {
-            return
-        }
-        await new Promise(resolve => setTimeout(resolve, 100))
-    }
 }
 
 async function withTimeout<T>(promise: Promise<T>, getTimeoutSeconds: () => Promise<number>): Promise<T | { status: 'timeout' }> {

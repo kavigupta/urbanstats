@@ -1,10 +1,12 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import { screencap, test, uncheckAllCategories, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { goto, screencap, test, uncheckAllCategories, urbanstatsFixture } from './test_utils'
 
 export const editButton = '[data-test-id=edit-mode-edit]'
 export const doneButton = '[data-test-id=edit-mode-done]'
 export const filterBox = '[data-test-id=edit-mode-filter]'
+// Above the table rather than on it, so it stays out of the table's horizontal scroll.
+export const stagingControls = '[data-test-id=staging_controls]'
 // Population is a single-stat group, so its row is the one carrying the group checkbox.
 export const populationGroup = '[data-test-id=edit_group_population]'
 
@@ -15,8 +17,7 @@ export function populationRow(page: Page): Locator {
 /** Enters staging by following a settings link with a setting already saved, without which the link silently applies. */
 export async function enterStaging(page: Page, url: string): Promise<void> {
     await page.locator('input[data-test-id=use_imperial]').click()
-    await page.goto(`${url}&s=29ZqGgHgeNSXMA9`)
-    await waitForLoading(page)
+    await goto(page, `${url}&s=29ZqGgHgeNSXMA9`)
 }
 
 /** Edit mode tests shared by the article and comparison tables. */
@@ -31,8 +32,6 @@ export function editModeSharedTests(spec: {
     expectedPlotSeries: string[]
     congressional: { page: string, expectedRegions: string[] }
 }): void {
-    // Above the table rather than on it, so it stays out of the table's horizontal scroll.
-    const stagingControls = '[data-test-id=staging_controls]'
     const mainCategory = '[data-test-id=edit_category_main]'
     const clearFilterButton = '[data-test-id=edit-mode-filter-clear]'
     const warning = '[data-test-id=article-warning]'

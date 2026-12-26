@@ -47,6 +47,8 @@ git clone --depth 1 https://github.com/densitydb/densitydb.github.io.git
 
 Ensure that you have Node version 20 or greater installed. https://nodejs.org/en/download
 
+Install pnpm 12 with `npm install -g pnpm@12`. The corepack bundled with Node can't run pnpm 12.
+
 I assume you are placing the site repository in `~/densitydb.github.io` in the following commands:
 
 To develop on the site, run:
@@ -98,12 +100,11 @@ Follow the repo setup instructions above again for the new copy.
 
 Make a second copy of `~/densitydb.github.io`, e.g. `~/densitydb.github.io.2`.
 
-Add `PORT` and `TESTCAFE_PORT` environment variables to `.envrc` in `urbanstats2` that are different from the defaults:
+Add a `PORT` environment variable to `.envrc` in `urbanstats2` that is different from the default:
 
 ```
 source venv/bin/activate
 export PORT=8001 # Default 8000
-export TESTCAFE_PORT=1339 # Default 1337, TestCafe takes two ports
 ```
 
 You'll need to run `direnv allow` again.

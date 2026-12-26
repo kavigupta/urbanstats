@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { keptByNoBasemap, urbanStatsLayerPrefix } from '../components/map-common-utils'
 
 import { elementsWithBadKeys } from './bad-keys'
-import { debugBufferEntries, Entry, makeDebugLogger } from './debug-logging'
+import { debugBufferEntries, debugBufferText, Entry, makeDebugLogger } from './debug-logging'
 
 /**
  * Indicates whether we're e2e testing.
@@ -93,6 +93,10 @@ export class TestUtils {
         return debugBufferEntries()
     }
 
+    debugLogText(): Promise<string> {
+        return debugBufferText()
+    }
+
     /** Software WebGL makes drawing map content costly, so tests leave it off until they need its pixels */
     drawMapContent = !this.isTesting
     private drawMapContentListeners = new Set<() => void>()
@@ -146,7 +150,7 @@ export class TestUtils {
 export interface TestWindow {
     'testUtils': TestUtils
     '%hammerhead%': unknown
-    // Set by test/playwright_utils.ts
+    // Set by test/test_utils.ts
     'playwrightTest': true | undefined
 }
 

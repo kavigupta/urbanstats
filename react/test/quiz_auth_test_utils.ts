@@ -1,50 +1,81 @@
-import { ClientFunction, Selector } from 'testcafe'
+import path from 'path'
+
+import { BrowserContext, expect, Locator, Page } from '@playwright/test'
+import chalkTemplate from 'chalk-template'
 import { TOTP } from 'totp-generator'
 import { z } from 'zod'
 
-import { TestWindow } from '../src/utils/TestUtils'
+import type { TestWindow } from '../src/utils/TestUtils'
 
 import { quizFixture } from './quiz_test_utils'
 import { getTOTPWait, setTOTPWait } from './scripts/util'
-import { creditTOTPWait, flaky, getCurrentTest, safeReload, target, waitForLoading } from './test_utils'
+import { goto, snapshotsFolder, target, test, waitForLoading } from './test_utils'
 
 export const email = 'urban.stats.test@pavonine.co'
 
-const chooseEmail = Selector(`[data-identifier="${email}"]`)
+export const signOutLink = (page: Page): Locator => page.locator('a', { hasText: /^Sign Out$/ })
 
-export const signOutLink = Selector('a').withExactText('Sign Out')
+export const signInLink = (page: Page): Locator => page.locator('a[data-test="googleSignIn"]')
 
-export const signInLink = Selector('a[data-test="googleSignIn"]')
+const signInButton = (page: Page): Locator => page.locator('button', { hasText: /^Sign In$/ })
 
-const signInButton = Selector('Button').withExactText('Sign In')
+// Google's pages repeat these elements, and TestCafe's selectors took the first
+const chooseEmail = (page: Page): Locator => page.locator(`[data-identifier="${email}"]`).first()
 
-const continueButton = Selector('button').withExactText('Continue')
+const continueButton = (page: Page): Locator => page.locator('button', { hasText: /^Continue$/ }).first()
 
-const totpInput = Selector('input[type=tel]')
+const totpInput = (page: Page): Locator => page.locator('input[type=tel]').first()
 
-const nextButton = Selector('button').withExactText('Next')
-const emailInput = Selector('input[type=text][aria-label*=email i]:not([aria-hidden="true"])')
-const passwordInput = Selector('input[type=password]')
+const nextButton = (page: Page): Locator => page.locator('button', { hasText: /^Next$/ }).first()
 
-// eslint-disable-next-line no-restricted-syntax -- Reporting on Google's pages, which have no page descriptor
-const pageURL = ClientFunction(() => window.location.href)
+const emailInput = (page: Page): Locator => page.locator('input[type=text][aria-label*=email i]:not([aria-hidden="true"])').first()
 
-const pageText = ClientFunction(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 300))
+const passwordInput = (page: Page): Locator => page.locator('input[type=password]').first()
+
+const signedInHeading = (page: Page): Locator => page.locator('h1', { hasText: /^Signed In!$/ })
+
+let totalTOTPWait = 0
+
+// A flaky block containing a TOTP wait would otherwise spend its whole budget sleeping, and never get a second attempt
+async function flaky<T>(page: Page, doThing: () => Promise<T>): Promise<T> {
+    const start = Date.now()
+    const startTOTPWait = totalTOTPWait
+    while (true) {
+        try {
+            return await doThing()
+        }
+        catch (error) {
+            console.error(chalkTemplate`{red flaky failed with error}`, error)
+            await page.screenshot({
+                path: path.join(snapshotsFolder(test.info()), `${test.info().title}.flaky.error.png`),
+                fullPage: true,
+            })
+            if (Date.now() - (totalTOTPWait - startTOTPWait) > start + 30 * 1000) {
+                console.error(chalkTemplate`{red flaky timed out}`)
+                throw error
+            }
+        }
+    }
+}
 
 // Google's interstitials look much alike in the error screenshot; the URL is what tells them apart.
-async function expectOrWarn(t: TestController, selector: Selector, what: string, timeout?: number): Promise<void> {
+async function expectOrWarn(page: Page, locator: Locator, what: string, timeout?: number): Promise<void> {
     try {
-        await t.expect(selector.exists).ok({ timeout })
+        await expect(locator).toBeAttached({ timeout })
     }
     catch (error) {
-        console.warn(`${what}, at ${await pageURL()}`)
-        console.warn(`showing: ${await pageText()}`)
+        console.warn(`${what}, at ${page.url()}`)
+        console.warn(`showing: ${await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 300))}`)
+        const entries = await page.evaluate(() => (window as unknown as TestWindow).testUtils.debugLog()).catch(() => undefined)
+        console.warn(entries === undefined
+            ? 'quizAuth debug log: unavailable from this page'
+            : `quizAuth debug log:\n${entries.filter(entry => entry.categories === 'quizAuth').map(entry => `${entry.tab} ${entry.text}`).join('\n')}`)
         throw error
     }
 }
 
 // A slot is a 30-second TOTP step nobody else has been given. See ../totp-worker.
-async function popTOTP(t: TestController): Promise<string> {
+async function popTOTP(page: Page): Promise<string> {
     const response = await fetch('https://dev-totp.urbanstats.org/totp-slot')
     const body = await response.text()
     let useAfter: number
@@ -57,21 +88,23 @@ async function popTOTP(t: TestController): Promise<string> {
     const wait = useAfter - Date.now()
     if (wait > 0) {
         console.warn(`TOTP waiting ${wait} ms...`)
-        await setTOTPWait(getCurrentTest(t), await getTOTPWait(getCurrentTest(t)) + wait)
-        creditTOTPWait(wait)
-        await t.wait(wait)
+        const testName = path.basename(test.info().titlePath[0], '.spec.ts')
+        await setTOTPWait(testName, await getTOTPWait(testName) + wait)
+        totalTOTPWait += wait
+        test.info().setTimeout(test.info().timeout + wait)
+        await page.waitForTimeout(wait)
     }
     console.warn(`Using TOTP for ${useAfter}`)
     const { otp } = await TOTP.generate(z.string().parse(process.env.URBAN_STATS_TEST_TOTP))
     return otp
 }
 
-async function fillTOTP(t: TestController): Promise<void> {
-    await t.expect(totpInput.exists).ok()
-    await t.typeText(totpInput, await popTOTP(t), { replace: true })
-    await t.click(nextButton)
+async function fillTOTP(page: Page): Promise<void> {
+    await expect(totpInput(page)).toBeAttached()
+    await totpInput(page).fill(await popTOTP(page))
+    await nextButton(page).click()
     try {
-        await t.expect(totpInput.exists).notOk()
+        await expect(totpInput(page)).toHaveCount(0)
         console.warn('TOTP Success')
     }
     catch (error) {
@@ -80,51 +113,44 @@ async function fillTOTP(t: TestController): Promise<void> {
     }
 }
 
-let googleCookies: CookieOptions[] | undefined
-async function googleSignIn(t: TestController): Promise<void> {
+// Playwright's contexts start with no cookies, so Google's are kept between tests
+let googleCookies: Awaited<ReturnType<BrowserContext['cookies']>> | undefined
+async function googleSignIn(page: Page): Promise<void> {
     if (googleCookies !== undefined) {
-        await t.setCookies(googleCookies)
+        await page.context().addCookies(googleCookies)
     }
-    await flaky(t, async () => {
-        await t.navigateTo('https://accounts.google.com')
+    await flaky(page, async () => {
+        await page.goto('https://accounts.google.com')
     })
-    await flaky(t, async () => {
+    await flaky(page, async () => {
         while (true) {
-            await t.wait(1000) // Wait for animation
-            if (await chooseEmail.exists) {
-                await t.click(chooseEmail)
+            await page.waitForTimeout(1000) // Wait for animation
+            if (await chooseEmail(page).count() > 0) {
+                await chooseEmail(page).click()
             }
-            else if (await emailInput.exists) {
-                await t.typeText(emailInput, email)
-                await t.click(nextButton)
+            else if (await emailInput(page).count() > 0) {
+                await emailInput(page).fill(email)
+                await nextButton(page).click()
             }
-            else if (await passwordInput.exists) {
-                await t.typeText(passwordInput, z.string().parse(process.env.URBAN_STATS_TEST_PASSWORD))
-                await t.click(nextButton)
+            else if (await passwordInput(page).count() > 0) {
+                await passwordInput(page).fill(z.string().parse(process.env.URBAN_STATS_TEST_PASSWORD))
+                await nextButton(page).click()
             }
-            else if (await totpInput.exists) {
-                await fillTOTP(t)
+            else if (await totpInput(page).count() > 0) {
+                await fillTOTP(page)
             }
             else {
-                await expectOrWarn(t, Selector('h1').withExactText('Urban Stats'), 'Google sign in reached an unhandled page')
+                await expectOrWarn(page, page.locator('h1', { hasText: /^Urban Stats$/ }).first(), 'Google sign in reached an unhandled page')
                 break
             }
         }
     })
 
-    googleCookies = (await t.getCookies()).filter(cookie => cookie.domain?.includes('google'))
+    googleCookies = (await page.context().cookies()).filter(cookie => cookie.domain.includes('google'))
 }
 
-async function googleSignOut(t: TestController): Promise<void> {
-    await flaky(t, async () => {
-        await t.navigateTo('https://accounts.google.com/Logout')
-    })
-    await t.expect(Selector('h1').withExactText('Choose an account').exists).ok()
-}
-
-export async function corruptTokens(t: TestController): Promise<void> {
-    const testEmail = email
-    const fn = (): void => {
+export async function corruptTokens(page: Page): Promise<void> {
+    await page.evaluate((testEmail) => {
         const { persistentId } = JSON.parse(localStorage.getItem('quizAuthenticationState')!) as { persistentId: string }
         localStorage.setItem('quizAuthenticationState', JSON.stringify({
             state: 'signedIn',
@@ -136,92 +162,85 @@ export async function corruptTokens(t: TestController): Promise<void> {
                 expiresAt: 0,
             },
         }))
-    }
-    await t.eval(fn, { dependencies: { testEmail } })
-    await safeReload(t)
-    await t.expect(Selector('h1').withExactText('You were signed out').exists).ok()
+    }, email)
+    await page.reload()
+    await expect(page.locator('h1', { hasText: /^You were signed out$/ })).toBeAttached()
 }
 
-const signedInHeading = Selector('h1').withExactText('Signed In!')
-const signInFailedHeading = Selector('h1').withExactText('Sign In Failed')
-
-async function signInPopup(t: TestController, enableDrive: boolean): Promise<void> {
-    if (await signInLink.exists) {
-        await t.click(signInLink)
-    }
-    else if (await signInButton.exists) {
-        await t.click(signInButton)
-    }
-    else {
-        throw new Error('no sign in link or button')
-    }
-    await t.wait(1000) // wait for loading
-    await t.click(chooseEmail)
-    await flaky(t, async () => {
-        if (await totpInput.exists) {
-            await fillTOTP(t)
+async function signInPopup(page: Page): Promise<Page> {
+    const opener = await signInLink(page).count() > 0 ? signInLink(page).first() : signInButton(page)
+    const [popup] = await Promise.all([page.waitForEvent('popup'), opener.click()])
+    await popup.waitForTimeout(1000) // wait for loading
+    await chooseEmail(popup).click()
+    await flaky(popup, async () => {
+        if (await totpInput(popup).count() > 0) {
+            await fillTOTP(popup)
         }
-        await t.expect(continueButton.exists).ok()
+        await expect(continueButton(popup)).toBeAttached()
     })
-    await t.click(continueButton)
-    const checkBox = Selector('input[type=checkbox]:not([disabled])')
-    if (enableDrive && await checkBox.exists) {
-        await t.click(checkBox)
-    }
-    while (await continueButton.exists) {
+    const outcome = popup.locator('h1', { hasText: /^(Signed In!|Sign In Failed)$/ })
+    const checkBox = popup.locator('input[type=checkbox]:not([disabled])').first()
+    // Each consent page renders after the last one's button is gone, so an empty page is polled rather than taken as the end
+    const deadline = Date.now() + 30_000
+    while (await outcome.count() === 0 && Date.now() < deadline) {
         try {
-            await t.click(continueButton)
-        }
-        catch (error) {
-            // E24: the button vanished after the check, as Google's page navigated away
-            if ((error as { code?: string }).code !== 'E24') {
-                throw error
+            if (await checkBox.count() > 0) {
+                await checkBox.check({ timeout: 5000 })
+            }
+            if (await continueButton(popup).count() > 0) {
+                await continueButton(popup).click({ timeout: 5000 })
             }
         }
+        catch {
+            // Google's page navigated away mid-action
+        }
+        await popup.waitForTimeout(500)
     }
     // Waiting on the outcome first, since waitForLoading needs the callback page to have replaced Google's.
     // Google Drive has taken 5s to answer during sign in, well past the default assertion timeout.
-    await expectOrWarn(t, Selector('h1').withText(/Signed In!|Sign In Failed/), 'Sign in popup ended on neither Signed In! nor Sign In Failed', 30000)
-    await waitForLoading()
+    await expectOrWarn(popup, outcome, 'Sign in popup ended on neither Signed In! nor Sign In Failed', 30000)
+    await waitForLoading(popup)
+    return popup
 }
 
-export async function urbanStatsGoogleSignIn(t: TestController, { enableDrive = true }: { enableDrive?: boolean } = {}): Promise<void> {
+export async function urbanStatsGoogleSignIn(page: Page): Promise<void> {
+    let popup: Page
     // Google occasionally fails the token exchange, which spends the authorization code, so the whole flow has to start over
     for (let attemptsLeft = 3; ; attemptsLeft--) {
-        await signInPopup(t, enableDrive)
-        if (!enableDrive || attemptsLeft === 1 || await signedInHeading.exists) {
+        popup = await signInPopup(page)
+        if (attemptsLeft === 1 || await signedInHeading(popup).count() > 0) {
             break
         }
-        console.warn(`Sign in failed: ${await Selector('code').innerText}. Retrying...`)
-        await t.navigateTo(`${target}/quiz.html`)
+        console.warn(`Sign in failed: ${await popup.locator('code').innerText()}. Retrying...`)
+        await popup.close()
+        await goto(page, `${target}/quiz.html`)
     }
-    await t.expect((enableDrive ? signedInHeading : signInFailedHeading).exists).ok()
-    await t.eval(() => window.close = () => { console.warn('window closed') })
-    await t.click(Selector('button').withExactText('Close Window'))
-    const consoleMessages = await t.getBrowserConsoleMessages()
-    await t.expect(consoleMessages.warn).contains('window closed')
-    await t.navigateTo(`${target}/quiz.html`)
-    await waitForLoading()
-    await waitForSync(t)
+    await expect(signedInHeading(popup)).toBeAttached()
+    const closed = popup.waitForEvent('close')
+    try {
+        await popup.locator('button', { hasText: /^Close Window$/ }).click()
+    }
+    catch (error) {
+        // The popup can close before the click action reports back
+        if (!popup.isClosed()) {
+            throw error
+        }
+    }
+    await closed
+    await goto(page, `${target}/quiz.html`)
+    await waitForSync(page)
 }
 
-export function quizAuthFixture(...args: Parameters<typeof quizFixture>): void {
-    const beforeEach = args[5]
-    const afterEach = args[6]
-    quizFixture(args[0], args[1], args[2], args[3], args[4], async (t) => {
-        await googleSignIn(t)
-        await beforeEach?.(t)
-        await t.navigateTo(args[1])
-        await waitForLoading()
-    }, async (t) => {
-        await googleSignOut(t)
-        await afterEach?.(t)
+export function quizAuthFixture(name: string, url: string, newLocalStorage: Record<string, string>, body: () => void): void {
+    quizFixture(name, url, newLocalStorage, () => {
+        test.beforeEach(async ({ page }) => {
+            await googleSignIn(page)
+            await goto(page, url)
+        })
+        body()
     })
 }
 
-export async function waitForSync(t: TestController): Promise<void> {
-    const isSyncing = ClientFunction(() => (window as unknown as TestWindow).testUtils.testSyncing)
-    do {
-        await t.wait(1000)
-    } while (await isSyncing())
+export async function waitForSync(page: Page): Promise<void> {
+    await expect.poll(() => page.evaluate(() => (window as unknown as TestWindow).testUtils.testSyncing), { timeout: 60_000 }).toBe(false)
 }

@@ -27,7 +27,7 @@ Only comment on things that are actually problematic. No praise-only comments, n
 - **Memory leaks in React**: event listeners or subscriptions added without cleanup, growing arrays stored in refs across re-renders, closures capturing stale large objects
 - **Unnecessary re-renders**: React components that receive new object/array references on every render as props, missing `useMemo`/`useCallback` for expensive computations passed to child components
 - **Missing loading/error states in UI**: new data fetches without corresponding loading spinners, skeleton screens, or error fallbacks — leaves users staring at blank content
-- **Accessibility regressions**: missing alt text on images, non-interactive elements given click handlers without keyboard support, broken tab order
+- **Accessibility regressions** that axe-core in the e2e tests can't see: non-interactive elements given click handlers without keyboard support, broken tab order, state shown only by colour, link or button text that is meaningless out of context (a bare number, "click here"), focus left at the top of the page after scrolling to a target, headings or lists built from plain `div`s, missing alt text on images in states no e2e test ends on
 - **Browser compatibility**: use of newer JS/CSS APIs (e.g., `structuredClone`, `container queries`, `:has()`) without checking if they're supported by the target browsers
 - **Map rendering issues**: changes to GeoJSON handling, layer ordering, or zoom-level thresholds that could cause visual glitches, missing regions, or overlapping labels on the map
 - **URL and routing breakage**: changes to URL structure or query parameters that would break existing bookmarks, shared links, or SEO — the site has publicly indexed pages
@@ -55,3 +55,28 @@ Only comment on things that are actually problematic. No praise-only comments, n
 - **Hardcoded values that should be constants or config**: magic numbers, URLs, or thresholds buried in logic that will be hard to find and update later
 - **New dependencies**: added without clear justification, especially large or unmaintained packages
 - **Test coverage gaps**: new code paths or branches that aren't exercised by any existing test, especially edge cases in statistical computations
+
+## Writing the review
+
+Both the `/claude-review` GitHub workflow and the local `claude-review` skill follow this section.
+Only where the diff comes from and where the review goes differ between them.
+
+Review the diff for code quality and best practices, potential bugs, performance, security, and test
+coverage, as well as the items above. Be constructive and helpful.
+
+Each finding is about specific lines in the new version of a file: a path, the first and last line
+it covers (`start_line` and `line`, leaving out `start_line` for a single line), and a
+comment. When suggesting a concrete code change, put the replacement in a GitHub suggestion block
+instead of a plain code block:
+
+````suggestion
+replacement line(s) here
+````
+
+A suggestion replaces exactly the lines from `start_line` to `line`, so set them to the first and
+last affected line. Only use a suggestion block when you can provide a complete, correct replacement.
+If the fix needs broader context or is ambiguous, explain it in prose instead.
+
+The review's summary is only for an overarching issue with the change as a whole. Don't summarize
+the findings in it and don't praise. If there are no findings, the review is exactly "LGTM", which
+confirms that the review ran.

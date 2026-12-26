@@ -194,7 +194,7 @@ jobs:
       - build-frontend
       - list-e2e-tests
     # Each matrix entry is a few lanes (see list-e2e-tests.ts), each run in its own container on the host, so that they don't
-    # share ports, the proxy, /tmp, the downloads folder or the quiz backend.
+    # share ports, the proxy, /tmp or the quiz backend.
     strategy:
       fail-fast: false
       matrix:
@@ -231,7 +231,7 @@ jobs:
               "git config --global --add safe.directory '*' && npm run test:e2e -- \
                 --proxy=true \
                 --browser=chromium \
-                --test='test/$2.{test,spec}.ts' \
+                --test='test/$2.spec.ts' \
                 --headless=true \
                 --compare=true \
                 --time-limit-seconds=500 \
@@ -288,6 +288,13 @@ jobs:
         with:
           name: error_screenshots-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
           path: react/test_snapshots/**/*.error.png
+          if-no-files-found: ignore
+      # The in-browser debug log of each failed test
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled()"
+        with:
+          name: debug_logs-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
+          path: react/debug_logs
           if-no-files-found: ignore
       # What the attempts before each test's last one left, which is all there is of a flake that passed on retry
       - uses: actions/upload-artifact@v4

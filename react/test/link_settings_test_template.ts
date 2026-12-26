@@ -1,9 +1,8 @@
 import { expect, Page } from '@playwright/test'
 
-import { editButton, filterBox } from './edit_mode_test_template'
-import { enterEditMode, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './playwright_utils'
+import { editButton, filterBox, stagingControls } from './edit_mode_test_template'
+import { enterEditMode, goto, loaded, screencap, target, test, urbanstatsFixture, waitForLoading, withEditMode } from './test_utils'
 
-const stagingControls = '[data-test-id=staging_controls]'
 const histogramPanel = '.histogram-svg-panel'
 const histogramRelative = '[data-test-id=histogram_relative]'
 const expandToggle = '.expand-toggle'
@@ -20,11 +19,6 @@ async function openTree(page: Page): Promise<void> {
         await expandMain.click()
         await expect(page.locator('[data-category-id=main][aria-label^="Collapse "]:not(.sidebar-section *)')).toBeVisible()
     }
-}
-
-async function goto(page: Page, url: string): Promise<void> {
-    await page.goto(url)
-    await waitForLoading(page)
 }
 
 async function expectInputTestIdValues(page: Page, mapping: Record<string, boolean>): Promise<void> {
@@ -219,7 +213,7 @@ export function linkSettingsTests(baseLink: string): void {
     let histogramLinkWithRelativeChanged: string
     let histogramLinkWithBar: string
 
-    urbanstatsFixture('generate histogram link', baseUrl, { beforeEach: waitForLoading }, () => {
+    urbanstatsFixture('generate histogram link', baseUrl, loaded, () => {
         test('open histogram', async ({ page }) => {
             await page.locator(expandToggle).first().click()
             await expect(page.locator(histogramPanel)).toBeVisible()
@@ -292,7 +286,7 @@ export function linkSettingsTests(baseLink: string): void {
     /*
      * Test that settings included in the link, but not visible, are not applied
      */
-    urbanstatsFixture('generate hidden histogram link', baseUrl, { beforeEach: waitForLoading }, () => {
+    urbanstatsFixture('generate hidden histogram link', baseUrl, loaded, () => {
         test('open histogram, and changed to non-relative, but then hide stat path', async ({ page }) => {
             await page.locator(expandToggle).first().click()
             await page.locator(histogramRelative).click()

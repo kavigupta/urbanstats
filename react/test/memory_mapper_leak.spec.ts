@@ -1,0 +1,14 @@
+import { expect } from '@playwright/test'
+
+import { loaded, memoryUsage, replaceInput, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
+
+urbanstatsFixture('mapper', `${target}/mapper.html`, loaded, () => {
+    test('USA zip and back', async ({ page }) => {
+        await replaceInput(page, 'Subnational Region', 'ZIP')
+        await waitForLoading(page)
+        await replaceInput(page, 'ZIP', 'Subnational Region')
+        await waitForLoading(page)
+
+        expect(await memoryUsage(page, targetInfo => targetInfo.type === 'page')).toBeLessThan(63_000_000)
+    })
+})

@@ -1,29 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
 
-import type { TestWindow } from '../src/utils/TestUtils'
-
-import { checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, comparisonPage, downloadImage, expectLocationWithoutSettings, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './playwright_utils'
-
-const loaded = { beforeEach: waitForLoading }
-
-function articleUrl(longname: string): string {
-    return `/article.html?longname=${encodeURIComponent(longname).replace(/%20/g, '+')}`
-}
-
-async function clickMapFeature(page: Page, feature: RegExp): Promise<void> {
-    await page.evaluate(({ source, flags }) => {
-        const regex = new RegExp(source, flags)
-        for (const { features, clickFeature } of (window as unknown as TestWindow).testUtils.clickableMaps.values()) {
-            for (const name of features) {
-                if (regex.test(name)) {
-                    clickFeature(name)
-                    return
-                }
-            }
-        }
-        throw new Error(`No feature clicked, none matching ${regex}`)
-    }, { source: feature.source, flags: feature.flags })
-}
+import { articleUrl, checkAllCategoryBoxes, checkSidebarTextboxes, checkTextboxes, clickMapFeature, comparisonPage, createComparison, downloadImage, expectLocationWithoutSettings, goto, loaded, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function editablePercentile(page: Page): Locator {
     return page.locator('div[data-test-id="statistic-percentile"]').first().locator('span.editable_content')
@@ -188,11 +165,7 @@ urbanstatsFixture('shorter article test', `${target}/article.html?longname=San+M
     })
 
     test('create-comparison-from-article', async ({ page }) => {
-        const otherRegion = page.locator('input[placeholder="Other region..."],input[placeholder="Name"]')
-        await otherRegion.click()
-        await otherRegion.pressSequentially('pasadena city california')
-        await waitForSelectedSearchResult(page)
-        await page.keyboard.press('Enter')
+        await createComparison(page, 'pasadena city california')
         await expectLocationWithoutSettings(page, comparisonPage(['San Marino city, California, USA', 'Pasadena city, California, USA']))
     })
 })
@@ -214,8 +187,8 @@ urbanstatsFixture('lr overall', `${target}/article.html?longname=Nairobi+%28Cent
         await expect(prevOverallCompactness).toBeDisabled()
         // check that prevOverallCompactness does nothing when clicked
         await prevOverallCompactness.click({ force: true })
-        await expectLocationWithoutSettings(page, `${target}/article.html?longname=Nairobi+%28Center%29+5MPC%2C+Kenya`)
         await waitForLoading(page)
+        await expectLocationWithoutSettings(page, `${target}/article.html?longname=Nairobi+%28Center%29+5MPC%2C+Kenya`)
 
         await nextOverallCompactness.click()
         await expectLocationWithoutSettings(page, `${target}/article.html?longname=Singapore+%28Center%29+5MPC%2C+Singapore`)
@@ -226,14 +199,13 @@ urbanstatsFixture('lr overall', `${target}/article.html?longname=Nairobi+%28Cent
         await expectLocationWithoutSettings(page, `${target}/article.html?longname=Nairobi+%28Center%29+5MPC%2C+Kenya`)
         await waitForLoading(page)
         // least compact region
-        await page.goto(`${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt&s=D9dego8tisfjWgh`)
-        await waitForLoading(page)
+        await goto(page, `${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt&s=D9dego8tisfjWgh`)
         // check that nextOverallCompactness is disabled
         await expect(nextOverallCompactness).toBeDisabled()
         // check that nextOverallCompactness does nothing when clicked
         await nextOverallCompactness.click({ force: true })
-        await expectLocationWithoutSettings(page, `${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt`)
         await waitForLoading(page)
+        await expectLocationWithoutSettings(page, `${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt`)
         // check that prevOverallCompactness is enabled
         await expect(prevOverallCompactness).toBeEnabled()
         await prevOverallCompactness.click()
@@ -243,7 +215,6 @@ urbanstatsFixture('lr overall', `${target}/article.html?longname=Nairobi+%28Cent
         await expect(nextOverallCompactness).toBeEnabled()
         await nextOverallCompactness.click()
         await expectLocationWithoutSettings(page, `${target}/article.html?longname=Cairo+Metropolitan+Cluster%2C+Egypt`)
-        await waitForLoading(page)
     })
 })
 

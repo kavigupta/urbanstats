@@ -111,7 +111,7 @@ export default tseslint.config(
                 },
                 {
                     selector: 'MemberExpression[object.name=location][property.name=reload]',
-                    message: 'Do not reload the page. Navigate with the Navigator, or in tests use `safeReload` from test_utils.',
+                    message: 'Do not reload the page. Navigate with the Navigator, or in tests use `safeReload` from quiz_test_utils.',
                 },
                 {
                     selector: 'MemberExpression[property.name=replaceState]',
@@ -194,10 +194,6 @@ export default tseslint.config(
                 {
                     selector: 'CallExpression[arguments.1][callee.property.name=replace]:not([arguments.0.regex.flags=g])',
                     message: '`replace` without a global regex only replaces the first match. Pass a /g regex, or use `replaceAll`.',
-                },
-                {
-                    selector: 'CallExpression[callee.property.name=withText][arguments.0.type=Literal][arguments.0.regex=undefined]',
-                    message: '`withText` matches substrings. Use `withExactText` for a string, or pass a regex literal.',
                 },
                 {
                     selector: 'MemberExpression[object.name=document][property.name=title]',

@@ -11,11 +11,6 @@ RUN apt-get -y update \
     # 😭
     && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
     && apt-get -y install nodejs \
-    && dpkg --add-architecture i386 \
-    # needed for window resizing in Testcafe. From the base image's repo, since libc6:i386 must
-    # match its libc6 exactly and the snapshot is older.
-    && apt-get -y update \
-    && apt-get -y install libc6:i386 libx11-6:i386 \
     # Use only the snapshot repo so all packages come from the same consistent state
     # This is primarily so we can install older Chromium and not have to update all the time
     # The timestamp may need to be bumped if installing newer packages
@@ -32,10 +27,8 @@ RUN apt-get -y update \
         sqlite3 \
         fluxbox \
         # the checkout step clones inside the container, and the runner diffs against the
-        # base ref; procps is for the pkill in quiz_test_utils.ts
-        git procps \
-        # needed for downloads directory in TestCafe
-        xdg-user-dirs \
+        # base ref
+        git \
         # needed for emoji display in tests
         fonts-noto-color-emoji fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*

@@ -5,12 +5,14 @@ import { z } from 'zod'
 
 import { PageDescriptor, urlFromPageDescriptor } from '../navigation/PageDescriptor'
 import { TestUtils } from '../utils/TestUtils'
+import { makeDebugLogger } from '../utils/debug-logging'
 import { traced } from '../utils/traced'
 import { persistentClient } from '../utils/urbanstats-persistent-client'
 import { useObserverSets } from '../utils/useObserverSets'
 
 import { QuizModel } from './quiz'
-import { AuthenticationError, syncWithGoogleDrive } from './sync'
+import { AuthenticationError, localProfileKey, syncWithGoogleDrive } from './sync'
+import { SyncScheduler } from './sync-scheduler'
 
 const tokenSchema = z.object({
     accessToken: z.string(),
@@ -26,6 +28,20 @@ const stateSchema = z.discriminatedUnion('state', [
 ])
 
 type State = z.TypeOf<typeof stateSchema>
+
+const debugLog = makeDebugLogger('quizAuth')
+
+// Never tokens or emails
+function describeState(state: State | undefined): string {
+    switch (state?.state) {
+        case undefined:
+            return 'unreadable'
+        case 'signedOut':
+            return `signedOut(email ${state.email === null ? 'absent' : 'present'})`
+        case 'signedIn':
+            return `signedIn(persistentId ${state.persistentId}, expiresAt ${new Date(state.token.expiresAt).toISOString()})`
+    }
+}
 
 const localStorageKey = 'quizAuthenticationState'
 
@@ -62,6 +78,7 @@ function loadState(): State | undefined {
     }
     catch (e) {
         console.error(`Failed to parse ${localStorageKey}, using default state`, e)
+        debugLog('loadState: unreadable JSON') // The message can quote a token
         return undefined
     }
     const parseResult = stateSchema.safeParse(parsed)
@@ -69,6 +86,7 @@ function loadState(): State | undefined {
         return parseResult.data
     }
     console.error(`Failed to parse ${localStorageKey}, using default state`, parseResult.error)
+    debugLog('loadState: does not match schema', parseResult.error)
     return undefined
 }
 
@@ -83,7 +101,8 @@ export class AuthenticationStateMachine {
         return this._state
     }
 
-    private setState(newState: State): void {
+    private setState(newState: State, reason: string): void {
+        debugLog(`setState (${reason}): ${describeState(this.stateIsReadable ? this._state : undefined)} -> ${describeState(newState)}`)
         this._state = newState
         // Whatever we could not read before, we know what the state is now
         this.stateIsReadable = true
@@ -100,7 +119,9 @@ export class AuthenticationStateMachine {
     }
     /* eslint-enable react-hooks/rules-of-hooks */
 
-    private isSyncing = false
+    private syncScheduler = new SyncScheduler(() => this.syncProfileInBackground(), localProfileKey, (busy) => {
+        TestUtils.shared.testSyncing = busy
+    })
 
     private constructor() {
         const loaded = loadState()
@@ -109,6 +130,7 @@ export class AuthenticationStateMachine {
         addEventListener('storage', (event) => {
             if (event.key === localStorageKey) {
                 const reloaded = loadState()
+                debugLog(`storage event: reloaded ${describeState(reloaded)} from another tab`)
                 this.stateIsReadable = reloaded !== undefined
                 this._state = reloaded ?? { state: 'signedOut', email: null }
                 this.stateObservers.forEach((observer) => { observer() })
@@ -119,27 +141,22 @@ export class AuthenticationStateMachine {
 
         this.syncEmailAssociationInBackground()
 
-        let syncTimeout: ReturnType<typeof setTimeout> | undefined
-        const syncDelay = 1000
-
-        const observer = (): void => {
-            if (!this.isSyncing) {
-                clearTimeout(syncTimeout)
-                syncTimeout = setTimeout(() => { this.syncProfileInBackground() }, syncDelay)
-            }
+        const observer = (trigger: string) => (): void => {
+            this.syncScheduler.changed(trigger)
         }
 
-        QuizModel.shared.history.observers.add(observer)
-        QuizModel.shared.friends.observers.add(observer)
+        QuizModel.shared.history.observers.add(observer('history'))
+        QuizModel.shared.friends.observers.add(observer('friends'))
 
-        window.addEventListener('focus', observer)
+        window.addEventListener('focus', observer('window focus'))
 
-        this.syncProfileInBackground()
+        void this.syncScheduler.request(() => this.syncProfileInBackground())
     }
 
-    private syncProfileInBackground(): void {
-        this.syncProfile().catch((e: unknown) => {
+    private syncProfileInBackground(): Promise<string | undefined> {
+        return this.syncProfile().catch((e: unknown) => {
             console.error('Error syncing profile', e)
+            return undefined
         })
     }
 
@@ -149,30 +166,26 @@ export class AuthenticationStateMachine {
         })
     }
 
-    private async syncProfile(token?: string): Promise<void> {
-        TestUtils.shared.testSyncing = true
+    private async syncProfile(token?: string): Promise<string | undefined> {
         try {
             token ??= await this.getAccessToken()
             if (token === undefined) {
-                return
+                return undefined
             }
-            this.isSyncing = true
-            await syncWithGoogleDrive(token)
+            return await syncWithGoogleDrive(token)
         }
         catch (e) {
             if (e instanceof AuthenticationError) {
+                debugLog('syncProfile: Drive rejected the token', e.message)
                 this.authenticationError()
             }
             throw e
-        }
-        finally {
-            this.isSyncing = false
-            TestUtils.shared.testSyncing = false
         }
     }
 
     private async syncEmailAssociation(): Promise<void> {
         if (this._state.state === 'signedIn' && QuizModel.shared.uniquePersistentId.value !== this._state.persistentId) {
+            debugLog(`syncEmailAssociation: signing out, persistentId is now ${QuizModel.shared.uniquePersistentId.value} but was ${this._state.persistentId} at sign in`)
             await this.userSignOut()
             return
         }
@@ -183,13 +196,16 @@ export class AuthenticationStateMachine {
                 if (!this.stateIsReadable) {
                     // We could not read our own sign-in state, so dropping the server's record of
                     // this device would be guessing. Leave it for a load that can read the state.
+                    debugLog('syncEmailAssociation: server has an email but local state is unreadable, not signing out')
                     return
                 }
+                debugLog('syncEmailAssociation: signing out, server has an email but local state is signed out')
                 await this.userSignOut() // dissociates email
                 return
             }
             const accessToken = await this.getAccessToken()
             if (data.email === null && accessToken !== undefined) {
+                debugLog('syncEmailAssociation: server has no email while signed in, re-associating')
                 await this.associateEmail(accessToken)
             }
         }
@@ -227,7 +243,7 @@ export class AuthenticationStateMachine {
     /* eslint-enable react-hooks/rules-of-hooks */
 
     async completeSignIn(descriptor: Extract<PageDescriptor, { kind: 'oauthCallback' }>): Promise<void> {
-        console.warn(`completeSignIn: entered while ${this._state.state}`)
+        debugLog(`completeSignIn: entered while ${this._state.state}`)
         if (this._state.state !== 'signedOut') {
             throw new Error('Already signed in')
         }
@@ -248,14 +264,14 @@ export class AuthenticationStateMachine {
 
         const email = await traced('completeSignIn associate email', () => this.associateEmail(token.accessToken))
 
-        await traced('completeSignIn sync profile', () => this.syncProfile(token.accessToken))
+        await traced('completeSignIn sync profile', () => this.syncScheduler.request(() => this.syncProfile(token.accessToken)))
 
         this.setState({
             state: 'signedIn',
             token: { refreshToken: token.refreshToken, accessToken: token.accessToken, expiresAt: token.expiresAt },
             email,
             persistentId: QuizModel.shared.uniquePersistentId.value,
-        })
+        }, 'completeSignIn')
     }
 
     private async associateEmail(accessToken: string): Promise<string> {
@@ -279,7 +295,7 @@ export class AuthenticationStateMachine {
     }
 
     authenticationError(): void {
-        this.setState({ state: 'signedOut', email: this._state.email })
+        this.setState({ state: 'signedOut', email: this._state.email }, 'authenticationError')
     }
 
     async userSignOut(): Promise<void> {
@@ -289,7 +305,7 @@ export class AuthenticationStateMachine {
         if (error) {
             throw new Error('Could not sign out. Check your connection and try again.')
         }
-        this.setState({ state: 'signedOut', email: null })
+        this.setState({ state: 'signedOut', email: null }, 'userSignOut')
     }
 
     async getAccessToken(): Promise<string | undefined> {
@@ -301,13 +317,15 @@ export class AuthenticationStateMachine {
             return this._state.token.accessToken
         }
 
+        debugLog('getAccessToken: refreshing token')
         try {
             const newToken = tokenSchema.parse(await googleClient.refreshToken(this._state.token))
-            this.setState({ ...this._state, token: newToken })
+            this.setState({ ...this._state, token: newToken }, 'token refresh')
             return newToken.accessToken
         }
         catch (error) {
             console.error('Error while refreshing access token', error)
+            debugLog('getAccessToken: refresh failed', error instanceof Error ? error.message : String(error))
             this.authenticationError()
             return undefined
         }

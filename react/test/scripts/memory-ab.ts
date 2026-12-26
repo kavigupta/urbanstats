@@ -35,9 +35,7 @@ async function build(ref: string | undefined, out: string): Promise<void> {
     if (ref !== undefined) {
         const worktree = path.join(work, `src-${out}`)
         await execa('git', ['worktree', 'add', '--detach', worktree, ref])
-        // A copy, not a symlink: rspack resolves through symlinks, and the real path then misses
-        // the config's `exclude` for maplibre-gl, which builds it differently from the CI's bundle
-        await copyTree(path.join(react, 'node_modules'), path.join(worktree, 'react', 'node_modules'))
+        await fs.symlink(path.join(react, 'node_modules'), path.join(worktree, 'react', 'node_modules'))
         src = path.join(worktree, 'react')
     }
     await execa('npx', ['rspack', '--mode=production', '--output-path', path.join(work, out)], {
@@ -46,15 +44,6 @@ async function build(ref: string | undefined, out: string): Promise<void> {
         stdout: process.stderr,
         stderr: process.stderr,
     })
-}
-
-/** Cheap where the filesystem can clone or reflink, a real copy where it can't. */
-async function copyTree(from: string, to: string): Promise<void> {
-    const clone = process.platform === 'darwin' ? ['-Rc'] : ['-R', '--reflink=auto']
-    const result = await execa('cp', [...clone, from, to], { reject: false })
-    if (result.exitCode !== 0) {
-        await execa('cp', ['-R', from, to])
-    }
 }
 
 async function measure(out: string): Promise<number> {
@@ -80,14 +69,14 @@ async function measure(out: string): Promise<number> {
                     '--browser=chromium',
                 ],
                 {
-                    env: { PORT: String(port), TESTCAFE_PORT: String(await freePortRun(2)) },
+                    env: { PORT: String(port) },
                     all: true,
                     reject: false,
                 },
             )
             const log = path.join(work, `${out}.test.${attempt}.log`)
             await fs.writeFile(log, result.all ?? '')
-            const bytes = [...(result.all ?? '').matchAll(/bytes: (\d+)/g)].at(-1)
+            const bytes = [...(result.all ?? '').matchAll(/total bytes: (\d+)/g)].at(-1)
             if (bytes !== undefined) {
                 return Number(bytes[1])
             }
@@ -98,27 +87,6 @@ async function measure(out: string): Promise<number> {
     finally {
         server.close()
     }
-}
-
-/** TestCafe wants a consecutive pair, and its default 1337 is often taken. */
-async function freePortRun(count: number): Promise<number> {
-    for (;;) {
-        const base = 20_000 + Math.floor(Math.random() * 40_000)
-        const servers = await Promise.all(Array.from({ length: count }, (_, i) => bind(base + i)))
-        const bound = servers.filter(server => server !== undefined)
-        await Promise.all(bound.map(server => new Promise((resolve) => { server.close(resolve) })))
-        if (servers.every(server => server !== undefined)) {
-            return base
-        }
-    }
-}
-
-function bind(port: number): Promise<net.Server | undefined> {
-    return new Promise((resolve) => {
-        const server = net.createServer()
-        server.once('error', () => { resolve(undefined) })
-        server.listen(port, () => { resolve(server) })
-    })
 }
 
 try {

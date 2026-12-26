@@ -1,24 +1,27 @@
 # Example Commands
 
-- Run tests with local Chrome. This command watches test files and re-runs the test. `--test` may be a glob value of test files. Use `test.only` within the tests to run only selected tests. On Linux, pass `--headless=false` to see the browser window.
+- Run tests with local Chrome. `--test` may be a glob value of test files. Use `test.only` within the tests to run only selected tests. On Linux, pass `--headless=false` to see the browser window.
 
-  `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.test.ts' --live`
+  `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.spec.ts'`
 
-- Run tests in a CI-equivalent Docker container, and debug the resulting page:
+- Run tests in a CI-equivalent Docker container, and debug the page while a test runs:
 
-  `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.test.ts' --live --docker --browser=chromium --remote-debugging-port=9222`
+  `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.spec.ts' --docker --browser=chromium --remote-debugging-port=9222`
 
   Visit `chrome://inspect` in your local browser, and click "Inspect" to connect and interact.
+  Playwright closes the browser when the file finishes, so to look at a page after the test has
+  acted on it, add `test.setTimeout(0)` and `await page.waitForTimeout(1e9)` to a `test.only` test
+  at the point you want to stop.
 
 - Regenerate the reference snapshots, instead of commenting `!updateSnapshots` on a PR:
 
-  `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.test.ts' --docker --browser=chromium --write=true`
+  `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.spec.ts' --docker --browser=chromium --write=true`
 
   `--write` compares as `--compare` does and then overwrites the references that differ, for
   the tests that passed. A test that failed leaves its references alone, since it stopped
   before producing all of them.
 
-  Reference strings — the CSV, XML and GeoJSON a test saves with `saveString` — live in the
+  Reference strings — the CSV, XML and GeoJSON a test saves with `saveSnapshot` — live in the
   same tree and regenerate the same way. Nothing checks them without `--compare=true`.
 
 - Look at a local run's diffs in the same viewer the PR comment links to. A run that finds
@@ -39,7 +42,7 @@
 
 - Take a run's output as the new references, without rerunning it:
 
-  `npm run update-snapshots -- '--test=test/mapper-edit-text-boxes-desktop.test.ts'`
+  `npm run update-snapshots -- '--test=test/mapper-edit-text-boxes-desktop.spec.ts'`
 
   The copy `--write` does, against whatever `changed_snapshots` already holds. It clears the test's
   `changed_snapshots` and `delta` afterwards, so the viewer stops offering diffs you've accepted.
@@ -50,7 +53,7 @@
 
 - Run the tests off-screen on a Mac, in a container built for the host's architecture:
 
-  `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.test.ts' --docker=host-arch --browser=chromium`
+  `npm run test:e2e -- '--test=test/mapper-edit-text-boxes-desktop.spec.ts' --docker=host-arch --browser=chromium`
 
   Add `--vnc` to serve the run's Xvfb display over VNC on a free port, behind a password
   generated for the run. On a Mac this opens Screen Sharing on it, and leaves it open for you to
@@ -72,18 +75,15 @@ Either container needs `--browser=chromium`, since it has Chromium rather than C
 antialiases a handful of pixels differently, well below what anyone would notice but well above
 `checkSnapshots`'s near-exact threshold. Use `ci` for `--compare` and for regenerating references.
 
-TestCafe ships no `arm64` build of the helper binaries behind `t.resizeWindow` and friends, so those
-run as `i386` binaries under emulation. Chromium and Node, where the time goes, run natively.
-
 `--docker-options` passes whitespace-separated options through to `docker run`. GitHub's runners have
 four cores, so capping the container's is a way to tell whether a failure is timing-dependent:
 
-`npm run test:e2e -- '--test=test/mapper-ux_x1.test.ts' --docker=host-arch --browser=chromium --docker-options='--cpus 2'`
+`npm run test:e2e -- '--test=test/mapper-ux_x1.spec.ts' --docker=host-arch --browser=chromium --docker-options='--cpus 2'`
 
 Write each option in its `--flag value` form. `zodcli` drops everything after a second `=`, so
 `--docker-options=--cpus=2` silently arrives as `--cpus` alone.
 
 # Memory tests
 
-`memory_*.test.ts` measure rather than pass, and take a setup of their own. See
+The `memory_*` tests measure rather than pass, and take a setup of their own. See
 [MEMORY.md](MEMORY.md).

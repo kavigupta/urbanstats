@@ -1,0 +1,23 @@
+import { expectNoErrors } from './editor_test_utils'
+import { downloadPNG, urlFromCode } from './mapper_test_utils'
+import { loaded, screencap, test, urbanstatsFixture } from './test_utils'
+
+// Argentina is much taller than it is wide, so it is laid out at 1200 tall rather than 1200 wide.
+const argentina = `
+pMap(
+    data=density_pw_1km,
+    scale=logScale(),
+    ramp=rampUridis,
+    relativeArea=population,
+    maxRadius=20,
+    basemap=noBasemap()
+)
+`
+
+urbanstatsFixture('tall map', urlFromCode('Urban Center', 'Argentina', argentina), loaded, () => {
+    test('tall-map-argentina', async ({ page }, testInfo) => {
+        await expectNoErrors(page)
+        await screencap(page, testInfo, { removeEntireMap: false })
+        await downloadPNG(page, testInfo)
+    })
+})

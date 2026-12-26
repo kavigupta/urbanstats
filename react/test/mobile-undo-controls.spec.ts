@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 
-import { target, test, urbanstatsFixture, waitForLoading } from './playwright_utils'
+import { target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 test.use({ viewport: { width: 400, height: 800 } })
 

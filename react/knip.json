@@ -2,7 +2,6 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
     "test/scripts/save-durations.ts",
-    "test/**/*.test.ts",
     "test/**/*.spec.ts",
     "unit/**/*.test.ts",
     "cf-og-worker/src/index.ts",

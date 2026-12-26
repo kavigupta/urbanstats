@@ -8,5 +8,8 @@ setGlobalDispatcher(new Agent({ pipelining: 0 }))
 
 const originalFetch = global.fetch
 global.fetch = (path, ...args) => {
+    if (typeof path !== 'string') {
+        throw new Error('Unit tests fetch site paths, as strings')
+    }
     return originalFetch(`http://localhost:${port()}${path}`, ...args)
 }

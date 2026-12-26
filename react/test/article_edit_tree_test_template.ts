@@ -1,8 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
-import { enterEditMode, exitEditMode, screencap, target, test, urbanstatsFixture } from './playwright_utils'
-
-export const filterBox = '[data-test-id=edit-mode-filter]'
+import { filterBox } from './edit_mode_test_template'
+import { enterEditMode, exitEditMode, screencap, target, test, uncheckAllCategories, urbanstatsFixture } from './test_utils'
 
 function categoryCheckbox(categoryId: string): string {
     return `[data-test-id=edit_category_${categoryId}]`
@@ -569,12 +568,6 @@ export function articleEditTreeTest(platform: 'mobile' | 'desktop'): void {
             await expect(page.locator(mainCheck)).toBeChecked({ indeterminate: true })
         })
     })
-}
-
-async function uncheckAllCategories(page: Page): Promise<void> {
-    for (const category of await page.locator('[data-test-id^=edit_category_]').all()) {
-        await category.uncheck()
-    }
 }
 
 async function setCategoryExpanded(page: Page, categoryId: string, expanded: boolean): Promise<void> {

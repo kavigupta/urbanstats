@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 
 import { doneButton, editButton, editModeSharedTests, enterStaging, filterBox, populationGroup, populationRow } from './edit_mode_test_template'
-import { comparisonPage, downloadCSV, screencap, target, test, urbanstatsFixture } from './playwright_utils'
+import { comparisonPage, downloadCSV, screencap, target, test, urbanstatsFixture } from './test_utils'
 
 /** What the comparison table's edit mode does that the article table's doesn't. */
 

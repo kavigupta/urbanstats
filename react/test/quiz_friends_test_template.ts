@@ -1,8 +1,7 @@
-import { Selector } from 'testcafe'
+import { expect, Page, TestInfo } from '@playwright/test'
 
-import { addFriend, createUser, JuxtastatUserState, makeAliceBobFriends, removeFriend, restoreUser, startingState } from './quiz_friends_test_utils'
-import { quizFixture, clickButtons, quizScreencap, friendsText } from './quiz_test_utils'
-import { safeReload, target } from './test_utils'
+import { addFriend, clickButtons, createUser, divWithExactText, friends, quizScreencap, removeButtons, rename, restoreUser, safeReload, seededQuizFixture, startingState, submitFriend } from './quiz_test_utils'
+import { goto, target, test } from './test_utils'
 
 function toBobPattern(alicePattern: string): string {
     return alicePattern.split('').map((c: string) => (c === 'y' ? 'n' : 'y')).join('')
@@ -14,6 +13,7 @@ function toCharliePattern(alicePattern: string): string {
 }
 
 export function quizFriendsTest(
+    testFn: typeof test.only,
     props: {
         name: string
         alicePattern: string
@@ -44,161 +44,147 @@ export function quizFriendsTest(
     const charliePattern = toCharliePattern(alicePattern)
     const charliePatternPrev = toCharliePattern(alicePatternPrev)
 
-    quizFixture(
-        `${props.name} friends test`,
-        `${target}/${today}`,
-        {},
-        '',
-        props.platform,
-    )
-
-    async function aliceBobFriends(t: TestController, screenshots: boolean, startState?: JuxtastatUserState): Promise<JuxtastatUserState> {
-        return makeAliceBobFriends(t, screenshots, alicePattern, bobPattern, startState)
+    async function aliceBobFriends(page: Page, screenshots: TestInfo | undefined): Promise<ReturnType<typeof startingState>> {
+        const state = startingState()
+        await createUser(page, 'Alice', '000000a', state)
+        await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+        await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`])
+        await createUser(page, 'Bob', '000000b', state)
+        await clickButtons(page, ['b', 'b', 'b', 'b', 'b'])
+        await expect(friends(page)).toHaveText([`You${bobPattern}Copy Link`])
+        await addFriend(page, 'Alice', '000000a')
+        await expect(friends(page)).toHaveText([`You${bobPattern}Copy Link`, 'AliceAsk\u00a0Alice\u00a0to add youRemove'])
+        if (screenshots) {
+            await quizScreencap(page, screenshots, { suffix: '' }) // pending friend request
+        }
+        await restoreUser(page, 'Alice', state)
+        await addFriend(page, 'Bob', '000000b')
+        // Alice and Bob are now friends
+        await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+        if (screenshots) {
+            await quizScreencap(page, screenshots, { suffix: '' }) // friends' score
+        }
+        return state
     }
 
-    test(`${props.name}-basic-friends-test`, async (t) => {
-        const state = await aliceBobFriends(t, true)
-        // Charlie hasn't done the quiz yet (they register on #98 instead)
-        await createUser(t, 'Charlie', '000000c', state)
-        await t.navigateTo(`${target}/${yesterday}`)
-        await clickButtons(t, ['a', 'b', 'a', 'b', 'a'])
-        await addFriend(t, 'Alice', '000000a')
-        await t.expect(friendsText()).eql([`You${charliePatternPrev}Copy Link`, 'AliceAsk\u00a0Alice\u00a0to add youRemove'])
-        await restoreUser(t, 'Alice', state)
-        await t.navigateTo(`${target}/${today}`)
-        await addFriend(t, 'Charlie', '000000c')
-        // Alice and Charlie are now friends
-        await quizScreencap(t) // screencap of friend who hasn't done the quiz yet
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, 'CharlieNot Done YetRemove'])
-        // Charlie now does the quiz
-        await restoreUser(t, 'Charlie', state)
-        await clickButtons(t, ['a', 'b', 'a', 'b', 'a'])
-        await t.expect(friendsText()).eql([`You${charliePattern}Copy Link`, `Alice${alicePattern}Remove`])
-        await restoreUser(t, 'Alice', state)
-        await quizScreencap(t) // multiple friends who have done the quiz
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, `Charlie${charliePattern}Remove`])
-        // Alice unfriends Bob
-        await removeFriend(t, 0)
-        // wait until there's only one Remove button. up to 1 second
-        await t.expect(Selector('button').withExactText('Remove').count).eql(1, { timeout: 1000 })
-        await quizScreencap(t) // unfriended Bob
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Charlie${charliePattern}Remove`])
-        // Bob no longer sees Alice's score
-        await restoreUser(t, 'Bob', state)
-        await quizScreencap(t) // Bob no longer sees Alice's score
-        await t.expect(friendsText()).eql([`You${bobPattern}Copy Link`, 'AliceAsk\u00a0Alice\u00a0to add youRemove'])
-        // rename Alice to Alice2 by clicking on the Alice name and changing it
-        const aliceName = Selector('span').withAttribute('class', 'editable_content').nth(0)
-        await t.click(aliceName)
-        await t.pressKey('ctrl+a')
-        await t.typeText(aliceName, 'Alice2')
-        await t.pressKey('enter')
-        await t.expect(friendsText()).eql([`You${bobPattern}Copy Link`, 'Alice2Ask\u00a0Alice2\u00a0to add youRemove'])
-        await safeReload(t)
-        await t.expect(friendsText()).eql([`You${bobPattern}Copy Link`, 'Alice2Ask\u00a0Alice2\u00a0to add youRemove'])
-    })
+    seededQuizFixture(`${props.name} friends test`, `${target}/${today}`, {}, '', props.platform, () => {
+        testFn(`${props.name}-basic-friends-test`, async ({ page }, testInfo) => {
+            const state = await aliceBobFriends(page, testInfo)
+            // Charlie hasn't done the quiz yet (they register on the previous quiz instead)
+            await createUser(page, 'Charlie', '000000c', state)
+            await goto(page, `${target}/${yesterday}`)
+            await clickButtons(page, ['a', 'b', 'a', 'b', 'a'])
+            await addFriend(page, 'Alice', '000000a')
+            await expect(friends(page)).toHaveText([`You${charliePatternPrev}Copy Link`, 'AliceAsk\u00a0Alice\u00a0to add youRemove'])
+            await restoreUser(page, 'Alice', state)
+            await goto(page, `${target}/${today}`)
+            await addFriend(page, 'Charlie', '000000c')
+            // Alice and Charlie are now friends
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, 'CharlieNot Done YetRemove'])
+            await quizScreencap(page, testInfo, { suffix: '' }) // friend who hasn't done the quiz yet
+            // Charlie now does the quiz
+            await restoreUser(page, 'Charlie', state)
+            await clickButtons(page, ['a', 'b', 'a', 'b', 'a'])
+            await expect(friends(page)).toHaveText([`You${charliePattern}Copy Link`, `Alice${alicePattern}Remove`])
+            await restoreUser(page, 'Alice', state)
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, `Charlie${charliePattern}Remove`])
+            await quizScreencap(page, testInfo, { suffix: '' }) // multiple friends who have done the quiz
+            // Alice unfriends Bob
+            await removeButtons(page).nth(0).click()
+            await expect(removeButtons(page)).toHaveCount(1)
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Charlie${charliePattern}Remove`])
+            await quizScreencap(page, testInfo, { suffix: '' }) // unfriended Bob
+            // Bob no longer sees Alice's score
+            await restoreUser(page, 'Bob', state)
+            await expect(friends(page)).toHaveText([`You${bobPattern}Copy Link`, 'AliceAsk\u00a0Alice\u00a0to add youRemove'])
+            await quizScreencap(page, testInfo, { suffix: '' })
+            await rename(page, 0, 'Alice2')
+            await expect(friends(page)).toHaveText([`You${bobPattern}Copy Link`, 'Alice2Ask\u00a0Alice2\u00a0to add youRemove'])
+            await safeReload(page)
+            await expect(friends(page)).toHaveText([`You${bobPattern}Copy Link`, 'Alice2Ask\u00a0Alice2\u00a0to add youRemove'])
+        })
 
-    test(`${props.name}-friends-bad-naming-test`, async (t) => {
-        const state = await aliceBobFriends(t, false)
-        await restoreUser(t, 'Alice', state)
-        // should error because we are attempting to add the same user under a different name
-        await addFriend(t, 'Bob2', '000000b')
-        // Bob2 not added
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-        // check that the text 'Friend ID or Email 000000b already exists as Bob' is displayed
-        await t.expect(Selector('div').withExactText('Friend ID or Email 000000b already exists as Bob').exists).ok()
-        // should error because we are attempting to add a duplicate name
-        await addFriend(t, 'Bob', 'abc')
-        // Bob not added
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-        // check that the text 'Friend Name Bob already exists' is displayed
-        await t.expect(Selector('div').withExactText('Friend name already exists').exists).ok()
-        // should error because we are attempting to add an empty name
-        await addFriend(t, '', 'abc')
-        // empty name not added
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-        // check that the text 'Friend name cannot be empty' is displayed
-        await t.expect(Selector('div').withExactText('Friend name cannot be empty').exists).ok()
-        // should error because we are attempting to add an empty ID
-        await addFriend(t, 'Bob2', '')
-        // empty ID not added
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-        // check that the text 'Friend ID or Email cannot be empty' is displayed
-        await t.expect(Selector('div').withExactText('Friend ID or Email cannot be empty').exists).ok()
-        // add an additional friend
-        await addFriend(t, 'Charlie', '000000c')
-        // Charlie added
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, 'CharlieAsk\u00a0Charlie\u00a0to add youRemove'])
-        // attempting to rename Charlie to Bob should error
-        const charlieName = Selector('span').withAttribute('class', 'editable_content').nth(1)
-        await t.click(charlieName)
-        await t.pressKey('ctrl+a')
-        await t.typeText(charlieName, 'Bob')
-        await t.pressKey('enter')
-        // Charlie not renamed
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, 'CharlieAsk\u00a0Charlie\u00a0to add youRemove'])
-        // check that the text 'Friend name already exists' is displayed
-        await t.expect(Selector('div').withExactText('Friend name already exists').exists).ok()
-    })
+        testFn(`${props.name}-friends-bad-naming-test`, async ({ page }) => {
+            const state = await aliceBobFriends(page, undefined)
+            await restoreUser(page, 'Alice', state)
+            // the same user under a different name
+            await submitFriend(page, 'Bob2', '000000b')
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+            await expect(divWithExactText(page, 'Friend ID or Email 000000b already exists as Bob')).toBeVisible()
+            // a duplicate name
+            await submitFriend(page, 'Bob', 'abc')
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+            await expect(divWithExactText(page, 'Friend name already exists')).toBeVisible()
+            await submitFriend(page, '', 'abc')
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+            await expect(divWithExactText(page, 'Friend name cannot be empty')).toBeVisible()
+            await submitFriend(page, 'Bob2', '')
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+            await expect(divWithExactText(page, 'Friend ID or Email cannot be empty')).toBeVisible()
+            await addFriend(page, 'Charlie', '000000c')
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, 'CharlieAsk\u00a0Charlie\u00a0to add youRemove'])
+            // renaming Charlie to Bob should fail
+            await rename(page, 1, 'Bob')
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`, 'CharlieAsk\u00a0Charlie\u00a0to add youRemove'])
+            await expect(divWithExactText(page, 'Friend name already exists')).toBeVisible()
+        })
 
-    test(`${props.name}-friends-invalid-id`, async (t) => {
-        const state = await aliceBobFriends(t, false)
-        await restoreUser(t, 'Alice', state)
-        await addFriend(t, 'Bob2', 'this id does not work')
-        await t.expect(Selector('div').withExactText('Invalid Friend ID or Email').exists).ok()
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-        // after a reload, user is not there
-        await safeReload(t)
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-        await addFriend(t, 'Bob3', '000000b   ')
-        // duplicate error
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-        await t.expect(Selector('div').withExactText('Friend ID or Email 000000b already exists as Bob').exists).ok()
-        // remove Bob
-        await removeFriend(t, 0)
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`])
-        // add Bob3
-        await addFriend(t, 'Bob3', '000000b    ')
-        // Bob3 added
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob3${bobPattern}Remove`])
-    })
+        testFn(`${props.name}-friends-invalid-id`, async ({ page }) => {
+            const state = await aliceBobFriends(page, undefined)
+            await restoreUser(page, 'Alice', state)
+            await submitFriend(page, 'Bob2', 'this id does not work')
+            await expect(divWithExactText(page, 'Invalid Friend ID or Email')).toBeVisible()
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+            await safeReload(page)
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+            await submitFriend(page, 'Bob3', '000000b   ')
+            // duplicate error
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+            await expect(divWithExactText(page, 'Friend ID or Email 000000b already exists as Bob')).toBeVisible()
+            await removeButtons(page).nth(0).click()
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`])
+            await addFriend(page, 'Bob3', '000000b    ')
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob3${bobPattern}Remove`])
+        })
 
-    test(`${props.name}-friends-previous-quiz`, async (t) => {
-        const state = startingState()
-        // Alice and Bob each play the previous quiz before today's, so the server has both results
-        for (const [user, id, choice] of [['Alice', '000000a', 'a'], ['Bob', '000000b', 'b']] as const) {
-            await createUser(t, user, id, state)
-            await t.navigateTo(`${target}/${yesterday}`)
-            await clickButtons(t, [choice, choice, choice, choice, choice])
-            await t.navigateTo(`${target}/${today}`)
-            await clickButtons(t, [choice, choice, choice, choice, choice])
-        }
-        // Bob is the current user
-        await addFriend(t, 'Alice', '000000a')
-        await restoreUser(t, 'Alice', state)
-        await addFriend(t, 'Bob', '000000b')
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-        // the previous quiz's scores, rather than today's
-        await t.click(Selector('button').withExactText(yesterdayLabel))
-        await t.expect(friendsText()).eql([`You${alicePatternPrev}Copy Link`, `Bob${bobPatternPrev}Remove`])
-        await quizScreencap(t) // scores on the previous quiz
-        await t.click(Selector('button').withExactText(todayLabel))
-        await t.expect(friendsText()).eql([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
-    })
+        testFn(`${props.name}-friends-previous-quiz`, async ({ page }, testInfo) => {
+            const state = startingState()
+            // Alice and Bob each play the previous quiz before today's, so the server has both results
+            for (const [user, id, choice] of [['Alice', '000000a', 'a'], ['Bob', '000000b', 'b']] as const) {
+                await createUser(page, user, id, state)
+                await goto(page, `${target}/${yesterday}`)
+                await clickButtons(page, [choice, choice, choice, choice, choice])
+                await goto(page, `${target}/${today}`)
+                await clickButtons(page, [choice, choice, choice, choice, choice])
+            }
+            // Bob is the current user
+            await addFriend(page, 'Alice', '000000a')
+            // Wait for the friend to be stored before switching users, or the late write lands in Alice's localStorage
+            await expect(friends(page)).toHaveText([/^You/, /^Alice/])
+            await restoreUser(page, 'Alice', state)
+            await addFriend(page, 'Bob', '000000b')
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+            // the previous quiz's scores, rather than today's
+            await page.getByRole('button', { name: yesterdayLabel, exact: true }).click()
+            await expect(friends(page)).toHaveText([`You${alicePatternPrev}Copy Link`, `Bob${bobPatternPrev}Remove`])
+            await quizScreencap(page, testInfo, { suffix: '' })
+            await page.getByRole('button', { name: todayLabel, exact: true }).click()
+            await expect(friends(page)).toHaveText([`You${alicePattern}Copy Link`, `Bob${bobPattern}Remove`])
+        })
 
-    test(`${props.name}-friends-previous-quiz-not-done`, async (t) => {
-        // Neither Alice nor Bob has played the previous quiz
-        const state = await aliceBobFriends(t, false)
-        await restoreUser(t, 'Alice', state)
-        await t.click(Selector('button').withExactText(yesterdayLabel))
-        await t.expect(friendsText()).eql(['YouNot Done YetCopy Link', 'BobNot Done YetRemove'])
-    })
+        testFn(`${props.name}-friends-previous-quiz-not-done`, async ({ page }) => {
+            // Neither Alice nor Bob has played the previous quiz
+            const state = await aliceBobFriends(page, undefined)
+            await restoreUser(page, 'Alice', state)
+            await page.getByRole('button', { name: yesterdayLabel, exact: true }).click()
+            await expect(friends(page)).toHaveText(['YouNot Done YetCopy Link', 'BobNot Done YetRemove'])
+        })
 
-    test(`${props.name}-same-on-juxta-and-retro`, async (t) => {
-        await aliceBobFriends(t, false)
-        // same on retrostat
-        await t.navigateTo(`${target}/${other}`)
-        await clickButtons(t, ['a', 'a', 'a', 'a', 'a'])
-        await t.expect(friendsText()).eql([`You${aliceOtherPattern}Copy Link`, 'BobNot Done YetRemove'])
+        testFn(`${props.name}-same-on-juxta-and-retro`, async ({ page }) => {
+            await aliceBobFriends(page, undefined)
+            await goto(page, `${target}/${other}`)
+            await clickButtons(page, ['a', 'a', 'a', 'a', 'a'])
+            await expect(friends(page)).toHaveText([`You${aliceOtherPattern}Copy Link`, 'BobNot Done YetRemove'])
+        })
     })
 }

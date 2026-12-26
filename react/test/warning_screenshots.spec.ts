@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-import { comparisonPage, downloadImage, selectMainWithoutYears, target, test, urbanstatsFixture } from './playwright_utils'
+import { comparisonPage, downloadImage, selectMainWithoutYears, target, test, urbanstatsFixture } from './test_utils'
 
 /** Screenshots should leave out warnings, which the reference images check. */
 
