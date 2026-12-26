@@ -123,7 +123,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         if (drag === undefined) {
             return
         }
-        // The dragged chip is under the pointer, so look past it
+        // The dragged tile is under the pointer, so look past it
         const target = document.elementsFromPoint(x, y).find(el => el instanceof HTMLElement && el.dataset.slot !== undefined) as HTMLElement | undefined
         if (target !== undefined) {
             place(drag.region, target.dataset.slot === 'pool' ? undefined : Number(target.dataset.slot))

@@ -196,6 +196,6 @@ function PageRouter({ pageData }: { pageData: PageData }): ReactNode {
         case 'embedPreview':
             return <pageData.panel {...pageData} />
         case 'juxtaorder':
-            return <pageData.panel puzzle={pageData.puzzle} />
+            return <pageData.panel key={pageData.puzzle.debug} puzzle={pageData.puzzle} />
     }
 }
