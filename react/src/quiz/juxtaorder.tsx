@@ -1,6 +1,7 @@
-import React, { ReactNode, useState } from 'react'
+import React, { ReactNode, useRef, useState } from 'react'
 import seedrandom from 'seedrandom'
 
+import { GenericShareButton } from '../components/GenericShareButton'
 import quiz_infinite from '../data/quiz_infinite'
 import { loadProtobuf } from '../load_json'
 import { useColors } from '../page_template/colors'
@@ -13,6 +14,7 @@ import { QuizMap, renderQuestion } from './quiz-question'
 const numRegions = 5
 
 export interface JuxtaorderPuzzle {
+    date: number
     // Slot i must beat slot i + 1 on questions[i]
     questions: string[]
     // Shuffled; values[i][j] is regions[j]'s value for questions[i]
@@ -88,6 +90,7 @@ export async function sampleJuxtaorder(date: number): Promise<JuxtaorderPuzzle> 
         const longnames = shuffled.map(g => quiz.allGeographies[g])
         const articles = await loadArticlesFromPossibleSymlink(longnames)
         return {
+            date,
             questions: stats.map(s => quiz.statQuestionNames[s]),
             regions: articles.map((article, i) => ({ longname: longnames[i], shortname: article.shortname })),
             values: stats.map(s => shuffled.map(g => value(s, g))),
@@ -99,9 +102,8 @@ export async function sampleJuxtaorder(date: number): Promise<JuxtaorderPuzzle> 
 export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): ReactNode {
     const colors = useColors()
     const [slots, setSlots] = useState<(number | undefined)[]>(Array(numRegions).fill(undefined))
-    // Results of the guess currently in the slots, which is locked once confirmed
-    const [results, setResults] = useState<boolean[] | undefined>(undefined)
     const [history, setHistory] = useState<{ order: number[], results: boolean[] }[]>([])
+    const solved = history.length > 0 && history[history.length - 1].results.every(x => x)
     const [drag, setDrag] = useState<{ region: number, startX: number, startY: number, x: number, y: number } | undefined>(undefined)
 
     const place = (region: number, target: number | undefined): void => {
@@ -139,7 +141,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     // In the pool the map sits above the name, in a box beside it
     const tile = (region: number, layout: 'pool' | 'slot'): ReactNode => {
         const dragged = drag?.region === region
-        const draggable = results === undefined
+        const draggable = !solved
         return (
             <div
                 key={region}
@@ -190,7 +192,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     }
 
     // Only the live board's boxes carry data-slot, so drops can't land in a previous guess
-    const board = (order: (number | undefined)[], boardResults: boolean[] | undefined, live: boolean): ReactNode => order.map((region, i) => (
+    const board = (order: (number | undefined)[], marks: (boolean | undefined)[], live: boolean): ReactNode => order.map((region, i) => (
         <React.Fragment key={i}>
             <div data-slot={live ? i : undefined} style={boxStyle}>
                 {region === undefined
@@ -202,7 +204,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
             {i < puzzle.questions.length
                 ? (
                         <div style={{ padding: '0.5em 1em' }}>
-                            {boardResults !== undefined ? (boardResults[i] ? '✅ ' : '❌ ') : '▲ '}
+                            {marks[i] === undefined ? '▲ ' : marks[i] ? '✅ ' : '❌ '}
                             {renderQuestion(puzzle.questions[i])}
                         </div>
                     )
@@ -215,16 +217,27 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
 
     const confirm = (): void => {
         const order = slots as number[]
-        setResults(puzzle.values.map((values, i) => values[order[i]] > values[order[i + 1]]))
+        setHistory([...history, { order, results: puzzle.values.map((values, i) => values[order[i]] > values[order[i + 1]]) }])
     }
 
-    const tryAgain = (): void => {
-        setHistory([...history, { order: slots as number[], results: results! }])
-        setResults(undefined)
-    }
+    // A pair compared on question i in a previous guess, in either order, is known
+    const liveMarks = puzzle.values.map((values, i) => {
+        const [a, b] = [slots[i], slots[i + 1]]
+        const known = a !== undefined && b !== undefined && history.some(guess =>
+            (guess.order[i] === a && guess.order[i + 1] === b) || (guess.order[i] === b && guess.order[i + 1] === a))
+        return known ? values[a] > values[b] : undefined
+    })
 
-    const solved = results?.every(x => x) ?? false
-    const guesses = history.length + 1
+    const guesses = history.length
+    const shareRef = useRef<HTMLButtonElement>(null)
+    const produceSummary = (): Promise<[string, string]> => Promise.resolve([
+        [
+            `Juxtaörder ${puzzle.date}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
+            '',
+            ...history.map(guess => guess.results.map(x => x ? colors.juxtastat.correctEmoji : colors.juxtastat.incorrectEmoji).join('')),
+        ].join('\n'),
+        `https://urbanstats.org/juxtaörder.html?date=${puzzle.date}`,
+    ])
 
     return (
         <PageTemplate>
@@ -234,20 +247,19 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                 <div data-slot="pool" style={{ ...boxStyle, gap: '0.5em', flexWrap: 'wrap', marginBottom: '1em' }}>
                     {pool.map(region => tile(region, 'pool'))}
                 </div>
-                {board(slots, results, true)}
-                {results === undefined
+                {board(slots, liveMarks, true)}
+                {solved
                     ? (
+                            <>
+                                <p>{`Solved in ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}!`}</p>
+                                <GenericShareButton buttonRef={shareRef} produceSummary={produceSummary} />
+                            </>
+                        )
+                    : (
                             <button disabled={!filled} onClick={confirm} style={{ marginTop: '1em', padding: '0.5em 1em' }}>
                                 Confirm
                             </button>
-                        )
-                    : solved
-                        ? <p>{`Solved in ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}!`}</p>
-                        : (
-                                <button onClick={tryAgain} style={{ marginTop: '1em', padding: '0.5em 1em' }}>
-                                    Try again
-                                </button>
-                            )}
+                        )}
                 {history.length > 0
                     ? (
                             <>
