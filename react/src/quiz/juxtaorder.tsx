@@ -129,50 +129,55 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         setDrag(undefined)
     }
 
-    const chip = (region: number, interactive: boolean): ReactNode => {
-        const dragged = interactive && drag?.region === region
-        const handlers: React.HTMLAttributes<HTMLDivElement> = interactive && results === undefined
-            ? {
-                    onPointerDown: (e) => {
-                        e.currentTarget.setPointerCapture(e.pointerId)
-                        setDrag({ region, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
-                    },
-                    onPointerMove: (e) => {
-                        if (dragged) {
-                            setDrag({ ...drag, x: e.clientX, y: e.clientY })
-                        }
-                    },
-                    onPointerUp: (e) => { drop(e.clientX, e.clientY) },
-                    onPointerCancel: () => { setDrag(undefined) },
-                }
-            : {}
+    const nameStyle: React.CSSProperties = {
+        padding: '0.5em 1em',
+        borderRadius: '0.5em',
+        background: colors.unselectedButton,
+        color: colors.textMain,
+    }
+
+    // In the pool the map sits above the name, in a box beside it
+    const tile = (region: number, layout: 'pool' | 'slot'): ReactNode => {
+        const dragged = drag?.region === region
+        const draggable = results === undefined
         return (
             <div
                 key={region}
-                {...handlers}
+                onPointerDown={(e) => {
+                    // Leave the map's own controls (fullscreen, attribution toggle and links) clickable
+                    if (!draggable || (e.target as HTMLElement).closest('button, summary, a') !== null) {
+                        return
+                    }
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                    setDrag({ region, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
+                }}
+                onPointerMove={(e) => {
+                    if (dragged) {
+                        setDrag({ ...drag, x: e.clientX, y: e.clientY })
+                    }
+                }}
+                onPointerUp={(e) => { drop(e.clientX, e.clientY) }}
+                onPointerCancel={() => { setDrag(undefined) }}
                 title={puzzle.regions[region].longname}
                 style={{
-                    padding: '0.5em 1em',
-                    borderRadius: '0.5em',
-                    background: colors.unselectedButton,
-                    color: colors.textMain,
-                    cursor: handlers.onPointerDown === undefined ? undefined : dragged ? 'grabbing' : 'grab',
+                    display: 'flex',
+                    flexDirection: layout === 'pool' ? 'column' : 'row',
+                    alignItems: 'center',
+                    gap: '0.25em 0.5em',
+                    cursor: !draggable ? undefined : dragged ? 'grabbing' : 'grab',
                     userSelect: 'none',
                     touchAction: 'none',
                     position: 'relative',
                     ...(dragged ? { zIndex: zIndex.juxtaorderDraggedRegion, transform: `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)` } : {}),
                 }}
             >
-                {puzzle.regions[region].shortname}
+                <div style={{ width: '9em', flexShrink: 0 }}>
+                    <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} interactive={false} style={{ height: '6em' }} />
+                </div>
+                <div style={nameStyle}>{puzzle.regions[region].shortname}</div>
             </div>
         )
     }
-
-    const regionMap = (region: number): ReactNode => (
-        <div style={{ width: '9em', flexShrink: 0 }}>
-            <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} style={{ height: '6em' }} />
-        </div>
-    )
 
     const boxStyle: React.CSSProperties = {
         minHeight: '3em',
@@ -187,9 +192,12 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     // Only the live board's boxes carry data-slot, so drops can't land in a previous guess
     const board = (order: (number | undefined)[], boardResults: boolean[] | undefined, live: boolean): ReactNode => order.map((region, i) => (
         <React.Fragment key={i}>
-            <div data-slot={live ? i : undefined} style={{ ...boxStyle, gap: '0.5em' }}>
-                {region !== undefined && live ? regionMap(region) : undefined}
-                {region !== undefined ? chip(region, live) : undefined}
+            <div data-slot={live ? i : undefined} style={boxStyle}>
+                {region === undefined
+                    ? undefined
+                    : live
+                        ? tile(region, 'slot')
+                        : <div style={nameStyle} title={puzzle.regions[region].longname}>{puzzle.regions[region].shortname}</div>}
             </div>
             {i < puzzle.questions.length
                 ? (
@@ -224,12 +232,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                 <h1>Juxtaörder</h1>
                 <p>Drag the regions into the boxes so that each region beats the one below it on the question between them.</p>
                 <div data-slot="pool" style={{ ...boxStyle, gap: '0.5em', flexWrap: 'wrap', marginBottom: '1em' }}>
-                    {pool.map(region => (
-                        <div key={region} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25em' }}>
-                            {regionMap(region)}
-                            {chip(region, true)}
-                        </div>
-                    ))}
+                    {pool.map(region => tile(region, 'pool'))}
                 </div>
                 {board(slots, results, true)}
                 {results === undefined

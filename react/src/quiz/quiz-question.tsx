@@ -22,9 +22,10 @@ interface MapProps {
     color: string
     attribution: boolean
     style?: React.CSSProperties
+    interactive?: boolean
 }
 
-export function QuizMap({ longname, color, attribution, style }: MapProps): ReactNode {
+export function QuizMap({ longname, color, attribution, style, interactive }: MapProps): ReactNode {
     const [mapRef, setMapRef] = useState<MapRef | null>(null)
 
     const { features, geometries } = usePolygonFeatures(useMemo(() => [
@@ -43,7 +44,7 @@ export function QuizMap({ longname, color, attribution, style }: MapProps): Reac
     return (
         <div style={{ position: 'relative' }}>
             <RelativeLoader loading={firstFeatureWaiting} />
-            <CommonMaplibreMap ref={setMapRef} label={`Map of ${longname}`} style={style}>
+            <CommonMaplibreMap ref={setMapRef} label={`Map of ${longname}`} style={style} interactive={interactive}>
                 <PolygonFeatureCollection features={readyFeatures} clickable={false} />
                 <FullscreenControl position="top-left" />
                 { attribution && <CustomAttributionControlComponent startShowingAttribution={false} /> }
