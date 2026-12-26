@@ -4,7 +4,6 @@ type Destination = 'console' | 'buffer'
 
 const enableDebugLogging = {
     search: [],
-    semanticSearch: [],
     searchPerformance: ['buffer'],
     waitForLoading: ['buffer'],
     undoRedo: ['buffer'],

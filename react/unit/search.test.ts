@@ -74,6 +74,10 @@ nthResult(test)(0, 'by population center', 'Area by CA Population Center', undef
 nthResult(test)(0, 'by population center', 'Area by CA Population Center', undefined, 'Canada')
 nthResult(test)(0, 'agriculture by riding', 'Natural resources and agriculture occupations % by CA Riding', undefined, 'allUniverses')
 
+nthResult(test)(0, 'smokers by county', 'Smoking % by County', undefined, 'allUniverses') // no words in common
+nthResult(test)(0, 'smokers', 'Smoking % by City', 'City', 'allUniverses')
+nthResult(test)(0, 'dewitt', 'DeWitt County, Texas, USA', undefined, 'allUniverses') // embeds close to "Mean high dewpt"
+
 void test('do not leave slow mode on', () => {
     assert.equal(simulateSlowSearchDelayMs, undefined)
 })

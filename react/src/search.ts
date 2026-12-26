@@ -2,7 +2,6 @@ import * as idb from 'idb'
 
 import { AllUniverses, createStatsIndex } from './components/search-statistic'
 import used_geographies from './data/mapper/used_geographies'
-import statistic_name_list from './data/statistic_name_list'
 import type_to_priority from './data/type_to_priority'
 import { loadProtobuf } from './load_json'
 import { typesInOrder } from './navigation/links'
@@ -458,43 +457,26 @@ type SemanticStatSearch = (query: string, numResults: number) => SemanticStatMat
 
 // Fuzzy results worse than this rank below semantic results
 const maxGoodMatchScore = 0.15
-// From comparing statistic queries with place names, whose best similarity tops out around 0.6
+// Most place names are less similar than this to every statistic's name
 const minSimilarity = 0.55
-const topSimilarity = 0.7
-
-const debugSemantic = makeDebugLogger('semanticSearch')
 
 function addSemanticStatResults(scoredResults: ScoredSearchResult[], semanticSearch: SemanticStatSearch, statEntries: DefaultMap<number, number[]>, searchIndex: NormalizedSearchIndex, params: SearchParams): SearchResult[] {
-    let good = scoredResults.filter(scored => scored.normalizedMatchScore <= maxGoodMatchScore).map(scored => scored.result)
-    let sloppy = scoredResults.filter(scored => scored.normalizedMatchScore > maxGoodMatchScore).map(scored => scored.result)
     const decoder = new TextDecoder()
-    const top: SearchResult[] = []
-    const middle: SearchResult[] = []
-    const matches = semanticSearch(params.unnormalizedPattern, 2)
-    debugSemantic(JSON.stringify({
-        query: params.unnormalizedPattern,
-        fuzzy: scoredResults.slice(0, 3).map(scored => `${scored.normalizedMatchScore.toFixed(3)} ${scored.result.longname}`),
-        semantic: matches.map(match => `${match.similarity.toFixed(3)} ${statistic_name_list[match.statisticIndex]}`),
-    }))
-    for (const match of matches) {
-        if (match.similarity < minSimilarity) {
-            continue
-        }
+    const semantic = semanticSearch(params.unnormalizedPattern, 2).filter(match => match.similarity >= minSimilarity).flatMap((match) => {
         const entries = statEntries.get(match.statisticIndex).filter(i => isAllowedToBeShown(searchIndex.typeIndicies[i], params.showSettings))
-        const entry = entries.find(i => searchIndex.typeIndicies[i] === match.typeIndex) ?? entries.at(0)
-        if (entry === undefined) {
-            continue
-        }
-        const result = searchResultFor(searchIndex, entry, decoder)
-        const isTop = match.similarity >= topSimilarity
-        if (!isTop && good.some(existing => existing.longname === result.longname)) {
-            continue
-        }
-        good = good.filter(existing => existing.longname !== result.longname)
-        sloppy = sloppy.filter(existing => existing.longname !== result.longname)
-        ;(isTop ? top : middle).push(result)
-    }
-    return [...top, ...good, ...middle, ...sloppy].slice(0, params.maxResults)
+        const entry = entries.find(i => searchIndex.typeIndicies[i] === match.typeIndex)
+            ?? entries.find(i => searchIndex.typeIndicies[i] === params.prioritizeTypeIndex)
+            ?? entries.at(0)
+        return entry === undefined ? [] : [searchResultFor(searchIndex, entry, decoder)]
+    })
+    const merged = [
+        ...scoredResults.filter(scored => scored.normalizedMatchScore <= maxGoodMatchScore).map(scored => scored.result),
+        ...semantic,
+        ...scoredResults.filter(scored => scored.normalizedMatchScore > maxGoodMatchScore).map(scored => scored.result),
+    ]
+    return merged
+        .filter((result, i) => merged.findIndex(other => other.longname === result.longname) === i)
+        .slice(0, params.maxResults)
 }
 
 type ReportStatus = (message: string) => Promise<void>
@@ -508,6 +490,11 @@ export function waitForCacheWrite(): Promise<void> {
 // Potentially cached
 export async function createIndex(config: SearchIndexConfig, reportStatus: ReportStatus): Promise<(params: SearchParams) => SearchResult[]> {
     const statsIndexPromise = config.statsUniverse && createStatsIndex(config.statsUniverse)
+    // Search still works without it
+    const semanticSearchPromise = config.statsUniverse && loadStatSemanticSearch().catch((error: unknown) => {
+        console.warn('Loading semantic search failed', error)
+        return undefined
+    })
 
     let index: NormalizedSearchIndex | undefined
     try {
@@ -567,12 +554,6 @@ export async function createIndex(config: SearchIndexConfig, reportStatus: Repor
         index = await createIndexNoCache(status => reportStatus(`No cache key: ${status}`))
     }
 
-    // Caught here so a failure while the index builds isn't an unhandled rejection
-    const semanticSearchPromise = config.statsUniverse && loadStatSemanticSearch().catch((error: unknown) => {
-        console.warn('Loading semantic search failed', error)
-        return undefined
-    })
-
     let modifiedIndex = index // Don't want to store this one back to the cache
 
     if (statsIndexPromise) {
@@ -583,15 +564,11 @@ export async function createIndex(config: SearchIndexConfig, reportStatus: Repor
         debugPerformance(`Waited ${performance.now() - checkpoint}ms for stats index`)
     }
 
-    return makeSearchFunction(modifiedIndex, semanticSearchPromise)
+    return makeSearchFunction(modifiedIndex, await semanticSearchPromise)
 }
 
 // We use a separate function here so a closure doesn't capture unnecessary objects
-function makeSearchFunction(searchIndex: NormalizedSearchIndex, semanticSearchPromise: Promise<SemanticStatSearch | undefined> | undefined): (params: SearchParams) => SearchResult[] {
-    // Searches skip semantic results until the model loads rather than waiting on it
-    let semanticSearch: SemanticStatSearch | undefined
-    void semanticSearchPromise?.then((loaded) => { semanticSearch = loaded })
-
+function makeSearchFunction(searchIndex: NormalizedSearchIndex, semanticSearch: SemanticStatSearch | undefined): (params: SearchParams) => SearchResult[] {
     const statEntries = new DefaultMap<number, number[]>(() => [])
     for (let i = 0; i < searchIndex.size; i++) {
         if (searchIndex.entryTypes[i] === 1) {
