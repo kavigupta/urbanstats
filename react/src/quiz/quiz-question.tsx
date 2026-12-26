@@ -21,9 +21,10 @@ interface MapProps {
     longname: string
     color: string
     attribution: boolean
+    style?: React.CSSProperties
 }
 
-function Map({ longname, color, attribution }: MapProps): ReactNode {
+export function QuizMap({ longname, color, attribution, style }: MapProps): ReactNode {
     const [mapRef, setMapRef] = useState<MapRef | null>(null)
 
     const { features, geometries } = usePolygonFeatures(useMemo(() => [
@@ -42,7 +43,7 @@ function Map({ longname, color, attribution }: MapProps): ReactNode {
     return (
         <div style={{ position: 'relative' }}>
             <RelativeLoader loading={firstFeatureWaiting} />
-            <CommonMaplibreMap ref={setMapRef} label={`Map of ${longname}`}>
+            <CommonMaplibreMap ref={setMapRef} label={`Map of ${longname}`} style={style}>
                 <PolygonFeatureCollection features={readyFeatures} clickable={false} />
                 <FullscreenControl position="top-left" />
                 { attribution && <CustomAttributionControlComponent startShowingAttribution={false} /> }
@@ -214,7 +215,7 @@ function JuxtastatQuizQuestion(props: QuizQuestionProps & {
             getQuestion={() => renderQuestion(props.question.question)}
             getOption={letter => props.question[`longname_${letter}`]}
             getDemo={letter => (
-                <Map
+                <QuizMap
                     longname={props.question[`longname_${letter}`]}
                     color={colors.hueColors.blue}
                     attribution={letter === 'b'}

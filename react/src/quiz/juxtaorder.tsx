@@ -8,7 +8,7 @@ import { PageTemplate } from '../page_template/template'
 import { loadArticlesFromPossibleSymlink } from '../utils/symlinks'
 import { zIndex } from '../utils/zIndex'
 
-import { renderQuestion } from './quiz-question'
+import { QuizMap, renderQuestion } from './quiz-question'
 
 const numRegions = 5
 
@@ -168,6 +168,12 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         )
     }
 
+    const regionMap = (region: number): ReactNode => (
+        <div style={{ width: '9em', flexShrink: 0 }}>
+            <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} style={{ height: '6em' }} />
+        </div>
+    )
+
     const boxStyle: React.CSSProperties = {
         minHeight: '3em',
         border: `2px dashed ${colors.borderNonShadow}`,
@@ -181,7 +187,8 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     // Only the live board's boxes carry data-slot, so drops can't land in a previous guess
     const board = (order: (number | undefined)[], boardResults: boolean[] | undefined, live: boolean): ReactNode => order.map((region, i) => (
         <React.Fragment key={i}>
-            <div data-slot={live ? i : undefined} style={boxStyle}>
+            <div data-slot={live ? i : undefined} style={{ ...boxStyle, gap: '0.5em' }}>
+                {region !== undefined && live ? regionMap(region) : undefined}
                 {region !== undefined ? chip(region, live) : undefined}
             </div>
             {i < puzzle.questions.length
@@ -217,7 +224,12 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                 <h1>Juxtaörder</h1>
                 <p>Drag the regions into the boxes so that each region beats the one below it on the question between them.</p>
                 <div data-slot="pool" style={{ ...boxStyle, gap: '0.5em', flexWrap: 'wrap', marginBottom: '1em' }}>
-                    {pool.map(region => chip(region, true))}
+                    {pool.map(region => (
+                        <div key={region} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25em' }}>
+                            {regionMap(region)}
+                            {chip(region, true)}
+                        </div>
+                    ))}
                 </div>
                 {board(slots, results, true)}
                 {results === undefined
