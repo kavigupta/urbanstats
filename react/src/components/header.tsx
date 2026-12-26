@@ -7,6 +7,7 @@ import { Navigator } from '../navigation/Navigator'
 import { ExceptionalPageDescriptor } from '../navigation/PageDescriptor'
 import { universePath } from '../navigation/links'
 import { useColors } from '../page_template/colors'
+import { useThemeIcons } from '../page_template/theme-icons'
 import { useHeaderLogoKey, useFullWidth } from '../page_template/utils'
 import { humanReadableUniverse, universeContext, useUniverse, useUniverseContext } from '../universe'
 import { assert } from '../utils/defensive'
@@ -185,10 +186,10 @@ function TopLeft(props: {
 }
 
 function HeaderImage(): ReactNode {
-    const colors = useColors()
+    const icons = useThemeIcons()
     const navContext = useContext(Navigator.Context)
     const bannerKey = useHeaderLogoKey()
-    const path = useMobileLayout() ? '/thumbnail.png' : colors[bannerKey]
+    const path = useMobileLayout() ? '/thumbnail.png' : icons[bannerKey]
     return (
         <a
             {...navContext.link({ kind: 'index' }, { scroll: { kind: 'position', top: 0 } })}

@@ -1,5 +1,6 @@
 import React, { AnchorHTMLAttributes, ReactNode, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
+import arrowRightIcon from '../../../icons/main/arrow-right.png'
 import relatedButtonColors from '../data/relatedButtonColors'
 import type_ordering_idx from '../data/type_ordering_idx'
 import type_to_type_category from '../data/type_to_type_category'
@@ -138,7 +139,7 @@ function ExpandButton(props: { rowType: string, expanded: boolean, onToggle: () 
             <div style={{
                 width: '1em',
                 aspectRatio: 1,
-                backgroundImage: 'url("./arrow-right.png")',
+                backgroundImage: `url("${arrowRightIcon}")`,
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
                 backgroundSize: '100%',

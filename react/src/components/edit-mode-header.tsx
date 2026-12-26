@@ -1,5 +1,7 @@
 import React, { ReactNode } from 'react'
 
+import closeRedSmallIcon from '../../../icons/main/close-red-small.png'
+
 import { useScreenshotMode } from './screenshot'
 
 export type EditModeHeader = EditModeButton | EditModeOpenHeader
@@ -63,7 +65,7 @@ export function EditModeTopLeftHeader({ header, width }: { header: EditModeOpenH
                         }}
                         data-test-id="edit-mode-filter-clear"
                     >
-                        <img src="/close-red-small.png" alt="" width={12} height={12} />
+                        <img src={closeRedSmallIcon} alt="" width={12} height={12} />
                     </button>
                 )}
             </div>

@@ -1,9 +1,12 @@
 import React from 'react'
 import seedrandom from 'seedrandom'
 
+import lifeColorblindIcon from '../../../icons/main/life-colorblind.png'
+import lifeLostIcon from '../../../icons/main/life-lost.png'
+import lifeIcon from '../../../icons/main/life.png'
 import quiz_infinite from '../data/quiz_infinite'
 import { loadProtobuf } from '../load_json'
-import { useColors } from '../page_template/colors'
+import { useSetting } from '../page_template/settings'
 import { QuizFullData } from '../utils/protos'
 
 import { QuizQuestion } from './quiz'
@@ -117,14 +120,15 @@ function numLives(correctPattern: (boolean | 0 | 1)[]): number {
 }
 
 export function JuxtastatLivesDisplay(props: { correctPattern: boolean[] }): React.ReactNode {
-    const colors = useColors().juxtastat
+    const [colorblindMode] = useSetting('colorblind_mode')
+    const lifeEmoji = colorblindMode ? lifeColorblindIcon : lifeIcon
     let lives = numLives(props.correctPattern)
     const images: [string, string][] = []
     for (const i of Array(juxtaInfiniteInitialLives).keys()) {
-        images.push(i < lives ? [colors.lifeEmoji, 'testing-life-emoji'] : [colors.lifeLostEmoji, 'testing-life-emoji-lost'])
+        images.push(i < lives ? [lifeEmoji, 'testing-life-emoji'] : [lifeLostIcon, 'testing-life-emoji-lost'])
     }
     while (lives > juxtaInfiniteInitialLives) {
-        images.push([colors.lifeEmoji, 'testing-life-emoji'])
+        images.push([lifeEmoji, 'testing-life-emoji'])
         lives--
     }
     return (

@@ -9,8 +9,9 @@ import { bannerCreditBottom, bannerCreditSize, bannerLockupStart, screencapEleme
 import { shapesByName } from '../consolidated-shapes'
 import { boundingBox } from '../map-partition'
 import { RelativeLoader } from '../navigation/loading'
-import { Colors, colorThemes } from '../page_template/color-themes'
+import { Colors } from '../page_template/color-themes'
 import { OverrideTheme, useColors } from '../page_template/colors'
+import { themeIcons, useThemeIcons } from '../page_template/theme-icons'
 import { proportionalRelativeArea } from '../syau/cluster-geometry'
 import { ClusterScaleProvider } from '../syau/cluster-scale-context'
 import { ClusterMap as SyauClusterMap } from '../syau/syau-cluster-map'
@@ -226,6 +227,7 @@ async function makeMapGenerator({ mapSettings, cache, previousGenerator, typeEnv
         const screenshotContext = useRef<ScreenshotContextType>({ render: new Set(), wait: new Set() })
 
         const colors = useColors()
+        const { screenshotFooterUrl } = useThemeIcons()
 
         exportImageRef(async () => {
             debugLog('exportImage: starting PNG export,', mapsRef.length, 'inset map(s)')
@@ -236,7 +238,7 @@ async function makeMapGenerator({ mapSettings, cache, previousGenerator, typeEnv
                 debugLog('exportImage: screenshot mode active, capturing element canvas at', canonicalWidth(aspectRatio) * exportPixelRatio, 'px wide')
                 const elementCanvas = await screencapElement(wholeRenderRef.current!, canonicalWidth(aspectRatio) * exportPixelRatio, { mapBorderRadius: 0, testing: false })
                 debugLog('exportImage: screencapElement returned', elementCanvas.width, 'x', elementCanvas.height, 'canvas, compositing banner')
-                return mapImageExport(elementCanvas, mapResultMain.value.basemap, colors)
+                return mapImageExport(elementCanvas, mapResultMain.value.basemap, colors, screenshotFooterUrl)
             })
 
             debugLog('exportImage: screenshot mode exited, restoring', restoreMaps.length, 'map(s)')
@@ -311,11 +313,11 @@ function prepareMapForImageExport(map: MapInstance): () => void {
     }
 }
 
-async function mapImageExport(elementCanvas: HTMLCanvasElement, basemap: Basemap, colors: Colors): Promise<HTMLCanvasElement> {
+async function mapImageExport(elementCanvas: HTMLCanvasElement, basemap: Basemap, colors: Colors, screenshotFooterUrl: string): Promise<HTMLCanvasElement> {
     debugLog('mapImageExport: element canvas size', elementCanvas.width, 'x', elementCanvas.height, 'basemap', basemap)
     const { backgroundColor, color } = styleFromBasemap(basemap, colors)
     debugLog('mapImageExport: background color', backgroundColor, 'text color', color)
-    const bannerUrl = color === undefined ? colors.screenshotFooterUrl : colorThemes(Color(color).l() < 50 ? 'Light Mode' : 'Dark Mode', false).screenshotFooterUrl
+    const bannerUrl = color === undefined ? screenshotFooterUrl : themeIcons[Color(color).l() < 50 ? 'Light Mode' : 'Dark Mode'].screenshotFooterUrl
     debugLog('mapImageExport: loading banner from', bannerUrl)
     const bannerImage = await loadImage(bannerUrl)
     const bannerHeight = 50 * exportPixelRatio

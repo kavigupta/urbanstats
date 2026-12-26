@@ -3,6 +3,12 @@ import { horizontalListSortingStrategy, SortableContext, useSortable } from '@dn
 import { CSS } from '@dnd-kit/utilities'
 import React, { CSSProperties, ReactNode, useContext, useEffect, useRef, useState } from 'react'
 
+import closeRedSmallIcon from '../../../icons/main/close-red-small.png'
+import closeIcon from '../../../icons/main/close.png'
+import replaceIcon from '../../../icons/main/replace.png'
+import sortBothIcon from '../../../icons/main/sort-both.png'
+import sortDownIcon from '../../../icons/main/sort-down.png'
+import sortUpIcon from '../../../icons/main/sort-up.png'
 import { ArticleOrderingListInternal, loadOrdering, loadStatisticsPage } from '../load_json'
 import './table.css'
 import { NavLink, Navigator } from '../navigation/Navigator'
@@ -753,13 +759,13 @@ function HeadingDisplay({ longname, deleteLink, onReplace, manipulationJustify, 
 
     const manipulationButtons = (
         <div style={{ display: 'flex', justifyContent: manipulationJustify, height: '100%' }}>
-            <ManipulationButton onClick={() => { setIsEditing(!isEditing) }} text="Replace" image="/replace.png" />
+            <ManipulationButton onClick={() => { setIsEditing(!isEditing) }} text="Replace" image={replaceIcon} />
             {deleteLink === undefined
                 ? null
                 : (
                         <>
                             <div style={{ width: '5px' }} />
-                            <ManipulationButton link={deleteLink} text="Delete" image="/close.png" />
+                            <ManipulationButton link={deleteLink} text="Delete" image={closeIcon} />
                         </>
                     )}
             <div style={{ width: '5px' }} />
@@ -1528,13 +1534,13 @@ function ArrowUpOrDown(props: { direction: 'up' | 'down' | 'both' }): ReactNode 
     let image: string
     switch (props.direction) {
         case 'up':
-            image = '/sort-up.png'
+            image = sortUpIcon
             break
         case 'down':
-            image = '/sort-down.png'
+            image = sortDownIcon
             break
         case 'both':
-            image = '/sort-both.png'
+            image = sortBothIcon
             break
     }
     return <img src={image} className="testing-order-swap" alt={props.direction} style={{ width: '16px', height: '16px', display: 'block' }} />
@@ -1556,7 +1562,7 @@ function DeleteButton({ handleDelete }: { handleDelete: () => void }): ReactNode
                 border: 'none',
                 cursor: 'pointer',
                 padding: '2px 4px',
-                backgroundImage: 'url("/close-red-small.png")',
+                backgroundImage: `url("${closeRedSmallIcon}")`,
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
                 backgroundSize: size,

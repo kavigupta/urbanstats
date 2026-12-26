@@ -279,7 +279,7 @@ urbanstatsFixture('histogram add region test', comparisonPage([upperSGV, pasaden
     test('histogram-add-region-search-works', async ({ page }, testInfo) => {
         await page.locator('.expand-toggle').click()
 
-        await page.locator('img[src="/add.png"]').click()
+        await page.locator('img[src$="/add.png"]').click()
         await screencap(page, testInfo)
 
         await searchForRegionToAdd(page, 'Southwest San Gabriel Valley CCD')
@@ -295,7 +295,7 @@ urbanstatsFixture('histogram add region test starting from article', pasadenaArt
     test('histogram-add-region-search-works-from-article', async ({ page }) => {
         await page.locator('.expand-toggle').click()
 
-        await page.locator('img[src="/add.png"]').click()
+        await page.locator('img[src$="/add.png"]').click()
         await searchForRegionToAdd(page, 'Southwest San Gabriel Valley CCD')
         await page.keyboard.press('Enter')
 
@@ -310,7 +310,7 @@ urbanstatsFixture('histogram add region test with multiple years', pasadenaArtic
 
         await page.locator('.expand-toggle').first().click()
 
-        await page.locator('img[src="/add.png"]').click()
+        await page.locator('img[src$="/add.png"]').click()
         await searchForRegionToAdd(page, 'Upper San Gabriel Valley CCD')
         await page.keyboard.press('Enter')
 

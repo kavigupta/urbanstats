@@ -14,6 +14,7 @@ import { zIndex } from '../utils/zIndex'
 
 import { Colors } from './color-themes'
 import { useColors, useStyleElement } from './colors'
+import { useThemeIcons } from './theme-icons'
 import { desktopLayout, fullWidthContext, useFullWidth } from './utils'
 
 export function PageTemplate({
@@ -26,7 +27,7 @@ export function PageTemplate({
     hideSidebar = false,
     fullWidth = false,
 }: {
-    screencap?: (currentUniverse: string | undefined, colors: Colors, screenshotContext: ScreenshotContextType) => Promise<void>
+    screencap?: (currentUniverse: string | undefined, colors: Colors, screenshotFooterUrl: string, screenshotContext: ScreenshotContextType) => Promise<void>
     /** For pages whose layout depends on screenshot mode, which need the context above them. */
     screenshotContext?: ScreenshotContextType
     csvExportCallback?: CSVExportData
@@ -39,6 +40,7 @@ export function PageTemplate({
 }): ReactNode {
     const [hamburgerOpen, setHamburgerOpen] = useState(false)
     const [screenshotInProgress, setScreenshotInProgress] = useState(false)
+    const { screenshotFooterUrl } = useThemeIcons()
     const ownScreenshotContext = useRef<ScreenshotContextType>({ render: new Set(), wait: new Set() })
     const screenshotContext = inheritedScreenshotContext ?? ownScreenshotContext.current
     const colors = useColors()
@@ -82,7 +84,7 @@ export function PageTemplate({
         }
         setScreenshotInProgress(true)
         try {
-            await screencap(currentUniverse, colors, screenshotContext)
+            await screencap(currentUniverse, colors, screenshotFooterUrl, screenshotContext)
         }
         catch (e) {
             console.error(e)

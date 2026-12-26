@@ -1,8 +1,8 @@
 import React, { ReactNode } from 'react'
 
+import wikipediaIcon from '../../../icons/main/wikipedia.svg'
 import metadata from '../data/metadata'
-import { Colors } from '../page_template/color-themes'
-import { useColors } from '../page_template/colors'
+import { useThemeIcons } from '../page_template/theme-icons'
 import { assert } from '../utils/defensive'
 import { IMetadata } from '../utils/protos'
 
@@ -22,7 +22,7 @@ export function ExternalLinks(props: { metadataProtos: IMetadata[] }): ReactNode
 }
 
 function ExternalLink(props: { meta: ExternalLinkSpec, metaProto: IMetadata }): ReactNode {
-    const colors = useColors()
+    const { wikidataURL } = useThemeIcons()
     const sv = props.metaProto.stringValue
     assert(sv !== undefined && sv !== null, `ExternalLink: stringValue is undefined for metadata index ${props.meta.index}`)
     return (
@@ -31,7 +31,7 @@ function ExternalLink(props: { meta: ExternalLinkSpec, metaProto: IMetadata }): 
         >
             <img
                 style={{ height: '36px', marginRight: '8px', verticalAlign: 'middle' }}
-                src={imageURLFor(props.meta.site, colors)}
+                src={imageURLFor(props.meta.site, wikidataURL)}
                 alt={props.meta.site}
             />
         </a>
@@ -47,11 +47,11 @@ function computeLinkSuffix(normalizer: NormalizerSpec, sv: string): string {
     }
 }
 
-function imageURLFor(site: ExternalLinkSpec['site'], colors: Colors): string {
+function imageURLFor(site: ExternalLinkSpec['site'], wikidataURL: string): string {
     switch (site) {
         case 'Wikipedia':
-            return '/wikipedia.svg'
+            return wikipediaIcon
         case 'Wikidata':
-            return colors.wikidataURL
+            return wikidataURL
     }
 }

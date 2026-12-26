@@ -1,5 +1,6 @@
 import React, { CSSProperties, ReactNode, useContext, useEffect, useRef, useState } from 'react'
 
+import closeIcon from '../../../icons/main/close.png'
 import { GenericShareButton } from '../components/GenericShareButton'
 import { Icon } from '../components/Icon'
 import { CheckboxSetting } from '../components/checkbox-setting'
@@ -106,7 +107,7 @@ export function QuizResult(props: QuizResultProps): ReactNode {
                                 <QuizAuthStatus />
                             </div>
                             <div {...withButtonRole('Dismiss', () => QuizModel.shared.dismissAuthNag.value = Date.now())} title="Dismiss">
-                                <Icon size="1em" color={colors.textMain} src="/close.png" />
+                                <Icon size="1em" color={colors.textMain} src={closeIcon} />
                             </div>
                         </NotificationBanner>
                     )

@@ -342,7 +342,7 @@ export async function downloadHistogram(page: Page, testInfo: TestInfo, nth: num
     await waitForMapsToRender(page)
     const dest = screenshotPath(testInfo)
     fs.mkdirSync(path.dirname(dest), { recursive: true })
-    fs.copyFileSync(await download(page, page.locator('img[src="/download.png"]').nth(nth)), dest)
+    fs.copyFileSync(await download(page, page.locator('img[src$="/download.png"]').nth(nth)), dest)
 }
 
 export async function downloadCSV(page: Page): Promise<string> {

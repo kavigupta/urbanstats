@@ -66,7 +66,12 @@ export default env => ({
                 test: /\.(ttf|woff|woff2|eot|otf)$/i,
                 type: 'asset/resource',
             },
-
+            {
+                test: /\.(png|svg)$/i,
+                type: 'asset/resource',
+                // Unhashed so a page left open across a deploy can still load its icons
+                generator: { filename: '[name][ext]' },
+            },
         ],
     },
     // devtool: 'inline-source-map',

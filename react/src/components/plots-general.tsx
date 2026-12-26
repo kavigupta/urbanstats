@@ -1,9 +1,12 @@
 import * as Plot from '@observablehq/plot'
 import React, { ReactElement, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
+import addIcon from '../../../icons/main/add.png'
+import downloadIcon from '../../../icons/main/download.png'
 import { Navigator } from '../navigation/Navigator'
 import { Colors } from '../page_template/color-themes'
 import { useColors } from '../page_template/colors'
+import { useThemeIcons } from '../page_template/theme-icons'
 import { useUniverse } from '../universe'
 import { withButtonRole } from '../utils/a11y'
 import { assert } from '../utils/defensive'
@@ -327,9 +330,10 @@ export function transposeAwareTip<T>(
 function PlotDownloadButton(props: { makePlot: () => HTMLElement, shortnames: string[], filenameSuffix: string }): ReactNode {
     const universe = useUniverse()
     const colors = useColors()
+    const { screenshotFooterUrl } = useThemeIcons()
     return (
         <img
-            src="/download.png"
+            src={downloadIcon}
             {...withButtonRole('Download', async () => {
                 const plot = props.makePlot()
                 document.body.appendChild(plot)
@@ -346,6 +350,7 @@ function PlotDownloadButton(props: { makePlot: () => HTMLElement, shortnames: st
                     }),
                     universe,
                     colors,
+                    screenshotFooterUrl,
                     { render: new Set(), wait: new Set() },
                 )
                 plot.remove()
@@ -397,7 +402,7 @@ function PlotSettingsBar(props: {
             <PlotDownloadButton makePlot={props.makePlot} shortnames={props.shortnames} filenameSuffix={props.filenameSuffix} />
             <div style={{ position: 'relative' }}>
                 <img
-                    src="/add.png"
+                    src={addIcon}
                     {...withButtonRole('Add region', () => { setShowSearchBox(!showSearchBox) })}
                     width="20"
                     height="20"

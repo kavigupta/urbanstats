@@ -2,6 +2,7 @@ import stableStringify from 'json-stable-stringify'
 import React, { ReactNode, useState, useEffect, useRef, useMemo, CSSProperties, ComponentProps } from 'react'
 
 import { useColors } from '../../page_template/colors'
+import { useThemeIcons } from '../../page_template/theme-icons'
 import { IFrameInput } from '../../utils/IFrameInput'
 import { bitapAlphabet } from '../../utils/bitap'
 import { bitap } from '../../utils/bitap-selector'
@@ -16,7 +17,7 @@ export interface SelectorRenderResult { text: string, node?: (highlighted: boole
 
 export function PencilButton({ onEdit, ...buttonProps }: ComponentProps<'button'> & { onEdit: () => void }): ReactNode {
     const size = { width: '20px', height: '20px' }
-    const colors = useColors()
+    const { pencilIcon } = useThemeIcons()
     return (
         <button
             style={{
@@ -39,7 +40,7 @@ export function PencilButton({ onEdit, ...buttonProps }: ComponentProps<'button'
             {...buttonProps}
         >
             <img
-                src={colors.pencilIcon}
+                src={pencilIcon}
                 alt="Edit"
                 style={{ ...size }}
             />

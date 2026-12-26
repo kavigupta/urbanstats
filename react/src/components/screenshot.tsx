@@ -2,6 +2,7 @@ import domtoimage from 'dom-to-image-more'
 import { saveAs } from 'file-saver'
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react'
 
+import screenshotIcon from '../../../icons/main/screenshot.png'
 import { universePath } from '../navigation/links'
 import { Colors } from '../page_template/color-themes'
 import { useColors } from '../page_template/colors'
@@ -33,7 +34,7 @@ export function ScreenshotButton(props: { onClick: () => void, loading: boolean 
                 borderRadius: screenshotButtonRadius,
             }}
         >
-            <img src="/screenshot.png" alt="" style={{ height: '100%' }} />
+            <img src={screenshotIcon} alt="" style={{ height: '100%' }} />
         </button>
     )
     if (props.loading) {
@@ -293,7 +294,7 @@ export async function withScreenshotMode<T>(context: ScreenshotContextType, fn: 
     }
 }
 
-export async function createScreenshot(config: () => ScreencapElements, universe: string | undefined, colors: Colors, screenshotContext: ScreenshotContextType, forceNonTesting: boolean = false): Promise<void> {
+export async function createScreenshot(config: () => ScreencapElements, universe: string | undefined, colors: Colors, screenshotFooterUrl: string, screenshotContext: ScreenshotContextType, forceNonTesting: boolean = false): Promise<void> {
     await withScreenshotMode(screenshotContext, async () => {
         // Resolved inside screenshot mode, so callers can lay out elements differently for
         // the screenshot (e.g. move a header into a footnote) and have that reflected here.
@@ -315,7 +316,7 @@ export async function createScreenshot(config: () => ScreencapElements, universe
         const padAround = 100
         const padBetween = 50
 
-        const banner = await loadImage(colors.screenshotFooterUrl)
+        const banner = await loadImage(screenshotFooterUrl)
 
         const bannerScale = overallWidth / banner.width
         const bannerHeight = banner.height * bannerScale

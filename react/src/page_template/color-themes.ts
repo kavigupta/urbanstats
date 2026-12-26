@@ -34,13 +34,8 @@ export interface Colors {
     mapInsetBorderColor: string
     textOnHue: string
     brandingColor: string
-    bannerURL: string
     mixPct: number
     hueColors: HueColors
-    screenshotFooterUrl: string
-    pencilIcon: string
-    wikidataURL: string
-    mapperBannerURL: string
     juxtastat: JuxtastatColors
 }
 
@@ -50,8 +45,6 @@ export interface JuxtastatColors {
     correctText: string
     correctEmoji: string
     incorrectEmoji: string
-    lifeEmoji: string
-    lifeLostEmoji: string
 }
 
 const defaultHueColors: HueColors = hueColors
@@ -80,21 +73,14 @@ const themes: Record<Theme, Colors> = {
         mapInsetBorderColor: '#000000',
         textOnHue: '#ffffff',
         brandingColor: '#8686bf',
-        bannerURL: '/banner.png',
         mixPct: 70,
         hueColors: defaultHueColors,
-        screenshotFooterUrl: 'screenshot_footer.svg',
-        pencilIcon: '/pencil-light.png',
-        wikidataURL: '/wikidata-light.svg',
-        mapperBannerURL: '/mapper-banner.png',
         juxtastat: {
             correct: defaultHueColors.green,
             incorrect: defaultHueColors.red,
             correctText: '#ffffff',
             correctEmoji: '🟩',
             incorrectEmoji: '🟥',
-            lifeEmoji: '/life.png',
-            lifeLostEmoji: '/life-lost.png',
         },
     },
     'Dark Mode': {
@@ -117,21 +103,14 @@ const themes: Record<Theme, Colors> = {
         mapInsetBorderColor: '#000000',
         textOnHue: '#ffffff',
         brandingColor: '#8686bf',
-        bannerURL: '/banner-dark.png',
         mixPct: 50,
         hueColors: defaultHueColors,
-        screenshotFooterUrl: 'screenshot_footer_dark.svg',
-        pencilIcon: '/pencil-dark.png',
-        wikidataURL: '/wikidata-dark.svg',
-        mapperBannerURL: '/mapper-banner-dark.png',
         juxtastat: {
             correct: defaultHueColors.green,
             incorrect: defaultHueColors.red,
             correctText: '#ffffff',
             correctEmoji: '🟩',
             incorrectEmoji: '🟥',
-            lifeEmoji: '/life.png',
-            lifeLostEmoji: '/life-lost.png',
         },
     },
 }
@@ -141,7 +120,6 @@ const colorblindJuxtastat: Partial<JuxtastatColors> = {
     correct: '#5be507',
     incorrect: '#f96d6d',
     correctText: '#000000',
-    lifeEmoji: '/life-colorblind.png',
 }
 
 type ColorblindOverrides = Partial<Omit<Colors, 'hueColors' | 'juxtastat'>> & { hueColors: Partial<HueColors>, juxtastat: Partial<JuxtastatColors> }

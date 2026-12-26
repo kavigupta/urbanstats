@@ -1,3 +1,4 @@
+import closeRedSmallIcon from '../../../icons/main/close-red-small.png'
 import './plots.css'
 
 export const pinnedTipClassName = 'plot-pinned-tip'
@@ -9,7 +10,7 @@ const tipIndexAttribute = 'data-tip-index'
 
 // unlike close.png, this icon is already the icon set's red, so it is drawn as-is rather than used
 // as a mask for a themed fill the way <Icon /> does
-const dismissIconSrc = '/close-red-small.png'
+const dismissIconSrc = closeRedSmallIcon
 
 // side length of the icon, which is the whole button and hence also its hit target
 const dismissButtonSize = 16

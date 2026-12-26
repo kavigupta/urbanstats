@@ -3,17 +3,17 @@ import '../style.css'
 import '../common.css'
 
 import { Navigator } from '../navigation/Navigator'
-import { useColors } from '../page_template/colors'
 import { PageTemplate } from '../page_template/template'
+import { useThemeIcons } from '../page_template/theme-icons'
 
 export function IndexPanel(): ReactNode {
-    const colors = useColors()
+    const { bannerURL } = useThemeIcons()
     const navContext = useContext(Navigator.Context)
     return (
         <PageTemplate>
             <div>
                 <h1 style={{ margin: 0, font: 'inherit' }}>
-                    <img src={colors.bannerURL} alt="Urban Stats Logo" width="100%" />
+                    <img src={bannerURL} alt="Urban Stats Logo" width="100%" />
                 </h1>
 
                 <div className="centered_text" style={{ textAlign: 'left' }}>

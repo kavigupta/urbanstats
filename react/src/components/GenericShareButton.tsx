@@ -1,6 +1,7 @@
 import React, { CSSProperties, ReactNode } from 'react'
 import { isFirefox, isMobile } from 'react-device-detect'
 
+import shareIcon from '../../../icons/main/share.png'
 import { useColors } from '../page_template/colors'
 
 export function GenericShareButton(props: {
@@ -43,7 +44,7 @@ export function GenericShareButton(props: {
         >
             <div>{isShare ? 'Share' : 'Copy'}</div>
             <div style={{ marginInline: '0.25em' }}></div>
-            <img src="/share.png" alt="" className="icon" style={{ width: '1em', height: '1em' }} />
+            <img src={shareIcon} alt="" className="icon" style={{ width: '1em', height: '1em' }} />
         </button>
     )
 }

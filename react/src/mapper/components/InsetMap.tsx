@@ -1,6 +1,11 @@
 import React, { HTMLAttributes, ReactNode, RefObject, useEffect, useRef, useState } from 'react'
 import { MapRef, useMap } from 'react-map-gl/maplibre'
 
+import addGreenSmallIcon from '../../../../icons/main/add-green-small.png'
+import closeRedSmallIcon from '../../../../icons/main/close-red-small.png'
+import duplicateIcon from '../../../../icons/main/duplicate.png'
+import sortDownIcon from '../../../../icons/main/sort-down.png'
+import sortUpIcon from '../../../../icons/main/sort-up.png'
 import { CommonMapProps, insetBorderWidth } from '../../components/map-common'
 import { defaultMapBorderRadius, mapBorderWidth, useScreenshotMode } from '../../components/screenshot'
 import { useColors } from '../../page_template/colors'
@@ -168,9 +173,9 @@ function InsetToolbar({ editInset, scale }: { editInset: InsetEditHandlers, scal
     const split = editInset.split
     return (
         <div style={{ position: 'absolute', top: controlMargin * scale, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: controlGap * scale, pointerEvents: 'none' }}>
-            {editInset.delete && <Handle handleSize={size} data-test="delete" style={button} onClick={editInset.delete} img={{ src: '/close-red-small.png', alt: 'Delete' }} />}
-            {editInset.add && <Handle handleSize={size} data-test="add" style={button} onClick={editInset.add} img={{ src: '/add-green-small.png', alt: 'Add', padding: 0.06 }} />}
-            {editInset.duplicate && <Handle handleSize={size} data-test="duplicate" style={{ ...button, cursor: 'copy' }} onClick={editInset.duplicate} img={{ src: '/duplicate.png', alt: 'Duplicate' }} />}
+            {editInset.delete && <Handle handleSize={size} data-test="delete" style={button} onClick={editInset.delete} img={{ src: closeRedSmallIcon, alt: 'Delete' }} />}
+            {editInset.add && <Handle handleSize={size} data-test="add" style={button} onClick={editInset.add} img={{ src: addGreenSmallIcon, alt: 'Add', padding: 0.06 }} />}
+            {editInset.duplicate && <Handle handleSize={size} data-test="duplicate" style={{ ...button, cursor: 'copy' }} onClick={editInset.duplicate} img={{ src: duplicateIcon, alt: 'Duplicate' }} />}
             <Handle handleSize={size} data-test="splitHorizontal" style={button} onClick={() => { split('horizontal') }}><SplitIcon direction="horizontal" /></Handle>
             <Handle handleSize={size} data-test="splitVertical" style={button} onClick={() => { split('vertical') }}><SplitIcon direction="vertical" /></Handle>
         </div>
@@ -327,19 +332,19 @@ export function EditInsetsHandles(props: {
     return (
         <>
             {props.moveUp && (
-                <Handle handleSize={controlSize * scale} data-test="moveUp" style={{ left: `-${insetBorderWidth}px`, textAlign: 'center', top: `calc(50% - ${controlSize * scale}px)`, cursor: 'default' }} onClick={props.moveUp} img={{ src: '/sort-up.png', alt: 'Move Up' }} />
+                <Handle handleSize={controlSize * scale} data-test="moveUp" style={{ left: `-${insetBorderWidth}px`, textAlign: 'center', top: `calc(50% - ${controlSize * scale}px)`, cursor: 'default' }} onClick={props.moveUp} img={{ src: sortUpIcon, alt: 'Move Up' }} />
             )}
             {props.moveDown && (
-                <Handle handleSize={controlSize * scale} data-test="moveDown" style={{ left: `-${insetBorderWidth}px`, textAlign: 'center', top: `calc(50%)`, cursor: 'default' }} onClick={props.moveDown} img={{ src: '/sort-down.png', alt: 'Move Down' }} />
+                <Handle handleSize={controlSize * scale} data-test="moveDown" style={{ left: `-${insetBorderWidth}px`, textAlign: 'center', top: `calc(50%)`, cursor: 'default' }} onClick={props.moveDown} img={{ src: sortDownIcon, alt: 'Move Down' }} />
             )}
             {props.duplicate && (
-                <Handle handleSize={controlSize * scale} data-test="duplicate" style={{ margin: 'auto', left: `calc(66% - ${controlSize / 2 * scale}px)`, textAlign: 'center', lineHeight: `${controlSize * scale}px`, top: -insetBorderWidth, cursor: 'copy' }} onClick={props.duplicate} img={{ src: '/duplicate.png', alt: 'Duplicate' }} />
+                <Handle handleSize={controlSize * scale} data-test="duplicate" style={{ margin: 'auto', left: `calc(66% - ${controlSize / 2 * scale}px)`, textAlign: 'center', lineHeight: `${controlSize * scale}px`, top: -insetBorderWidth, cursor: 'copy' }} onClick={props.duplicate} img={{ src: duplicateIcon, alt: 'Duplicate' }} />
             )}
             {props.delete && (
-                <Handle handleSize={controlSize * scale} data-test="delete" style={{ margin: 'auto', left: `calc(33% - ${controlSize / 2 * scale}px)`, textAlign: 'center', lineHeight: `${controlSize * scale}px`, top: -insetBorderWidth, cursor: 'default' }} onClick={props.delete} img={{ src: '/close-red-small.png', alt: 'Delete' }} />
+                <Handle handleSize={controlSize * scale} data-test="delete" style={{ margin: 'auto', left: `calc(33% - ${controlSize / 2 * scale}px)`, textAlign: 'center', lineHeight: `${controlSize * scale}px`, top: -insetBorderWidth, cursor: 'default' }} onClick={props.delete} img={{ src: closeRedSmallIcon, alt: 'Delete' }} />
             )}
             {props.add && (
-                <Handle handleSize={controlSize * scale} data-test="add" style={{ margin: 'auto', left: `calc(50% - ${controlSize / 2 * scale}px)`, textAlign: 'center', top: -insetBorderWidth, cursor: 'default' }} onClick={props.add} img={{ src: '/add-green-small.png', alt: 'Add' }} />
+                <Handle handleSize={controlSize * scale} data-test="add" style={{ margin: 'auto', left: `calc(50% - ${controlSize / 2 * scale}px)`, textAlign: 'center', top: -insetBorderWidth, cursor: 'default' }} onClick={props.add} img={{ src: addGreenSmallIcon, alt: 'Add' }} />
             )}
             {props.setFrame && <Handle handleSize={15 * scale} style={{ right: `-${insetBorderWidth}px`, top: `-${insetBorderWidth}px`, cursor: 'nesw-resize' }} {...pointerHandlers('topRight')} />}
             {props.setFrame && <Handle handleSize={15 * scale} style={{ right: `-${insetBorderWidth}px`, bottom: `-${insetBorderWidth}px`, cursor: 'nwse-resize' }} {...pointerHandlers('bottomRight')} />}

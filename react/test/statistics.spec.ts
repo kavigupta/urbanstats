@@ -230,10 +230,10 @@ urbanstatsFixture('statistic ascending descending', `${target}/statistic.html?st
     test('statistic-ascending-descending-check-click', async ({ page }) => {
         // click the button
         // check that button "testing-order-swap" has downwards arrow image
-        await expect(page.locator('.testing-order-swap')).toHaveAttribute('src', '/sort-down.png')
+        await expect(page.locator('.testing-order-swap')).toHaveAttribute('src', /\/sort-down\.png$/)
         await page.locator('.testing-order-swap').click()
         // ensure the button is now up arrow
-        await expect(page.locator('.testing-order-swap')).toHaveAttribute('src', '/sort-up.png')
+        await expect(page.locator('.testing-order-swap')).toHaveAttribute('src', /\/sort-up\.png$/)
         await waitForLoading(page)
         // check the url
         await expect(page).toHaveURL(`${target}/statistic.html?statname=Population&article_type=Subnational+Region&start=1&amount=10&order=ascending`)

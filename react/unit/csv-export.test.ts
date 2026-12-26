@@ -1,6 +1,7 @@
 import assert from 'assert/strict'
 import { describe, mock, test } from 'node:test'
 
+import './util/images'
 import './util/localStorage'
 import './util/window'
 import { HumanReadableName } from '../src/utils/human-readable-element'
