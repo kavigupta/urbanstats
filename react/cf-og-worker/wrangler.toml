@@ -62,6 +62,7 @@ SITE_ORIGIN = "https://urbanstats.org"
 "../quiz/AuthenticationStateMachine" = "./src/panel-stub.ts"
 "../dev/SnapshotDiffViewerPanel" = "./src/panel-stub.ts"
 "../dev/EmbedPreviewPanel" = "./src/panel-stub.ts"
+"../quiz/juxtaorder" = "./src/panel-stub.ts"
 
 # Only the top-level switch is documented. The defaults under it are what we want.
 [observability]
