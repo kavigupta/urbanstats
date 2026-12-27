@@ -133,12 +133,12 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         color: colors.textMain,
     }
 
-    const tile = (region: number): ReactNode => {
+    const tile = (region: number, slot: number): ReactNode => {
         const dragged = drag?.region === region
         const draggable = !solved
         return (
             <div
-                key={region}
+                key={`tile-${region}`}
                 onPointerDown={(e) => {
                     // Leave the map's own controls (fullscreen, attribution toggle and links) clickable
                     if (!draggable || (e.target as HTMLElement).closest('button, summary, a') !== null) {
@@ -163,6 +163,11 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     userSelect: 'none',
                     touchAction: 'none',
                     position: 'relative',
+                    gridColumn: 1,
+                    gridRow: 2 * slot + 1,
+                    justifySelf: 'center',
+                    alignSelf: 'center',
+                    margin: 'calc(0.25em + 2px)',
                     ...(dragged ? { zIndex: zIndex.juxtaorderDraggedRegion, transform: `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)` } : {}),
                 }}
             >
@@ -184,24 +189,24 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         justifyContent: 'center',
     }
 
-    // Only the live board's boxes carry data-slot, so drops can't land in a previous guess
-    const board = (order: number[], marks: (boolean | undefined)[], live: boolean): ReactNode => order.map((region, i) => (
-        <React.Fragment key={i}>
-            <div data-slot={live ? i : undefined} style={boxStyle}>
-                {live
-                    ? tile(region)
-                    : <div style={nameStyle} title={puzzle.regions[region].longname}>{puzzle.regions[region].shortname}</div>}
-            </div>
-            {i < puzzle.questions.length
-                ? (
-                        <div style={{ padding: '0.5em 1em' }}>
-                            {marks[i] === undefined ? '❓ ' : marks[i] ? '✅ ' : '❌ '}
-                            {renderQuestion(puzzle.questions[i])}
-                        </div>
-                    )
-                : undefined}
-        </React.Fragment>
-    ))
+    // Live tiles sit over the boxes, not in them, and stay in region order, so a swap changes only their grid rows and doesn't remount the maps.
+    // Only the live board's boxes carry data-slot, so drops can't land in a previous guess.
+    const board = (order: number[], marks: (boolean | undefined)[], live: boolean): ReactNode => (
+        <div style={{ display: 'grid' }}>
+            {order.map((region, i) => (
+                <div key={`box-${i}`} data-slot={live ? i : undefined} style={{ ...boxStyle, gridColumn: 1, gridRow: 2 * i + 1 }}>
+                    {live ? undefined : <div style={nameStyle} title={puzzle.regions[region].longname}>{puzzle.regions[region].shortname}</div>}
+                </div>
+            ))}
+            {puzzle.questions.map((question, i) => (
+                <div key={`question-${i}`} style={{ padding: '0.5em 1em', gridColumn: 1, gridRow: 2 * i + 2 }}>
+                    {marks[i] === undefined ? '❓ ' : marks[i] ? '✅ ' : '❌ '}
+                    {renderQuestion(question)}
+                </div>
+            ))}
+            {live ? puzzle.regions.map((_, region) => tile(region, order.indexOf(region))) : undefined}
+        </div>
+    )
 
     const confirm = (): void => {
         const order = slots
@@ -220,7 +225,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     const shareRef = useRef<HTMLButtonElement>(null)
     const produceSummary = (): Promise<[string, string]> => Promise.resolve([
         [
-            `Juxtaörder ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
+            `Juxtaörder v1 debug ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
             '',
             ...history.map(guess => guess.results.map(x => x ? colors.juxtastat.correctEmoji : colors.juxtastat.incorrectEmoji).join('')),
         ].join('\n'),
