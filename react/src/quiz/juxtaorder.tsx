@@ -101,21 +101,16 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
 
 export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): ReactNode {
     const colors = useColors()
-    const [slots, setSlots] = useState<(number | undefined)[]>(Array(numRegions).fill(undefined))
+    // The regions are already shuffled, so they start in their own order
+    const [slots, setSlots] = useState(puzzle.regions.map((_, i) => i))
     const [history, setHistory] = useState<{ order: number[], results: boolean[] }[]>([])
     const solved = history.length > 0 && history[history.length - 1].results.every(x => x)
     const [drag, setDrag] = useState<{ region: number, startX: number, startY: number, x: number, y: number } | undefined>(undefined)
 
-    const place = (region: number, target: number | undefined): void => {
-        const source = slots.indexOf(region)
-        const newSlots = slots.map(x => x === region ? undefined : x)
-        if (target !== undefined) {
-            const displaced = slots[target]
-            newSlots[target] = region
-            if (displaced !== undefined && source !== -1) {
-                newSlots[source] = displaced
-            }
-        }
+    const swap = (region: number, target: number): void => {
+        const newSlots = [...slots]
+        newSlots[slots.indexOf(region)] = slots[target]
+        newSlots[target] = region
         setSlots(newSlots)
     }
 
@@ -126,7 +121,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         // The dragged tile is under the pointer, so look past it
         const target = document.elementsFromPoint(x, y).find(el => el instanceof HTMLElement && el.dataset.slot !== undefined) as HTMLElement | undefined
         if (target !== undefined) {
-            place(drag.region, target.dataset.slot === 'pool' ? undefined : Number(target.dataset.slot))
+            swap(drag.region, Number(target.dataset.slot))
         }
         setDrag(undefined)
     }
@@ -138,8 +133,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         color: colors.textMain,
     }
 
-    // In the pool the map sits above the name, in a box beside it
-    const tile = (region: number, layout: 'pool' | 'slot'): ReactNode => {
+    const tile = (region: number): ReactNode => {
         const dragged = drag?.region === region
         const draggable = !solved
         return (
@@ -163,7 +157,6 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                 title={puzzle.regions[region].longname}
                 style={{
                     display: 'flex',
-                    flexDirection: layout === 'pool' ? 'column' : 'row',
                     alignItems: 'center',
                     gap: '0.25em 0.5em',
                     cursor: !draggable ? undefined : dragged ? 'grabbing' : 'grab',
@@ -192,19 +185,17 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     }
 
     // Only the live board's boxes carry data-slot, so drops can't land in a previous guess
-    const board = (order: (number | undefined)[], marks: (boolean | undefined)[], live: boolean): ReactNode => order.map((region, i) => (
+    const board = (order: number[], marks: (boolean | undefined)[], live: boolean): ReactNode => order.map((region, i) => (
         <React.Fragment key={i}>
             <div data-slot={live ? i : undefined} style={boxStyle}>
-                {region === undefined
-                    ? undefined
-                    : live
-                        ? tile(region, 'slot')
-                        : <div style={nameStyle} title={puzzle.regions[region].longname}>{puzzle.regions[region].shortname}</div>}
+                {live
+                    ? tile(region)
+                    : <div style={nameStyle} title={puzzle.regions[region].longname}>{puzzle.regions[region].shortname}</div>}
             </div>
             {i < puzzle.questions.length
                 ? (
                         <div style={{ padding: '0.5em 1em' }}>
-                            {marks[i] === undefined ? '▲ ' : marks[i] ? '✅ ' : '❌ '}
+                            {marks[i] === undefined ? '❓ ' : marks[i] ? '✅ ' : '❌ '}
                             {renderQuestion(puzzle.questions[i])}
                         </div>
                     )
@@ -212,18 +203,15 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         </React.Fragment>
     ))
 
-    const pool = puzzle.regions.map((_, i) => i).filter(i => !slots.includes(i))
-    const filled = slots.every(x => x !== undefined)
-
     const confirm = (): void => {
-        const order = slots as number[]
+        const order = slots
         setHistory([...history, { order, results: puzzle.values.map((values, i) => values[order[i]] > values[order[i + 1]]) }])
     }
 
     // A pair compared on question i in a previous guess, in either order, is known
     const liveMarks = puzzle.values.map((values, i) => {
         const [a, b] = [slots[i], slots[i + 1]]
-        const known = a !== undefined && b !== undefined && history.some(guess =>
+        const known = history.some(guess =>
             (guess.order[i] === a && guess.order[i + 1] === b) || (guess.order[i] === b && guess.order[i + 1] === a))
         return known ? values[a] > values[b] : undefined
     })
@@ -243,10 +231,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         <PageTemplate>
             <div style={{ maxWidth: '40em', margin: 'auto' }}>
                 <h1>Juxtaörder</h1>
-                <p>Drag the regions into the boxes so that each region beats the one below it on the question between them.</p>
-                <div data-slot="pool" style={{ ...boxStyle, gap: '0.5em', flexWrap: 'wrap', marginBottom: '1em' }}>
-                    {pool.map(region => tile(region, 'pool'))}
-                </div>
+                <p style={{ fontSize: '1.25em' }}>Reorder to make all the pairwise comparisons true</p>
                 {board(slots, liveMarks, true)}
                 {solved
                     ? (
@@ -256,7 +241,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                             </>
                         )
                     : (
-                            <button disabled={!filled} onClick={confirm} style={{ marginTop: '1em', padding: '0.5em 1em' }}>
+                            <button onClick={confirm} style={{ marginTop: '1em', padding: '0.5em 1em' }}>
                                 Confirm
                             </button>
                         )}
