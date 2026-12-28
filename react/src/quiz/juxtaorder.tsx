@@ -105,6 +105,8 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
     throw new Error('Could not sample a juxtaorder puzzle')
 }
 
+const slotEmoji = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣']
+
 export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): ReactNode {
     const colors = useColors()
     // The regions are already shuffled, so they start in their own order
@@ -241,7 +243,10 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         [
             `Juxtaörder v2 debug ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
             '',
-            ...history.map(guess => guess.results.map(x => x ? colors.juxtastat.correctEmoji : colors.juxtastat.incorrectEmoji).join('')),
+            ...history.map(guess => guess.order.map((region, i) => [
+                slotEmoji[slots.indexOf(region)],
+                ...(i < guess.results.length ? [guess.results[i] ? colors.juxtastat.correctEmoji : colors.juxtastat.incorrectEmoji] : []),
+            ].join('')).join('')),
         ].join('\n'),
         `https://urbanstats.org/juxtaörder.html?debug=${puzzle.debug}`,
     ])
