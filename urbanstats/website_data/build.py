@@ -309,6 +309,7 @@ def build_urbanstats(
         "snapshot-diff-viewer",
         "embed-preview",
         "juxtaörder",
+        "juxtaorder",
     ]:
         with open(f"{site_folder}/{entrypoint}.html", "w") as f_entry:
             f_entry.write(html_index())

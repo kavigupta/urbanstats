@@ -360,6 +360,7 @@ export function pageDescriptorFromURL(url: URL): PageDescriptor {
         case '/embed-preview.html':
             return { kind: 'embedPreview', ...embedPreviewSchema.parse(params) }
         case juxtaorderPathname:
+        case '/juxtaorder.html':
             return { kind: 'juxtaorder', ...juxtaorderSchema.parse(params) }
         default:
             throw new Error('404 not found')
