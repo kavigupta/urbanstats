@@ -5,7 +5,9 @@ import { GenericShareButton } from '../components/GenericShareButton'
 import quiz_infinite from '../data/quiz_infinite'
 import { loadProtobuf } from '../load_json'
 import { useColors } from '../page_template/colors'
+import { statParents, StatPath } from '../page_template/statistic-tree'
 import { PageTemplate } from '../page_template/template'
+import { mixWithBackground } from '../utils/color'
 import { loadArticlesFromPossibleSymlink } from '../utils/symlinks'
 import { zIndex } from '../utils/zIndex'
 
@@ -42,6 +44,10 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
         loadProtobuf(`/quiz_sampling_info/${quiz.juxtaVersion}/data.gz`, 'QuizFullData'),
     ])
     const value = (stat: number, geo: number): number => data.stats[stat].stats![geo]
+    const category = (stat: number): string => {
+        const path = quiz.statPaths[stat] as StatPath
+        return statParents.get(path)?.group.parent.id ?? path
+    }
 
     const edges: Edge[] = []
     const edgesFrom = new Map<number, Edge[]>()
@@ -71,7 +77,7 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
         }
         const geos = [chain[0].higher, ...chain.map(e => e.lower)]
         const stats = chain.map(e => e.stat)
-        if (geos.length !== numRegions || new Set(geos).size !== numRegions || new Set(stats).size !== stats.length) {
+        if (geos.length !== numRegions || new Set(geos).size !== numRegions || new Set(stats.map(category)).size !== stats.length) {
             continue
         }
         // A missing value would lose every comparison, ruling out orders for reasons the player can't see
@@ -126,13 +132,6 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         setDrag(undefined)
     }
 
-    const nameStyle: React.CSSProperties = {
-        padding: '0.5em 1em',
-        borderRadius: '0.5em',
-        background: colors.unselectedButton,
-        color: colors.textMain,
-    }
-
     const tile = (region: number, slot: number): ReactNode => {
         const dragged = drag?.region === region
         const draggable = !solved
@@ -140,15 +139,18 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
             <div
                 key={`tile-${region}`}
                 onPointerDown={(e) => {
-                    // Leave the map's own controls (fullscreen, attribution toggle and links) clickable
-                    if (!draggable || (e.target as HTMLElement).closest('button, summary, a') !== null) {
+                    // Leave the map's own controls (fullscreen, attribution toggle and links) and the fullscreen map usable
+                    if (!draggable || (e.target as HTMLElement).closest('button, summary, a, .maplibregl-pseudo-fullscreen') !== null || document.fullscreenElement !== null) {
                         return
                     }
-                    e.currentTarget.setPointerCapture(e.pointerId)
                     setDrag({ region, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
                 }}
                 onPointerMove={(e) => {
                     if (dragged) {
+                        // Capture only once it moves, so a click still reaches the map and opens it fullscreen
+                        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4) {
+                            e.currentTarget.setPointerCapture(e.pointerId)
+                        }
                         setDrag({ ...drag, x: e.clientX, y: e.clientY })
                     }
                 }}
@@ -165,16 +167,18 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     position: 'relative',
                     gridColumn: 1,
                     gridRow: 2 * slot + 1,
-                    justifySelf: 'center',
-                    alignSelf: 'center',
-                    margin: 'calc(0.25em + 2px)',
+                    margin: '3px',
+                    padding: '0 0.25em',
+                    borderRadius: '0.5em',
+                    background: colors.unselectedButton,
+                    color: colors.textMain,
                     ...(dragged ? { zIndex: zIndex.juxtaorderDraggedRegion, transform: `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)` } : {}),
                 }}
             >
-                <div style={{ width: '9em', flexShrink: 0 }}>
-                    <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} interactive={false} style={{ height: '6em' }} />
+                <div style={{ width: '6em', flexShrink: 0, borderRadius: '0.25em', overflow: 'hidden' }}>
+                    <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} interactive={false} padding={5} style={{ height: '4em' }} />
                 </div>
-                <div style={nameStyle}>{puzzle.regions[region].shortname}</div>
+                <div style={{ flex: 1, textAlign: 'center', padding: '0 0.5em' }}>{puzzle.regions[region].shortname}</div>
             </div>
         )
     }
@@ -183,28 +187,38 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         minHeight: '3em',
         border: `2px dashed ${colors.borderNonShadow}`,
         borderRadius: '0.5em',
-        padding: '0.25em',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
     }
 
-    // Live tiles sit over the boxes, not in them, and stay in region order, so a swap changes only their grid rows and doesn't remount the maps.
-    // Only the live board's boxes carry data-slot, so drops can't land in a previous guess.
-    const board = (order: number[], marks: (boolean | undefined)[], live: boolean): ReactNode => (
+    // Tiles sit over the boxes, not in them, and stay in region order, so a swap changes only their grid rows and doesn't remount the maps.
+    const board = (marks: (boolean | undefined)[]): ReactNode => (
         <div style={{ display: 'grid' }}>
-            {order.map((region, i) => (
-                <div key={`box-${i}`} data-slot={live ? i : undefined} style={{ ...boxStyle, gridColumn: 1, gridRow: 2 * i + 1 }}>
-                    {live ? undefined : <div style={nameStyle} title={puzzle.regions[region].longname}>{puzzle.regions[region].shortname}</div>}
-                </div>
+            {slots.map((_, i) => (
+                <div key={`box-${i}`} data-slot={i} style={{ ...boxStyle, gridColumn: 1, gridRow: 2 * i + 1 }} />
             ))}
             {puzzle.questions.map((question, i) => (
-                <div key={`question-${i}`} style={{ padding: '0.5em 1em', gridColumn: 1, gridRow: 2 * i + 2 }}>
-                    {marks[i] === undefined ? '❓ ' : marks[i] ? '✅ ' : '❌ '}
-                    {renderQuestion(question)}
+                <div
+                    key={`question-${i}`}
+                    style={{
+                        padding: '0.5em 1em',
+                        margin: '0.25em 0',
+                        borderRadius: '0.5em',
+                        gridColumn: 1,
+                        gridRow: 2 * i + 2,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '1em',
+                        backgroundColor: marks[i] === undefined
+                            ? mixWithBackground(colors.hueColors.yellow, 0.8, colors.background)
+                            : mixWithBackground(marks[i] ? colors.juxtastat.correct : colors.juxtastat.incorrect, 0.55, colors.background),
+                    }}
+                >
+                    <div style={{ flex: 1 }}>{renderQuestion(question)}</div>
+                    <div style={{ fontSize: '1.5em', fontWeight: 'bold' }}>
+                        {marks[i] === undefined ? '?' : marks[i] ? '✓\uFE0E' : '✗\uFE0E'}
+                    </div>
                 </div>
             ))}
-            {live ? puzzle.regions.map((_, region) => tile(region, order.indexOf(region))) : undefined}
+            {puzzle.regions.map((_, region) => tile(region, slots.indexOf(region)))}
         </div>
     )
 
@@ -214,7 +228,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     }
 
     // A pair compared on question i in a previous guess, in either order, is known
-    const liveMarks = puzzle.values.map((values, i) => {
+    const marks = puzzle.values.map((values, i) => {
         const [a, b] = [slots[i], slots[i + 1]]
         const known = history.some(guess =>
             (guess.order[i] === a && guess.order[i + 1] === b) || (guess.order[i] === b && guess.order[i + 1] === a))
@@ -225,7 +239,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     const shareRef = useRef<HTMLButtonElement>(null)
     const produceSummary = (): Promise<[string, string]> => Promise.resolve([
         [
-            `Juxtaörder v1 debug ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
+            `Juxtaörder v2 debug ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
             '',
             ...history.map(guess => guess.results.map(x => x ? colors.juxtastat.correctEmoji : colors.juxtastat.incorrectEmoji).join('')),
         ].join('\n'),
@@ -235,9 +249,9 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     return (
         <PageTemplate>
             <div style={{ maxWidth: '40em', margin: 'auto' }}>
-                <h1>Juxtaörder</h1>
-                <p style={{ fontSize: '1.25em' }}>Reorder to make all the pairwise comparisons true</p>
-                {board(slots, liveMarks, true)}
+                <h1 style={{ textAlign: 'center' }}>Juxtaörder</h1>
+                <p style={{ fontSize: '1.25em', textAlign: 'center' }}>Reorder to make all the pairwise comparisons true</p>
+                {board(marks)}
                 {solved
                     ? (
                             <>
@@ -246,22 +260,10 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                             </>
                         )
                     : (
-                            <button onClick={confirm} style={{ marginTop: '1em', padding: '0.5em 1em' }}>
-                                Confirm
+                            <button onClick={confirm} style={{ marginTop: '1em', padding: '0.5em 1em', width: '100%', fontWeight: 'bold' }}>
+                                Submit
                             </button>
                         )}
-                {history.length > 0
-                    ? (
-                            <>
-                                <h2>Previous guesses</h2>
-                                {history.map((guess, g) => (
-                                    <div key={g} style={{ marginBottom: '2em' }}>
-                                        {board(guess.order, guess.results, false)}
-                                    </div>
-                                ))}
-                            </>
-                        )
-                    : undefined}
             </div>
         </PageTemplate>
     )

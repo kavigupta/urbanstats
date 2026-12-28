@@ -1,9 +1,9 @@
 import '../common.css'
 import '../components/quiz.css'
 
-import React, { ReactNode, useMemo, useState } from 'react'
+import React, { ReactNode, useEffect, useMemo, useState } from 'react'
 import { isFirefox } from 'react-device-detect'
-import { FullscreenControl, MapRef } from 'react-map-gl/maplibre'
+import { FullscreenControl, MapRef, useMap } from 'react-map-gl/maplibre'
 
 import { atlasStyle } from '../components/atlas-style'
 import { CommonMaplibreMap, CustomAttributionControlComponent, PolygonFeatureCollection, usePolygonFeatures, useZoomFirstFeature } from '../components/map-common'
@@ -23,9 +23,10 @@ interface MapProps {
     attribution: boolean
     style?: React.CSSProperties
     interactive?: boolean
+    padding?: number
 }
 
-export function QuizMap({ longname, color, attribution, style, interactive = true }: MapProps): ReactNode {
+export function QuizMap({ longname, color, attribution, style, interactive = true, padding }: MapProps): ReactNode {
     const [mapRef, setMapRef] = useState<MapRef | null>(null)
 
     const { features, geometries } = usePolygonFeatures(useMemo(() => [
@@ -37,7 +38,7 @@ export function QuizMap({ longname, color, attribution, style, interactive = tru
 
     const readyFeatures = useMemo(() => features.filter(notWaiting), [features])
 
-    useZoomFirstFeature(mapRef, geometries)
+    useZoomFirstFeature(mapRef, geometries, padding)
 
     const firstFeatureWaiting = features.length > 0 && features[0] === waiting
 
@@ -47,10 +48,40 @@ export function QuizMap({ longname, color, attribution, style, interactive = tru
             <CommonMaplibreMap ref={setMapRef} label={`Map of ${longname}`} style={style} interactive={interactive}>
                 <PolygonFeatureCollection features={readyFeatures} clickable={false} />
                 <FullscreenControl position="top-left" />
+                { !interactive && <InteractiveOnlyWhenFullscreen /> }
                 { attribution && <CustomAttributionControlComponent startShowingAttribution={false} /> }
             </CommonMaplibreMap>
         </div>
     )
+}
+
+function InteractiveOnlyWhenFullscreen(): ReactNode {
+    const map = useMap().current!.getMap()
+    useEffect(() => {
+        const handlers = [map.dragPan, map.scrollZoom, map.boxZoom, map.doubleClickZoom, map.touchZoomRotate, map.keyboard]
+        // The map resizes on entering and leaving fullscreen, including the pseudo-fullscreen used where the Fullscreen API is missing
+        const update = (): void => {
+            const container = map.getContainer()
+            const fullscreen = document.fullscreenElement === container || container.classList.contains('maplibregl-pseudo-fullscreen')
+            handlers.forEach((handler) => {
+                if (fullscreen) { handler.enable() }
+                else { handler.disable() }
+            })
+            map.getCanvasContainer().classList.toggle('maplibregl-interactive', fullscreen)
+            container.classList.toggle('small-quiz-map', !fullscreen)
+        }
+        const enterFullscreen = (): void => {
+            map.getContainer().querySelector<HTMLButtonElement>('.maplibregl-ctrl-fullscreen')?.click()
+        }
+        update()
+        map.on('resize', update)
+        map.on('click', enterFullscreen)
+        return () => {
+            map.off('resize', update)
+            map.off('click', enterFullscreen)
+        }
+    }, [map])
+    return null
 }
 
 export function QuizQuestionDispatch(props: QuizQuestionProps & (
