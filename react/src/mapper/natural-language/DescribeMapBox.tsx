@@ -2,7 +2,7 @@ import React, { ReactNode, useRef, useState } from 'react'
 
 import { useUnitSettings } from '../../page_template/settings'
 import type { ActionOptions } from '../settings/EditMapperPanel'
-import type { MapSettings } from '../settings/utils'
+import { describeGeographies, mapPageTitle, type MapSettings } from '../settings/utils'
 
 import type { DescribeMap, MapDescription, StatisticChoice } from './describe-map'
 
@@ -10,13 +10,22 @@ export function DescribeMapBox({ setMapSettings }: { setMapSettings: (settings: 
     const [query, setQuery] = useState('')
     const [loading, setLoading] = useState(false)
     // chosen is undefined when nothing matched well enough to map
-    const [result, setResult] = useState<{ description: MapDescription, chosen: StatisticChoice | undefined }>()
+    const [result, setResult] = useState<{ description: MapDescription, chosen: StatisticChoice | undefined, alternatives: MapDescription[] }>()
     const describeMap = useRef<Promise<DescribeMap>>()
     const unitSettings = useUnitSettings()
 
-    const choose = (description: MapDescription, choice: StatisticChoice): void => {
+    const choose = (description: MapDescription, choice: StatisticChoice, alternatives: MapDescription[]): void => {
         setMapSettings(description.settings(choice), {})
-        setResult({ description, chosen: choice })
+        setResult({ description, chosen: choice, alternatives })
+    }
+    const readingLabel = (settings: MapSettings): string => `${mapPageTitle(settings, unitSettings)}, ${describeGeographies(settings.geographies)}`
+    const show = (description: MapDescription, alternatives: MapDescription[]): void => {
+        if (description.matched) {
+            choose(description, description.choices[0], alternatives)
+        }
+        else {
+            setResult({ description, chosen: undefined, alternatives })
+        }
     }
 
     return (
@@ -27,14 +36,9 @@ export function DescribeMapBox({ setMapSettings }: { setMapSettings: (settings: 
                     e.preventDefault()
                     setLoading(true)
                     describeMap.current ??= import('./describe-map').then(module => module.loadDescribeMap())
-                    const description = (await describeMap.current)(query, unitSettings)
+                    const descriptions = (await describeMap.current)(query, unitSettings)
                     setLoading(false)
-                    if (description.matched) {
-                        choose(description, description.choices[0])
-                    }
-                    else {
-                        setResult({ description, chosen: undefined })
-                    }
+                    show(descriptions[0], descriptions)
                 }}
             >
                 <input
@@ -63,13 +67,23 @@ export function DescribeMapBox({ setMapSettings }: { setMapSettings: (settings: 
                                 : 'No statistic matched. Closest:'}
                         </span>
                         {result.description.choices.filter(choice => choice !== result.chosen).map(choice => (
-                            <button key={choice.varName} onClick={() => { choose(result.description, choice) }}>
+                            <button key={choice.varName} onClick={() => { choose(result.description, choice, result.alternatives) }}>
                                 {choice.name}
                             </button>
                         ))}
                     </div>
-                    {result.description.conditions.map(({ text, statistic }) => (
-                        <div key={text}>
+                    {result.alternatives.length > 1 && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25em', alignItems: 'flex-start' }}>
+                            <span>Did you mean:</span>
+                            {result.alternatives.map((alternative, i) => (
+                                <button key={i} disabled={alternative === result.description} onClick={() => { show(alternative, result.alternatives) }}>
+                                    {readingLabel(alternative.settings(alternative.choices[0]))}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    {result.description.conditions.map(({ text, statistic }, i) => (
+                        <div key={i}>
                             Filtered by “
                             {text}
                             {'” using '}

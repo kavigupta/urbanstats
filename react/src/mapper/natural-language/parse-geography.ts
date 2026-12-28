@@ -4,7 +4,7 @@ import universe_data_source_country from '../../data/universe_data_source_countr
 import universes_ordered from '../../data/universes_ordered'
 import { pluralize } from '../../utils/text'
 
-import { anyToken, beamSearch, bind, oneOf, Parser, phrase, Phrase, pure, tokenize } from './beam'
+import { anyToken, bind, oneOf, Parser, phrase, Phrase, pure } from './beam'
 
 type GeographyKind = typeof used_geographies[number]
 type Universe = typeof universes_ordered[number]
@@ -45,7 +45,7 @@ const kindSynonyms: Partial<Record<GeographyKind, string[]>> = {
     'CSA': ['combined statistical area'],
     'Urban Area': ['ua'],
     'ZIP': ['zip code', 'zcta', 'postal code'],
-    'CCD': ['county subdivision', 'township'],
+    'CCD': ['county subdivision', 'census county division', 'township'],
     'City': ['town', 'municipality', 'place'],
     'Neighborhood': ['neighbourhood'],
     'Congressional District': ['house district', 'electoral district', 'cd'],
@@ -56,6 +56,7 @@ const kindSynonyms: Partial<Record<GeographyKind, string[]>> = {
     'Hospital Referral Region': ['hrr'],
     'Hospital Service Area': ['hsa'],
     'Media Market': ['tv market', 'dma'],
+    'CA Census Division': ['ccd'],
     'CA Census Subdivision': ['csd'],
     'CA CMA': ['census metropolitan area'],
     'CA Riding': ['federal riding'],
@@ -149,11 +150,17 @@ const kindName = phrase(used_geographies.flatMap(kind => [...new Set(namesOf(kin
 const scores = {
     // Every name costs something, so one long name beats several short ones
     name: -0.5,
-    placeWord: 1,
-    // More than a place's, for "New York | state house districts" over "New York state | house districts"
-    kindWord: 1.1,
+    word: 1,
+}
+
+// Between complete readings, once the search is done
+const preferences = {
+    // For "New York | state house districts" over "New York state | house districts"
+    kindWord: 0.1,
     // Georgia and Washington
     subdivision: 0.01,
+    // For each universe whose data doesn't have the kind by the name it was given
+    coercedKind: -0.1,
 }
 
 /** What a kind scores for coming next, on top of its words */
@@ -168,9 +175,7 @@ const leads: Record<'beginning' | 'by' | 'in' | 'among' | 'other', Lead> = {
     other: { singular: 0, plural: 0 },
 }
 
-const beamWidth = 32
-
-interface State {
+export interface GeographyState {
     places: Phrase<string>[]
     /** Used only if there are no places */
     demonym: Phrase<Universe> | undefined
@@ -180,29 +185,29 @@ interface State {
 
 const isPlural = (kind: string): boolean => /s\)?$/i.test(kind)
 
-function readPlace(state: State): Parser<State> {
+function readPlace(state: GeographyState): Parser<GeographyState> {
     const read = bind(place, found => pure(
         { ...state, places: [...state.places, found] },
-        scores.name + scores.placeWord * found.words + (isSubdivision(found.value) ? scores.subdivision : 0),
+        scores.name + scores.word * found.words,
     ))
     return oneOf(read, bind(anyToken, ({ text }) => /^the$/i.test(text) ? read : () => []))
 }
 
-function readKind(state: State): Parser<State> {
+function readKind(state: GeographyState): Parser<GeographyState> {
     if (state.kind !== undefined) {
         return () => []
     }
-    const read = (before: State): Parser<State> => bind(kindName, kind => pure(
+    const read = (before: GeographyState): Parser<GeographyState> => bind(kindName, kind => pure(
         { ...before, kind, lead: leads.other },
-        scores.name + scores.kindWord * kind.words + (isPlural(kind.text) ? state.lead.plural : state.lead.singular),
+        scores.name + scores.word * kind.words + (isPlural(kind.text) ? state.lead.plural : state.lead.singular),
     ))
     return oneOf(
         read(state),
-        bind(demonym, found => bind(pure({ ...state, demonym: found }, scores.name + scores.placeWord * found.words), read)),
+        bind(demonym, found => bind(pure({ ...state, demonym: found }, scores.name + scores.word * found.words), read)),
     )
 }
 
-function skipWord(state: State): Parser<State> {
+function skipWord(state: GeographyState): Parser<GeographyState> {
     return bind(anyToken, ({ text }) => {
         if (/^(and|,)$/i.test(text)) {
             return pure(state, 0)
@@ -212,49 +217,39 @@ function skipWord(state: State): Parser<State> {
     })
 }
 
-/** The universes and the kind as written, whether or not they go together */
-function findGeography(query: string): { universes: string[], kind: GeographyKind | undefined, rest: string } {
-    const { places, demonym: foundDemonym, kind } = beamSearch<State>(
-        tokenize(query),
-        { places: [], demonym: undefined, kind: undefined, lead: leads.beginning },
-        state => oneOf(readPlace(state), readKind(state), skipWord(state)),
-        beamWidth,
-    )
-    const universePhrases = places.length > 0 || foundDemonym === undefined ? places : [foundDemonym]
-    const universes = [...new Set(universePhrases.map(({ value }) => value))]
-    if (universes.length === 0 && kind !== undefined && /^province/i.test(kind.text)) {
-        universes.push('Canada')
-    }
-
-    let rest = ''
-    let last = 0
-    for (const { start, end } of [...universePhrases, ...kind === undefined ? [] : [kind]].sort((a, b) => a.start - b.start)) {
-        rest += `${query.slice(last, start)} `
-        last = end
-    }
-    rest += query.slice(last)
-    rest = rest.replaceAll(/\b(in|of|by|across|for|map|show|me|the|within|among|from)\b/gi, ' ').replaceAll(/[,']/g, ' ').replaceAll(/\s+/g, ' ').trim()
-    return { universes, kind: kind?.value, rest }
-}
-
-function impliedUniverse(kind: GeographyKind | undefined): string {
-    if (kind === undefined || kind === 'Subnational Region') {
+function impliedUniverse(kind: Phrase<GeographyKind> | undefined): string {
+    if (kind === undefined) {
         return 'USA'
     }
-    return kindCountry(kind) ?? 'world'
+    if (kind.value === 'Subnational Region') {
+        return /^province/i.test(kind.text) ? 'Canada' : 'USA'
+    }
+    return kindCountry(kind.value) ?? 'world'
+}
+
+export const initialGeography: GeographyState = { places: [], demonym: undefined, kind: undefined, lead: leads.beginning }
+
+export function geographyStep(state: GeographyState): Parser<GeographyState> {
+    return oneOf(readPlace(state), readKind(state), skipWord(state))
 }
 
 export interface ParsedGeography {
     geographies: { universe: Universe, geographyKind: GeographyKind }[]
-    /** The query without the words that named the geography */
-    rest: string
+    /** The parts of the query that named them */
+    phrases: { start: number, end: number }[]
+    preference: number
 }
 
-export function parseGeography(query: string): ParsedGeography {
-    const { universes, kind, rest } = findGeography(query)
+export function geographyOf({ places, demonym: foundDemonym, kind }: GeographyState): ParsedGeography {
+    const universePhrases = places.length > 0 || foundDemonym === undefined ? places : [foundDemonym]
+    const universes = universePhrases.length > 0 ? [...new Set(universePhrases.map(({ value }) => value))] : [impliedUniverse(kind)]
+    const geographies = universes.map(universe => ({ universe: universe as Universe, geographyKind: normalizeKind(kind?.value, universe) }))
+    const coerced = kind === undefined ? 0 : geographies.filter(({ geographyKind }) => geographyKind !== kind.value).length
     return {
-        geographies: (universes.length === 0 ? [impliedUniverse(kind)] : universes)
-            .map(universe => ({ universe: universe as Universe, geographyKind: normalizeKind(kind, universe) })),
-        rest,
+        geographies,
+        phrases: kind === undefined ? universePhrases : [...universePhrases, kind],
+        preference: preferences.kindWord * (kind?.words ?? 0)
+        + preferences.subdivision * universes.filter(isSubdivision).length
+        + preferences.coercedKind * coerced,
     }
 }
