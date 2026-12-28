@@ -164,15 +164,15 @@ export const CommonMaplibreMap = React.forwardRef(CommonMaplibreMapImpl)
 
 // We don't use refs on these to avoid races, as the mapRef may be assigned after the feature has loaded
 // Geometries rather than features, so that restyling doesn't reset the user's pan/zoom
-export function useZoomFirstFeature(mapRef: MapRef | null, geometries: (GeoJSON.Geometry | typeof waiting)[]): void {
+export function useZoomFirstFeature(mapRef: MapRef | null, geometries: (GeoJSON.Geometry | typeof waiting)[], padding = defaultMapPadding): void {
     const firstGeometry = geometries.length > 0 ? geometries[0] : undefined
 
     useEffect(() => {
         if (firstGeometry === undefined || firstGeometry === waiting) {
             return
         }
-        mapRef?.fitBounds(boundingBox(firstGeometry), { animate: false, padding: defaultMapPadding })
-    }, [mapRef, firstGeometry]) // Don't depend on all features or we keep zooming as they load
+        mapRef?.fitBounds(boundingBox(firstGeometry), { animate: false, padding })
+    }, [mapRef, firstGeometry, padding]) // Don't depend on all features or we keep zooming as they load
 }
 
 export function useZoomAllFeatures(mapRef: MapRef | null, geometries: (GeoJSON.Geometry | typeof waiting)[]): void {

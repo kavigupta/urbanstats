@@ -141,3 +141,14 @@
   line-height: 1.5em;
   font-size: 1em;
 }
+
+.non-interactive-quiz-map .maplibregl-ctrl-attrib {
+  display: none;
+}
+
+.non-interactive-quiz-map .maplibregl-ctrl-top-left .maplibregl-ctrl.maplibregl-ctrl-group:has(.maplibregl-ctrl-fullscreen) {
+  margin: 3px;
+  padding: 0;
+  transform: scale(0.75);
+  transform-origin: top left;
+}
