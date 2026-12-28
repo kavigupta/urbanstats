@@ -68,7 +68,7 @@ function InteractiveOnlyWhenFullscreen(): ReactNode {
                 else { handler.disable() }
             })
             map.getCanvasContainer().classList.toggle('maplibregl-interactive', fullscreen)
-            container.classList.toggle('small-quiz-map', !fullscreen)
+            container.classList.toggle('non-interactive-quiz-map', !fullscreen)
         }
         const enterFullscreen = (): void => {
             map.getContainer().querySelector<HTMLButtonElement>('.maplibregl-ctrl-fullscreen')?.click()
