@@ -264,21 +264,23 @@ function questionString(question: string): string {
     return `Which has a ${question}?`
 }
 
-export function renderQuestion(questionText: string): ReactNode {
-    if (questionText.includes('!TOOLTIP')) {
-        const [question, tooltip] = questionText.split('!TOOLTIP ')
-        return (
-            <span>
-                {questionString(question)}
-                <Tooltip content={tooltip} />
-            </span>
-        )
-    }
-    const q = questionString(questionText)
-    return q
+// "Which has a higher X?" becomes "has a higher X". Some questions have a parenthetical after the "?".
+function comparisonStem(question: string): string {
+    const full = questionString(question)
+    return (full.startsWith('Which ') ? full.slice(6) : full).replaceAll('?', '')
 }
 
-function Tooltip(props: { content: ReactNode }): ReactNode {
+export function renderQuestion(questionText: string, form: 'question' | 'than' = 'question'): ReactNode {
+    const [question, tooltip] = questionText.split('!TOOLTIP ') as [string, string | undefined]
+    return (
+        <span>
+            {form === 'question' ? questionString(question) : `${comparisonStem(question)} than`}
+            {tooltip !== undefined && <Tooltip content={tooltip} fontSize={form === 'question' ? '20px' : 'smaller'} />}
+        </span>
+    )
+}
+
+function Tooltip(props: { content: ReactNode, fontSize: string }): ReactNode {
     // create an image that looks like a little [?] text superscript that when you click on it
     // shows the tooltip
     const [show, setShow] = React.useState(false)
@@ -304,7 +306,7 @@ function Tooltip(props: { content: ReactNode }): ReactNode {
             </sup>
             {show
                 ? (
-                        <div style={{ fontSize: '20px' }}>
+                        <div style={{ fontSize: props.fontSize }}>
                             (
                             {props.content}
                             )

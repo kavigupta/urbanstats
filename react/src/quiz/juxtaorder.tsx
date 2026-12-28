@@ -1,4 +1,4 @@
-import React, { ReactNode, useRef, useState } from 'react'
+import React, { ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import seedrandom from 'seedrandom'
 
 import { GenericShareButton } from '../components/GenericShareButton'
@@ -107,31 +107,81 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
 
 const slotEmoji = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣']
 
+interface Drag { region: number, startX: number, startY: number, x: number, y: number }
+
 export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): ReactNode {
     const colors = useColors()
     // The regions are already shuffled, so they start in their own order
     const [slots, setSlots] = useState(puzzle.regions.map((_, i) => i))
     const [history, setHistory] = useState<{ order: number[], results: boolean[] }[]>([])
     const solved = history.length > 0 && history[history.length - 1].results.every(x => x)
-    const [drag, setDrag] = useState<{ region: number, startX: number, startY: number, x: number, y: number } | undefined>(undefined)
+    const [drag, setDrag] = useState<Drag | undefined>(undefined)
 
-    const swap = (region: number, target: number): void => {
-        const newSlots = [...slots]
-        newSlots[slots.indexOf(region)] = slots[target]
-        newSlots[target] = region
+    // Several pointer events can arrive before a rerender, so the handlers read and write these instead of the state
+    const slotsRef = useRef(slots)
+    const dragRef = useRef(drag)
+    const updateDrag = (newDrag: Drag | undefined): void => {
+        dragRef.current = newDrag
+        setDrag(newDrag)
+    }
+
+    // The regions in between shift over by one, the same as swapping through each box on the way
+    const moveTo = (region: number, target: number): void => {
+        const newSlots = slotsRef.current.filter(r => r !== region)
+        newSlots.splice(target, 0, region)
+        slotsRef.current = newSlots
         setSlots(newSlots)
     }
 
-    const drop = (x: number, y: number): void => {
-        if (drag === undefined) {
+    const tileRefs = useRef(new Map<number, HTMLDivElement>())
+    const boardRef = useRef<HTMLDivElement>(null)
+    const boxRect = (slot: number): DOMRect => boardRef.current!.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect()
+
+    // Tiles whose position changes animate from where they were, recorded here before the change
+    const previousRects = useRef<Map<number, DOMRect> | undefined>(undefined)
+    const recordRects = (): void => {
+        previousRects.current = new Map([...tileRefs.current].map(([region, el]) => [region, el.getBoundingClientRect()]))
+    }
+    useLayoutEffect(() => {
+        const previous = previousRects.current
+        previousRects.current = undefined
+        if (previous === undefined) {
             return
         }
-        // The dragged tile is under the pointer, so look past it
-        const target = document.elementsFromPoint(x, y).find(el => el instanceof HTMLElement && el.dataset.slot !== undefined) as HTMLElement | undefined
-        if (target !== undefined) {
-            swap(drag.region, Number(target.dataset.slot))
+        for (const [region, el] of tileRefs.current) {
+            const before = previous.get(region)
+            const after = el.getBoundingClientRect()
+            if (region === drag?.region || before === undefined || (before.x === after.x && before.y === after.y)) {
+                continue
+            }
+            el.animate([{ transform: `translate(${before.x - after.x}px, ${before.y - after.y}px)` }, { transform: 'none' }], { duration: 150, easing: 'ease-out' })
         }
-        setDrag(undefined)
+    })
+
+    const move = (current: Drag, x: number, y: number): void => {
+        // Move once the dragged tile's center is closer to another box's center than to its own
+        const from = slotsRef.current.indexOf(current.region)
+        const fromRect = boxRect(from)
+        const centerY = fromRect.top + fromRect.height / 2 + y - current.startY
+        const distances = slotsRef.current.map((_, i) => {
+            const rect = boxRect(i)
+            return Math.abs(rect.top + rect.height / 2 - centerY)
+        })
+        const target = distances.indexOf(Math.min(...distances))
+        if (target === from) {
+            updateDrag({ ...current, x, y })
+            return
+        }
+        recordRects()
+        moveTo(current.region, target)
+        const toRect = boxRect(target)
+        // Keep the dragged tile under the pointer now that its box has moved
+        updateDrag({ ...current, startX: current.startX + toRect.left - fromRect.left, startY: current.startY + toRect.top - fromRect.top, x, y })
+    }
+
+    const drop = (): void => {
+        recordRects()
+        updateDrag(undefined)
     }
 
     const tile = (region: number, slot: number): ReactNode => {
@@ -140,24 +190,47 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         return (
             <div
                 key={`tile-${region}`}
+                ref={(el) => {
+                    if (el === null) {
+                        tileRefs.current.delete(region)
+                    }
+                    else {
+                        tileRefs.current.set(region, el)
+                    }
+                }}
                 onPointerDown={(e) => {
                     // Leave the map's own controls (fullscreen, attribution toggle and links) and the fullscreen map usable
                     if (!draggable || (e.target as HTMLElement).closest('button, summary, a, .maplibregl-pseudo-fullscreen') !== null || document.fullscreenElement !== null) {
                         return
                     }
-                    setDrag({ region, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
-                }}
-                onPointerMove={(e) => {
-                    if (dragged) {
-                        // Capture only once it moves, so a click still reaches the map and opens it fullscreen
-                        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4) {
-                            e.currentTarget.setPointerCapture(e.pointerId)
+                    updateDrag({ region, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
+                    // On the window, since until the tile captures the pointer it only sees moves over itself
+                    const tileElement = e.currentTarget
+                    tileElement.getAnimations().forEach((animation) => { animation.cancel() })
+                    const { pointerId, clientX: downX, clientY: downY } = e
+                    const onMove = (ev: PointerEvent): void => {
+                        if (ev.pointerId !== pointerId) {
+                            return
                         }
-                        setDrag({ ...drag, x: e.clientX, y: e.clientY })
+                        // Capture only once it moves, so a click still reaches the map and opens it fullscreen
+                        if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 4 && !tileElement.hasPointerCapture(pointerId)) {
+                            tileElement.setPointerCapture(pointerId)
+                        }
+                        move(dragRef.current!, ev.clientX, ev.clientY)
                     }
+                    const onUp = (ev: PointerEvent): void => {
+                        if (ev.pointerId !== pointerId) {
+                            return
+                        }
+                        window.removeEventListener('pointermove', onMove)
+                        window.removeEventListener('pointerup', onUp)
+                        window.removeEventListener('pointercancel', onUp)
+                        drop()
+                    }
+                    window.addEventListener('pointermove', onMove)
+                    window.addEventListener('pointerup', onUp)
+                    window.addEventListener('pointercancel', onUp)
                 }}
-                onPointerUp={(e) => { drop(e.clientX, e.clientY) }}
-                onPointerCancel={() => { setDrag(undefined) }}
                 title={puzzle.regions[region].longname}
                 style={{
                     display: 'flex',
@@ -180,7 +253,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                 <div style={{ width: '6em', flexShrink: 0, borderRadius: '0.25em', overflow: 'hidden' }}>
                     <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} interactive={false} padding={5} style={{ height: '4em' }} />
                 </div>
-                <div style={{ flex: 1, textAlign: 'center', padding: '0 0.5em' }}>{puzzle.regions[region].shortname}</div>
+                <div style={{ flex: 1, textAlign: 'center', padding: '0 0.5em' }}>{`${puzzle.regions[region].shortname}${slot === numRegions - 1 ? '.' : ','}`}</div>
             </div>
         )
     }
@@ -193,7 +266,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
 
     // Tiles sit over the boxes, not in them, and stay in region order, so a swap changes only their grid rows and doesn't remount the maps.
     const board = (marks: (boolean | undefined)[]): ReactNode => (
-        <div style={{ display: 'grid' }}>
+        <div ref={boardRef} style={{ display: 'grid' }}>
             {slots.map((_, i) => (
                 <div key={`box-${i}`} data-slot={i} style={{ ...boxStyle, gridColumn: 1, gridRow: 2 * i + 1 }} />
             ))}
@@ -214,8 +287,13 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                             : mixWithBackground(marks[i] ? colors.juxtastat.correct : colors.juxtastat.incorrect, 0.55, colors.background),
                     }}
                 >
-                    <div style={{ flex: 1 }}>{renderQuestion(question)}</div>
-                    <div style={{ fontSize: '1.5em', fontWeight: 'bold' }}>
+                    {/* Balances the mark, so the text is centered in the row */}
+                    <div style={{ width: '1em', fontSize: '1.5em' }} />
+                    <div style={{ flex: 1, textAlign: 'center' }}>
+                        {i > 0 && 'which '}
+                        {renderQuestion(question, 'than')}
+                    </div>
+                    <div style={{ width: '1em', fontSize: '1.5em', fontWeight: 'bold', textAlign: 'center' }}>
                         {marks[i] === undefined ? '?' : marks[i] ? '✓\uFE0E' : '✗\uFE0E'}
                     </div>
                 </div>
