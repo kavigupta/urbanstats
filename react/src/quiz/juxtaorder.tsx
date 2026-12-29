@@ -253,7 +253,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                 <div style={{ width: '6em', flexShrink: 0, borderRadius: '0.25em', overflow: 'hidden' }}>
                     <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} interactive={false} padding={5} style={{ height: '4em' }} />
                 </div>
-                <div style={{ flex: 1, textAlign: 'center', padding: '0 0.5em' }}>{`${puzzle.regions[region].shortname}${slot === numRegions - 1 ? '.' : ','}`}</div>
+                <div style={{ flex: 1, textAlign: 'center', padding: '0 0.5em' }}>{`${puzzle.regions[region].shortname}${slot === numRegions - 1 ? '.' : slot === 0 ? '' : ','}`}</div>
             </div>
         )
     }
@@ -333,7 +333,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         <PageTemplate>
             <div style={{ maxWidth: '40em', margin: 'auto' }}>
                 <h1 style={{ textAlign: 'center' }}>Juxtaörder</h1>
-                <p style={{ fontSize: '1.25em', textAlign: 'center' }}>Reorder to make all the pairwise comparisons true</p>
+                <p style={{ fontSize: '1.25em', textAlign: 'center' }}>Reörder to make all the pairwise comparisons true</p>
                 {board(marks)}
                 {solved
                     ? (
@@ -347,6 +347,11 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                                 Submit
                             </button>
                         )}
+                <div className="centered_text serif" style={{ marginTop: '1em' }}>
+                    Reörder the regions to make all the pairwise comparisons true.
+                    Only the 4 displayed comparisons need to be made true.
+                    There is exactly one unique juxtaörder that satisfies all comparisons.
+                </div>
             </div>
         </PageTemplate>
     )
