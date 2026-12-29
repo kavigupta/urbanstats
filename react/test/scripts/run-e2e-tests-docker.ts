@@ -66,9 +66,9 @@ export async function runE2eTestsDocker(args: string[], hostArch: boolean, docke
     try {
         await build('react/test/scripts/run-e2e-tests-remote.Dockerfile', '.', checkoutImage, [imageName])
         await execa('docker', [...contextArgs, 'create', '--name', container, ...runArgs, checkoutImage, ...args])
-        // Otherwise the container outlives an interrupted run
+        // Otherwise the container outlives an interrupted run. Once, so that a second signal ends this process.
         for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
-            process.on(signal, () => { void execa('docker', [...contextArgs, 'kill', container], { reject: false }) })
+            process.once(signal, () => { void execa('docker', [...contextArgs, 'kill', container], { reject: false }) })
         }
         const exitCode = await watch(execa('docker', [...contextArgs, 'start', process.stdout.isTTY ? '-ai' : '-a', container], { stdio: 'inherit', reject: false }))
         await copyOutputs(remote, contextArgs, container)
@@ -108,7 +108,7 @@ async function copyOutputs({ tests, write }: RemoteRun, contextArgs: string[], c
     const outputs = [
         ...perTest,
         'test_histories',
-        ...write ? ['../reference_test_snapshots'] : [],
+        ...write ? tests.map(test => `../reference_test_snapshots/${test}`) : [],
         ...process.env.RECORD_OG_TILES ? ['test/assets/og-tiles'] : [],
     ]
     for (const output of outputs) {
