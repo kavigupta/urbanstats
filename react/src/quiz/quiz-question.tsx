@@ -258,9 +258,9 @@ function JuxtastatQuizQuestion(props: QuizQuestionProps & {
 }
 
 // Juxtastat asks `Which ${comparison}?${after}`, since some questions have a parenthetical after the "?"
-export interface ParsedQuestion { comparison: string, after: string, tooltip: string | undefined }
+interface ParsedQuestion { comparison: string, after: string, tooltip: string | undefined }
 
-export function parseQuestion(questionText: string): ParsedQuestion {
+function parseQuestion(questionText: string): ParsedQuestion {
     const [question, tooltip] = questionText.split('!TOOLTIP ') as [string, string | undefined]
     if (!question.startsWith('!FULL Which ')) {
         return { comparison: `has a ${question}`, after: '', tooltip }
@@ -270,22 +270,13 @@ export function parseQuestion(questionText: string): ParsedQuestion {
     return { comparison: full.slice(0, end), after: full.slice(end + 1), tooltip }
 }
 
-export function renderQuestion(questionText: string): ReactNode {
+// The 'than' form reads between two regions: "has a higher X than"
+export function renderQuestion(questionText: string, form: 'question' | 'than' = 'question'): ReactNode {
     const { comparison, after, tooltip } = parseQuestion(questionText)
     return (
         <span>
-            {`Which ${comparison}?${after}`}
-            {tooltip !== undefined && <Tooltip content={tooltip} fontSize="20px" />}
-        </span>
-    )
-}
-
-// "has a higher X than", to be read between two regions
-export function renderComparison({ comparison, after, tooltip }: ParsedQuestion): ReactNode {
-    return (
-        <span>
-            {`${`${comparison}${after}`.trim()} than`}
-            {tooltip !== undefined && <Tooltip content={tooltip} fontSize="smaller" />}
+            {form === 'question' ? `Which ${comparison}?${after}` : `${`${comparison}${after}`.trim()} than`}
+            {tooltip !== undefined && <Tooltip content={tooltip} fontSize={form === 'question' ? '20px' : 'smaller'} />}
         </span>
     )
 }

@@ -11,14 +11,14 @@ import { mixWithBackground } from '../utils/color'
 import { loadArticlesFromPossibleSymlink } from '../utils/symlinks'
 import { zIndex } from '../utils/zIndex'
 
-import { ParsedQuestion, parseQuestion, QuizMap, renderComparison } from './quiz-question'
+import { QuizMap, renderQuestion } from './quiz-question'
 
 const numRegions = 5
 
 export interface JuxtaorderPuzzle {
     debug: number
     // Slot i must beat slot i + 1 on questions[i]
-    questions: ParsedQuestion[]
+    questions: string[]
     // Shuffled; values[i][j] is regions[j]'s value for questions[i], negated when that question is reversed, so the higher value always wins
     regions: { longname: string, shortname: string }[]
     values: number[][]
@@ -101,7 +101,7 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
         const articles = await loadArticlesFromPossibleSymlink(longnames)
         return {
             debug,
-            questions: chain.map(({ stat, reversed }) => parseQuestion(quiz.statQuestionNames[stat][reversed ? 1 : 0])),
+            questions: chain.map(({ stat, reversed }) => quiz.statQuestionNames[stat][reversed ? 1 : 0]),
             regions: articles.map((article, i) => ({ longname: longnames[i], shortname: article.shortname })),
             values: stats.map((_, i) => shuffled.map(g => signedValue(i, g))),
         }
@@ -297,7 +297,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     <div style={{ width: '1em', fontSize: '1.5em' }} />
                     <div style={{ flex: 1, textAlign: 'center' }}>
                         {i > 0 && 'which '}
-                        {renderComparison(question)}
+                        {renderQuestion(question, 'than')}
                     </div>
                     <div style={{ width: '1em', fontSize: '1.5em', fontWeight: 'bold', textAlign: 'center' }}>
                         {marks[i] === undefined ? '?' : marks[i] ? '✓\uFE0E' : '✗\uFE0E'}
