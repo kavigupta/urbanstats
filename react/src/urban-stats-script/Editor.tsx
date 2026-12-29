@@ -327,10 +327,12 @@ export function Editor(
                 return
             }
             setPopoverState(undefined)
+            // `selectionchange` waits for a frame, and another control can push to the undo stack before that
+            reportSelection(null)
         }
         editor.addEventListener('blur', listener)
         return () => { editor.removeEventListener('blur', listener) }
-    }, [])
+    }, [reportSelection])
 
     const [hover, setHover] = useState<{ token: AnnotatedToken, elemOffset: number, opts: Omit<InspectState, 'kind' | 'element'> } | undefined>(undefined)
 
