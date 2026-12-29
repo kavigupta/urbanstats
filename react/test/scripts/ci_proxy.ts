@@ -28,6 +28,8 @@ import { github } from './github-utils'
 const rawTimeoutMs = 5_000
 const attempts = 3
 const attemptTimeoutMs = 7_000
+// Runs in the background, so it can take longer
+const listTimeoutMs = 60_000
 
 const repo = 'https://github.com/densitydb/densitydb.github.io'
 
@@ -49,10 +51,12 @@ async function withRetries<T>(name: string, action: () => Promise<T>): Promise<T
 }
 
 // Maps each path to its blob's hash
-async function listFiles(branch: string, authorization: string): Promise<Map<string, string>> {
+async function listFiles(commit: string, authorization: string): Promise<Map<string, string>> {
+    const start = Date.now()
     const clone = await fs.mkdtemp(path.join(os.tmpdir(), 'densitydb-'))
-    await withRetries('Cloning densitydb', () => execa('git', ['clone', '--quiet', '--bare', '--depth=1', '--filter=blob:none', `--branch=${branch}`, repo, clone], {
-        timeout: attemptTimeoutMs,
+    await execa('git', ['init', '--quiet', '--bare', clone])
+    await withRetries('Listing densitydb files from git', () => execa('git', ['-C', clone, 'fetch', '--quiet', '--depth=1', '--filter=blob:none', repo, commit], {
+        timeout: listTimeoutMs,
         env: {
             GIT_CONFIG_COUNT: '2',
             // The empty value clears the header check.yml configures, since GitHub rejects duplicates
@@ -62,8 +66,9 @@ async function listFiles(branch: string, authorization: string): Promise<Map<str
             GIT_CONFIG_VALUE_1: `authorization: ${authorization}`,
         },
     }))
-    const { stdout } = await execa('git', ['-C', clone, 'ls-tree', '-r', '-z', 'HEAD'])
+    const { stdout } = await execa('git', ['-C', clone, 'ls-tree', '-r', '-z', commit])
     await fs.rm(clone, { recursive: true })
+    console.warn(`Listed densitydb files from git in ${Date.now() - start}ms`)
     return new Map(stdout.split('\0').filter(entry => entry !== '').map((entry) => {
         const [info, file] = entry.split('\t')
         return [`/${file}`, info.split(' ')[2]]
@@ -164,7 +169,7 @@ export async function startProxy(): Promise<void> {
     console.warn(`Proxy is using branch ${branch.name} (${branch.commit.sha})`)
 
     const authorization = `basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`
-    const files = listFiles(branch.name, authorization)
+    const files = listFiles(branch.commit.sha, authorization)
     // Only matters to a file that raw fails on, which awaits it
     files.catch(() => undefined)
 
