@@ -289,47 +289,22 @@ jobs:
         run: |
           name="${{ matrix.test-file }}"
           echo "name=${name:0:200}" >> $GITHUB_OUTPUT
-      # Names carry the attempt so merge-snapshots can take each shard's newest. The marker makes a re-run
-      # that passed still upload a delta, so the earlier attempt's isn't picked up instead.
-      - if: "!cancelled()"
-        run: mkdir -p react/delta && touch react/delta/shard-ran
+      # The name carries the attempt so that a re-run keeps the earlier attempt's output, which may be all there is of a flake.
+      # unit/test-output-directories.test.ts checks these paths. test-results must stay out, since it can hold typed passwords.
       - uses: actions/upload-artifact@v4
         if: "!cancelled()"
         with:
-          name: delta-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
-          path: react/delta
-      - uses: actions/upload-artifact@v4
-        if: "!cancelled()"
-        with:
-          name: changed_snapshots-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
-          path: react/changed_snapshots
-      # A passing run deletes these, so this only holds screenshots of failures.
-      - uses: actions/upload-artifact@v4
-        if: "!cancelled()"
-        with:
-          name: error_screenshots-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
-          path: react/test_snapshots/**/*.error.png
-          if-no-files-found: ignore
-      # The in-browser debug log of each failed test
-      - uses: actions/upload-artifact@v4
-        if: "!cancelled()"
-        with:
-          name: debug_logs-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
-          path: react/debug_logs
-          if-no-files-found: ignore
-      # What the attempts before each test's last one left, which is all there is of a flake that passed on retry
-      - uses: actions/upload-artifact@v4
-        if: "!cancelled()"
-        with:
-          name: failed_attempts-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
-          path: react/failed_attempts
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: "!cancelled()"
-        with:
-          name: test_histories-${{ steps.artifact-name.outputs.name }}
-          path: react/test_histories
-          overwrite: true
+          name: e2e-output-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
+          path: |
+            react/a11y_only_failures
+            react/changed_snapshots
+            react/debug_logs
+            react/delta
+            react/failed_attempts
+            react/test_histories
+            react/test_snapshots/**/*.error.png
+            react/totp_wait_time
+            react/videos
 
   merge-snapshots:
     runs-on: ubuntu-22.04
@@ -338,48 +313,36 @@ jobs:
     steps:
       - *checkout
       - uses: ./.github/actions/node_modules
-      - uses: actions/download-artifact@v4
+      - &download-e2e-output
+        uses: actions/download-artifact@v4
         with:
-          pattern: "delta-*"
-          path: attempts/delta
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: "changed_snapshots-*"
-          path: attempts/changed_snapshots
-      - name: Keep each shard's newest attempt
+          pattern: "e2e-output-*"
+          path: attempts
+      - &keep-newest-attempts
+        name: Keep each shard's newest attempt
         run: |
           declare -A newest
-          for dir in attempts/delta/delta-*; do
+          for dir in attempts/e2e-output-*; do
             [ -d "$dir" ] || continue
             base="$(basename "$dir")"
-            attempt="${base#delta-}"
+            attempt="${base#e2e-output-}"
             attempt="${attempt%%-*}"
-            shard="${base#delta-$attempt-}"
+            shard="${base#e2e-output-$attempt-}"
             if [ "$attempt" -gt "${newest[$shard]:-0}" ]; then
               newest[$shard]="$attempt"
             fi
           done
-          mkdir -p combined/delta combined/changed_snapshots
           for shard in "${!newest[@]}"; do
-            attempt="${newest[$shard]}"
-            cp -R "attempts/delta/delta-$attempt-$shard/." combined/delta/
-            changed="attempts/changed_snapshots/changed_snapshots-$attempt-$shard"
-            if [ -d "$changed" ]; then
-              cp -R "$changed/." combined/changed_snapshots/
-            fi
+            cp -R "attempts/e2e-output-${newest[$shard]}-$shard/." react/
           done
-          rm -f combined/delta/shard-ran
       - id: upload-combined
         uses: actions/upload-artifact@v4
         with:
           name: combined-${{ github.run_attempt }}
-          path: combined
+          path: |
+            react/changed_snapshots
+            react/delta
           if-no-files-found: ignore
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: "test_histories-*"
-          path: react/test_histories
-          merge-multiple: true
       - run: |
           npx tsx test/scripts/post-comment.ts
         working-directory: react
@@ -395,11 +358,8 @@ jobs:
     steps:
       - *checkout
       - uses: ./.github/actions/node_modules
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: "test_histories-*"
-          path: react/test_histories
-          merge-multiple: true
+      - *download-e2e-output
+      - *keep-newest-attempts
       - run: |
           npx tsx test/scripts/save-durations.ts
         working-directory: react

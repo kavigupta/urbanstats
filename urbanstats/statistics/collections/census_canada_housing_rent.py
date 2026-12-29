@@ -67,7 +67,7 @@ class CensusCanadaHousingRent(CanadaStatistics):
     def quiz_question_descriptors(self):
         return {
             "rent_burden_over_30_canada": QuizQuestionDescriptor(
-                "higher % of households spending 30% or more of income on shelter costs",
+                "higher % of rent-burdened households (spending 30% or more of income on shelter costs)",
                 RENT_BURDEN,
             ),
         }

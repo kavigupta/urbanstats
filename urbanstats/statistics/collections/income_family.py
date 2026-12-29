@@ -34,8 +34,8 @@ class IncomeFamily(ACSStatisticsColection):
             **QuizQuestionDescriptor.several(
                 INCOME,
                 {
-                    "household_income_under_50k": "higher % of households who have household income under $50k",
-                    "household_income_over_100k": "higher % of households who have household income over $100k",
+                    "household_income_under_50k": "higher % of low-income households (household income under $50k)",
+                    "household_income_over_100k": "higher % of high-income households (household income over $100k)",
                 },
             ),
             **QuizQuestionSkip.several("household_income_50k_to_100k"),

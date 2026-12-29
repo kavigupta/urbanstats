@@ -157,7 +157,7 @@ class GlobalWeatherStatistics(GeographicStatistics):
             # "days_dewpoint_-inf_50_4": "higher % of dry days (days with dewpoint under 50°F, population weighted)",
             "days_above_90_4": "higher % of hot days (days with high temp over 90°F, population weighted)",
             "days_below_40_4": "higher % of cold days (days with high temp under 40°F, population weighted)",
-            "wind_speed_over_10mph_4": "higher % of days with wind speed over 10mph (population weighted)",
+            "wind_speed_over_10mph_4": "higher % of windy days (days with wind speed over 10mph, population weighted)",
             "snowfall_4": "higher snowfall (population weighted)",
             "rainfall_4": "higher rainfall (population weighted)",
             "hours_sunny_4": QuizQuestionName(

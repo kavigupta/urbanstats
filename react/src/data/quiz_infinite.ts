@@ -2813,8 +2813,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -2901,20 +2901,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -2973,40 +2973,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -3285,28 +3285,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -3361,16 +3361,16 @@ export default [
                 "lower % of units that are vacant"
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
                 "higher % units built pre-1970",
@@ -6543,8 +6543,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -6631,20 +6631,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -6703,40 +6703,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -7019,28 +7019,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -7095,16 +7095,16 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
                 "higher % units built pre-1970",
@@ -10301,8 +10301,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -10389,20 +10389,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -10461,40 +10461,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -10777,28 +10777,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -10853,24 +10853,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -14043,8 +14043,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -14131,20 +14131,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -14203,40 +14203,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -14519,28 +14519,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -14595,24 +14595,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -17856,8 +17856,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -17944,20 +17944,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -18016,40 +18016,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -18332,28 +18332,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -18408,24 +18408,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -21611,8 +21611,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -21699,20 +21699,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -21771,40 +21771,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -22087,28 +22087,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -22163,24 +22163,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -25366,8 +25366,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -25454,20 +25454,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -25526,40 +25526,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -25842,28 +25842,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -25918,24 +25918,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -29121,8 +29121,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -29209,20 +29209,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -29281,40 +29281,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -29597,28 +29597,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -29673,24 +29673,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -32900,8 +32900,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -32988,20 +32988,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -33060,40 +33060,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -33376,28 +33376,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -33452,24 +33452,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -36699,8 +36699,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -36787,20 +36787,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -36859,40 +36859,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -37175,28 +37175,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -37251,24 +37251,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -40464,8 +40464,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -40552,20 +40552,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -40624,40 +40624,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -40948,28 +40948,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -41020,24 +41020,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -44217,8 +44217,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -44305,20 +44305,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -44377,40 +44377,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -44701,28 +44701,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -44773,24 +44773,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -47966,8 +47966,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -48054,20 +48054,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -48126,40 +48126,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -48450,28 +48450,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -48522,24 +48522,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -51715,8 +51715,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -51803,20 +51803,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -51875,40 +51875,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -52199,28 +52199,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -52271,24 +52271,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -55510,8 +55510,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -55598,20 +55598,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -55670,40 +55670,40 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher number of housing units per adult",
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -55994,28 +55994,28 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -56066,24 +56066,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -59325,8 +59325,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -59425,20 +59425,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -59497,20 +59497,20 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher average population weighted household size!TOOLTIP The average household size a person is in; i.e., the average over all people of the number of people in their household. This is population-weighted, meaning that if there is one household of 3 and three households of 1, the average household size is 2, not 1.5.",
@@ -59521,20 +59521,20 @@ export default [
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -59849,32 +59849,32 @@ export default [
                 "lower % of people who are Sikh"
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of households spending 30% or more of income on shelter costs",
-                "lower % of households spending 30% or more of income on shelter costs"
+                "higher % of rent-burdened households (spending 30% or more of income on shelter costs)",
+                "lower % of rent-burdened households (spending 30% or more of income on shelter costs)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -59921,24 +59921,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
@@ -63200,8 +63200,8 @@ export default [
                 "lower % of adults with a self-care disability"
             ],
             [
-                "higher % of adults who sleep less than 7 hours",
-                "lower % of adults who sleep less than 7 hours"
+                "higher % of sleep-deprived adults (those who sleep less than 7 hours)",
+                "lower % of sleep-deprived adults (those who sleep less than 7 hours)"
             ],
             [
                 "higher % of adults who have had a stroke",
@@ -63300,20 +63300,20 @@ export default [
                 "lower % of people between 25 and 64 who have a graduate degree"
             ],
             [
-                "higher % of people who have at least a high school diploma",
-                "lower % of people who have at least a high school diploma"
+                "higher % of high school graduates (people with at least a high school diploma)",
+                "lower % of high school graduates (people with at least a high school diploma)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least a high school diploma",
-                "lower % of people between 25 and 64 who have at least a high school diploma"
+                "higher % of high school graduates among 25\u201364 year olds",
+                "lower % of high school graduates among 25\u201364 year olds"
             ],
             [
-                "higher % of people who have at least an undergrad degree",
-                "lower % of people who have at least an undergrad degree"
+                "higher % of college graduates (people with at least an undergrad degree)",
+                "lower % of college graduates (people with at least an undergrad degree)"
             ],
             [
-                "higher % of people between 25 and 64 who have at least an undergrad degree",
-                "lower % of people between 25 and 64 who have at least an undergrad degree"
+                "higher % of college graduates among 25\u201364 year olds",
+                "lower % of college graduates among 25\u201364 year olds"
             ],
             [
                 "higher % of people who are boomers!TOOLTIP born between 1946 and 1966",
@@ -63372,20 +63372,20 @@ export default [
                 "!FULL Which has fewer hours of sun per day on average? (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of households that have household income over C$100k",
-                "lower % of households that have household income over C$100k"
+                "higher % of high-income households (household income over C$100k)",
+                "lower % of high-income households (household income over C$100k)"
             ],
             [
-                "higher % of households who have household income over $100k",
-                "lower % of households who have household income over $100k"
+                "higher % of high-income households (household income over $100k)",
+                "lower % of high-income households (household income over $100k)"
             ],
             [
-                "higher % of households that have household income under C$50k",
-                "lower % of households that have household income under C$50k"
+                "higher % of low-income households (household income under C$50k)",
+                "lower % of low-income households (household income under C$50k)"
             ],
             [
-                "higher % of households who have household income under $50k",
-                "lower % of households who have household income under $50k"
+                "higher % of low-income households (household income under $50k)",
+                "lower % of low-income households (household income under $50k)"
             ],
             [
                 "higher average population weighted household size!TOOLTIP The average household size a person is in; i.e., the average over all people of the number of people in their household. This is population-weighted, meaning that if there is one household of 3 and three households of 1, the average household size is 2, not 1.5.",
@@ -63396,20 +63396,20 @@ export default [
                 "lower number of housing units per adult"
             ],
             [
-                "higher % of people who have individual income over C$100k",
-                "lower % of people who have individual income over C$100k"
+                "higher % of high earners (individual income over C$100k)",
+                "lower % of high earners (individual income over C$100k)"
             ],
             [
-                "higher % of people who have individual income over $100k",
-                "lower % of people who have individual income over $100k"
+                "higher % of high earners (individual income over $100k)",
+                "lower % of high earners (individual income over $100k)"
             ],
             [
-                "higher % of people who have individual income under C$50k",
-                "lower % of people who have individual income under C$50k"
+                "higher % of low earners (individual income under C$50k)",
+                "lower % of low earners (individual income under C$50k)"
             ],
             [
-                "higher % of people who have individual income under $50k",
-                "lower % of people who have individual income under $50k"
+                "higher % of low earners (individual income under $50k)",
+                "lower % of low earners (individual income under $50k)"
             ],
             [
                 "higher % of workers employed in the accommodation and food services industry!TOOLTIP hotels, restaurants, bars, caterers, food services contractors, etc.",
@@ -63724,32 +63724,32 @@ export default [
                 "lower % of people who are Sikh"
             ],
             [
-                "higher % of units with 1br rent over $1500",
-                "lower % of units with 1br rent over $1500"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of units with 1br rent under $750",
-                "lower % of units with 1br rent under $750"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of units with 2br rent over $1500",
-                "lower % of units with 2br rent over $1500"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of units with 2br rent under $750",
-                "lower % of units with 2br rent under $750"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
-                "higher % of households spending 30% or more of income on shelter costs",
-                "lower % of households spending 30% or more of income on shelter costs"
+                "higher % of rent-burdened households (spending 30% or more of income on shelter costs)",
+                "lower % of rent-burdened households (spending 30% or more of income on shelter costs)"
             ],
             [
-                "higher % of people whose rent is greater than 40% of their income",
-                "lower % of people whose rent is greater than 40% of their income"
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
+                "lower % of severely rent-burdened renters (rent over 40% of income)"
             ],
             [
-                "higher % of people whose rent is less than 20% of their income",
-                "lower % of people whose rent is less than 20% of their income"
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
+                "lower % of lightly rent-burdened renters (rent under 20% of income)"
             ],
             [
                 "higher % of people who are renters",
@@ -63796,24 +63796,24 @@ export default [
                 "lower % of units that are vacant!TOOLTIP Vacancy is the % of housing units that were not occupied on April 1, 2020 (census night). This includes vacation homes but does *not* include units that were not occupied due to the pandemic, the census attempted to account for this."
             ],
             [
-                "higher % of households with at least 1 vehicle",
-                "lower % of households with at least 1 vehicle"
+                "higher % of households with a car (at least 1 vehicle)",
+                "lower % of households with a car (at least 1 vehicle)"
             ],
             [
                 "higher % of people who are White",
                 "lower % of people who are White"
             ],
             [
-                "higher % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
-                "lower % of days with wind speed over 10mph (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
+                "higher % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+                "lower % of windy days (days with wind speed over 10mph, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of housing units built before 1970",
-                "lower % of housing units built before 1970"
+                "higher % of old housing units (built before 1970)",
+                "lower % of old housing units (built before 1970)"
             ],
             [
-                "higher % of housing units built in 2010 or later",
-                "lower % of housing units built in 2010 or later"
+                "higher % of new housing units (built in 2010 or later)",
+                "lower % of new housing units (built in 2010 or later)"
             ]
         ],
         "questionDistribution": [
