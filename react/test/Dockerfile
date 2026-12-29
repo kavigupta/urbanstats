@@ -33,6 +33,8 @@ RUN apt-get -y update \
         git \
         # needed for emoji display in tests
         fonts-noto-color-emoji fonts-noto-core \
+        # for the symbols the site's fonts lack, such as the arrow buttons' triangles
+        fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 ENTRYPOINT [ "/bin/bash", "-l", "-c" ]
