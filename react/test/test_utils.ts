@@ -212,16 +212,7 @@ export async function saveHistogram(page: Page, testInfo: TestInfo, name: string
 }
 
 export async function waitForLoading(page: Page): Promise<void> {
-    try {
-        await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))
-    }
-    catch (error) {
-        // Chromium before 152 loses the reply if GC runs just as the promise settles: https://crrev.com/c/8123081
-        if (!(error instanceof Error && error.message.includes('Resulting promise was garbage collected'))) {
-            throw error
-        }
-        await waitForLoading(page)
-    }
+    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))
 }
 
 export const loaded = { beforeEach: waitForLoading }
