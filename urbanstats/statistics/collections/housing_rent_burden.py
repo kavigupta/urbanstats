@@ -32,12 +32,12 @@ class HousingRentBurden(ACSStatisticsColection):
     def quiz_question_descriptors(self):
         return {
             "rent_burden_under_20": QuizQuestionDescriptor(
-                "higher % of people whose rent is less than 20% of their income",
+                "higher % of lightly rent-burdened renters (rent under 20% of income)",
                 RENT_BURDEN,
             ),
             "rent_burden_20_to_40": QuizQuestionSkip(),
             "rent_burden_over_40": QuizQuestionDescriptor(
-                "higher % of people whose rent is greater than 40% of their income",
+                "higher % of severely rent-burdened renters (rent over 40% of income)",
                 RENT_BURDEN,
             ),
         }
