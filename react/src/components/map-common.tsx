@@ -493,6 +493,7 @@ export function Basemap({ basemap }: { basemap: Basemap }): ReactNode {
                 source-layer="boundary"
                 filter={[
                     'all',
+                    ['has', 'admin_level'],
                     ['<=', ['get', 'admin_level'], 4],
                     ['!=', ['get', 'maritime'], 1],
                     ['!=', ['get', 'disputed'], 1],
