@@ -5,6 +5,7 @@ import { gzipSync } from 'zlib'
 import { test as base, expect, Locator, Page, TestInfo } from '@playwright/test'
 import chalkTemplate from 'chalk-template'
 import type { Protocol } from 'devtools-protocol'
+import type { ProtocolMapping } from 'devtools-protocol/types/protocol-mapping'
 import xmlFormat from 'xml-formatter'
 
 import { port } from '../port'
@@ -561,7 +562,7 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     cdp.on('Target.detachedFromTarget', ({ sessionId }) => {
         pending.get(sessionId)?.reject(new Error('Target detached before replying'))
     })
-    async function sendToTarget(targetId: string, method: string): Promise<unknown> {
+    async function sendToTarget<Method extends keyof ProtocolMapping.Commands>(targetId: string, method: Method): Promise<ProtocolMapping.Commands[Method]['returnType']> {
         const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: false })
         const reply = new Promise<Reply>((resolve, reject) => { pending.set(sessionId, { resolve, reject }) })
             .finally(() => pending.delete(sessionId))
@@ -574,7 +575,7 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
         if (error !== undefined) {
             throw new Error(`${method}: ${error.message}`)
         }
-        return result
+        return result as ProtocolMapping.Commands[Method]['returnType']
     }
 
     // The browser's own UI has targets too
@@ -582,8 +583,21 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     const pageTargets = async (): Promise<Protocol.Target.TargetInfo[]> =>
         (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId)
 
+    // An idle worker can be terminated at any point while its target is being used
+    async function sendUnlessGone<Method extends keyof ProtocolMapping.Commands>(targetId: string, method: Method): Promise<ProtocolMapping.Commands[Method]['returnType'] | undefined> {
+        try {
+            return await sendToTarget(targetId, method)
+        }
+        catch (error) {
+            if ((await pageTargets()).some(targetInfo => targetInfo.targetId === targetId)) {
+                throw error
+            }
+            return undefined
+        }
+    }
+
     for (const targetInfo of await pageTargets()) {
-        await sendToTarget(targetInfo.targetId, 'HeapProfiler.collectGarbage')
+        await sendUnlessGone(targetInfo.targetId, 'HeapProfiler.collectGarbage')
     }
 
     // Wait for garbage collection
@@ -597,7 +611,11 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
         if (!filterTargets(targetInfo)) {
             continue
         }
-        const { usedSize } = await sendToTarget(targetInfo.targetId, 'Runtime.getHeapUsage') as Protocol.Runtime.GetHeapUsageResponse
+        const heapUsage = await sendUnlessGone(targetInfo.targetId, 'Runtime.getHeapUsage')
+        if (heapUsage === undefined) {
+            continue
+        }
+        const { usedSize } = heapUsage
         targetsWithMemory.push({ ...targetInfo, bytes: usedSize })
         bytesUsed += usedSize
     }
