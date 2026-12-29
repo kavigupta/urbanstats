@@ -107,7 +107,8 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
 
 const slotEmoji = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣']
 
-interface Drag { region: number, startX: number, startY: number, x: number, y: number }
+// startSlots is the order when the drag began. Each move swaps only the dragged region and the target box's region from it
+interface Drag { region: number, startSlots: number[], startX: number, startY: number, x: number, y: number }
 
 export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): ReactNode {
     const colors = useColors()
@@ -125,10 +126,11 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         setDrag(newDrag)
     }
 
-    // The regions in between shift over by one, the same as swapping through each box on the way
-    const moveTo = (region: number, target: number): void => {
-        const newSlots = slotsRef.current.filter(r => r !== region)
-        newSlots.splice(target, 0, region)
+    const swapInto = (current: Drag, target: number): void => {
+        const newSlots = [...current.startSlots]
+        const from = newSlots.indexOf(current.region)
+        newSlots[from] = newSlots[target]
+        newSlots[target] = current.region
         slotsRef.current = newSlots
         setSlots(newSlots)
     }
@@ -173,7 +175,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
             return
         }
         recordRects()
-        moveTo(current.region, target)
+        swapInto(current, target)
         const toRect = boxRect(target)
         // Keep the dragged tile under the pointer now that its box has moved
         updateDrag({ ...current, startX: current.startX + toRect.left - fromRect.left, startY: current.startY + toRect.top - fromRect.top, x, y })
@@ -203,7 +205,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     if (!draggable || (e.target as HTMLElement).closest('button, summary, a, .maplibregl-pseudo-fullscreen') !== null || document.fullscreenElement !== null) {
                         return
                     }
-                    updateDrag({ region, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
+                    updateDrag({ region, startSlots: slotsRef.current, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
                     // On the window, since until the tile captures the pointer it only sees moves over itself
                     const tileElement = e.currentTarget
                     tileElement.getAnimations().forEach((animation) => { animation.cancel() })
