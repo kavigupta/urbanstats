@@ -86,17 +86,23 @@ export const InsetMap = React.forwardRef(InsetMapImpl)
 
 function HandleInsets({ inset, setCoordBox }: { inset: Inset, setCoordBox: (newBox: Frame) => void }): ReactNode {
     const map = useMap().current!
+    const { coordBox } = inset
+    const savedCoordBox = useRef<Frame>()
 
     useEffect(() => {
         const fit = (): void => {
-            map.fitBounds(inset.coordBox, { animate: false })
+            savedCoordBox.current = undefined
+            map.fitBounds(coordBox, { animate: false })
         }
-        fit()
+        // Fitting to where the user left the map would interrupt any gesture they have started since
+        if (coordBox !== savedCoordBox.current) {
+            fit()
+        }
         map.on('resize', fit)
         return () => {
             map.off('resize', fit)
         }
-    }, [inset, map])
+    }, [coordBox, map])
 
     useEffect(() => {
         const getCoordBox = (): [number, number, number, number] => {
@@ -111,7 +117,8 @@ function HandleInsets({ inset, setCoordBox }: { inset: Inset, setCoordBox: (newB
                 // Not a user event
                 return
             }
-            setCoordBox(getCoordBox())
+            savedCoordBox.current = getCoordBox()
+            setCoordBox(savedCoordBox.current)
         }
 
         map.on('moveend', moveHandler)

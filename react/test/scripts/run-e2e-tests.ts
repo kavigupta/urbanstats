@@ -13,7 +13,7 @@ import { checkSnapshots } from './check-snapshots'
 import { startProxy } from './ci_proxy'
 import { github } from './github-utils'
 import { runE2eTestsDocker } from './run-e2e-tests-docker'
-import { booleanArgument, changedSnapshots, getA11yOnlyFailures, getTOTPWait, setA11yOnlyFailures, setTOTPWait, testFile, TestHistory, TestResult, testsFromGlobs, updateReferences, writeChangedSnapshotsManifest } from './util'
+import { booleanArgument, changedSnapshots, getA11yOnlyFailures, getTOTPWait, setA11yOnlyFailures, setTOTPWait, testFile, TestHistory, testOutputDirectories, TestResult, testsFromGlobs, updateReferences, writeChangedSnapshotsManifest } from './util'
 
 const options = argumentParser({
     options: z.object({
@@ -244,12 +244,11 @@ async function playwrightFailures(test: string, { exitCode }: { exitCode: number
 
 async function runTest(test: string): Promise<TestResult> {
     // Remove artifacts for test
-    await Promise.all(globSync(`{test_snapshots,delta,videos,changed_snapshots,debug_logs}/${test}/**`, { nodir: true }).map(file => fs.rm(file)))
+    await Promise.all(globSync(testOutputDirectories.perAttempt.map(directory => `${directory}/${test}/**`), { nodir: true }).map(file => fs.rm(file)))
 
     // Reset TOTP wait
     await setTOTPWait(test, 0)
     await setA11yOnlyFailures(test, 0)
-    await fs.rm(playwrightReport(test), { force: true })
 
     const playwright = playwrightProcess(test)
 
