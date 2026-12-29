@@ -84,6 +84,7 @@
     "wrangler": "^4.123.0",
     "ws": "^8.21.3",
     "xml-formatter": "^3.6.6",
+    "yaml": "^2.8.2",
     "zodcli": "^0.0.4"
   },
   "dependencies": {
