@@ -7088,6 +7088,10 @@
       "filter": [
         "all",
         [
+          "has",
+          "ref_length"
+        ],
+        [
           "<=",
           [
             "get",
@@ -7166,6 +7170,10 @@
       "minzoom": 7,
       "filter": [
         "all",
+        [
+          "has",
+          "ref_length"
+        ],
         [
           "<=",
           [
@@ -7249,6 +7257,10 @@
       "minzoom": 9,
       "filter": [
         "all",
+        [
+          "has",
+          "ref_length"
+        ],
         [
           "<=",
           [

@@ -620,6 +620,13 @@ def labels(style):
             )
 
 
+def road_shields(style):
+    # MapLibre logs a warning when it compares a missing ref_length
+    for layer in style["layers"]:
+        if "shield" in layer["id"]:
+            layer["filter"].insert(1, ["has", "ref_length"])
+
+
 def transit_lines(style):
     """
     Metro, light rail and tram lines, each in its own color; lines sharing a track have offsets one line width
@@ -676,4 +683,5 @@ def restyle(style):
     ]
     tunnels(style)
     labels(style)
+    road_shields(style)
     transit_lines(style)
