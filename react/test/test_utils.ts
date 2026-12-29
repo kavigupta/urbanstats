@@ -93,7 +93,8 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
 
         // The context rather than the page, so that tabs the page opens are checked too
         page.context().on('console', (message) => {
-            if (message.text().includes('[failtest]')) {
+            // MapLibre logs the second when a style expression reads a property the feature doesn't have
+            if (['[failtest]', 'Expected value to be of type'].some(failing => message.text().includes(failing))) {
                 failTestConsoleMessages.push(message.text())
             }
         })
