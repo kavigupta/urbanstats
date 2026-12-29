@@ -179,7 +179,7 @@ function TemplateFooter(): ReactNode {
 export function Version(): ReactNode {
     return (
         <span id="current-version">
-            {TestUtils.shared.isTesting ? '<VERSION>' : '33.0.1e'}
+            {TestUtils.shared.isTesting ? '<VERSION>' : '33.0.1f'}
         </span>
     )
 }
