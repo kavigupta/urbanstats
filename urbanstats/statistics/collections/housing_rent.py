@@ -40,10 +40,10 @@ class HousingRent(ACSStatisticsColection):
             **QuizQuestionDescriptor.several(
                 RENT,
                 {
-                    "rent_1br_under_750": "higher % of low-rent 1br units (rent under $750)",
-                    "rent_1br_over_1500": "higher % of high-rent 1br units (rent over $1500)",
-                    "rent_2br_under_750": "higher % of low-rent 2br units (rent under $750)",
-                    "rent_2br_over_1500": "higher % of high-rent 2br units (rent over $1500)",
+                    "rent_1br_under_750": "higher % of cheap 1br units (rent under $750)",
+                    "rent_1br_over_1500": "higher % of expensive 1br units (rent over $1500)",
+                    "rent_2br_under_750": "higher % of cheap 2br units (rent under $750)",
+                    "rent_2br_over_1500": "higher % of expensive 2br units (rent over $1500)",
                 },
             ),
             **QuizQuestionSkip.several(

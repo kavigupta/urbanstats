@@ -3285,20 +3285,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -7019,20 +7019,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -10777,20 +10777,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -14519,20 +14519,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -18332,20 +18332,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -22087,20 +22087,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -25842,20 +25842,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -29597,20 +29597,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -33376,20 +33376,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -37175,20 +37175,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -40948,20 +40948,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -44701,20 +44701,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -48450,20 +48450,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -52199,20 +52199,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -55994,20 +55994,20 @@ export default [
                 "lower rainfall (population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results."
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of severely rent-burdened renters (rent over 40% of income)",
@@ -59849,20 +59849,20 @@ export default [
                 "lower % of people who are Sikh"
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of rent-burdened households (spending 30% or more of income on shelter costs)",
@@ -63724,20 +63724,20 @@ export default [
                 "lower % of people who are Sikh"
             ],
             [
-                "higher % of high-rent 1br units (rent over $1500)",
-                "lower % of high-rent 1br units (rent over $1500)"
+                "higher % of expensive 1br units (rent over $1500)",
+                "lower % of expensive 1br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 1br units (rent under $750)",
-                "lower % of low-rent 1br units (rent under $750)"
+                "higher % of cheap 1br units (rent under $750)",
+                "lower % of cheap 1br units (rent under $750)"
             ],
             [
-                "higher % of high-rent 2br units (rent over $1500)",
-                "lower % of high-rent 2br units (rent over $1500)"
+                "higher % of expensive 2br units (rent over $1500)",
+                "lower % of expensive 2br units (rent over $1500)"
             ],
             [
-                "higher % of low-rent 2br units (rent under $750)",
-                "lower % of low-rent 2br units (rent under $750)"
+                "higher % of cheap 2br units (rent under $750)",
+                "lower % of cheap 2br units (rent under $750)"
             ],
             [
                 "higher % of rent-burdened households (spending 30% or more of income on shelter costs)",
