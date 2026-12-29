@@ -11,7 +11,7 @@ from permacache import stable_hash
 from urbanstats.games.fit_distribution.distribution import QuizQuestionPossibilities
 from urbanstats.games.fit_distribution.questions import ValidQuizQuestions
 from urbanstats.games.infinite.stored import juxta_version
-from urbanstats.games.quiz_columns import stat_to_quiz_name
+from urbanstats.games.quiz_columns import stat_to_quiz_question_name
 from urbanstats.games.quiz_question_distribution import quiz_question_weights
 from urbanstats.games.quiz_sampling import (
     compute_geographies_by_type,
@@ -132,6 +132,7 @@ def output_quiz_sampling_probabilities_locally() -> None:
         )
 
     # internal_indices = [internal_statistic_names().index(s) for s in qqp.all_stats]
+    names = stat_to_quiz_question_name()
     with open(f"stored_quizzes/quiz_sampling_info/{juxta_version}.json", "w") as f_info:
         json.dump(
             dict(
@@ -140,7 +141,9 @@ def output_quiz_sampling_probabilities_locally() -> None:
                     statistic_internal_to_display_name()[s] for s in qqp.all_stats
                 ],
                 statPaths=[get_statistic_column_path(s) for s in qqp.all_stats],
-                statQuestionNames=[stat_to_quiz_name()[s] for s in qqp.all_stats],
+                statQuestionNames=[
+                    [names[s].higher, names[s].lower] for s in qqp.all_stats
+                ],
                 questionDistribution=descriptors,
                 juxtaVersion=juxta_version,
             ),

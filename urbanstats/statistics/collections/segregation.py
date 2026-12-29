@@ -1,6 +1,7 @@
 from urbanstats.games.quiz_question_metadata import (
     SEGREGATION,
     QuizQuestionDescriptor,
+    QuizQuestionName,
     QuizQuestionSkip,
 )
 from urbanstats.geometry.segregation import compute_homogenity_statistics
@@ -59,9 +60,15 @@ class SegregationStatistics(USAStatistics):
                 {
                     "homogeneity_250_2020": "lower racial diversity"
                     + diversity_explanation,
-                    "homogeneity_250_diff_2010": "!FULL Which diversified less between 2010 and 2020?"
+                    "homogeneity_250_diff_2010": QuizQuestionName(
+                        "!FULL Which diversified less between 2010 and 2020?",
+                        "!FULL Which diversified more between 2010 and 2020?",
+                    )
                     + diversity_explanation,
-                    "homogeneity_250_diff_2000": "!FULL Which diversified less between 2000 and 2020?"
+                    "homogeneity_250_diff_2000": QuizQuestionName(
+                        "!FULL Which diversified less between 2000 and 2020?",
+                        "!FULL Which diversified more between 2000 and 2020?",
+                    )
                     + diversity_explanation,
                 },
             ),
