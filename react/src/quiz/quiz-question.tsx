@@ -257,25 +257,35 @@ function JuxtastatQuizQuestion(props: QuizQuestionProps & {
     )
 }
 
-function questionString(question: string): string {
-    if (question.startsWith('!FULL ')) {
-        return question.slice(6)
-    }
-    return `Which has a ${question}?`
-}
+// Juxtastat asks `Which ${comparison}?${after}`, since some questions have a parenthetical after the "?"
+export interface ParsedQuestion { comparison: string, after: string, tooltip: string | undefined }
 
-// "Which has a higher X?" becomes "has a higher X". Some questions have a parenthetical after the "?".
-function comparisonStem(question: string): string {
-    const full = questionString(question)
-    return (full.startsWith('Which ') ? full.slice(6) : full).replaceAll('?', '')
-}
-
-export function renderQuestion(questionText: string, form: 'question' | 'than' = 'question'): ReactNode {
+export function parseQuestion(questionText: string): ParsedQuestion {
     const [question, tooltip] = questionText.split('!TOOLTIP ') as [string, string | undefined]
+    if (!question.startsWith('!FULL Which ')) {
+        return { comparison: `has a ${question}`, after: '', tooltip }
+    }
+    const full = question.slice('!FULL Which '.length)
+    const end = full.indexOf('?')
+    return { comparison: full.slice(0, end), after: full.slice(end + 1), tooltip }
+}
+
+export function renderQuestion(questionText: string): ReactNode {
+    const { comparison, after, tooltip } = parseQuestion(questionText)
     return (
         <span>
-            {form === 'question' ? questionString(question) : `${comparisonStem(question)} than`}
-            {tooltip !== undefined && <Tooltip content={tooltip} fontSize={form === 'question' ? '20px' : 'smaller'} />}
+            {`Which ${comparison}?${after}`}
+            {tooltip !== undefined && <Tooltip content={tooltip} fontSize="20px" />}
+        </span>
+    )
+}
+
+// "has a higher X than", to be read between two regions
+export function renderComparison({ comparison, after, tooltip }: ParsedQuestion): ReactNode {
+    return (
+        <span>
+            {`${`${comparison}${after}`.trim()} than`}
+            {tooltip !== undefined && <Tooltip content={tooltip} fontSize="smaller" />}
         </span>
     )
 }

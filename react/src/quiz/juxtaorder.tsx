@@ -11,20 +11,21 @@ import { mixWithBackground } from '../utils/color'
 import { loadArticlesFromPossibleSymlink } from '../utils/symlinks'
 import { zIndex } from '../utils/zIndex'
 
-import { QuizMap, renderQuestion } from './quiz-question'
+import { ParsedQuestion, parseQuestion, QuizMap, renderComparison } from './quiz-question'
 
 const numRegions = 5
 
 export interface JuxtaorderPuzzle {
     debug: number
     // Slot i must beat slot i + 1 on questions[i]
-    questions: string[]
-    // Shuffled; values[i][j] is regions[j]'s value for questions[i]
+    questions: ParsedQuestion[]
+    // Shuffled; values[i][j] is regions[j]'s value for questions[i], negated when that question is reversed, so the higher value always wins
     regions: { longname: string, shortname: string }[]
     values: number[][]
 }
 
-interface Edge { higher: number, lower: number, stat: number }
+// from beats to on stat, which is the lower value when reversed
+interface Step { from: number, to: number, stat: number, reversed: boolean }
 
 function permutations(n: number): number[][] {
     if (n === 0) {
@@ -33,8 +34,8 @@ function permutations(n: number): number[][] {
     return permutations(n - 1).flatMap(p => Array.from({ length: n }, (_, i) => [...p.slice(0, i), n - 1, ...p.slice(i)]))
 }
 
-function satisfies(order: number[], stats: number[], value: (stat: number, geo: number) => number): boolean {
-    return stats.every((stat, i) => value(stat, order[i]) > value(stat, order[i + 1]))
+function satisfies(order: number[], value: (question: number, geo: number) => number): boolean {
+    return order.slice(1).every((geo, i) => value(i, order[i]) > value(i, geo))
 }
 
 export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle> {
@@ -49,17 +50,19 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
         return statParents.get(path)?.group.parent.id ?? path
     }
 
-    const edges: Edge[] = []
-    const edgesFrom = new Map<number, Edge[]>()
+    const steps: Step[] = []
+    const stepsFrom = new Map<number, Step[]>()
     for (const tronche of tronches) {
         for (let i = 0; i < tronche.stat.length; i++) {
             const [a, b, stat] = [tronche.geographyA[i], tronche.geographyB[i], tronche.stat[i]]
-            const edge = value(stat, a) > value(stat, b) ? { higher: a, lower: b, stat } : { higher: b, lower: a, stat }
-            edges.push(edge)
-            if (!edgesFrom.has(edge.higher)) {
-                edgesFrom.set(edge.higher, [])
+            const [higher, lower] = value(stat, a) > value(stat, b) ? [a, b] : [b, a]
+            for (const step of [{ from: higher, to: lower, stat, reversed: false }, { from: lower, to: higher, stat, reversed: true }]) {
+                steps.push(step)
+                if (!stepsFrom.has(step.from)) {
+                    stepsFrom.set(step.from, [])
+                }
+                stepsFrom.get(step.from)!.push(step)
             }
-            edgesFrom.get(edge.higher)!.push(edge)
         }
     }
 
@@ -67,15 +70,15 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
     const choose = <T,>(xs: T[]): T => xs[Math.floor(rng() * xs.length)]
     const perms = permutations(numRegions)
     for (let attempt = 0; attempt < 1_000_000; attempt++) {
-        const chain = [choose(edges)]
+        const chain = [choose(steps)]
         while (chain.length < numRegions - 1) {
-            const next = edgesFrom.get(chain[chain.length - 1].lower)
+            const next = stepsFrom.get(chain[chain.length - 1].to)
             if (next === undefined) {
                 break
             }
             chain.push(choose(next))
         }
-        const geos = [chain[0].higher, ...chain.map(e => e.lower)]
+        const geos = [chain[0].from, ...chain.map(e => e.to)]
         const stats = chain.map(e => e.stat)
         if (geos.length !== numRegions || new Set(geos).size !== numRegions || new Set(stats.map(category)).size !== stats.length) {
             continue
@@ -84,7 +87,8 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
         if (geos.some(g => stats.some(stat => Number.isNaN(value(stat, g))))) {
             continue
         }
-        const numSolutions = perms.filter(p => satisfies(p.map(i => geos[i]), stats, value)).length
+        const signedValue = (question: number, geo: number): number => (chain[question].reversed ? -1 : 1) * value(stats[question], geo)
+        const numSolutions = perms.filter(p => satisfies(p.map(i => geos[i]), signedValue)).length
         if (numSolutions !== 1) {
             continue
         }
@@ -97,9 +101,9 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
         const articles = await loadArticlesFromPossibleSymlink(longnames)
         return {
             debug,
-            questions: stats.map(s => quiz.statQuestionNames[s]),
+            questions: chain.map(({ stat, reversed }) => parseQuestion(quiz.statQuestionNames[stat][reversed ? 1 : 0])),
             regions: articles.map((article, i) => ({ longname: longnames[i], shortname: article.shortname })),
-            values: stats.map(s => shuffled.map(g => value(s, g))),
+            values: stats.map((_, i) => shuffled.map(g => signedValue(i, g))),
         }
     }
     throw new Error('Could not sample a juxtaorder puzzle')
@@ -293,7 +297,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     <div style={{ width: '1em', fontSize: '1.5em' }} />
                     <div style={{ flex: 1, textAlign: 'center' }}>
                         {i > 0 && 'which '}
-                        {renderQuestion(question, 'than')}
+                        {renderComparison(question)}
                     </div>
                     <div style={{ width: '1em', fontSize: '1.5em', fontWeight: 'bold', textAlign: 'center' }}>
                         {marks[i] === undefined ? '?' : marks[i] ? '✓\uFE0E' : '✗\uFE0E'}
@@ -321,7 +325,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     const shareRef = useRef<HTMLButtonElement>(null)
     const produceSummary = (): Promise<[string, string]> => Promise.resolve([
         [
-            `Juxtaörder v2 debug ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
+            `Juxtaörder v3 debug ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
             '',
             ...history.map(guess => guess.order.map((region, i) => [
                 slotEmoji[slots.indexOf(region)],
