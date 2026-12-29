@@ -54,3 +54,18 @@ jobs:
           rclone copy site r2:urbanstats-site "${flags[@]}" \
             --exclude "/*.html" --exclude /scripts/index.js --exclude /scripts/loading.js
           rclone sync site r2:urbanstats-site "${flags[@]}" --delete-after
+
+      - name: Purge the Cloudflare cache
+        env:
+          # Needs Zone / Cache Purge: Purge on urbanstats.org.
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -euo pipefail
+          result=$(curl -sS -X POST \
+            -H "Authorization: Bearer $CF_TOKEN" \
+            -H 'content-type: application/json' \
+            --data '{"purge_everything":true}' \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache")
+          [ "$(jq -r .success <<<"$result")" = true ] || { echo "$result"; exit 1; }
+          echo "Purged."
