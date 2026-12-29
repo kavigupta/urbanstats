@@ -1,5 +1,7 @@
 import { expect, Page } from '@playwright/test'
 
+import { TestWindow } from '../src/utils/TestUtils'
+
 import { expectNoErrors, toggleCustomScript } from './editor_test_utils'
 import { runTests } from './mapper-edit-insets'
 import { editInsetsButton, enabledButton, handle, map, maps, mouseDrag, overlappingInsetsCode, pointerDrag, urlFromCode, wheel } from './mapper_test_utils'
@@ -72,6 +74,26 @@ urbanstatsFixture('usa no basemap', urlFromCode('County', 'USA', `cMap(
         await expect(maps(page)).toHaveCount(3)
 
         await downloadImage(page, testInfo)
+    })
+
+    test('a zoom that starts as a drag ends is kept', async ({ page }) => {
+        await toggleCustomScript(page)
+        await editInsetsButton(page).click()
+        await expect(handle(page, 0, 'add')).toBeVisible()
+        await waitForLoading(page)
+
+        const zoom = (): Promise<number> => page.evaluate(() => (window as unknown as TestWindow).testUtils.maps.get('map-0')!.getZoom())
+        const initialZoom = await zoom()
+        // Before React renders the bounds the drag saved
+        await page.evaluate(() => {
+            const mapObj = (window as unknown as TestWindow).testUtils.maps.get('map-0')!
+            void mapObj.once('moveend', () => {
+                const { left, top, width, height } = mapObj.getCanvas().getBoundingClientRect()
+                mapObj.getCanvasContainer().dispatchEvent(new WheelEvent('wheel', { deltaY: -400.0244140625, clientX: left + width / 2, clientY: top + height / 2 }))
+            })
+        })
+        await mouseDrag(page, page.locator(map(0)), { x: 50, y: 100 }, 50, 50)
+        await expect.poll(async () => await zoom() - initialZoom).toBeCloseTo(0.5, 1)
     })
 
     test('splitting the main map duplicates its insets, which scale with the divider', async ({ page }) => {
