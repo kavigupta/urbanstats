@@ -36,6 +36,12 @@ urbanstatsFixture('longer article test', `${target}/article.html?longname=Califo
         // echoing the out-of-range 95 that was entered.
         await expect(percentile).toHaveText('88')
     })
+
+    test('editable-number-resolving-to-own-ordinal-resets', async ({ page }) => {
+        const editableNumber = page.locator('span[data-test-id="editable-ordinal"]').first()
+        await submitEditable(page, editableNumber, '0')
+        await expect(editableNumber).toHaveText('1')
+    })
 })
 
 urbanstatsFixture('zeroth percentile test', `${target}/article.html?longname=North+Dakota%2C+USA`, loaded, () => {
