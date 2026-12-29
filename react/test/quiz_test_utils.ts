@@ -159,6 +159,8 @@ export async function safeClearLocalStorage(page: Page): Promise<void> {
 }
 
 async function switchAwayFromUser(page: Page, state: JuxtastatUserState): Promise<void> {
+    // The next reload would cancel a score that's still being sent to the server
+    await waitForLoading(page)
     if (state.currentUser !== undefined) {
         state.allUserState.set(state.currentUser, await page.evaluate(() => Object.fromEntries(Object.entries<string>(localStorage))))
     }
