@@ -9,7 +9,7 @@ FROM python:3.10-slim-bookworm@sha256:7ed92b32353e8d8bd865b5ba811e0315d3999c3b57
 RUN apt-get -y update \
     && apt-get -y install --no-install-recommends curl ca-certificates gnupg \
     # 😭
-    && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
+    && curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get -y install nodejs \
     # Use only the snapshot repo so all packages come from the same consistent state
     # This is primarily so we can install older Chromium and not have to update all the time
