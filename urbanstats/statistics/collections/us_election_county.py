@@ -1,7 +1,11 @@
 import numpy as np
 
 from urbanstats.data.election_data_by_county.tonmcg import tonmcg_elections
-from urbanstats.games.quiz_question_metadata import ELECTION, QuizQuestionDescriptor
+from urbanstats.games.quiz_question_metadata import (
+    ELECTION,
+    QuizQuestionDescriptor,
+    QuizQuestionName,
+)
 from urbanstats.geometry.historical_counties.aggregation import aggregate_to_suos
 from urbanstats.statistics.statistic_collection import USAStatisticsCounties
 
@@ -54,19 +58,31 @@ class USCountyLevelElectionsStatistics(USAStatisticsCounties):
                 (
                     "2008 Presidential Election",
                     "margin",
-                ): "!FULL Which voted more for Obama in the 2008 presidential election?",
+                ): QuizQuestionName(
+                    "!FULL Which voted more for Obama in the 2008 presidential election?",
+                    "!FULL Which voted less for Obama in the 2008 presidential election?",
+                ),
                 (
                     "2012 Presidential Election",
                     "margin",
-                ): "!FULL Which voted more for Obama in the 2012 presidential election?",
+                ): QuizQuestionName(
+                    "!FULL Which voted more for Obama in the 2012 presidential election?",
+                    "!FULL Which voted less for Obama in the 2012 presidential election?",
+                ),
                 (
                     "2008-2012 Swing",
                     "margin",
-                ): "!FULL Which swung less towards Republicans from 2008 to 2012?",
+                ): QuizQuestionName(
+                    "!FULL Which swung less towards Republicans from 2008 to 2012?",
+                    "!FULL Which swung more towards Republicans from 2008 to 2012?",
+                ),
                 (
                     "2012-2016 Swing",
                     "margin",
-                ): "!FULL Which swung less towards Republicans from 2012 to 2016?",
+                ): QuizQuestionName(
+                    "!FULL Which swung less towards Republicans from 2012 to 2016?",
+                    "!FULL Which swung more towards Republicans from 2012 to 2016?",
+                ),
             },
         )
 

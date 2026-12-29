@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Any, Dict, List, Tuple
 
-from urbanstats.games.quiz_question_metadata import QuizQuestionSkip
+from urbanstats.games.quiz_question_metadata import QuizQuestionName, QuizQuestionSkip
 from urbanstats.statistics.collections_list import statistic_collections
 from urbanstats.statistics.statistics_tree import statistics_tree
 
@@ -42,11 +42,19 @@ def get_quiz_stats() -> List[Tuple[str, Any, List[str]]]:
 
 
 @lru_cache(maxsize=None)
-def stat_to_quiz_name() -> Dict[str, str]:
+def stat_to_quiz_question_name() -> Dict[str, QuizQuestionName]:
     existing_stats = {k: d.name for k, d, _ in get_quiz_stats()}
-    old_stats = {"transportation_means_car": "higher % of people who commute by car"}
+    old_stats = {
+        "transportation_means_car": QuizQuestionName.from_higher(
+            "higher % of people who commute by car"
+        )
+    }
     assert set(existing_stats.keys()).isdisjoint(old_stats.keys())
     return {**existing_stats, **old_stats}
+
+
+def stat_to_quiz_name() -> Dict[str, str]:
+    return {k: name.higher for k, name in stat_to_quiz_question_name().items()}
 
 
 def stat_to_difficulty() -> Dict[str, float]:

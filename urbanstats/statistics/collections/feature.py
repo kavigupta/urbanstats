@@ -7,6 +7,7 @@ from urbanstats.features.feature import feature_columns
 from urbanstats.games.quiz_question_metadata import (
     FEATURE_DIST,
     QuizQuestionDescriptor,
+    QuizQuestionName,
     QuizQuestionSkip,
 )
 from urbanstats.geometry.census_aggregation import aggregate_by_census_block
@@ -68,12 +69,27 @@ class USFeatureDistanceStatistics(USAStatistics):
             **QuizQuestionDescriptor.several(
                 FEATURE_DIST,
                 {
-                    "park_percent_1km_v2": "!FULL Which has more access to parks (higher % of area within 1km of a park, population weighted)?",
-                    "mean_dist_Hospital_updated": "!FULL Which has less access to hospitals (higher population-weighted mean distance)?",
-                    "mean_dist_Active Superfund Site_updated": "!FULL Which has less exposure to active EPA superfund sites (higher population-weighted mean distance)?"
-                    "!TOOLTIP EPA superfund sites are hazardous waste sites identified by the Environmental Protection Agency.",
-                    "mean_dist_Airport_updated": "!FULL Which has less access to airports (higher population-weighted mean distance)?",
-                    "mean_dist_Public School_updated": "!FULL Which has less access to public schools (higher population-weighted mean distance)?",
+                    "park_percent_1km_v2": QuizQuestionName(
+                        "!FULL Which has more access to parks (higher % of area within 1km of a park, population weighted)?",
+                        "!FULL Which has less access to parks (lower % of area within 1km of a park, population weighted)?",
+                    ),
+                    "mean_dist_Hospital_updated": QuizQuestionName(
+                        "!FULL Which has less access to hospitals (higher population-weighted mean distance)?",
+                        "!FULL Which has more access to hospitals (lower population-weighted mean distance)?",
+                    ),
+                    "mean_dist_Active Superfund Site_updated": QuizQuestionName(
+                        "!FULL Which has less exposure to active EPA superfund sites (higher population-weighted mean distance)?",
+                        "!FULL Which has more exposure to active EPA superfund sites (lower population-weighted mean distance)?",
+                    )
+                    + "!TOOLTIP EPA superfund sites are hazardous waste sites identified by the Environmental Protection Agency.",
+                    "mean_dist_Airport_updated": QuizQuestionName(
+                        "!FULL Which has less access to airports (higher population-weighted mean distance)?",
+                        "!FULL Which has more access to airports (lower population-weighted mean distance)?",
+                    ),
+                    "mean_dist_Public School_updated": QuizQuestionName(
+                        "!FULL Which has less access to public schools (higher population-weighted mean distance)?",
+                        "!FULL Which has more access to public schools (lower population-weighted mean distance)?",
+                    ),
                 },
             ),
             **QuizQuestionSkip.several(

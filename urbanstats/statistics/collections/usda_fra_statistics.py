@@ -2,6 +2,7 @@ from urbanstats.census_2010.usda_food_research_atlas import aggregated_usda_fra
 from urbanstats.games.quiz_question_metadata import (
     FEATURE_DIST,
     QuizQuestionDescriptor,
+    QuizQuestionName,
     QuizQuestionSkip,
 )
 from urbanstats.statistics.statistic_collection import USAStatistics
@@ -38,7 +39,10 @@ class USDAFRAStatistics(USAStatistics):
             **QuizQuestionDescriptor.several(
                 FEATURE_DIST,
                 {
-                    "lapop1share_usda_fra_1": "!FULL Which has more access to grocery stores (higher % of people within 1mi of a grocery store)?"
+                    "lapop1share_usda_fra_1": QuizQuestionName(
+                        "!FULL Which has more access to grocery stores (higher % of people within 1mi of a grocery store)?",
+                        "!FULL Which has less access to grocery stores (lower % of people within 1mi of a grocery store)?",
+                    )
                     + self.tooltip,
                 },
             ),

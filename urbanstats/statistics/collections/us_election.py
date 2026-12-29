@@ -1,5 +1,9 @@
 from urbanstats.data.election_data import aggregated_election_results, vest_elections
-from urbanstats.games.quiz_question_metadata import ELECTION, QuizQuestionDescriptor
+from urbanstats.games.quiz_question_metadata import (
+    ELECTION,
+    QuizQuestionDescriptor,
+    QuizQuestionName,
+)
 from urbanstats.statistics.statistic_collection import USAStatistics
 
 
@@ -38,23 +42,38 @@ class USElectionStatistics(USAStatistics):
                 (
                     "2020 Presidential Election",
                     "margin",
-                ): "!FULL Which voted more for Biden in the 2020 presidential election?",
+                ): QuizQuestionName(
+                    "!FULL Which voted more for Biden in the 2020 presidential election?",
+                    "!FULL Which voted less for Biden in the 2020 presidential election?",
+                ),
                 (
                     "2016 Presidential Election",
                     "margin",
-                ): "!FULL Which voted more for Clinton in the 2016 presidential election?",
+                ): QuizQuestionName(
+                    "!FULL Which voted more for Clinton in the 2016 presidential election?",
+                    "!FULL Which voted less for Clinton in the 2016 presidential election?",
+                ),
                 (
                     "2024 Presidential Election",
                     "margin",
-                ): "!FULL Which voted more for Harris in the 2024 presidential election?",
+                ): QuizQuestionName(
+                    "!FULL Which voted more for Harris in the 2024 presidential election?",
+                    "!FULL Which voted less for Harris in the 2024 presidential election?",
+                ),
                 (
                     "2016-2020 Swing",
                     "margin",
-                ): "!FULL Which swung towards Democrats more from 2016 to 2020?",
+                ): QuizQuestionName(
+                    "!FULL Which swung towards Democrats more from 2016 to 2020?",
+                    "!FULL Which swung towards Democrats less from 2016 to 2020?",
+                ),
                 (
                     "2020-2024 Swing",
                     "margin",
-                ): "!FULL Which swung less towards Republicans from 2020 to 2024?",
+                ): QuizQuestionName(
+                    "!FULL Which swung less towards Republicans from 2020 to 2024?",
+                    "!FULL Which swung more towards Republicans from 2020 to 2024?",
+                ),
             },
         )
 

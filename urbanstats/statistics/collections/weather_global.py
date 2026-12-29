@@ -4,6 +4,7 @@ from urbanstats.data.aggregate_gridded_data import disaggregate_gridded_data
 from urbanstats.games.quiz_question_metadata import (
     WEATHER,
     QuizQuestionDescriptor,
+    QuizQuestionName,
     QuizQuestionSkip,
 )
 from urbanstats.statistics.extra_statistics import (
@@ -159,7 +160,10 @@ class GlobalWeatherStatistics(GeographicStatistics):
             "wind_speed_over_10mph_4": "higher % of days with wind speed over 10mph (population weighted)",
             "snowfall_4": "higher snowfall (population weighted)",
             "rainfall_4": "higher rainfall (population weighted)",
-            "hours_sunny_4": "!FULL Which has more hours of sun per day on average? (population weighted)",
+            "hours_sunny_4": QuizQuestionName(
+                "!FULL Which has more hours of sun per day on average? (population weighted)",
+                "!FULL Which has fewer hours of sun per day on average? (population weighted)",
+            ),
         }
         return {
             **QuizQuestionDescriptor.several(

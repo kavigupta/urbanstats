@@ -8,6 +8,7 @@ from urbanstats.games.quiz_question_metadata import (
     EDUCATION_FIELD,
     EDUCATION_LEVEL,
     QuizQuestionDescriptor,
+    QuizQuestionName,
 )
 from urbanstats.statistics.national_census import (
     AustralianCounts,
@@ -107,9 +108,18 @@ class EducationStatistics(NationalCensusStatistics):
             **QuizQuestionDescriptor.several(
                 EDUCATION_FIELD,
                 {
-                    "education_field_stem": "!FULL Which has more people with a STEM degree, as a percentage of the overall population?",
-                    "education_field_humanities": "!FULL Which has more people with a humanities degree, as a percentage of the overall population?",
-                    "education_field_business": "!FULL Which has more people with a business degree, as a percentage of the overall population?",
+                    "education_field_stem": QuizQuestionName(
+                        "!FULL Which has more people with a STEM degree, as a percentage of the overall population?",
+                        "!FULL Which has fewer people with a STEM degree, as a percentage of the overall population?",
+                    ),
+                    "education_field_humanities": QuizQuestionName(
+                        "!FULL Which has more people with a humanities degree, as a percentage of the overall population?",
+                        "!FULL Which has fewer people with a humanities degree, as a percentage of the overall population?",
+                    ),
+                    "education_field_business": QuizQuestionName(
+                        "!FULL Which has more people with a business degree, as a percentage of the overall population?",
+                        "!FULL Which has fewer people with a business degree, as a percentage of the overall population?",
+                    ),
                 },
             ),
         }
