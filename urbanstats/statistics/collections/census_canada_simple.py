@@ -96,8 +96,8 @@ class CensusCanadaIncomeIndividual(CensusCanadaSimple):
             **QuizQuestionDescriptor.several(
                 INCOME,
                 {
-                    "individual_income_under_50cad": "higher % of people who have individual income under C$50k",
-                    "individual_income_above_100_cad": "higher % of people who have individual income over C$100k",
+                    "individual_income_under_50cad": "higher % of low earners (individual income under C$50k)",
+                    "individual_income_above_100_cad": "higher % of high earners (individual income over C$100k)",
                 },
             ),
             **QuizQuestionSkip.several("individual_income_50_to_100cad"),
@@ -171,8 +171,8 @@ class CensusCanadaIncomeHousehold(CensusCanadaSimple):
             **QuizQuestionDescriptor.several(
                 INCOME,
                 {
-                    "household_income_under_50cad": "higher % of households that have household income under C$50k",
-                    "household_income_above_100_cad": "higher % of households that have household income over C$100k",
+                    "household_income_under_50cad": "higher % of low-income households (household income under C$50k)",
+                    "household_income_above_100_cad": "higher % of high-income households (household income over C$100k)",
                 },
             ),
             **QuizQuestionSkip.several("household_income_50_to_100cad"),
@@ -386,8 +386,8 @@ class CensusCanadaEducation(CensusCanadaSimple):
             **QuizQuestionDescriptor.several(
                 EDUCATION_LEVEL,
                 {
-                    "education_high_school_canada": "higher % of people between 25 and 64 who have at least a high school diploma",
-                    "education_ugrad_canada": "higher % of people between 25 and 64 who have at least an undergrad degree",
+                    "education_high_school_canada": "higher % of high school graduates among 25–64 year olds",
+                    "education_ugrad_canada": "higher % of college graduates among 25–64 year olds",
                     "education_grad_canada": "higher % of people between 25 and 64 who have a graduate degree",
                 },
             ),
