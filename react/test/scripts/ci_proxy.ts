@@ -28,7 +28,12 @@ function retryDelayMs(attempt: number, retryAfter: string | null): number {
     return Math.max(backoffMs, (Number(retryAfter) || 0) * 1000)
 }
 
-async function proxyToRawGithub(sha: string, token: string, req: express.Request, res: express.Response): Promise<void> {
+interface Fetched { upstream: Response, body: Buffer }
+
+// The commit is pinned, so a file never changes during a run
+const fetched = new Map<string, Fetched>()
+
+async function fetchFromRawGithub(sha: string, token: string, req: express.Request): Promise<Fetched> {
     const start = Date.now()
     for (let attempt = 1; ; attempt++) {
         const remainingMs = start + retryBudgetMs - Date.now()
@@ -69,23 +74,30 @@ async function proxyToRawGithub(sha: string, token: string, req: express.Request
                 throw result.error
             }
         }
-        const { upstream, body } = result
         if (attempt > 1) {
-            console.warn(`raw.githubusercontent answered ${upstream.status} for ${req.path} after ${attempt} attempts and ${Date.now() - start}ms`)
+            console.warn(`raw.githubusercontent answered ${result.upstream.status} for ${req.path} after ${attempt} attempts and ${Date.now() - start}ms`)
         }
-        // fetch has already decoded the body
-        const dropped = ['content-security-policy', 'content-encoding', 'content-length', 'transfer-encoding', 'connection']
-        res.status(upstream.status).set(Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name))))
-            // Chrome failed a chunked 9MB shard with ERR_CACHE_WRITE_FAILURE
-            .set('content-length', String(body.length))
-        const fileExtension = (/\.(.+)$/.exec(req.path))?.[1]
-        const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
-        if (mimeType !== undefined) {
-            res.type(mimeType)
-        }
-        res.end(body)
-        return
+        return result
     }
+}
+
+async function proxyToRawGithub(sha: string, token: string, req: express.Request, res: express.Response): Promise<void> {
+    const key = `${req.method} ${req.path}`
+    const { upstream, body } = fetched.get(key) ?? await fetchFromRawGithub(sha, token, req)
+    if (upstream.ok) {
+        fetched.set(key, { upstream, body })
+    }
+    // fetch has already decoded the body, and an old date would make the browser treat a repeat as stale
+    const dropped = ['content-security-policy', 'content-encoding', 'content-length', 'transfer-encoding', 'connection', 'date', 'expires', 'age']
+    res.status(upstream.status).set(Object.fromEntries([...upstream.headers].filter(([name]) => !dropped.includes(name))))
+        // Chrome failed a chunked 9MB shard with ERR_CACHE_WRITE_FAILURE
+        .set('content-length', String(body.length))
+    const fileExtension = (/\.(.+)$/.exec(req.path))?.[1]
+    const mimeType = fileExtension ? { html: 'text/html', js: 'text/javascript' }[fileExtension] : undefined
+    if (mimeType !== undefined) {
+        res.type(mimeType)
+    }
+    res.end(body)
 }
 
 export async function startProxy(): Promise<void> {
