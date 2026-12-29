@@ -11,6 +11,7 @@ import { Colors } from '../page_template/color-themes'
 import { colorFromCycle, useColors } from '../page_template/colors'
 import { MobileArticlePointers, rowExpandedKey, useSetting, useSettings, useUnitSettings } from '../page_template/settings'
 import { Universe, useDefinedUniverse, useUniverse } from '../universe'
+import { TestUtils } from '../utils/TestUtils'
 import { withButtonRole } from '../utils/a11y'
 import { assert } from '../utils/defensive'
 import { HumanReadableName } from '../utils/human-readable-element'
@@ -1285,7 +1286,9 @@ function Percentile(props: {
         assert(props.statpath !== undefined, 'statpath must be defined if onNavigate is provided')
         assert(currentUniverse !== undefined, 'a navigable percentile is only shown on a page with a universe')
         assert(props.type !== undefined, 'a navigable percentile ranks one geography kind')
+        TestUtils.shared.startLoading('Percentile')
         const [data, articleNames] = await loadStatisticsPage(currentUniverse, props.statpath, props.type)
+            .finally(() => { void TestUtils.shared.finishLoading('Percentile') })
         const bestIndex = percentileBucketIndex(data.populationPercentile, target)
         const currentIndex = props.ordinal - 1
         if (bestIndex !== currentIndex) {
@@ -1353,6 +1356,8 @@ function Ordinal(props: {
     onNavigate?: (newArticle: string) => void
 }): ReactNode {
     const currentUniverse = useUniverse()
+    // Bump to reset if the number entered is this article's own
+    const [editableFieldKey, setEditableFieldKey] = useState(0)
     const onNewNumber = async (number: number): Promise<void> => {
         if (props.onNavigate === undefined) {
             return
@@ -1371,7 +1376,13 @@ function Ordinal(props: {
         if (num <= 0) {
             num = 1
         }
+        if (num === props.ordinal) {
+            setEditableFieldKey(key => key + 1)
+            return
+        }
+        TestUtils.shared.startLoading('Ordinal')
         const data = await loadOrdering(currentUniverse, props.statpath, props.type)
+            .finally(() => { void TestUtils.shared.finishLoading('Ordinal') })
         props.onNavigate(data.longnames[num - 1])
     }
     const ordinal = props.ordinal
@@ -1396,6 +1407,7 @@ function Ordinal(props: {
     const en = props.onNavigate
         ? (
                 <EditableNumber
+                    key={editableFieldKey}
                     number={ordinal}
                     onNewNumber={onNewNumber}
                     testId="editable-ordinal"
@@ -1458,7 +1470,9 @@ function PointerButtonIndex(props: {
     const navigation = useContext(Navigator.Context)
     const showSettings = useSettings(['show_historical_cds', 'show_person_circles'])
     const onClick = async (): Promise<void> => {
+        TestUtils.shared.startLoading('PointerButtonIndex')
         const data = await props.getData()
+            .finally(() => { void TestUtils.shared.finishLoading('PointerButtonIndex') })
         let pos = data.longnames.indexOf(props.longname) + props.direction
         while (pos >= 0 && pos < props.total) {
             const name = data.longnames[pos]

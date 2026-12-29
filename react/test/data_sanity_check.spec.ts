@@ -8,11 +8,8 @@ async function goToExtremeArticle(page: Page): Promise<void> {
     // ensure there's only one element with class 'for-testing-table-row'
     await expect(page.locator('.for-testing-table-row')).toHaveCount(1)
     while (true) {
-        const editableContent = page.locator('span[data-test-id="editable-ordinal"]')
-        await editableContent.click()
-        await page.keyboard.press('ControlOrMeta+a')
-        await page.keyboard.press('Delete')
-        await page.keyboard.type('-1')
+        // Typing key by key races the field's select-all on focus
+        await page.locator('span[data-test-id="editable-ordinal"]').fill('-1')
         await page.keyboard.press('Enter')
         await waitForLoading(page)
         const lastButton = page.locator('button[data-test-id="1"]').last()
@@ -20,6 +17,7 @@ async function goToExtremeArticle(page: Page): Promise<void> {
             break
         }
         await lastButton.click()
+        await waitForLoading(page)
     }
 }
 
