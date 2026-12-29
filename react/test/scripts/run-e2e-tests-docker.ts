@@ -8,6 +8,8 @@ import { execa, ExecaChildProcess } from 'execa'
 
 import { port as sitePort } from '../../port'
 
+import { testOutputDirectories } from './util'
+
 interface RemoteRun {
     context: string
     tests: string[]
@@ -103,11 +105,10 @@ async function openTunnel(context: string, localPorts: number[]): Promise<void> 
 }
 
 async function copyOutputs({ tests, write }: RemoteRun, contextArgs: string[], container: string): Promise<void> {
-    const perTest = ['test_snapshots', 'changed_snapshots', 'delta', 'debug_logs', 'failed_attempts', 'videos', 'test-results']
-    await Promise.all(perTest.flatMap(dir => tests.map(test => fs.rm(`${dir}/${test}`, { recursive: true, force: true }))))
+    const directories = Object.values(testOutputDirectories).flat()
+    await Promise.all(directories.flatMap(dir => tests.map(test => fs.rm(`${dir}/${test}`, { recursive: true, force: true }))))
     const outputs = [
-        ...perTest,
-        'test_histories',
+        ...directories,
         ...write ? tests.map(test => `../reference_test_snapshots/${test}`) : [],
         ...process.env.RECORD_OG_TILES ? ['test/assets/og-tiles'] : [],
     ]

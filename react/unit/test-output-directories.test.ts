@@ -15,6 +15,11 @@ void test('.gitignore lists every test output directory', () => {
     assert.deepEqual(ignored.filter(line => !otherIgnored.includes(line)).sort(), outputs)
 })
 
+void test('remote Docker runs leave every test output directory out of the image', () => {
+    const ignored = readFileSync('test/scripts/run-e2e-tests-remote.Dockerfile.dockerignore', 'utf-8').split('\n')
+    assert.deepEqual(outputs.filter(directory => !ignored.includes(`react/${directory}`)), [])
+})
+
 void test('CI uploads every test output directory except test-results', () => {
     const workflow = z.object({
         jobs: z.object({
