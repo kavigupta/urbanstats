@@ -14,6 +14,8 @@ That's the whole thing. In particular:
   screenshot work — `--compare=true` and regenerating references — which needs `--docker`
   (`ci`) instead, since `arm64` Chromium renders a few pixels differently from the
   references. On Linux the tests are already headless, so no Docker flag is needed.
+  `--docker-context=<name>` runs either mode on another machine, one run per `$PORT` at a time. Use it
+  only when asked to; see [README.md](README.md#docker-on-another-machine).
 - **Assume a dev server is already running, and don't start one.** The test runner
   doesn't start or manage it. If nothing is serving the site, ask rather than
   starting your own — `npm run watch` needs the path to the site repository, which
