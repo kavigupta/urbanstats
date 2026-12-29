@@ -144,6 +144,7 @@ for (const test of tests) {
 }
 
 testHistory.forEach(printResult)
+console.warn('All tests finished') // The hang diagnostic in check.yml looks for this
 
 await fs.mkdir('test_histories', { recursive: true })
 await fs.writeFile(`test_histories/${process.env.GITHUB_ACTIONS ? crypto.randomUUID() : 'history'}.json`, JSON.stringify(testHistory))
