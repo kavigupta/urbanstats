@@ -100,8 +100,8 @@ class EducationStatistics(NationalCensusStatistics):
             **QuizQuestionDescriptor.several(
                 EDUCATION_LEVEL,
                 {
-                    "education_high_school": "higher % of people who have at least a high school diploma",
-                    "education_ugrad": "higher % of people who have at least an undergrad degree",
+                    "education_high_school": "higher % of high school graduates (people with at least a high school diploma)",
+                    "education_ugrad": "higher % of college graduates (people with at least an undergrad degree)",
                     "education_grad": "higher % of people who have a graduate degree",
                 },
             ),

@@ -34,8 +34,8 @@ class IncomeIndividual(ACSStatisticsColection):
             **QuizQuestionDescriptor.several(
                 INCOME,
                 {
-                    "individual_income_under_50k": "higher % of people who have individual income under $50k",
-                    "individual_income_over_100k": "higher % of people who have individual income over $100k",
+                    "individual_income_under_50k": "higher % of low earners (individual income under $50k)",
+                    "individual_income_over_100k": "higher % of high earners (individual income over $100k)",
                 },
             ),
             **QuizQuestionSkip.several("individual_income_50k_to_100k"),

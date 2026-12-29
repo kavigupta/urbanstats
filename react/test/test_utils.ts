@@ -93,7 +93,8 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
 
         // The context rather than the page, so that tabs the page opens are checked too
         page.context().on('console', (message) => {
-            if (message.text().includes('[failtest]')) {
+            // MapLibre logs the second when a style expression reads a property the feature doesn't have
+            if (['[failtest]', 'Expected value to be of type'].some(failing => message.text().includes(failing))) {
                 failTestConsoleMessages.push(message.text())
             }
         })
@@ -211,7 +212,16 @@ export async function saveHistogram(page: Page, testInfo: TestInfo, name: string
 }
 
 export async function waitForLoading(page: Page): Promise<void> {
-    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))
+    try {
+        await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))
+    }
+    catch (error) {
+        // Chromium before 152 loses the reply if GC runs just as the promise settles: https://crrev.com/c/8123081
+        if (!(error instanceof Error && error.message.includes('Resulting promise was garbage collected'))) {
+            throw error
+        }
+        await waitForLoading(page)
+    }
 }
 
 export const loaded = { beforeEach: waitForLoading }

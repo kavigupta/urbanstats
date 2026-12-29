@@ -70,6 +70,8 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await page.keyboard.type('Hello, World!')
             await screencap(page, testInfo)
             await page.locator('button:not(:disabled)', { hasText: exactText('Accept') }).click()
+            // The box is missing until the script reruns, which can mean starting a new worker
+            await waitForLoading(page)
 
             await expect(page.locator('p', { hasText: exactText('Hello, World!') })).toBeVisible()
             await expect(editTextBoxesButton(page)).toBeVisible()

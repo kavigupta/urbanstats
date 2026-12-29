@@ -40,7 +40,7 @@ class TransportationVehicleOwnershipStatistics(NationalCensusStatistics):
             **QuizQuestionDescriptor.several(
                 VEHICLE_OWNERSHIP,
                 {
-                    "vehicle_ownership_at_least_1": "higher % of households with at least 1 vehicle"
+                    "vehicle_ownership_at_least_1": "higher % of households with a car (at least 1 vehicle)"
                 },
             ),
             **QuizQuestionSkip.several(
