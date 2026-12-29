@@ -318,6 +318,7 @@ async function waitForMapLoadedOrRemoved(map: MapRef): Promise<void> {
     if (!map.loaded()) {
         await Promise.any([
             map.once('load'),
+            map.once('idle'), // MapLibre skips `load` if the last thing it waits for is a tile fading out
             map.once('remove'), // Map might be removed while it's loading
         ])
     }
