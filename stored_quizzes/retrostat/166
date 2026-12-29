@@ -1,0 +1,117 @@
+[
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Racial Homogeneity %",
+      "stat_path": "homogeneity_250_2020",
+      "question": "lower racial diversity!TOOLTIP We define racial diversity as the average probability a person selecting a random person in a 250m radius will select someone of a different race",
+      "longname_a": "Stark County, Ohio, USA",
+      "longname_b": "Brown County, Wisconsin, USA",
+      "stat_a": 0.7396299242973328,
+      "stat_b": 0.6739864945411682
+    },
+    "b": {
+      "stat_column": "Commute Car %",
+      "stat_path": "transportation_means_car_no_wfh",
+      "question": "higher % of people who commute by car",
+      "longname_a": "San Francisco-Oakland-San Jose CA Media Market, USA",
+      "longname_b": "Hattiesburg-Laurel MS Media Market, USA",
+      "stat_a": 0.8092664480209351,
+      "stat_b": 0.9396634101867676
+    },
+    "a_ease": 0.37214885954381755,
+    "b_ease": 0.7738246505717916
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "High temperature Below 40\u00b0F %",
+      "stat_path": "days_below_40_4",
+      "question": "higher % of cold days (days with high temp under 40\u00b0F, population weighted)!TOOLTIP Population weighted weather statistics are calculated by computing the weather statistic for each person in the region and then averaging the results.",
+      "longname_a": "Nevada, USA",
+      "longname_b": "Beijing Shi, China",
+      "stat_a": 0.04670511186122894,
+      "stat_b": 0.19487904012203217
+    },
+    "b": {
+      "stat_column": "Household income < C$50k %",
+      "stat_path": "household_income_under_50cad",
+      "question": "higher % of households that have household income under C$50k",
+      "longname_a": "Montr\u00e9al CMA, QC, Canada",
+      "longname_b": "Oshawa CMA, ON, Canada",
+      "stat_a": 0.2950913608074188,
+      "stat_b": 0.1616814285516739
+    },
+    "a_ease": 0.8335451080050826,
+    "b_ease": 0.4169139465875371
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Private Insurance %",
+      "stat_path": "insurance_coverage_private",
+      "question": "higher % of people who are on private insurance!TOOLTIP The denominator for this statistic is the the total number of adults, including those without health insurance coverage.",
+      "longname_a": "AZ-04 (2023), USA",
+      "longname_b": "TX-05 (2023), USA",
+      "stat_a": 0.7166608572006226,
+      "stat_b": 0.6415783166885376
+    },
+    "b": {
+      "stat_column": "Cohabiting With Partner (Gay) %",
+      "stat_path": "sors_cohabiting_partnered_gay",
+      "question": "higher % of people who are gay and cohabiting with a partner/spouse",
+      "longname_a": "Morris County, New Jersey, USA",
+      "longname_b": "Galveston County, Texas, USA",
+      "stat_a": 0.004091923590749502,
+      "stat_b": 0.010528911836445332
+    },
+    "a_ease": 0.5422740524781341,
+    "b_ease": 0.13498312710911137
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Citizen by Naturalization %",
+      "stat_path": "citizenship_citizen_by_naturalization",
+      "question": "higher % of residents who are citizens by naturalization",
+      "longname_a": "Billings MT Media Market, USA",
+      "longname_b": "Waco-Temple-Bryan TX Media Market, USA",
+      "stat_a": 0.010642338544130325,
+      "stat_b": 0.03220832720398903
+    },
+    "b": {
+      "stat_column": "Sikh %",
+      "stat_path": "religion_sikh_canada",
+      "question": "higher % of people who are Sikh",
+      "longname_a": "Simcoe County, Ontario, Canada",
+      "longname_b": "Capital Regional district, British Columbia, Canada",
+      "stat_a": 0.0033050458878278732,
+      "stat_b": 0.00942776445299387
+    },
+    "a_ease": 0.8871548619447779,
+    "b_ease": 0.46994535519125685
+  },
+  {
+    "type": "retrostat",
+    "a": {
+      "stat_column": "Cognitive disability %",
+      "stat_path": "COGNITION_cdc_2",
+      "question": "higher % of adults with a cognitive disability",
+      "longname_a": "CT-01 (2023), USA",
+      "longname_b": "NY-03 (2025), USA",
+      "stat_a": 0.12392444163560867,
+      "stat_b": 0.09061095118522644
+    },
+    "b": {
+      "stat_column": "Grad %",
+      "stat_path": "education_grad",
+      "question": "higher % of people who have a graduate degree",
+      "longname_a": "Rochester MN-Mason CityIa-Austin MN Media Market, USA",
+      "longname_b": "Boston MA (Manchester NH) Media Market, USA",
+      "stat_a": 0.12036831676959991,
+      "stat_b": 0.202949658036232
+    },
+    "a_ease": 0.526775956284153,
+    "b_ease": 0.9489795918367347
+  }
+]
