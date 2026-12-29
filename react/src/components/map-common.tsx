@@ -32,7 +32,7 @@ import './map.css'
 export const defaultMapPadding = 20
 export const insetBorderWidth = 2
 
-void maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true)
+void maplibregl.setRTLTextPlugin(new URL('rtl-text-plugin', import.meta.url).href, true)
 
 export type CommonMapProps = MapProps & { testId?: string, label: string }
 

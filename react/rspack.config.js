@@ -39,6 +39,8 @@ export default env => ({
             react$: path.resolve(import.meta.dirname, 'src/react-duplicate-keys.cjs'),
             // Resolved as Node would, so it follows NODE_PATH to the e2e container's /node_modules
             'react-without-key-check$': createRequire(import.meta.url).resolve('react'),
+            // The package only exports its source, not the built script that MapLibre needs
+            'rtl-text-plugin$': path.resolve(createRequire(import.meta.url).resolve('@mapbox/mapbox-gl-rtl-text'), '../../dist/mapbox-gl-rtl-text.js'),
         },
         // Add '.ts' and '.tsx' as resolvable extensions.
         extensions: ['', '.webpack.js', '.web.js', '.ts', '.tsx', '.js'],
@@ -55,7 +57,9 @@ export default env => ({
                 resolve: { fullySpecified: false },
                 exclude: [
                     // pnpm's real path, not the node_modules/maplibre-gl symlink, is what rspack matches against
-                    path.dirname(createRequire(import.meta.url).resolve('maplibre-gl/package.json'))
+                    path.dirname(createRequire(import.meta.url).resolve('maplibre-gl/package.json')),
+                    // Served exactly as published
+                    /mapbox-gl-rtl-text\.js$/,
                 ]
             },
             {
@@ -65,6 +69,11 @@ export default env => ({
             {
                 test: /\.(ttf|woff|woff2|eot|otf)$/i,
                 type: 'asset/resource',
+            },
+            {
+                test: /mapbox-gl-rtl-text\.js$/,
+                type: 'asset/resource',
+                generator: { filename: '[name].[contenthash][ext]' },
             },
 
         ],
@@ -125,7 +134,10 @@ export default env => ({
         },
         minimizer: [
             new rspack.SwcJsMinimizerRspackPlugin({
-                exclude: /maplibre/, // MapLibre starts having race conditions if minimized
+                exclude: [
+                    /maplibre/, // MapLibre starts having race conditions if minimized
+                    /mapbox-gl-rtl-text/, // Already minified
+                ],
                 minimizerOptions: {
                     compress: {
                         inline: false // Changes memory semantics in closures, see https://github.com/swc-project/swc/issues/12344
