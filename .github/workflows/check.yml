@@ -218,10 +218,29 @@ jobs:
           # The containers write as root, and later steps write beside what they wrote
           trap 'sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"' EXIT
           env | grep -E '^(GITHUB_|RUNNER_|URBAN|CHECK_RUN_ID=|FORCE_COLOR=)' | grep -v '^GITHUB_PATH=\|^GITHUB_ENV=' > "$RUNNER_TEMP/lane.env"
+          # Containers sometimes never exit after their tests finish. This records why, in the lane-logs artifact.
+          watch_lane() {
+            set +e
+            until timeout 30 docker inspect "lane$1"; do sleep 5; done
+            # Also stops if the container is gone, since then it's the docker client that's stuck
+            while logs="$(timeout 30 docker logs "lane$1" 2>&1)" && ! grep -qx 'All tests finished' <<< "$logs"; do sleep 10; done
+            for delay in 60 300; do
+              sleep "$delay"
+              {
+                date
+                timeout 30 docker inspect --format '{{json .State}}' "lane$1"
+                timeout 30 docker ps -a --no-trunc
+                ls -l react/test_histories
+                sudo ps -ww -eo pid,ppid,stat,wchan:32,etime,args --forest
+              } >> "$RUNNER_TEMP/lane$1-hang.log" 2>&1
+            done
+          }
           # The quiz tests reseed the backend's database and venv in place, so each lane needs its own
           run_lane() {
             cp -r "$GITHUB_WORKSPACE/urbanstats-persistent-data" "/tmp/persistent-data-$1"
-            docker run --rm \
+            watch_lane "$1" &> /dev/null &
+            local watchdog=$! exit_code=0
+            docker run --rm --name "lane$1" \
               --env-file "$RUNNER_TEMP/lane.env" \
               -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
               -v "/tmp/persistent-data-$1:$GITHUB_WORKSPACE/urbanstats-persistent-data" \
@@ -235,7 +254,9 @@ jobs:
                 --headless=true \
                 --compare=true \
                 --time-limit-seconds=500 \
-                --base-ref=${{ github.base_ref }}"
+                --base-ref=${{ github.base_ref }}" || exit_code=$?
+            kill "$watchdog" || true
+            return "$exit_code"
           }
           read -r -a lanes <<< "${{ matrix.test-file }}"
           pids=()
