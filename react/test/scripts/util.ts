@@ -103,6 +103,13 @@ export function testsFromGlobs(globs: string[]): string[] {
     return testFiles.map(file => /test\/(.+)\.spec\.ts/.exec(file)![1])
 }
 
+// In react/. unit/test-output-directories.test.ts checks these against the lists kept outside TypeScript.
+export const testOutputDirectories = {
+    // Hold a directory for each test, which is emptied before each attempt
+    perAttempt: ['test_snapshots', 'delta', 'changed_snapshots', 'debug_logs', 'videos', 'test-results'],
+    other: ['failed_attempts', 'test_histories', 'totp_wait_time', 'a11y_only_failures'],
+}
+
 const changedSnapshotsManifest = 'manifest.json'
 
 /** Paths relative to the test's directory, so they resolve against the reference and delta trees too. */
