@@ -257,24 +257,25 @@ function JuxtastatQuizQuestion(props: QuizQuestionProps & {
     )
 }
 
-function questionString(question: string): string {
-    if (question.startsWith('!FULL ')) {
-        return question.slice(6)
-    }
-    return `Which has a ${question}?`
-}
+// Juxtastat asks `Which ${comparison}?${after}`, since some questions have a parenthetical after the "?"
+interface ParsedQuestion { comparison: string, after: string, tooltip: string | undefined }
 
-// "Which has a higher X?" becomes "has a higher X". Some questions have a parenthetical after the "?".
-function comparisonStem(question: string): string {
-    const full = questionString(question)
-    return (full.startsWith('Which ') ? full.slice(6) : full).replaceAll('?', '')
-}
-
-export function renderQuestion(questionText: string, form: 'question' | 'than' = 'question'): ReactNode {
+function parseQuestion(questionText: string): ParsedQuestion {
     const [question, tooltip] = questionText.split('!TOOLTIP ') as [string, string | undefined]
+    if (!question.startsWith('!FULL Which ')) {
+        return { comparison: `has a ${question}`, after: '', tooltip }
+    }
+    const full = question.slice('!FULL Which '.length)
+    const end = full.indexOf('?')
+    return { comparison: full.slice(0, end), after: full.slice(end + 1), tooltip }
+}
+
+// The 'than' form reads between two regions: "has a higher X than"
+export function renderQuestion(questionText: string, form: 'question' | 'than' = 'question'): ReactNode {
+    const { comparison, after, tooltip } = parseQuestion(questionText)
     return (
         <span>
-            {form === 'question' ? questionString(question) : `${comparisonStem(question)} than`}
+            {form === 'question' ? `Which ${comparison}?${after}` : `${`${comparison}${after}`.trim()} than`}
             {tooltip !== undefined && <Tooltip content={tooltip} fontSize={form === 'question' ? '20px' : 'smaller'} />}
         </span>
     )
