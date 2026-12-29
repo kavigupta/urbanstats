@@ -212,16 +212,7 @@ export async function saveHistogram(page: Page, testInfo: TestInfo, name: string
 }
 
 export async function waitForLoading(page: Page): Promise<void> {
-    try {
-        await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))
-    }
-    catch (error) {
-        // Chromium before 152 loses the reply if GC runs just as the promise settles: https://crrev.com/c/8123081
-        if (!(error instanceof Error && error.message.includes('Resulting promise was garbage collected'))) {
-            throw error
-        }
-        await waitForLoading(page)
-    }
+    await page.evaluate(() => (window as unknown as TestWindow).testUtils.waitForLoading('test_utils'))
 }
 
 export const loaded = { beforeEach: waitForLoading }
@@ -563,10 +554,14 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     await page.waitForTimeout(5000) // Wait for page to load + stabilize
 
     // Playwright's sessions can't address a worker, so this uses the non-flattened target protocol
-    interface Reply { result?: unknown, error?: { message: string } }
+    interface Reply { id?: number, result?: unknown, error?: { message: string } }
     const pending = new Map<string, { resolve: (reply: Reply) => void, reject: (error: Error) => void }>()
     cdp.on('Target.receivedMessageFromTarget', ({ sessionId, message }) => {
-        pending.get(sessionId)?.resolve(JSON.parse(message) as Reply)
+        const reply = JSON.parse(message) as Reply
+        // Events don't have an id
+        if (reply.id !== undefined) {
+            pending.get(sessionId)?.resolve(reply)
+        }
     })
     // A worker can exit before it replies
     cdp.on('Target.detachedFromTarget', ({ sessionId }) => {
@@ -591,7 +586,7 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     // The browser's own UI has targets too
     const { browserContextId } = (await cdp.send('Target.getTargetInfo')).targetInfo
     const pageTargets = async (): Promise<Protocol.Target.TargetInfo[]> =>
-        (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId)
+        (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId && targetInfo.type !== 'browser_ui')
 
     // An idle worker can be terminated at any point while its target is being used
     async function sendUnlessGone<Method extends keyof ProtocolMapping.Commands>(targetId: string, method: Method): Promise<ProtocolMapping.Commands[Method]['returnType'] | undefined> {
