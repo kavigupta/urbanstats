@@ -64,9 +64,11 @@ It needs three secrets on the site repository: `URBANSTATS_TOKEN` to check out t
 `CLOUDFLARE_API_TOKEN` plus `CLOUDFLARE_ACCOUNT_ID` for an account holding the `urbanstats.org`
 zone. The routes in [`wrangler.toml`](wrangler.toml) attach the Worker to that zone.
 
-The apex DNS records must stay proxied for those routes to run. Keep the zone's SSL mode pinned to Full:
-GitHub cannot renew the Pages certificate behind the proxy, and Full (strict) or automatic mode would
-fail with 526 once it expires.
+The apex DNS records must stay proxied for those routes to run, so GitHub cannot renew its Pages
+certificate, which expires on 2027-01-26. Keep the zone's SSL mode on Full, which doesn't validate the
+origin certificate: Full (strict) or automatic mode would fail with 526 once it expires. If GitHub
+stops serving HTTPS for the domain and Cloudflare returns 525, switch to Flexible, with "Enforce HTTPS"
+off in the site repository's Pages settings to avoid a redirect loop.
 
 # Costs
 
