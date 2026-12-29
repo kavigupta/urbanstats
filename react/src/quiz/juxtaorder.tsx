@@ -253,7 +253,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     borderRadius: '0.5em',
                     background: colors.unselectedButton,
                     color: colors.textMain,
-                    ...(dragged ? { zIndex: zIndex.juxtaorderDraggedRegion, transform: `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)` } : {}),
+                    ...(dragged ? { zIndex: zIndex.juxtaorderDraggedRegion, transform: `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px) scale(1.05)`, boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)' } : {}),
                 }}
             >
                 <div style={{ width: '6em', flexShrink: 0, borderRadius: '0.25em', overflow: 'hidden' }}>
