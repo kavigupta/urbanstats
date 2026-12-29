@@ -29,7 +29,7 @@ const options = argumentParser({
         tries: z.optional(z.coerce.number().int()).default(1), // Enforced at 1x if the test file has changed compared to `baseRef`. Otherwise, enforced at 2x
         baseRef: z.optional(z.string()),
         // `ci` runs tests in an environment very similar to the CI. `host-arch` builds that environment for the
-        // host's architecture instead, which is much faster on an ARM Mac, but renders differently enough that
+        // Docker server's architecture instead, which is much faster on an ARM Mac, but renders differently enough that
         // `--compare` no longer matches the reference screenshots.
         docker: z.optional(z.union([
             z.literal('none'),
@@ -43,12 +43,20 @@ const options = argumentParser({
         // Whitespace-separated options for `docker run`. `zodcli` eats everything after a second
         // `=`, so write them in the form `--docker-options='--cpus 2'`, not `--cpus=2`.
         dockerOptions: z.optional(z.string()).default(''),
+        // Runs the container on another machine, through a Docker context with an ssh:// endpoint.
+        dockerContext: z.optional(z.string()),
     }).strict(),
 }).parse(process.argv.slice(2))
 
+if (options.dockerContext !== undefined && options.docker === 'none') {
+    throw new Error('--docker-context needs --docker')
+}
+
 if (options.docker !== 'none') {
-    const argsWithoutDocker = process.argv.slice(2).filter(arg => !/--docker(-options)?($|=)/.test(arg))
-    const exitCode = await runE2eTestsDocker(argsWithoutDocker, options.docker === 'host-arch', options.dockerOptions.split(/\s+/).filter(option => option !== ''), options.vnc)
+    const argsWithoutDocker = process.argv.slice(2).filter(arg => !/--docker(-options|-context)?($|=)/.test(arg))
+    const exitCode = await runE2eTestsDocker(argsWithoutDocker, options.docker === 'host-arch', options.dockerOptions.split(/\s+/).filter(option => option !== ''), options.vnc, options.dockerContext === undefined
+        ? undefined
+        : { context: options.dockerContext, tests: testsFromGlobs(options.test), write: options.write, remoteDebuggingPort: options.remoteDebuggingPort })
     process.exit(exitCode)
 }
 
