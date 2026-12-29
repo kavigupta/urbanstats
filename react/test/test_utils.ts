@@ -582,7 +582,7 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     // The browser's own UI has targets too
     const { browserContextId } = (await cdp.send('Target.getTargetInfo')).targetInfo
     const pageTargets = async (): Promise<Protocol.Target.TargetInfo[]> =>
-        (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId)
+        (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId && targetInfo.type !== 'browser_ui')
 
     // An idle worker can be terminated at any point while its target is being used
     async function sendUnlessGone<Method extends keyof ProtocolMapping.Commands>(targetId: string, method: Method): Promise<ProtocolMapping.Commands[Method]['returnType'] | undefined> {
