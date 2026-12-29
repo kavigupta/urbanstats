@@ -75,7 +75,7 @@ export async function sampleRandomQuestion(seed: string, version: number, index:
     const stat = tronche.stat[troncheIdx]
     const statName = quizInfiniteV.allStatNames[stat]
     const statPath = quizInfiniteV.statPaths[stat]
-    const question: string = quizInfiniteV.statQuestionNames[stat]
+    const [question] = quizInfiniteV.statQuestionNames[stat]
     const sA = data.stats[stat].stats![geoA]
     const sB = data.stats[stat].stats![geoB]
     return {

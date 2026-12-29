@@ -71,7 +71,8 @@ if (options.proxy) {
 
 const testHistory: TestHistory = []
 
-const playwrightReport = path.resolve('test-results/report.json')
+// Per test, since parallel CI lanes share this directory and Playwright empties its output dir on start
+const playwrightReport = (test: string): string => path.resolve(`test-results/${test}/report.json`)
 
 const gh = process.env.GITHUB_ACTIONS ? await github() : undefined
 
@@ -143,6 +144,7 @@ for (const test of tests) {
 }
 
 testHistory.forEach(printResult)
+console.warn('All tests finished') // The hang diagnostic in check.yml looks for this
 
 await fs.mkdir('test_histories', { recursive: true })
 await fs.writeFile(`test_histories/${process.env.GITHUB_ACTIONS ? crypto.randomUUID() : 'history'}.json`, JSON.stringify(testHistory))
@@ -209,12 +211,12 @@ async function testFileDidChange(test: string): Promise<boolean> {
 }
 
 function playwrightProcess(test: string): ExecaChildProcess {
-    return execa('playwright', ['test', testFile(test), '--reporter=list,json', ...(options.video ? [`--output=videos/${test}`] : [])], {
+    return execa('playwright', ['test', testFile(test), '--reporter=list,json', `--output=${options.video ? 'videos' : 'test-results'}/${test}`], {
         preferLocal: true,
         stdio: 'inherit',
         reject: false,
         env: {
-            PLAYWRIGHT_JSON_OUTPUT_FILE: playwrightReport,
+            PLAYWRIGHT_JSON_OUTPUT_FILE: playwrightReport(test),
             URBANSTATS_E2E_BROWSER: options.browser,
             URBANSTATS_E2E_VIDEO: options.video ? '1' : '0',
             ...(options.remoteDebuggingPort ? { URBANSTATS_E2E_REMOTE_DEBUGGING_PORT: `${options.remoteDebuggingPort}` } : {}),
@@ -222,11 +224,11 @@ function playwrightProcess(test: string): ExecaChildProcess {
     })
 }
 
-async function playwrightFailures({ exitCode }: { exitCode: number }): Promise<number> {
+async function playwrightFailures(test: string, { exitCode }: { exitCode: number }): Promise<number> {
     if (exitCode === 0) {
         return 0
     }
-    const report = await fs.readFile(playwrightReport, 'utf-8').catch(() => undefined)
+    const report = await fs.readFile(playwrightReport(test), 'utf-8').catch(() => undefined)
     const unexpected = report === undefined ? 0 : z.object({ stats: z.object({ unexpected: z.number() }) }).parse(JSON.parse(report)).stats.unexpected
     // A file that doesn't load fails without any of its tests failing
     return Math.max(unexpected, 1)
@@ -239,13 +241,13 @@ async function runTest(test: string): Promise<TestResult> {
     // Reset TOTP wait
     await setTOTPWait(test, 0)
     await setA11yOnlyFailures(test, 0)
-    await fs.rm(playwrightReport, { force: true })
+    await fs.rm(playwrightReport(test), { force: true })
 
     const playwright = playwrightProcess(test)
 
     const runningTests = (async () => {
         const start = Date.now()
-        const failed = await playwrightFailures(await playwright)
+        const failed = await playwrightFailures(test, await playwright)
         return { status: 'ran' as const, failed, duration: Date.now() - start }
     })()
 

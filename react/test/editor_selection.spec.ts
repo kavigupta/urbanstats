@@ -1,6 +1,10 @@
 import { expect, JSHandle, Locator, Page } from '@playwright/test'
 
-import { loaded, target, test, urbanstatsFixture } from './test_utils'
+import { testUndoChunking } from '../src/utils/undo-chunking'
+
+import { nthEditor, typeInEditor } from './editor_test_utils'
+import { mapper } from './mapper_test_utils'
+import { getInput, loaded, replaceInput, target, test, urbanstatsFixture } from './test_utils'
 
 const placeholder = 'Enter Urban Stats Script'
 
@@ -8,10 +12,15 @@ const firstEditor = (page: Page): Locator => page.locator('#test-editor-body').f
 const firstResult = (page: Page): Locator => page.locator('#test-editor-result').first()
 const selectedText = (page: Page): Promise<string> => page.evaluate(() => window.getSelection()!.toString().trim())
 
-/** The browser sends `selectionchange` some time after the selection changes. This makes everything else come first. */
-async function holdSelectionChange(page: Page): Promise<void> {
-    await page.evaluate(() => {
-        document.addEventListener('selectionchange', (e) => { e.stopImmediatePropagation() }, { capture: true })
+/** The browser sends `selectionchange` some time after the selection changes. This makes everything else come first, until the returned function is called. */
+async function holdSelectionChange(page: Page): Promise<JSHandle<() => void>> {
+    return page.evaluateHandle(() => {
+        const listener = (e: Event): void => { e.stopImmediatePropagation() }
+        document.addEventListener('selectionchange', listener, { capture: true })
+        return () => {
+            document.removeEventListener('selectionchange', listener, { capture: true })
+            document.dispatchEvent(new Event('selectionchange'))
+        }
     })
 }
 
@@ -82,4 +91,18 @@ urbanstatsFixture('editor selection', `${target}/uss-documentation.html`, loaded
         await rerenderFromResult(page, releaseScripts)
         await expect(firstEditor(page)).not.toBeFocused()
     })
+})
+
+mapper(test, 'undo does not focus an editor that was left just before the edit', { code: 'customNode("");\ncondition (true)\ncMap(data=density_pw_1km, scale=linearScale(), ramp=rampUridis)' }, async (page) => {
+    await replaceInput(page, 'PW Density (r=1km)', 'Custom Expression')
+    await typeInEditor(page, 0, ' ')
+    await page.waitForTimeout(testUndoChunking)
+    const releaseSelectionChange = await holdSelectionChange(page)
+    await replaceInput(page, 'Uridis', 'Custom Expression')
+    await expect(nthEditor(page, 1)).toBeVisible()
+    await releaseSelectionChange.evaluate((release) => { release() })
+
+    await page.keyboard.press('Control+z')
+    await expect(getInput(page, 'Uridis')).toBeVisible()
+    await expect(nthEditor(page, 0)).not.toBeFocused()
 })

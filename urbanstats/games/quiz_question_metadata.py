@@ -10,11 +10,35 @@ class QuizQuestionCollection:
 
 
 @dataclass(frozen=True)
+class QuizQuestionName:
+    # Questions asking which region has the higher value and which has the lower, each in the name format
+    # Juxtastat uses, e.g. "higher X" or "!FULL Which ...?"
+    higher: str
+    lower: str
+
+    def __add__(self, suffix: str) -> "QuizQuestionName":
+        # Appends to both, as a tooltip would be
+        return QuizQuestionName(self.higher + suffix, self.lower + suffix)
+
+    @classmethod
+    def from_higher(cls, higher: str) -> "QuizQuestionName":
+        for word, opposite in (("higher ", "lower "), ("lower ", "higher ")):
+            if higher.startswith(word):
+                return cls(higher, opposite + higher[len(word) :])
+        raise ValueError(f"Give the lower form of {higher!r} explicitly")
+
+
+@dataclass(frozen=True)
 class QuizQuestionDescriptor:
-    name: str
+    # A plain string is the higher form, and must start with "higher " or "lower "
+    name: QuizQuestionName | str
     collection: QuizQuestionCollection
     difficulty_multiplier_val: float | None = None
     exclude_geography_types: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        if isinstance(self.name, str):
+            object.__setattr__(self, "name", QuizQuestionName.from_higher(self.name))
 
     @classmethod
     def several(cls, collection, key_to_name, difficulty_multipliers=None):

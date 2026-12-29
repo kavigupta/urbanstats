@@ -2,6 +2,7 @@ from urbanstats.acs.load import ACSDataEntity
 from urbanstats.games.quiz_question_metadata import (
     HEATING,
     QuizQuestionDescriptor,
+    QuizQuestionName,
     QuizQuestionSkip,
 )
 from urbanstats.statistics.statistic_collection import ACSStatisticsColection
@@ -40,8 +41,14 @@ class HouseHeating(ACSStatisticsColection):
             **QuizQuestionDescriptor.several(
                 HEATING,
                 {
-                    "heating_utility_gas": "!FULL Which has a larger % of homes heated using utility gas?",
-                    "heating_electricity": "!FULL Which has a larger % of homes heated using electricity?",
+                    "heating_utility_gas": QuizQuestionName(
+                        "!FULL Which has a larger % of homes heated using utility gas?",
+                        "!FULL Which has a smaller % of homes heated using utility gas?",
+                    ),
+                    "heating_electricity": QuizQuestionName(
+                        "!FULL Which has a larger % of homes heated using electricity?",
+                        "!FULL Which has a smaller % of homes heated using electricity?",
+                    ),
                 },
             ),
             **QuizQuestionSkip.several(
