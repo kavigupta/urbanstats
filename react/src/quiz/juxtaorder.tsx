@@ -260,6 +260,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} interactive={false} padding={5} style={{ height: '4em' }} />
                 </div>
                 <div style={{ flex: 1, textAlign: 'center', padding: '0 0.5em' }}>{`${puzzle.regions[region].shortname}${slot === numRegions - 1 ? '.' : slot === 0 ? '' : ','}`}</div>
+                {draggable && <DragHandle />}
             </div>
         )
     }
@@ -360,5 +361,14 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                 </div>
             </div>
         </PageTemplate>
+    )
+}
+
+function DragHandle(): ReactNode {
+    const colors = useColors()
+    return (
+        <svg width="12" height="20" viewBox="0 0 12 20" style={{ flexShrink: 0, marginRight: '0.25em' }} aria-hidden>
+            {[2, 10].flatMap(x => [3, 10, 17].map(y => <circle key={`${x},${y}`} cx={x} cy={y} r={1.75} fill={colors.textMain} opacity={0.5} />))}
+        </svg>
     )
 }
