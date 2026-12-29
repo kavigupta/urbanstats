@@ -12,6 +12,7 @@ import { useColors } from '../page_template/colors'
 import { Settings, useSetting } from '../page_template/settings'
 import { getVector, VectorSettingsDictionary } from '../page_template/settings-vector'
 import { allGroups, allYears, statParents, StatPath, StatName } from '../page_template/statistic-tree'
+import { TestUtils } from '../utils/TestUtils'
 import { withButtonRole } from '../utils/a11y'
 import { mixWithBackground } from '../utils/color'
 import { useMobileLayout } from '../utils/responsive'
@@ -64,7 +65,9 @@ export function QuizResult(props: QuizResultProps): ReactNode {
         if (props.quizDescriptor.kind === 'custom') {
             return
         }
+        TestUtils.shared.startLoading('reportToServer')
         void reportToServer(props.wholeHistory, props.quizDescriptor.kind, props.isDone)
+            .finally(() => TestUtils.shared.finishLoading('reportToServer'))
         if (props.quizDescriptor.kind === 'infinite') {
             return
         }
