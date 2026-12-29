@@ -582,8 +582,21 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
     const pageTargets = async (): Promise<Protocol.Target.TargetInfo[]> =>
         (await cdp.send('Target.getTargets')).targetInfos.filter(targetInfo => targetInfo.browserContextId === browserContextId)
 
+    // An idle worker can be terminated at any point while its target is being used
+    async function sendUnlessGone(targetId: string, method: string): Promise<unknown> {
+        try {
+            return await sendToTarget(targetId, method)
+        }
+        catch (error) {
+            if ((await pageTargets()).some(targetInfo => targetInfo.targetId === targetId)) {
+                throw error
+            }
+            return undefined
+        }
+    }
+
     for (const targetInfo of await pageTargets()) {
-        await sendToTarget(targetInfo.targetId, 'HeapProfiler.collectGarbage')
+        await sendUnlessGone(targetInfo.targetId, 'HeapProfiler.collectGarbage')
     }
 
     // Wait for garbage collection
@@ -597,7 +610,11 @@ export async function memoryUsage(page: Page, filterTargets: (targetInfo: Protoc
         if (!filterTargets(targetInfo)) {
             continue
         }
-        const { usedSize } = await sendToTarget(targetInfo.targetId, 'Runtime.getHeapUsage') as Protocol.Runtime.GetHeapUsageResponse
+        const heapUsage = await sendUnlessGone(targetInfo.targetId, 'Runtime.getHeapUsage') as Protocol.Runtime.GetHeapUsageResponse | undefined
+        if (heapUsage === undefined) {
+            continue
+        }
+        const { usedSize } = heapUsage
         targetsWithMemory.push({ ...targetInfo, bytes: usedSize })
         bytesUsed += usedSize
     }

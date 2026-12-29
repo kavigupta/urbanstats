@@ -52,5 +52,5 @@ To tell a leak from a page that is simply bigger now, delete the navigation the 
 before the assertion and measure both refs again. A delta that survives that is steady-state
 growth, not something the page failed to release.
 
-`Target detached before replying` is a flake, not a result: `memoryUsage` attaches to every target in turn, and the USS
-worker's 10s idle timer can retire one mid-enumeration. Run it again.
+A worker missing from the target table is not an error: the USS worker's 10s idle timer can retire it
+before or during the measurement, and `memoryUsage` leaves out a target that has gone.
