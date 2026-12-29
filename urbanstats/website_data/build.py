@@ -370,7 +370,6 @@ def build_urbanstats(
     for workflow in [
         "update-retrostat.yml",
         "deploy-cf-og-worker.yml",
-        "sync-cf-proxy.yml",
         "purge-cf-cache.yml",
     ]:
         with open(f"site_workflows/{workflow}") as f_workflow:

@@ -64,6 +64,10 @@ It needs three secrets on the site repository: `URBANSTATS_TOKEN` to check out t
 `CLOUDFLARE_API_TOKEN` plus `CLOUDFLARE_ACCOUNT_ID` for an account holding the `urbanstats.org`
 zone. The routes in [`wrangler.toml`](wrangler.toml) attach the Worker to that zone.
 
+The apex DNS records must stay proxied for those routes to run. Keep the zone's SSL mode pinned to Full:
+GitHub cannot renew the Pages certificate behind the proxy, and Full (strict) or automatic mode would
+fail with 526 once it expires.
+
 # Costs
 
 `loadPageDescriptor` can load any page kind, so bundling it pulls in every panel. `wrangler.toml`
