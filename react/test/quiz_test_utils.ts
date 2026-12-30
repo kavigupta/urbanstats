@@ -9,7 +9,7 @@ import { execa } from 'execa'
 import { persistentPort, port } from '../port'
 import type { TestWindow } from '../src/utils/TestUtils'
 
-import { screencap, urbanstatsFixture, waitForLoading } from './test_utils'
+import { screencap, target, test, waitForLoading } from './test_utils'
 
 export const quizBackendPort = persistentPort(port())
 const quizDatabase = path.resolve(`../urbanstats-persistent-data/test-${port()}.sqlite3`)
@@ -95,18 +95,26 @@ export function quizFixture(name: string, url: string, newLocalStorage: Record<s
 
 /** Each test starts with a quiz database made from `sqlStatements`. */
 export function seededQuizFixture(name: string, url: string, newLocalStorage: Record<string, string>, sqlStatements: string, platform: 'desktop' | 'mobile', body: () => void): void {
-    urbanstatsFixture(name, url, {
-        beforeEach: async (page) => {
+    test.describe(name, () => {
+        test.beforeEach(async ({ page }) => {
+            // Not `url` yet, since the site's requests would open the database while it's being replaced
+            await page.goto(`${target}/robots.txt`)
             await fs.rm(quizDatabase, { force: true })
             await execa('sqlite3', [quizDatabase], { input: sqlStatements })
             await runForTest()
-            await replaceLocalStorage(page, newLocalStorage)
+            await page.evaluate((items) => {
+                for (const [key, value] of Object.entries(items)) {
+                    localStorage.setItem(key, value)
+                }
+            }, { testHostname: 'testproxy.nonexistent', ...newLocalStorage })
+            await page.goto(url)
             if (platform === 'mobile') {
                 await page.setViewportSize({ width: 400, height: 800 })
             }
             await waitForLoading(page)
-        },
-    }, body)
+        })
+        body()
+    })
 }
 
 export async function clickButtons(page: Page, whichs: ('a' | 'b')[]): Promise<void> {
