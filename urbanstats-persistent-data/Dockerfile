@@ -1,5 +1,5 @@
 # Not the 3.10 that the rest of the repo needs for pandas, since that no longer gets security fixes.
-# The e2e tests still run this server on 3.10, so its code has to work on both.
+# The unit tests still run on 3.10, so the code has to work on both. The e2e image uses this version.
 FROM python:3.13-slim-trixie@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 
 WORKDIR /app
