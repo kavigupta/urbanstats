@@ -1,6 +1,6 @@
 import { expect, Locator, Page, Route } from '@playwright/test'
 
-import { clickMapFeature, goto, loaded, saveSnapshot, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
+import { clickMapFeature, goto, loaded, saveImage, screencap, target, test, urbanstatsFixture, waitForLoading, waitForSelectedSearchResult } from './test_utils'
 
 function link(page: Page, text: string): Locator {
     return page.getByRole('link', { name: text, exact: true })
@@ -239,7 +239,7 @@ urbanstatsFixture('loading tests', `${target}/`, loaded, () => {
         // Not `screencap`, since `page.screenshot` waits for `document.fonts.ready`, which waits for the bundle
         const cdp = await page.context().newCDPSession(page)
         const { data } = await cdp.send('Page.captureScreenshot')
-        saveSnapshot(testInfo, `${testInfo.title}-1.png`, Buffer.from(data, 'base64'))
+        saveImage(testInfo, Buffer.from(data, 'base64'))
         await bundle.release()
         await expect(page.locator('#loading')).toHaveCount(0, { timeout: 30_000 })
     })
