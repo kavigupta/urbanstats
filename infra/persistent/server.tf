@@ -44,9 +44,10 @@ resource "openstack_compute_instance_v2" "persistent" {
     port = openstack_networking_port_v2.persistent.id
   }
 
-  # The database is on its disk.
+  # The database is on its disk. The image and cloud-init only matter on first boot.
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = [image_name, image_id, user_data]
   }
 }
 

@@ -1,7 +1,7 @@
 #cloud-config
-# Only runs on first boot. Changing it makes OpenTofu want to replace the server.
+# Only runs on first boot, so changes don't reach a server that already exists.
 
-# For the image's default user, debian, which has sudo.
+# For root, the default user in RamNode's image.
 ssh_authorized_keys:
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFwh3PHxWhY5hokzWmmPxc+2HDTPsTpVivhhqdXREBmg kavi@teroknor
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN+J7QYnWpWRGLLOe68ToYjWHxhw2TpqsrP6DlQZHNvb kavi@unimatrix

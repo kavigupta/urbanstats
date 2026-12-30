@@ -27,4 +27,4 @@ state has to exist before OpenTofu can manage anything.
 holds the only live copy of the database. Apply it by hand from that directory.
 
 It needs the three `AWS_` variables above, and RamNode's: download the OpenStack RC file from the RamNode
-control panel and `source` it. Log in to the server as `debian@<ip>`.
+control panel and `source` it. Log in to the server as `root@<ip>`.
