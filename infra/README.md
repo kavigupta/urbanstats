@@ -48,7 +48,7 @@ seconds. It can be restored to within 30 seconds of any moment in the last 30 da
 LITESTREAM_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
 LITESTREAM_ACCESS_KEY_ID=...       # an R2 token with Object Read & Write for the backup bucket only
 LITESTREAM_SECRET_ACCESS_KEY=...
-LITESTREAM_ENCRYPTION_KEY=...      # the backups can't be read without it, so keep a copy somewhere other than the server
+LITESTREAM_ENCRYPTION_KEY=...      # from `openssl rand -base64 32`. The backups can't be read without it, so keep a copy elsewhere
 LITESTREAM_HEARTBEAT_URL=...       # the ping URL of the Healthchecks.io check that posts in Discord
 ```
 
