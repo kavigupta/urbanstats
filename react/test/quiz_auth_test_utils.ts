@@ -9,7 +9,7 @@ import type { TestWindow } from '../src/utils/TestUtils'
 
 import { quizFixture } from './quiz_test_utils'
 import { getTOTPWait, setTOTPWait } from './scripts/util'
-import { goto, snapshotsFolder, target, test, waitForLoading } from './test_utils'
+import { goto, snapshotsFolder, target, test, titleForFileName, waitForLoading } from './test_utils'
 
 export const email = 'urban.stats.test@pavonine.co'
 
@@ -47,7 +47,7 @@ async function flaky<T>(page: Page, doThing: () => Promise<T>): Promise<T> {
         catch (error) {
             console.error(chalkTemplate`{red flaky failed with error}`, error)
             await page.screenshot({
-                path: path.join(snapshotsFolder(test.info()), `${test.info().title}.flaky.error.png`),
+                path: path.join(snapshotsFolder(test.info()), `${titleForFileName(test.info())}.flaky.error.png`),
                 fullPage: true,
             })
             if (Date.now() - (totalTOTPWait - startTOTPWait) > start + 30 * 1000) {
