@@ -4,7 +4,8 @@ set -ex
 cd "$(dirname "$0")"
 
 export SITE_ADDRESSES=localhost COMPOSE_PROJECT_NAME=urbanstats-persistent-test COMPOSE_FILE=compose.yml:compose.test.yml
-export LITESTREAM_ENDPOINT=http://s3:9000 LITESTREAM_ACCESS_KEY_ID=key LITESTREAM_SECRET_ACCESS_KEY=secret LITESTREAM_HEARTBEAT_URL=http://s3:9000
+export LITESTREAM_ENDPOINT=http://localhost:8333 LITESTREAM_ACCESS_KEY_ID=key LITESTREAM_SECRET_ACCESS_KEY=secret LITESTREAM_HEARTBEAT_URL=http://localhost:8333
+export LITESTREAM_ENCRYPTION_KEY=$(openssl rand -base64 32)
 trap 'docker compose logs; docker compose down --volumes' EXIT
 
 docker compose up --build --detach --wait
@@ -23,5 +24,6 @@ sleep 15
 docker compose kill app litestream
 docker compose run --rm --no-deps app sh -c 'rm -r /data/db.sqlite3* /data/.db.sqlite3-litestream'
 docker compose run --rm --no-deps litestream restore /data/db.sqlite3
+if docker compose run --rm --no-deps --env LITESTREAM_ENCRYPTION_KEY= litestream restore -o /tmp/unencrypted.sqlite3 /data/db.sqlite3; then exit 1; fi
 docker compose up --detach --wait
 check_link

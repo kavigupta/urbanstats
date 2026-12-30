@@ -18,7 +18,7 @@ resource "cloudflare_r2_bucket_lock" "persistent_backups" {
     for level in ["0001", "0002", "0003", "0009"] : {
       id      = "keep-${level}-30-days"
       enabled = true
-      prefix  = "db/${level}/"
+      prefix  = "encrypted/${level}/"
       condition = {
         type            = "Age"
         max_age_seconds = 30 * 24 * 60 * 60

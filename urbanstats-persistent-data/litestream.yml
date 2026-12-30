@@ -14,6 +14,8 @@ dbs:
     replica:
       type: s3
       bucket: urbanstats-persistent-backups
-      path: db
+      path: encrypted
       endpoint: ${LITESTREAM_ENDPOINT}
       region: auto
+      # Cloudflare doesn't keep this key, so a token with access to the bucket can't read the backups
+      sse-customer-key: ${LITESTREAM_ENCRYPTION_KEY}

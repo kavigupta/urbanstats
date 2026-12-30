@@ -8,6 +8,9 @@ Every site deploy applies this, from the commit the site was built from. See
 [`site_workflows/apply-cloudflare-config.yml`](../site_workflows/apply-cloudflare-config.yml), which
 stops if the plan would delete anything. Apply a deletion by hand before deploying it.
 
+Apply changes to R2 buckets by hand before deploying them too. The token in the site repository only has R2 Read,
+since R2 Edit would let it unlock and delete the database backups.
+
 ```
 export CLOUDFLARE_API_TOKEN=...   # Zone Read; DNS, Zone Settings, Cache Settings and Zone Transform Rules Edit; R2 Edit
 export AWS_ACCESS_KEY_ID=...      # an R2 token for the state bucket only
@@ -45,10 +48,11 @@ seconds. It can be restored to within 30 seconds of any moment in the last 30 da
 LITESTREAM_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
 LITESTREAM_ACCESS_KEY_ID=...       # an R2 token with Object Read & Write for the backup bucket only
 LITESTREAM_SECRET_ACCESS_KEY=...
+LITESTREAM_ENCRYPTION_KEY=...      # the backups can't be read without it, so keep a copy somewhere other than the server
 LITESTREAM_HEARTBEAT_URL=...       # the ping URL of the Healthchecks.io check that posts in Discord
 ```
 
-`backup.sh` and `quiz_analysis.py` need the `litestream` command and the first three variables, with a read-only token.
+`backup.sh` and `quiz_analysis.py` need the `litestream` command and the first four variables, with a read-only token.
 
 To restore, run this in that directory on the server. Leave out `-timestamp` for the latest backup.
 
