@@ -1,3 +1,0 @@
-{$SITE_ADDRESSES} {
-	reverse_proxy app:8000
-}

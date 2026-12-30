@@ -28,3 +28,8 @@ holds the only live copy of the database. Apply it by hand from that directory.
 
 It needs the three `AWS_` variables above, and RamNode's: download the OpenStack RC file from the RamNode
 control panel and `source` it. Log in to the server as `root@<ip>`.
+
+The site repository's
+[`deploy-persistent.yml`](../site_workflows/deploy-persistent.yml) updates the app on the server to the
+commit the site was built from. Its SSH key can only do that. A new server needs its host key put in that
+workflow.
