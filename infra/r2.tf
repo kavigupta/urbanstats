@@ -105,23 +105,3 @@ resource "cloudflare_ruleset" "response_headers" {
     }
   ]
 }
-
-import {
-  to = cloudflare_r2_bucket.site
-  id = "${local.account_id}/urbanstats-site/default"
-}
-
-import {
-  to = cloudflare_ruleset.cache
-  id = "zones/${local.zone_id}/8502c217d8bb4285a09e7c4552334faf"
-}
-
-import {
-  to = cloudflare_ruleset.rewrites
-  id = "zones/${local.zone_id}/b3b859923dfd49849832ed6871c1117d"
-}
-
-import {
-  to = cloudflare_ruleset.response_headers
-  id = "zones/${local.zone_id}/f420e5cbca5f42efa38fe74c4c3e0fd4"
-}
