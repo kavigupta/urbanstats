@@ -38,7 +38,7 @@ A new server needs its host key put in that workflow.
 ### Backups
 
 Litestream copies the database to the R2 bucket in [`persistent_backups.tf`](persistent_backups.tf) every 10
-seconds, and any moment in the last 30 days can be restored. It reads these from
+seconds. It can be restored to within 30 seconds of any moment in the last 30 days. Litestream reads these from
 `/root/urbanstats/urbanstats-persistent-data/.env` on the server, and deploys fail without them:
 
 ```

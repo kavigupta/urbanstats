@@ -1,9 +1,7 @@
-# R2 expires old backups instead (infra/persistent_backups.tf), since its lock rejects Litestream's deletes.
-retention:
-  enabled: false
-
 snapshot:
   interval: 24h
+  # Longer than the 30-day lock in infra/persistent_backups.tf, which rejects earlier deletes
+  retention: 744h
 
 dbs:
   - path: /data/db.sqlite3
