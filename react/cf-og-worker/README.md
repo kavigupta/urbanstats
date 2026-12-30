@@ -55,7 +55,7 @@ origin rather than openfreemap. The card screenshot tests point it at a snapshot
 [`site_workflows/deploy-cf-og-worker.yml`](../../site_workflows/deploy-cf-og-worker.yml)
 is copied into the site repository by
 [`urbanstats/website_data/build.py`](../../urbanstats/website_data/build.py) along with the rest of
-the site, and runs *there*, on that repo's `page_build` event. `build.py` substitutes the urbanstats
+the site, and runs *there*, after that repo's `Deploy to R2` workflow. `build.py` substitutes the urbanstats
 commit it is building from into the workflow's `ref`, so the Worker is deployed from the same code
 as the site it fronts. Building the site from a commit that is not pushed to urbanstats fails that
 checkout rather than deploying a mismatched Worker.
@@ -63,6 +63,12 @@ checkout rather than deploying a mismatched Worker.
 It needs three secrets on the site repository: `URBANSTATS_TOKEN` to check out this repo, and
 `CLOUDFLARE_API_TOKEN` plus `CLOUDFLARE_ACCOUNT_ID` for an account holding the `urbanstats.org`
 zone. The routes in [`wrangler.toml`](wrangler.toml) attach the Worker to that zone.
+
+The apex DNS records must stay proxied for those routes to run, so GitHub cannot renew its Pages
+certificate, which expires on 2027-01-26. Keep the zone's SSL mode on Full, which doesn't validate the
+origin certificate: Full (strict) or automatic mode would fail with 526 once it expires. If GitHub
+stops serving HTTPS for the domain and Cloudflare returns 525, switch to Flexible, with "Enforce HTTPS"
+off in the site repository's Pages settings to avoid a redirect loop.
 
 # Costs
 

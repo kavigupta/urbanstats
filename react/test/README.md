@@ -67,7 +67,7 @@
 | --- | --- |
 | `none` (default) | Run on the host, against a browser installed there. |
 | `ci` (what a bare `--docker` means) | Run in a container built for `linux/amd64`, matching the CI. |
-| `host-arch` | Run in the same container, built for the host's architecture instead. |
+| `host-arch` | Run in the same container, built for the Docker server's architecture instead. |
 
 Either container needs `--browser=chromium`, since it has Chromium rather than Chrome.
 
@@ -82,6 +82,28 @@ four cores, so capping the container's is a way to tell whether a failure is tim
 
 Write each option in its `--flag value` form. `zodcli` drops everything after a second `=`, so
 `--docker-options=--cpus=2` silently arrives as `--cpus` alone.
+
+# Docker on another machine
+
+`--docker-context=<name>` runs the container through a [Docker context](https://docs.docker.com/engine/manage-contexts/)
+with an `ssh://` endpoint, such as one made by
+`docker context create desktop --docker host=ssh://user@desktop.local`. It needs `--docker`. On an
+ARM Mac, an `amd64` machine runs `--docker=ci` without emulation, and screenshots still match the
+references:
+
+`npm run test:e2e -- '--test=test/mapper-ux_x1.spec.ts' --docker --docker-context=desktop --browser=chromium --compare=true`
+
+The dev server stays on your machine. An SSH tunnel serves it on the same `$PORT` over there, and the
+run stops if that port is taken. Two runs from one `$PORT` therefore can't overlap, so pass a glob to
+run several files. `--vnc` and `--remote-debugging-port` are forwarded back to your machine.
+
+The checkout is copied into an image, so edits made during a run don't reach it. The first copy is
+about 500MB, and later ones send only what changed. Snapshots, logs and any `--write` references are
+copied back at the end.
+
+Only the directories that [`run-e2e-tests-remote.Dockerfile`](scripts/run-e2e-tests-remote.Dockerfile)
+copies are there, so a test that reads from anywhere else in the repository needs it added. There is
+no git history either, which is why `snapshot-diff-viewer.spec.ts` can't run this way.
 
 # Memory tests
 
