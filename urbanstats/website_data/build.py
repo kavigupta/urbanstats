@@ -371,7 +371,7 @@ def build_urbanstats(
         "update-retrostat.yml",
         "apply-cloudflare-config.yml",
         "deploy-cf-og-worker.yml",
-        "purge-cf-cache.yml",
+        "deploy-r2.yml",
     ]:
         with open(f"site_workflows/{workflow}") as f_workflow:
             contents = f_workflow.read()

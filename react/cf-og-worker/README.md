@@ -55,7 +55,7 @@ origin rather than openfreemap. The card screenshot tests point it at a snapshot
 [`site_workflows/deploy-cf-og-worker.yml`](../../site_workflows/deploy-cf-og-worker.yml)
 is copied into the site repository by
 [`urbanstats/website_data/build.py`](../../urbanstats/website_data/build.py) along with the rest of
-the site, and runs *there*, on that repo's `page_build` event. `build.py` substitutes the urbanstats
+the site, and runs *there*, after that repo's `Deploy to R2` workflow. `build.py` substitutes the urbanstats
 commit it is building from into the workflow's `ref`, so the Worker is deployed from the same code
 as the site it fronts. Building the site from a commit that is not pushed to urbanstats fails that
 checkout rather than deploying a mismatched Worker.

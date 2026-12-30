@@ -1,34 +1,6 @@
 # Leaves out the records Cloudflare manages itself, for custom domains on buckets and Workers.
 locals {
   dns_records = {
-    github_pages_108 = {
-      type     = "A"
-      name     = "urbanstats.org"
-      content  = "185.199.108.153"
-      proxied  = true
-      priority = null
-    }
-    github_pages_109 = {
-      type     = "A"
-      name     = "urbanstats.org"
-      content  = "185.199.109.153"
-      proxied  = true
-      priority = null
-    }
-    github_pages_110 = {
-      type     = "A"
-      name     = "urbanstats.org"
-      content  = "185.199.110.153"
-      proxied  = true
-      priority = null
-    }
-    github_pages_111 = {
-      type     = "A"
-      name     = "urbanstats.org"
-      content  = "185.199.111.153"
-      proxied  = true
-      priority = null
-    }
     google_verification = {
       type     = "CNAME"
       name     = "qtgkrl2whpsh.urbanstats.org"
