@@ -11,7 +11,7 @@ services:
       - s3
 
   caddy:
-    # Port 443 is sometimes already taken on GitHub's runners
+    # Some of GitHub's runners have a proxy listening on 127.0.0.2:443
     ports: !override
       - "8443:443"
 
