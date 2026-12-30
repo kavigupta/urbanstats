@@ -41,8 +41,8 @@ urbanstatsFixture('text box typing', `${target}/mapper.html`, {}, () => {
         await page.locator('button[data-test=edit-text-boxes]').click()
         await page.locator('[data-test="add"]').click()
         await expect(editor).toBeFocused()
-        // Past the undo chunking, so that undo keeps the box
-        await page.waitForTimeout(1100)
+        // Past the undo chunking, so that undo keeps the box, and stopped, so that slow typing is still one undo
+        await page.clock.setFixedTime(Date.now() + 1100)
         await page.keyboard.type('Hello World')
         // Twice, since a wrong caret that the first redo saves to the undo stack shows up on the second
         for (let i = 0; i < 2; i++) {
