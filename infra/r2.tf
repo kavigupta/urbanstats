@@ -70,15 +70,9 @@ resource "cloudflare_ruleset" "rewrites" {
     {
       ref         = "r2_extensionless"
       description = "R2 site: extensionless pages"
-      expression = format(
-        "http.host eq \"r2.urbanstats.org\" and http.request.uri.path in {%s}",
-        join(" ", [for page in [
-          "about", "article", "comparison", "data-credit", "editor", "embed-preview", "index", "juxtaorder",
-          "juxta%C3%B6rder", "mapper", "oauth-callback", "quiz", "random", "snapshot-diff-viewer", "statistic",
-          "syau", "uss-documentation",
-        ] : "\"/${page}\""])
-      )
-      action = "rewrite"
+      # Only top-level paths, since data files like /quiz/1156 have no extension either.
+      expression = "http.host eq \"r2.urbanstats.org\" and http.request.uri.path ne \"/\" and not http.request.uri.path contains \".\" and not http.request.uri.path wildcard \"/*/*\""
+      action     = "rewrite"
       action_parameters = {
         uri = { path = { expression = "concat(http.request.uri.path, \".html\")" } }
       }
