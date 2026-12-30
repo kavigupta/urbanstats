@@ -45,9 +45,10 @@ seconds. It can be restored to within 30 seconds of any moment in the last 30 da
 LITESTREAM_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
 LITESTREAM_ACCESS_KEY_ID=...       # an R2 token with Object Read & Write for the backup bucket only
 LITESTREAM_SECRET_ACCESS_KEY=...
+LITESTREAM_HEARTBEAT_URL=...       # the ping URL of the Healthchecks.io check that posts in Discord
 ```
 
-`backup.sh` and `quiz_analysis.py` need the `litestream` command and the same variables, with a read-only token.
+`backup.sh` and `quiz_analysis.py` need the `litestream` command and the first three variables, with a read-only token.
 
 To restore, run this in that directory on the server. Leave out `-timestamp` for the latest backup.
 
