@@ -7,11 +7,6 @@ resource "cloudflare_r2_bucket" "site" {
   }
 }
 
-import {
-  to = cloudflare_r2_bucket.site
-  id = "${local.account_id}/urbanstats-site/default"
-}
-
 resource "cloudflare_r2_custom_domain" "site" {
   account_id  = local.account_id
   zone_id     = local.zone_id
@@ -19,11 +14,6 @@ resource "cloudflare_r2_custom_domain" "site" {
   domain      = "r2.urbanstats.org"
   enabled     = true
   min_tls     = "1.0"
-}
-
-import {
-  to = cloudflare_r2_custom_domain.site
-  id = "${local.account_id}/urbanstats-site/r2.urbanstats.org"
 }
 
 resource "cloudflare_ruleset" "cache" {
@@ -58,11 +48,6 @@ resource "cloudflare_ruleset" "cache" {
       }
     }
   ]
-}
-
-import {
-  to = cloudflare_ruleset.cache
-  id = "zones/${local.zone_id}/8502c217d8bb4285a09e7c4552334faf"
 }
 
 # GitHub Pages does both of these itself, and R2 does neither.
