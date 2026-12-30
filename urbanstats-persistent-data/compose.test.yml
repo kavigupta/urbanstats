@@ -1,0 +1,14 @@
+# Added by test_container.sh to stand in for R2.
+services:
+  s3:
+    image: rclone/rclone:1.76.1
+    entrypoint: sh -c 'mkdir -p /s3/urbanstats-persistent-backups && exec rclone serve s3 --addr :9000 --auth-key key,secret /s3'
+    volumes:
+      - s3:/s3
+
+  litestream:
+    depends_on:
+      - s3
+
+volumes:
+  s3:

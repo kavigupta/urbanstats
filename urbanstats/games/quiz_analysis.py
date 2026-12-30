@@ -90,7 +90,7 @@ def open_connection():
             "urbanstats-persistent-data/litestream.yml",
             "-o",
             tf,
-            "/root/urbanstats-persistent-data/db.sqlite3",
+            "/data/db.sqlite3",
         ]
     )
     conn = sqlite3.connect(tf)
