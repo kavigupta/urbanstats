@@ -373,7 +373,6 @@ def build_urbanstats(
         "deploy-cf-og-worker.yml",
         "deploy-r2.yml",
         "sync-cf-proxy.yml",
-        "purge-cf-cache.yml",
     ]:
         with open(f"site_workflows/{workflow}") as f_workflow:
             contents = f_workflow.read()

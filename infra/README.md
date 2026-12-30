@@ -1,6 +1,6 @@
 # Cloudflare configuration
 
-OpenTofu config for the `urbanstats.org` zone and the R2 bucket the site is mirrored to. Change these here
+OpenTofu config for the `urbanstats.org` zone and the R2 bucket the site is served from. Change these here
 rather than in the dashboard, since the next apply reverts dashboard edits to them. The embed Worker and its routes are
 in [`react/cf-og-worker/wrangler.toml`](../react/cf-og-worker/wrangler.toml) instead.
 
