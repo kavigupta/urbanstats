@@ -15,15 +15,18 @@ write_files:
     permissions: "0755"
     content: |
       #!/bin/bash
-      # Deploys the commit that the caller names over SSH.
-      set -ex
-      commit=$SSH_ORIGINAL_COMMAND
-      [[ $commit =~ ^[0-9a-f]{40}$ ]]
+      # A maintainer names any commit as the argument. The GitHub key can't pass one, only ask for a commit on main.
+      set -e
+      commit=${1:-$SSH_ORIGINAL_COMMAND}
+      [[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "usage: deploy <full commit SHA>"; exit 1; }
       cd /root/urbanstats
-      git fetch origin main
-      # GitHub also serves commits that were never merged, even ones from forks.
-      git merge-base --is-ancestor "$commit" FETCH_HEAD
-      git checkout --force --detach "$commit"
+      git fetch --quiet origin main
+      git fetch --quiet origin "$commit"
+      if [ -z "$1" ] && ! git merge-base --is-ancestor "$commit" origin/main; then
+        echo "::error::$commit is not on main, so the API was not deployed. To deploy it anyway: ssh root@persistent.urbanstats.org deploy $commit"
+        exit 1
+      fi
+      git checkout --quiet --force --detach "$commit"
       exec urbanstats-persistent-data/deploy.sh
   # The default driver never deletes old logs.
   - path: /etc/docker/daemon.json
