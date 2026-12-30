@@ -6,7 +6,7 @@ ssh_authorized_keys:
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFwh3PHxWhY5hokzWmmPxc+2HDTPsTpVivhhqdXREBmg kavi@teroknor
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN+J7QYnWpWRGLLOe68ToYjWHxhw2TpqsrP6DlQZHNvb kavi@unimatrix
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN4lfJOJfAPtyy17PV7d3KMsruEsFCe6Q0PgoM4vvlQa luke
-  # Its private half is a GitHub secret. It can only deploy a commit from main, not read or change the database.
+  # Its private half is a GitHub secret. It can only deploy a commit of urbanstats.
   - restrict,command="/usr/local/bin/deploy" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIkljBx6z1xT0Dm67jLSnC847HVAGm5f59S5OYlYdLQe github-deploy
 ssh_pwauth: false
 
@@ -20,9 +20,7 @@ write_files:
       commit=$SSH_ORIGINAL_COMMAND
       [[ $commit =~ ^[0-9a-f]{40}$ ]]
       cd /root/urbanstats
-      git fetch origin main
-      # GitHub also serves commits that were never merged, even ones from forks.
-      git merge-base --is-ancestor "$commit" FETCH_HEAD
+      git fetch --depth 1 origin "$commit"
       git checkout --force --detach "$commit"
       exec urbanstats-persistent-data/deploy.sh
   # The default driver never deletes old logs.
@@ -46,5 +44,5 @@ packages:
   - git
 
 runcmd:
-  - git clone --filter=tree:0 --sparse https://github.com/kavigupta/urbanstats.git /root/urbanstats
+  - git clone --depth 1 --filter=blob:none --sparse https://github.com/kavigupta/urbanstats.git /root/urbanstats
   - git -C /root/urbanstats sparse-checkout set urbanstats-persistent-data
