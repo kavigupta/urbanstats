@@ -390,19 +390,28 @@ jobs:
       - name: Test python
         run: python -m pytest tests
         if: "!cancelled()"
-      - name: Test urbanstats persistent
+      # The rest of its tests run in persistent-container
+      - name: Test urbanstats persistent schema
         working-directory: urbanstats-persistent-data
-        run: python -m pytest --cov=. --cov-report=xml --cov-report=term-missing tests
+        run: python -m pytest tests/test_schema.py
         if: "!cancelled()"
 
   persistent-container:
     runs-on: ubuntu-22.04
     env:
       SPARSE_CHECKOUT: |
+        /requirements.txt
         /urbanstats-persistent-data/*
     steps:
       - *checkout
+      - name: Unit tests
+        run: |
+          docker build --tag persistent urbanstats-persistent-data
+          docker run --rm --user root --env URBANSTATS_PERSISTENT_DB=db.sqlite3 \
+            --volume "$PWD:/repo" --workdir /repo/urbanstats-persistent-data persistent \
+            sh -c "pip install \$(grep -E '^pytest(-mock)?==' ../requirements.txt) && python -m pytest --ignore=tests/test_schema.py tests"
       - run: urbanstats-persistent-data/test_container.sh
+        if: "!cancelled()"
 
   # Sink job so that github can gate PR merge
   tests-passed:
