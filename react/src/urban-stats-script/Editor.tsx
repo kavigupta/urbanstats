@@ -162,6 +162,21 @@ export function Editor(
         }
     }, [getCurrentRange, reportSelection]) // These never change. Rebinding can cause problems with multiple editors as they stop listening when one editor changes selection
 
+    // An edit or undo can come before `selectionchange`, and the undo stack needs the selection from before that
+    const reportCurrentRange = useCallback(() => {
+        const currentRange = getCurrentRange()
+        if (!rangesEqual(currentRange, syncedSelectionRef.current)) {
+            reportSelection(currentRange)
+        }
+    }, [getCurrentRange, reportSelection])
+
+    useEffect(() => {
+        const editor = editorRef.current!
+        // Not every edit has a key press, e.g. the emoji picker and dictation
+        editor.addEventListener('beforeinput', reportCurrentRange)
+        return () => { editor.removeEventListener('beforeinput', reportCurrentRange) }
+    }, [reportCurrentRange])
+
     useEffect(() => {
         const editor = editorRef.current!
         const listener = (): void => {
@@ -206,11 +221,7 @@ export function Editor(
     useEffect(() => {
         const editor = editorRef.current!
         const listener = (e: KeyboardEvent): void => {
-            // The key can edit the script or undo before `selectionchange` arrives, and the undo stack needs the selection from before that
-            const currentRange = getCurrentRange()
-            if (!rangesEqual(currentRange, syncedSelectionRef.current)) {
-                reportSelection(currentRange)
-            }
+            reportCurrentRange()
 
             if (popoverState?.kind === 'autocomplete') {
                 switch (e.key) {
@@ -317,7 +328,7 @@ export function Editor(
         }
         editor.addEventListener('keydown', listener)
         return () => { editor.removeEventListener('keydown', listener) }
-    }, [script, renderScript, popoverState, autocompleteSelectionIdx, editScript, getCurrentRange, reportSelection])
+    }, [script, renderScript, popoverState, autocompleteSelectionIdx, editScript, reportCurrentRange])
 
     useEffect(() => {
         const editor = editorRef.current!

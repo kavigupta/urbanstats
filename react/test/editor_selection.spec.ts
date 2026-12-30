@@ -71,6 +71,20 @@ urbanstatsFixture('editor selection', `${target}/uss-documentation.html`, loaded
         await expect(firstEditor(page)).toHaveText(placeholder)
     })
 
+    test('undo restores a selection made just before an edit without a key press', async ({ page }) => {
+        const script = (await firstEditor(page).textContent())!.trim()
+        await holdSelectionChange(page)
+        await firstEditor(page).click()
+        await page.keyboard.press('Control+a')
+        await page.keyboard.insertText('7')
+        await expect(firstEditor(page)).toHaveText('7')
+
+        await page.keyboard.press('Control+z')
+        await expect(firstEditor(page)).toHaveText(script)
+        await expect(firstEditor(page)).toBeFocused()
+        expect(await selectedText(page)).toBe(script)
+    })
+
     test('a script finishing keeps a selection made just before', async ({ page }) => {
         const releaseScripts = await editWithoutRunning(page)
         const script = (await firstEditor(page).textContent())!.trim()
