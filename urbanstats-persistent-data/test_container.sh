@@ -4,7 +4,7 @@ set -ex
 cd "$(dirname "$0")"
 
 export SITE_ADDRESSES=localhost COMPOSE_PROJECT_NAME=urbanstats-persistent-test COMPOSE_FILE=compose.yml:compose.test.yml
-export LITESTREAM_ENDPOINT=http://s3:9000 LITESTREAM_ACCESS_KEY_ID=key LITESTREAM_SECRET_ACCESS_KEY=secret
+export LITESTREAM_ENDPOINT=http://s3:9000 LITESTREAM_ACCESS_KEY_ID=key LITESTREAM_SECRET_ACCESS_KEY=secret LITESTREAM_HEARTBEAT_URL=http://s3:9000
 trap 'docker compose logs; docker compose down --volumes' EXIT
 
 docker compose up --build --detach --wait

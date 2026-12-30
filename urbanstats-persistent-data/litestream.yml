@@ -1,3 +1,7 @@
+# Healthchecks.io posts in Discord when these pings stop. Litestream only sends them while backups succeed.
+heartbeat-url: ${LITESTREAM_HEARTBEAT_URL}
+heartbeat-interval: 5m
+
 snapshot:
   interval: 24h
   # Longer than the 30-day lock in infra/persistent_backups.tf, which rejects earlier deletes
