@@ -369,6 +369,7 @@ def build_urbanstats(
     ).stdout.strip()
     for workflow in [
         "update-retrostat.yml",
+        "apply-cloudflare-config.yml",
         "deploy-cf-og-worker.yml",
         "sync-cf-proxy.yml",
         "purge-cf-cache.yml",

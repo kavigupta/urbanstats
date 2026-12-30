@@ -31,6 +31,5 @@ data "cloudflare_zone" "site" {
 }
 
 locals {
-  zone_id    = data.cloudflare_zone.site.zone_id
-  account_id = data.cloudflare_zone.site.account.id
+  zone_id = data.cloudflare_zone.site.zone_id
 }
