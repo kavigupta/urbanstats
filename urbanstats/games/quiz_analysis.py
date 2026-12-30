@@ -1,3 +1,4 @@
+import os
 import sqlite3
 import subprocess
 import tempfile
@@ -87,7 +88,10 @@ def open_connection():
             "litestream",
             "restore",
             "-config",
-            "urbanstats-persistent-data/litestream.yml",
+            os.path.join(
+                os.path.dirname(__file__),
+                "../../urbanstats-persistent-data/litestream.yml",
+            ),
             "-o",
             tf,
             "/data/db.sqlite3",
