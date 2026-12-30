@@ -96,6 +96,20 @@ urbanstatsFixture('editor selection', `${target}/uss-documentation.html`, loaded
         expect(await selectedText(page)).toBe(script)
     })
 
+    test('a script finishing keeps the direction of a selection', async ({ page }) => {
+        const releaseScripts = await editWithoutRunning(page)
+        for (let i = 0; i < 3; i++) {
+            await page.keyboard.press('Shift+ArrowLeft')
+        }
+        expect(await selectedText(page)).toBe('1;')
+
+        await rerenderFromResult(page, releaseScripts)
+        for (let i = 0; i < 2; i++) {
+            await page.keyboard.press('Shift+ArrowLeft')
+        }
+        expect(await selectedText(page)).toBe('= 1;')
+    })
+
     test('a script finishing does not take focus back after a click elsewhere', async ({ page }) => {
         const releaseScripts = await editWithoutRunning(page)
         await holdSelectionChange(page)

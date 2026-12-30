@@ -10,7 +10,7 @@ import { TestUtils } from '../utils/TestUtils'
 import { totalOffset } from '../utils/layout'
 
 import { createAutocompleteMenu, createDocumentationPopover, getAutocompleteOptions } from './autocomplete'
-import { renderCode, getRange, nodeContent, Range, rangesEqual, setRange, EditorResult, longMessage, Script, makeScript, createPlaceholder } from './editor-utils'
+import { renderCode, getRange, nodeContent, Range, rangesEqual, isSelectionBackward, setRange, EditorResult, longMessage, Script, makeScript, createPlaceholder } from './editor-utils'
 import { AnnotatedToken } from './lexer'
 import { LocInfo } from './location'
 import { renderValue, TypeEnvironment, USSDocumentedType } from './types-values'
@@ -125,13 +125,15 @@ export function Editor(
         const editor = editorRef.current!
 
         // Read before rerendering, which resets the browser's selection
-        const newRange = selection === syncedSelectionRef.current ? getCurrentRange() : selection
+        const keepSelection = selection === syncedSelectionRef.current
+        const newRange = keepSelection ? getCurrentRange() : selection
+        const backward = keepSelection && isSelectionBackward()
 
         // Rerendering when just a selection change happens causes the selection interaction to be interrupted
         if (script !== lastScript.current || renderScript !== lastRenderScript.current) {
             renderScript(script)
         }
-        setRange(editor, newRange)
+        setRange(editor, newRange, backward)
 
         syncedSelectionRef.current = selection
         lastRenderScript.current = renderScript
@@ -141,7 +143,7 @@ export function Editor(
     const editScript = useCallback((newUss: string, newRange: Range) => {
         const newScript = makeScript(newUss)
         renderScript(newScript)
-        setRange(editorRef.current!, newRange)
+        setRange(editorRef.current!, newRange, false)
         setUss(newScript.uss)
         reportSelection(newRange)
         setPopoverState(undefined)
