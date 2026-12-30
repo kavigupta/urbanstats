@@ -1,0 +1,29 @@
+#cloud-config
+# Only runs on first boot, so changes don't reach a server that already exists.
+
+# For root, the default user in RamNode's image.
+ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFwh3PHxWhY5hokzWmmPxc+2HDTPsTpVivhhqdXREBmg kavi@teroknor
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN+J7QYnWpWRGLLOe68ToYjWHxhw2TpqsrP6DlQZHNvb kavi@unimatrix
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN4lfJOJfAPtyy17PV7d3KMsruEsFCe6Q0PgoM4vvlQa luke
+ssh_pwauth: false
+
+write_files:
+  # The default driver never deletes old logs.
+  - path: /etc/docker/daemon.json
+    content: '{"log-driver": "local"}'
+  - path: /etc/apt/apt.conf.d/60unattended-upgrades-local
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "09:00";
+
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
+packages:
+  - docker.io
+  - docker-cli
+  - docker-compose
+  - unattended-upgrades
