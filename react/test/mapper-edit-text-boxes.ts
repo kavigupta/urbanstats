@@ -278,6 +278,8 @@ export function runTests(platform: 'desktop' | 'mobile'): void {
             await changeValue(page, 'Courier New', 'Times New Roman')
             await editor.focus()
             await waitForSelectionChange(page)
+            // Past the undo chunking, so that undo keeps the font change, and stopped, so that slow typing is still one undo
+            await page.clock.setFixedTime(Date.now() + 1100)
             await page.keyboard.type('A line')
             await page.keyboard.press('Enter')
             await page.keyboard.type('Another line')
