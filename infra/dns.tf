@@ -39,14 +39,14 @@ locals {
     persistent = {
       type     = "A"
       name     = "persistent.urbanstats.org"
-      content  = "168.235.81.104"
+      content  = "168.235.88.64"
       proxied  = false
       priority = null
     }
     s = {
       type     = "A"
       name     = "s.urbanstats.org"
-      content  = "168.235.81.104"
+      content  = "168.235.88.64"
       proxied  = false
       priority = null
     }
