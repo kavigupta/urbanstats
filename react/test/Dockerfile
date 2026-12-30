@@ -1,9 +1,9 @@
 # You may want to update ../../Dockerfile when updating this file
-# This version for compatibility with pandas
 # Pinned by digest because a moving tag invalidates the build cache. trixie to match the snapshot below.
 # Python for the quiz tests, which start urbanstats-persistent-data with the image's pip3.
+# Keep it on the version in urbanstats-persistent-data/Dockerfile, which production uses.
 # slim, since the full toolchain is 330MB.
-FROM python:3.10-slim-trixie@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+FROM python:3.13-slim-trixie@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 
 # One layer, because /var/lib/apt/lists is 44MB that only the build uses.
 RUN apt-get -y update \

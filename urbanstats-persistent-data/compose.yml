@@ -1,0 +1,32 @@
+name: urbanstats-persistent
+
+services:
+  app:
+    build: .
+    restart: always
+    volumes:
+      - db:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/retrostat/get_per_question_stats?week=1')"]
+      start_period: 30s
+      start_interval: 1s
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: always
+    environment:
+      SITE_ADDRESSES: ${SITE_ADDRESSES:-persistent.urbanstats.org, s.urbanstats.org}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  db:
+  certificates:
