@@ -1,3 +1,5 @@
+# Needs CLOUDFLARE_ACCOUNT_ID, LITESTREAM_ACCESS_KEY_ID and LITESTREAM_SECRET_ACCESS_KEY.
+
 # R2 expires old backups instead (infra/persistent_backups.tf), since its lock rejects Litestream's deletes.
 retention:
   enabled: false
