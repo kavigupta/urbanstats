@@ -9,9 +9,9 @@ trap 'docker compose logs; docker compose down --volumes' EXIT
 
 docker compose up --build --detach --wait
 curl="curl --fail --silent --show-error --insecure --retry 10 --retry-all-errors --retry-delay 1"
-shortened=$($curl --header 'Content-Type: application/json' --data '{"full_text": "article.html?longname=USA"}' https://localhost/shorten | python3 -c 'import json, sys; print(json.load(sys.stdin)["shortened"])')
+shortened=$($curl --header 'Content-Type: application/json' --data '{"full_text": "article.html?longname=USA"}' https://localhost:8443/shorten | python3 -c 'import json, sys; print(json.load(sys.stdin)["shortened"])')
 check_link() {
-  [ "$($curl --output /dev/null --write-out '%{redirect_url}' "https://localhost/s?c=$shortened")" = "https://urbanstats.org/article.html?longname=USA" ]
+  [ "$($curl --output /dev/null --write-out '%{redirect_url}' "https://localhost:8443/s?c=$shortened")" = "https://urbanstats.org/article.html?longname=USA" ]
 }
 
 docker compose down

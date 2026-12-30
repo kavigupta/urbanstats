@@ -1,4 +1,4 @@
-# Added by test_container.sh to stand in for R2.
+# Added by test_container.sh. The s3 service stands in for R2.
 services:
   s3:
     image: rclone/rclone:1.76.1
@@ -9,6 +9,11 @@ services:
   litestream:
     depends_on:
       - s3
+
+  caddy:
+    # Port 443 is sometimes already taken on GitHub's runners
+    ports: !override
+      - "8443:443"
 
 volumes:
   s3:
