@@ -390,7 +390,7 @@ jobs:
       - name: Test python
         run: python -m pytest tests
         if: "!cancelled()"
-      # The rest of its tests run in persistent-container
+      # Needs Node and git. The other backend tests run in persistent-container, on the Python version production uses.
       - name: Test urbanstats persistent schema
         working-directory: urbanstats-persistent-data
         run: python -m pytest tests/test_schema.py
