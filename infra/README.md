@@ -54,6 +54,15 @@ LITESTREAM_HEARTBEAT_URL=...       # the ping URL of the Healthchecks.io check t
 
 `backup.sh` and `quiz_analysis.py` need the `litestream` command and the first four variables, with a read-only token.
 
+After deploying a change to the replica's `path` in `litestream.yml`, run this in that directory on the server. Until
+then backups fail, because Litestream's local records describe the files at the old path. The database isn't touched.
+
+```
+docker compose stop litestream
+docker compose run --rm --no-deps litestream reset /data/db.sqlite3
+docker compose up --detach
+```
+
 To restore, run this in that directory on the server. Leave out `-timestamp` for the latest backup.
 
 ```
