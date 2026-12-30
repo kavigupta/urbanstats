@@ -1,0 +1,14 @@
+[Unit]
+Description=Back up the persistent data database to R2
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# CLOUDFLARE_ACCOUNT_ID, LITESTREAM_ACCESS_KEY_ID and LITESTREAM_SECRET_ACCESS_KEY
+EnvironmentFile=/etc/litestream.env
+ExecStart=/usr/local/bin/litestream replicate -config /root/urbanstats-persistent-data/litestream.yml
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

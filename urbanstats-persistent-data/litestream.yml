@@ -1,0 +1,17 @@
+# R2 expires old backups instead (infra/persistent_backups.tf), since its lock rejects Litestream's deletes.
+retention:
+  enabled: false
+
+snapshot:
+  interval: 24h
+
+dbs:
+  - path: /root/urbanstats-persistent-data/db.sqlite3
+    # Each interval with writes uploads a file, and R2 bills per upload.
+    monitor-interval: 10s
+    replica:
+      type: s3
+      bucket: urbanstats-persistent-backups
+      path: db
+      endpoint: https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com
+      region: auto
