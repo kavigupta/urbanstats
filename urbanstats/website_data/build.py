@@ -371,6 +371,7 @@ def build_urbanstats(
         "update-retrostat.yml",
         "apply-cloudflare-config.yml",
         "deploy-cf-og-worker.yml",
+        "deploy-persistent.yml",
         "deploy-r2.yml",
     ]:
         with open(f"site_workflows/{workflow}") as f_workflow:
