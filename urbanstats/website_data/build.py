@@ -372,7 +372,6 @@ def build_urbanstats(
         "apply-cloudflare-config.yml",
         "deploy-cf-og-worker.yml",
         "deploy-r2.yml",
-        "sync-cf-proxy.yml",
     ]:
         with open(f"site_workflows/{workflow}") as f_workflow:
             contents = f_workflow.read()
