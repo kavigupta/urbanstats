@@ -1,0 +1,15 @@
+snapshot:
+  interval: 24h
+  # Longer than the 30-day lock in infra/persistent_backups.tf, which rejects earlier deletes
+  retention: 744h
+
+dbs:
+  - path: /data/db.sqlite3
+    # Each interval with writes uploads a file, and R2 bills per upload.
+    monitor-interval: 10s
+    replica:
+      type: s3
+      bucket: urbanstats-persistent-backups
+      path: db
+      endpoint: ${LITESTREAM_ENDPOINT}
+      region: auto

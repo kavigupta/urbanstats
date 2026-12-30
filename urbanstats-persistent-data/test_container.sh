@@ -1,15 +1,27 @@
 #!/bin/bash
-# Runs the production containers and checks that data outlives them.
+# Runs the production containers and checks that data outlives them, and that a lost database can be restored.
 set -ex
 cd "$(dirname "$0")"
 
-export SITE_ADDRESSES=localhost COMPOSE_PROJECT_NAME=urbanstats-persistent-test
+export SITE_ADDRESSES=localhost COMPOSE_PROJECT_NAME=urbanstats-persistent-test COMPOSE_FILE=compose.yml:compose.test.yml
+export LITESTREAM_ENDPOINT=http://s3:9000 LITESTREAM_ACCESS_KEY_ID=key LITESTREAM_SECRET_ACCESS_KEY=secret
 trap 'docker compose logs; docker compose down --volumes' EXIT
 
 docker compose up --build --detach --wait
 curl="curl --fail --silent --show-error --insecure --retry 10 --retry-all-errors --retry-delay 1"
-shortened=$($curl --header 'Content-Type: application/json' --data '{"full_text": "article.html?longname=USA"}' https://localhost/shorten | python3 -c 'import json, sys; print(json.load(sys.stdin)["shortened"])')
+shortened=$($curl --header 'Content-Type: application/json' --data '{"full_text": "article.html?longname=USA"}' https://localhost:8443/shorten | python3 -c 'import json, sys; print(json.load(sys.stdin)["shortened"])')
+check_link() {
+  [ "$($curl --output /dev/null --write-out '%{redirect_url}' "https://localhost:8443/s?c=$shortened")" = "https://urbanstats.org/article.html?longname=USA" ]
+}
 
 docker compose down
 docker compose up --detach --wait
-[ "$($curl --output /dev/null --write-out '%{redirect_url}' "https://localhost/s?c=$shortened")" = "https://urbanstats.org/article.html?longname=USA" ]
+check_link
+
+# Longer than the monitor-interval in litestream.yml
+sleep 15
+docker compose kill app litestream
+docker compose run --rm --no-deps app sh -c 'rm -r /data/db.sqlite3* /data/.db.sqlite3-litestream'
+docker compose run --rm --no-deps litestream restore /data/db.sqlite3
+docker compose up --detach --wait
+check_link

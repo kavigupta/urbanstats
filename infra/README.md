@@ -34,3 +34,26 @@ The site repository's
 commit the site was built from. That fails if the commit isn't on `main`, because its SSH key is only allowed
 to deploy merged code. To deploy any other commit, run `ssh root@persistent.urbanstats.org deploy <commit>`.
 A new server needs its host key put in that workflow.
+
+### Backups
+
+Litestream copies the database to the R2 bucket in [`persistent_backups.tf`](persistent_backups.tf) every 10
+seconds. It can be restored to within 30 seconds of any moment in the last 30 days. Litestream reads these from
+`/root/urbanstats/urbanstats-persistent-data/.env` on the server, and deploys fail without them:
+
+```
+LITESTREAM_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
+LITESTREAM_ACCESS_KEY_ID=...       # an R2 token with Object Read & Write for the backup bucket only
+LITESTREAM_SECRET_ACCESS_KEY=...
+```
+
+`backup.sh` and `quiz_analysis.py` need the `litestream` command and the same variables, with a read-only token.
+
+To restore, run this in that directory on the server. Leave out `-timestamp` for the latest backup.
+
+```
+docker compose stop app litestream
+docker compose run --rm --no-deps app sh -c 'mkdir /data/old && mv /data/db.sqlite3* /data/.db.sqlite3-litestream /data/old'
+docker compose run --rm --no-deps litestream restore -timestamp 2027-01-31T12:00:00Z /data/db.sqlite3
+docker compose up --detach
+```
