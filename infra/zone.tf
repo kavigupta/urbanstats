@@ -24,3 +24,17 @@ import {
   to       = cloudflare_zone_setting.settings[each.key]
   id       = "${local.zone_id}/${each.key}"
 }
+
+# Data centers fetch misses from one near the origin instead of each going to the origin. The first turns
+# that on and the second picks the smart topology.
+resource "cloudflare_argo_tiered_caching" "site" {
+  zone_id = local.zone_id
+  value   = "on"
+}
+
+resource "cloudflare_tiered_cache" "site" {
+  zone_id = local.zone_id
+  value   = "on"
+
+  depends_on = [cloudflare_argo_tiered_caching.site]
+}
