@@ -277,8 +277,11 @@ jobs:
           URBAN_STATS_TEST_TOTP: ${{ secrets.URBAN_STATS_TEST_TOTP }}
           CHECK_RUN_ID: ${{ job.check_run_id }}
       # The other lanes' logs reach the job log only after lane 0 finishes, so a timeout or cancellation would lose them
+      # Nothing reads these but people, so losing them shouldn't fail the job
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
+        timeout-minutes: 2
         with:
           name: lane-logs-${{ github.run_attempt }}-${{ strategy.job-index }}
           path: ${{ runner.temp }}/lane*.log
@@ -291,11 +294,14 @@ jobs:
           echo "name=${name:0:200}" >> $GITHUB_OUTPUT
       # The name carries the attempt so that a re-run keeps the earlier attempt's output, which may be all there is of a flake.
       # unit/test-output-directories.test.ts checks these paths. test-results must stay out, since it can hold typed passwords.
-      - uses: actions/upload-artifact@v4
+      - id: upload-e2e-output
+        uses: actions/upload-artifact@v4
         if: "!cancelled()"
+        continue-on-error: true
+        timeout-minutes: 2
         with:
           name: e2e-output-${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
-          path: |
+          path: &e2e-output-paths |
             react/a11y_only_failures
             react/changed_snapshots
             react/debug_logs
@@ -305,6 +311,13 @@ jobs:
             react/test_snapshots/**/*.error.png
             react/totp_wait_time
             react/videos
+      # GitHub sometimes never finalizes an artifact, and its name then stays taken, even with `overwrite`
+      # (https://github.com/actions/upload-artifact/issues/839). keep-newest-attempts reads 01 as attempt 1.
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.upload-e2e-output.outcome == 'failure' }}
+        with:
+          name: e2e-output-0${{ github.run_attempt }}-${{ steps.artifact-name.outputs.name }}
+          path: *e2e-output-paths
 
   merge-snapshots:
     runs-on: ubuntu-22.04

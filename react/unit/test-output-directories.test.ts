@@ -34,5 +34,5 @@ void test('CI uploads every test output directory except test-results', () => {
         .filter(path => path.startsWith('react/'))
         .map(path => path.split('/')[1])
     // Playwright writes typed passwords into test-results, and artifacts are public
-    assert.deepEqual(uploaded.sort(), outputs.filter(directory => directory !== 'test-results'))
+    assert.deepEqual([...new Set(uploaded)].sort(), outputs.filter(directory => directory !== 'test-results'))
 })
