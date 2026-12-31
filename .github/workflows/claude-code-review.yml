@@ -8,8 +8,9 @@ on:
 
 jobs:
   claude-review:
-    # Run if PR opened OR if someone comments /claude-review on a PR
-    # Important to check author association to prevent prompt injection attacks
+    # Runs when a maintainer opens a PR from this repo, or comments /claude-review on any PR.
+    # That comment is the first defense against prompt injection from a fork: look over the PR before making it.
+    # The bot's limited token and tools, below, are the second, in case something gets past you.
     if: |
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
