@@ -2,7 +2,6 @@ const layers = [
     // Only stacks against split dividers, since the map container is isolated
     'insetEditHandle',
     'juxtaorderDraggedRegion',
-    'juxtaorderDropTarget',
     'universeDropdown',
     'screenshotDim',
     'screenshotSpin',

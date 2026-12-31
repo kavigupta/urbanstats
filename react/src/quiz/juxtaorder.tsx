@@ -327,9 +327,9 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     const boxStyle = (cell: number): React.CSSProperties => ({
         minHeight: '1.75em',
         margin: '3px',
-        ...(drag !== undefined && cells[cell] === drag.region
-            ? { border: `2px solid ${colors.hueColors.blue}`, zIndex: zIndex.juxtaorderDropTarget, pointerEvents: 'none' }
-            : { border: `2px dashed ${colors.borderNonShadow}` }),
+        border: drag !== undefined && cells[cell] === drag.region
+            ? `2px solid ${colors.hueColors.blue}`
+            : `2px dashed ${colors.borderNonShadow}`,
         borderRadius: '0.5em',
     })
 
