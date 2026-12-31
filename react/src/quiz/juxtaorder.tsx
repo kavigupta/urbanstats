@@ -176,10 +176,6 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
 
     const tileRefs = useRef(new Map<number, HTMLDivElement>())
     const boardRef = useRef<HTMLDivElement>(null)
-    const center = (selector: string): [number, number] | undefined => {
-        const rect = boardRef.current!.querySelector(selector)?.getBoundingClientRect()
-        return rect && [rect.left + rect.width / 2, rect.top + rect.height / 2]
-    }
 
     // Tiles whose position changes animate from where they were, recorded here before the change
     const previousRects = useRef<Map<number, DOMRect> | undefined>(undefined)
@@ -212,19 +208,19 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         const height = tileRefs.current.get(current.region)!.offsetHeight
         const centerY = y + (0.5 - current.grabY) * height
         let target = -1
-        let targetY = Infinity
-        let targetX = Infinity
+        let best = Infinity
         cellsRef.current.forEach((_, cell) => {
-            const c = center(cell < numRegions ? `[data-slot="${cell}"]` : `[data-bank="${cell - numRegions}"]`)
-            if (c === undefined) {
+            const selector = cell < numRegions ? `[data-slot="${cell}"]` : `[data-bank="${cell - numRegions}"]`
+            const rect = boardRef.current!.querySelector(selector)?.getBoundingClientRect()
+            if (rect === undefined) {
                 return
             }
-            const [cx, cy] = c
-            const closer = cy === targetY
-                ? Math.abs(cx - x) < Math.abs(targetX - x)
-                : Math.abs(cy - centerY) < Math.abs(targetY - centerY)
-            if (closer) {
-                [target, targetX, targetY] = [cell, cx, cy]
+            const distance = Math.hypot(
+                Math.max(0, rect.left - x, x - rect.right),
+                Math.max(0, rect.top - centerY, centerY - rect.bottom),
+            )
+            if (distance < best) {
+                [target, best] = [cell, distance]
             }
         })
         if (target === -1 || target === cellsRef.current.indexOf(current.region)) {
@@ -331,9 +327,9 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     const boxStyle = (cell: number): React.CSSProperties => ({
         minHeight: '1.75em',
         margin: '3px',
-        border: drag !== undefined && cells[cell] === drag.region
-            ? `2px solid ${colors.hueColors.blue}`
-            : `2px dashed ${colors.borderNonShadow}`,
+        ...(drag !== undefined && cells[cell] === drag.region
+            ? { border: `2px solid ${colors.hueColors.blue}`, zIndex: zIndex.juxtaorderDropTarget, pointerEvents: 'none' }
+            : { border: `2px dashed ${colors.borderNonShadow}` }),
         borderRadius: '0.5em',
     })
 
