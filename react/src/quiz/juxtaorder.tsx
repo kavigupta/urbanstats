@@ -111,37 +111,48 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
 
 const slotEmoji = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣']
 
-// startSlots is the order when the drag began. Each move swaps only the dragged region and the target box's region from it
-interface Drag { region: number, startSlots: number[], startX: number, startY: number, x: number, y: number }
+// startCells is the placement when the drag began. Each move swaps the dragged region's cell with the target cell from it.
+// grabX and grabY are where the pointer is in the tile, as fractions of its size.
+interface Drag { region: number, startCells: Cells, grabX: number, grabY: number, x: number, y: number }
+
+// The region in each cell, if any: the numRegions slots, then the numRegions bank cells
+type Cells = (number | undefined)[]
+
+const bankColumns = 2
 
 export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): ReactNode {
     const colors = useColors()
-    // The regions are already shuffled, so they start in their own order
-    const [slots, setSlots] = useState(puzzle.regions.map((_, i) => i))
+    const [cells, setCells] = useState<Cells>([...puzzle.regions.map(() => undefined), ...puzzle.regions.map((_, i) => i)])
+    const slots = cells.slice(0, numRegions)
     const [history, setHistory] = useState<{ order: number[], results: boolean[] }[]>([])
     const solved = history.length > 0 && history[history.length - 1].results.every(x => x)
     const [drag, setDrag] = useState<Drag | undefined>(undefined)
 
     // Several pointer events can arrive before a rerender, so the handlers read and write these instead of the state
-    const slotsRef = useRef(slots)
+    const cellsRef = useRef(cells)
     const dragRef = useRef(drag)
     const updateDrag = (newDrag: Drag | undefined): void => {
         dragRef.current = newDrag
         setDrag(newDrag)
     }
 
-    const swapInto = (current: Drag, target: number): void => {
-        const newSlots = [...current.startSlots]
-        const from = newSlots.indexOf(current.region)
-        newSlots[from] = newSlots[target]
-        newSlots[target] = current.region
-        slotsRef.current = newSlots
-        setSlots(newSlots)
+    // A bank row is hidden once it is empty, but not mid-drag, so the board doesn't shift under the pointer
+    const occupied = (bankCell: number): boolean => cells[numRegions + bankCell] !== undefined || drag?.startCells[numRegions + bankCell] !== undefined
+    const bankRows = Array.from({ length: Math.ceil(numRegions / bankColumns) }, (_, row) => row)
+        .filter(row => puzzle.regions.some((_, bankCell) => Math.floor(bankCell / bankColumns) === row && occupied(bankCell)))
+    const bankRowOf = (bankCell: number): number | undefined => {
+        const row = bankRows.indexOf(Math.floor(bankCell / bankColumns))
+        return row === -1 ? undefined : row
     }
+    // A spacer row separates the bank from the slots
+    const slotRow = (slot: number): number => (bankRows.length > 0 ? bankRows.length + 1 : 0) + 2 * slot + 1
 
     const tileRefs = useRef(new Map<number, HTMLDivElement>())
     const boardRef = useRef<HTMLDivElement>(null)
-    const boxRect = (slot: number): DOMRect => boardRef.current!.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect()
+    const center = (selector: string): [number, number] | undefined => {
+        const rect = boardRef.current!.querySelector(selector)?.getBoundingClientRect()
+        return rect && [rect.left + rect.width / 2, rect.top + rect.height / 2]
+    }
 
     // Tiles whose position changes animate from where they were, recorded here before the change
     const previousRects = useRef<Map<number, DOMRect> | undefined>(undefined)
@@ -151,13 +162,19 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     useLayoutEffect(() => {
         const previous = previousRects.current
         previousRects.current = undefined
-        if (previous === undefined) {
-            return
-        }
+        const board = boardRef.current!.getBoundingClientRect()
         for (const [region, el] of tileRefs.current) {
-            const before = previous.get(region)
+            if (region === drag?.region) {
+                // Placed under the pointer here rather than in the render, since the tile's own position is only known after layout
+                const left = drag.x - drag.grabX * el.offsetWidth - board.left - el.offsetLeft
+                const top = drag.y - drag.grabY * el.offsetHeight - board.top - el.offsetTop
+                el.style.transform = `translate(${left}px, ${top}px) scale(1.05)`
+                continue
+            }
+            el.style.transform = ''
+            const before = previous?.get(region)
             const after = el.getBoundingClientRect()
-            if (region === drag?.region || before === undefined || (before.x === after.x && before.y === after.y)) {
+            if (before === undefined || (before.x === after.x && before.y === after.y)) {
                 continue
             }
             el.animate([{ transform: `translate(${before.x - after.x}px, ${before.y - after.y}px)` }, { transform: 'none' }], { duration: 150, easing: 'ease-out' })
@@ -165,24 +182,29 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     })
 
     const move = (current: Drag, x: number, y: number): void => {
-        // Move once the dragged tile's center is closer to another box's center than to its own
-        const from = slotsRef.current.indexOf(current.region)
-        const fromRect = boxRect(from)
-        const centerY = fromRect.top + fromRect.height / 2 + y - current.startY
-        const distances = slotsRef.current.map((_, i) => {
-            const rect = boxRect(i)
-            return Math.abs(rect.top + rect.height / 2 - centerY)
+        // Move to whichever cell is closest to the pointer horizontally and the tile's center vertically
+        const height = tileRefs.current.get(current.region)!.offsetHeight
+        const point = [x, y + (0.5 - current.grabY) * height]
+        let target = -1
+        let best = Infinity
+        cellsRef.current.forEach((_, cell) => {
+            const c = center(cell < numRegions ? `[data-slot="${cell}"]` : `[data-bank="${cell - numRegions}"]`)
+            const distance = c === undefined ? Infinity : Math.hypot(c[0] - point[0], c[1] - point[1])
+            if (distance < best) {
+                [target, best] = [cell, distance]
+            }
         })
-        const target = distances.indexOf(Math.min(...distances))
-        if (target === from) {
+        if (target === -1 || target === cellsRef.current.indexOf(current.region)) {
             updateDrag({ ...current, x, y })
             return
         }
+        const newCells = [...current.startCells]
+        const start = newCells.indexOf(current.region);
+        [newCells[start], newCells[target]] = [newCells[target], newCells[start]]
         recordRects()
-        swapInto(current, target)
-        const toRect = boxRect(target)
-        // Keep the dragged tile under the pointer now that its box has moved
-        updateDrag({ ...current, startX: current.startX + toRect.left - fromRect.left, startY: current.startY + toRect.top - fromRect.top, x, y })
+        cellsRef.current = newCells
+        setCells(newCells)
+        updateDrag({ ...current, x, y })
     }
 
     const drop = (): void => {
@@ -190,7 +212,11 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
         updateDrag(undefined)
     }
 
-    const tile = (region: number, slot: number): ReactNode => {
+    const placed = slots.every(region => region !== undefined)
+
+    const tile = (region: number): ReactNode => {
+        const cell = cells.indexOf(region)
+        const slot = cell < numRegions ? cell : -1
         const dragged = drag?.region === region
         const draggable = !solved
         return (
@@ -209,10 +235,11 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     if (!draggable || (e.target as HTMLElement).closest('button, summary, a, .maplibregl-pseudo-fullscreen') !== null || document.fullscreenElement !== null) {
                         return
                     }
-                    updateDrag({ region, startSlots: slotsRef.current, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY })
-                    // On the window, since until the tile captures the pointer it only sees moves over itself
                     const tileElement = e.currentTarget
                     tileElement.getAnimations().forEach((animation) => { animation.cancel() })
+                    const rect = tileElement.getBoundingClientRect()
+                    updateDrag({ region, startCells: cellsRef.current, grabX: (e.clientX - rect.left) / rect.width, grabY: (e.clientY - rect.top) / rect.height, x: e.clientX, y: e.clientY })
+                    // On the window, since until the tile captures the pointer it only sees moves over itself
                     const { pointerId, clientX: downX, clientY: downY } = e
                     const onMove = (ev: PointerEvent): void => {
                         if (ev.pointerId !== pointerId) {
@@ -246,46 +273,59 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     userSelect: 'none',
                     touchAction: 'none',
                     position: 'relative',
-                    gridColumn: 1,
-                    gridRow: 2 * slot + 1,
+                    gridColumn: slot === -1 ? (cell - numRegions) % bankColumns + 1 : '1 / -1',
+                    gridRow: slot === -1 ? bankRowOf(cell - numRegions)! + 1 : slotRow(slot),
                     margin: '3px',
                     padding: '0 0.25em',
                     borderRadius: '0.5em',
                     background: colors.unselectedButton,
                     color: colors.textMain,
-                    ...(dragged ? { zIndex: zIndex.juxtaorderDraggedRegion, transform: `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px) scale(1.05)`, boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)' } : {}),
+                    ...(dragged ? { zIndex: zIndex.juxtaorderDraggedRegion, boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)' } : {}),
                 }}
             >
                 <div style={{ width: '6em', flexShrink: 0, borderRadius: '0.25em', overflow: 'hidden' }}>
                     <QuizMap longname={puzzle.regions[region].longname} color={colors.hueColors.blue} attribution={true} interactive={false} padding={5} style={{ height: '4em' }} />
                 </div>
-                <div style={{ flex: 1, textAlign: 'center', padding: '0 0.5em' }}>{`${puzzle.regions[region].shortname}${slot === numRegions - 1 ? '.' : slot === 0 ? '' : ','}`}</div>
+                <div style={{ flex: 1, textAlign: 'center', padding: '0 0.5em', fontSize: slot === -1 ? '0.8em' : undefined }}>
+                    {`${puzzle.regions[region].shortname}${slot === -1 || slot === 0 ? '' : slot === numRegions - 1 ? '.' : ','}`}
+                </div>
                 {draggable && <DragHandle />}
             </div>
         )
     }
 
     const boxStyle: React.CSSProperties = {
-        minHeight: '3em',
+        minHeight: '1.75em',
+        margin: '3px',
         border: `2px dashed ${colors.borderNonShadow}`,
         borderRadius: '0.5em',
     }
 
-    // Tiles sit over the boxes, not in them, and stay in region order, so a swap changes only their grid rows and doesn't remount the maps.
+    // Tiles sit over the boxes, not in them, and stay in region order, so moving one changes only its grid cell and doesn't remount its map.
     const board = (marks: (boolean | undefined)[]): ReactNode => (
-        <div ref={boardRef} style={{ display: 'grid' }}>
+        <div ref={boardRef} style={{ display: 'grid', gridTemplateColumns: `repeat(${bankColumns}, minmax(0, 1fr))`, position: 'relative' }}>
+            {bankRows.length > 0 && (
+                <>
+                    <div style={{ gridColumn: '1 / -1', gridRow: `1 / ${bankRows.length + 1}`, borderRadius: '0.5em', background: mixWithBackground(colors.unselectedButton, 0.5, colors.background) }} />
+                    <div style={{ gridColumn: '1 / -1', gridRow: bankRows.length + 1, height: '0.5em' }} />
+                </>
+            )}
+            {puzzle.regions.map((_, bankCell) => {
+                const row = bankRowOf(bankCell)
+                return row === undefined ? null : <div key={`bank-${bankCell}`} data-bank={bankCell} style={{ ...boxStyle, gridColumn: bankCell % bankColumns + 1, gridRow: row + 1 }} />
+            })}
             {slots.map((_, i) => (
-                <div key={`box-${i}`} data-slot={i} style={{ ...boxStyle, gridColumn: 1, gridRow: 2 * i + 1 }} />
+                <div key={`box-${i}`} data-slot={i} style={{ ...boxStyle, gridColumn: '1 / -1', gridRow: slotRow(i) }} />
             ))}
             {puzzle.questions.map((question, i) => (
                 <div
                     key={`question-${i}`}
                     style={{
-                        padding: '0.5em 1em',
-                        margin: '0.25em 0',
+                        padding: '0.25em 1em',
+                        margin: '0.125em 0',
                         borderRadius: '0.5em',
-                        gridColumn: 1,
-                        gridRow: 2 * i + 2,
+                        gridColumn: '1 / -1',
+                        gridRow: slotRow(i) + 1,
                         display: 'flex',
                         alignItems: 'center',
                         gap: '1em',
@@ -305,18 +345,21 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                     </div>
                 </div>
             ))}
-            {puzzle.regions.map((_, region) => tile(region, slots.indexOf(region)))}
+            {puzzle.regions.map((_, region) => tile(region))}
         </div>
     )
 
     const confirm = (): void => {
-        const order = slots
+        const order = slots as number[]
         setHistory([...history, { order, results: puzzle.values.map((values, i) => values[order[i]] > values[order[i + 1]]) }])
     }
 
     // A pair compared on question i in a previous guess, in either order, is known
     const marks = puzzle.values.map((values, i) => {
         const [a, b] = [slots[i], slots[i + 1]]
+        if (a === undefined || b === undefined) {
+            return undefined
+        }
         const known = history.some(guess =>
             (guess.order[i] === a && guess.order[i + 1] === b) || (guess.order[i] === b && guess.order[i + 1] === a))
         return known ? values[a] > values[b] : undefined
@@ -339,8 +382,8 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     return (
         <PageTemplate>
             <div style={{ maxWidth: '40em', margin: 'auto' }}>
-                <h1 style={{ textAlign: 'center' }}>Juxtaörder</h1>
-                <p style={{ fontSize: '1.25em', textAlign: 'center' }}>Reörder to make all the pairwise comparisons true</p>
+                <h1 style={{ textAlign: 'center', margin: '0.25em 0' }}>Juxtaörder</h1>
+                <p style={{ fontSize: '1.25em', textAlign: 'center', margin: '0 0 0.5em' }}>Reörder to make all the pairwise comparisons true</p>
                 {board(marks)}
                 {solved
                     ? (
@@ -350,7 +393,7 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
                             </>
                         )
                     : (
-                            <button onClick={confirm} style={{ marginTop: '1em', padding: '0.5em 1em', width: '100%', fontWeight: 'bold' }}>
+                            <button onClick={confirm} disabled={!placed} style={{ marginTop: '0.5em', padding: '0.5em 1em', width: '100%', fontWeight: 'bold' }}>
                                 Submit
                             </button>
                         )}
