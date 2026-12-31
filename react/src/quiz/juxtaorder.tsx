@@ -17,6 +17,8 @@ const numRegions = 5
 
 export interface JuxtaorderPuzzle {
     debug: number
+    // The difficulty tiers the questions come from, as digits 1 to 5 in increasing order
+    difficulty: string
     // Slot i must beat slot i + 1 on questions[i]
     questions: string[]
     // Shuffled; values[i][j] is regions[j]'s value for questions[i], negated when that question is reversed, so the higher value always wins
@@ -38,10 +40,16 @@ function satisfies(order: number[], value: (question: number, geo: number) => nu
     return order.slice(1).every((geo, i) => value(i, order[i]) > value(i, geo))
 }
 
-export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle> {
+function normalizeDifficulty(difficulty: string | undefined): string {
+    return [...new Set((difficulty ?? '1').split(''))].sort().join('')
+}
+
+export async function sampleJuxtaorder(debug: number, difficultyParam: string | undefined): Promise<JuxtaorderPuzzle> {
+    const difficulty = normalizeDifficulty(difficultyParam)
+    const tiers = difficulty.split('').map(digit => Number(digit) - 1)
     const quiz = quiz_infinite.reduce((a, b) => a.juxtaVersion > b.juxtaVersion ? a : b)
-    const [tronches, data] = await Promise.all([
-        Promise.all(quiz.questionDistribution[0].map(chunk => loadProtobuf(chunk.path, 'QuizQuestionTronche'))),
+    const [tronchesByTier, data] = await Promise.all([
+        Promise.all(tiers.map(tier => Promise.all(quiz.questionDistribution[tier].map(chunk => loadProtobuf(chunk.path, 'QuizQuestionTronche'))))),
         loadProtobuf(`/quiz_sampling_info/${quiz.juxtaVersion}/data.gz`, 'QuizFullData'),
     ])
     const value = (stat: number, geo: number): number => data.stats[stat].stats![geo]
@@ -50,29 +58,51 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
         return statParents.get(path)?.group.parent.id ?? path
     }
 
-    const steps: Step[] = []
-    const stepsFrom = new Map<number, Step[]>()
-    for (const tronche of tronches) {
-        for (let i = 0; i < tronche.stat.length; i++) {
-            const [a, b, stat] = [tronche.geographyA[i], tronche.geographyB[i], tronche.stat[i]]
-            const [higher, lower] = value(stat, a) > value(stat, b) ? [a, b] : [b, a]
-            for (const step of [{ from: higher, to: lower, stat, reversed: false }, { from: lower, to: higher, stat, reversed: true }]) {
-                steps.push(step)
-                if (!stepsFrom.has(step.from)) {
-                    stepsFrom.set(step.from, [])
+    // Indexed by position in tiers
+    const steps = tronchesByTier.map(() => [] as Step[])
+    const stepsFrom = tronchesByTier.map(() => new Map<number, Step[]>())
+    tronchesByTier.forEach((tronches, t) => {
+        for (const tronche of tronches) {
+            for (let i = 0; i < tronche.stat.length; i++) {
+                const [a, b, stat] = [tronche.geographyA[i], tronche.geographyB[i], tronche.stat[i]]
+                const [higher, lower] = value(stat, a) > value(stat, b) ? [a, b] : [b, a]
+                for (const step of [{ from: higher, to: lower, stat, reversed: false }, { from: lower, to: higher, stat, reversed: true }]) {
+                    steps[t].push(step)
+                    if (!stepsFrom[t].has(step.from)) {
+                        stepsFrom[t].set(step.from, [])
+                    }
+                    stepsFrom[t].get(step.from)!.push(step)
                 }
-                stepsFrom.get(step.from)!.push(step)
             }
         }
-    }
+    })
 
-    const rng = seedrandom(`juxtaorder-${debug}`)
+    // Without the difficulty in the seed only for the default, so the default puzzles stay the same
+    const rng = seedrandom(difficulty === '1' ? `juxtaorder-${debug}` : `juxtaorder-${debug}-difficulty-${difficulty}`)
     const choose = <T,>(xs: T[]): T => xs[Math.floor(rng() * xs.length)]
+    const shuffle = <T,>(xs: T[]): T[] => {
+        const result = [...xs]
+        for (let i = result.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [result[i], result[j]] = [result[j], result[i]]
+        }
+        return result
+    }
+    // The tier of each question: every tier is used either floor or ceil of (questions / tiers) times
+    const tierAssignment = (): number[] => {
+        const numQuestions = numRegions - 1
+        if (tiers.length === 1) {
+            return Array.from({ length: numQuestions }, () => 0)
+        }
+        const extra = new Set(shuffle(tiers.map((_, t) => t)).slice(0, numQuestions % tiers.length))
+        return shuffle(tiers.flatMap((_, t) => Array.from({ length: Math.floor(numQuestions / tiers.length) + (extra.has(t) ? 1 : 0) }, () => t)))
+    }
     const perms = permutations(numRegions)
     for (let attempt = 0; attempt < 1_000_000; attempt++) {
-        const chain = [choose(steps)]
+        const assignment = tierAssignment()
+        const chain = [choose(steps[assignment[0]])]
         while (chain.length < numRegions - 1) {
-            const next = stepsFrom.get(chain[chain.length - 1].to)
+            const next = stepsFrom[assignment[chain.length]].get(chain[chain.length - 1].to)
             if (next === undefined) {
                 break
             }
@@ -92,15 +122,12 @@ export async function sampleJuxtaorder(debug: number): Promise<JuxtaorderPuzzle>
         if (numSolutions !== 1) {
             continue
         }
-        const shuffled = [...geos]
-        for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(rng() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
-        }
+        const shuffled = shuffle(geos)
         const longnames = shuffled.map(g => quiz.allGeographies[g])
         const articles = await loadArticlesFromPossibleSymlink(longnames)
         return {
             debug,
+            difficulty,
             questions: chain.map(({ stat, reversed }) => quiz.statQuestionNames[stat][reversed ? 1 : 0]),
             regions: articles.map((article, i) => ({ longname: longnames[i], shortname: article.shortname })),
             values: stats.map((_, i) => shuffled.map(g => signedValue(i, g))),
@@ -369,14 +396,14 @@ export function JuxtaorderPanel({ puzzle }: { puzzle: JuxtaorderPuzzle }): React
     const shareRef = useRef<HTMLButtonElement>(null)
     const produceSummary = (): Promise<[string, string]> => Promise.resolve([
         [
-            `Juxtaörder v3 debug ${puzzle.debug}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
+            `Juxtaörder v3 debug ${puzzle.debug}${puzzle.difficulty === '1' ? '' : ` Difficulty ${puzzle.difficulty.split('').join('&')}`}: ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
             '',
             ...history.map(guess => guess.order.map((region, i) => [
                 slotEmoji[slots.indexOf(region)],
                 ...(i < guess.results.length ? [guess.results[i] ? colors.juxtastat.correctEmoji : colors.juxtastat.incorrectEmoji] : []),
             ].join('')).join('')),
         ].join('\n'),
-        `https://urbanstats.org/juxtaörder.html?debug=${puzzle.debug}`,
+        `https://urbanstats.org/juxtaörder.html?debug=${puzzle.debug}${puzzle.difficulty === '1' ? '' : `&difficulty=${puzzle.difficulty}`}`,
     ])
 
     return (

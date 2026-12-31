@@ -248,6 +248,7 @@ const snapshotDiffViewerSchema = z.object({
 
 const juxtaorderSchema = z.object({
     debug: z.optional(z.coerce.number().int()),
+    difficulty: z.optional(z.string().regex(/^[1-5]+$/)),
 })
 
 // Percent-encoded, as URL.pathname gives it
@@ -514,7 +515,7 @@ export function urlFromPageDescriptor(pageDescriptor: ExceptionalPageDescriptor)
             break
         case 'juxtaorder':
             pathname = juxtaorderPathname
-            searchParams = { debug: pageDescriptor.debug?.toString() }
+            searchParams = { debug: pageDescriptor.debug?.toString(), difficulty: pageDescriptor.difficulty }
     }
     // eslint-disable-next-line no-restricted-syntax -- Core navigation functions
     const result = new URL(window.location.origin)
@@ -922,7 +923,7 @@ export async function loadPageDescriptor(newDescriptor: PageDescriptor, settings
         case 'juxtaorder': {
             const { sampleJuxtaorder, JuxtaorderPanel } = await import('../quiz/juxtaorder')
             return {
-                pageData: { kind: 'juxtaorder', puzzle: await sampleJuxtaorder(newDescriptor.debug ?? 0), panel: JuxtaorderPanel },
+                pageData: { kind: 'juxtaorder', puzzle: await sampleJuxtaorder(newDescriptor.debug ?? 0, newDescriptor.difficulty), panel: JuxtaorderPanel },
                 newPageDescriptor: newDescriptor,
                 effects: () => undefined,
             }
