@@ -183,9 +183,13 @@ jobs:
     steps:
       - *checkout
       - uses: ./.github/actions/node_modules
+      # Forks' PRs don't get the secrets that quiz_auth needs. To run it on one, review the PR's code, since it can read
+      # those secrets, then push its branch to this repo and open a PR from there.
       - id: set-matrix
-        run: echo "matrix=$(npx tsx test/scripts/list-e2e-tests.ts --test-durations='${{ vars.E2E_TEST_DURATIONS }}')" >> $GITHUB_OUTPUT
+        run: echo "matrix=$(npx tsx test/scripts/list-e2e-tests.ts --test-durations='${{ vars.E2E_TEST_DURATIONS }}' --ignore="$IGNORE")" >> $GITHUB_OUTPUT
         working-directory: react
+        env:
+          IGNORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'test/quiz_auth_*.spec.ts' || '' }}
 
   e2e:
     runs-on: ubuntu-22.04
