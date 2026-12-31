@@ -13,6 +13,8 @@ REPO = "git@github.com:densitydb/densitydb.github.io.git"
 def synchronize():
     # pull the latest changes from the remote repo
     subprocess.run(["git", "pull", "origin", "main"], cwd=LOCAL_REPO, check=True)
+    # rsync leaves deleted files in place, and a leftover workflow would run
+    shutil.rmtree(f"{PATH}/.github/workflows", ignore_errors=True)
     # copy the files from the local repo to the site folder, using rsync
     subprocess.run(
         [

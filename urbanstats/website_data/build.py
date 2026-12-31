@@ -363,16 +363,16 @@ def build_urbanstats(
     shutil.copy("icons/main/duplicate.png", f"{site_folder}/")
     shutil.copy("icons/main/arrow-right.png", f"{site_folder}/")
 
-    os.makedirs(f"{site_folder}/.github/workflows", exist_ok=True)
+    # So that workflows removed from this repo stop running there
+    shutil.rmtree(f"{site_folder}/.github/workflows", ignore_errors=True)
+    os.makedirs(f"{site_folder}/.github/workflows")
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
     ).stdout.strip()
     for workflow in [
         "update-retrostat.yml",
-        "apply-cloudflare-config.yml",
-        "deploy-cf-og-worker.yml",
+        "deploy-cloudflare.yml",
         "deploy-persistent.yml",
-        "deploy-r2.yml",
     ]:
         with open(f"site_workflows/{workflow}") as f_workflow:
             contents = f_workflow.read()
