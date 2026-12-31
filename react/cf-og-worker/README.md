@@ -52,10 +52,10 @@ origin rather than openfreemap. The card screenshot tests point it at a snapshot
 
 # Deploying
 
-[`site_workflows/deploy-cf-og-worker.yml`](../../site_workflows/deploy-cf-og-worker.yml)
+The `worker` job in [`site_workflows/deploy-cloudflare.yml`](../../site_workflows/deploy-cloudflare.yml)
 is copied into the site repository by
 [`urbanstats/website_data/build.py`](../../urbanstats/website_data/build.py) along with the rest of
-the site, and runs *there*, after that repo's `Deploy to R2` workflow. `build.py` substitutes the urbanstats
+the site, and runs *there*, after the `site` job has uploaded the site to R2. `build.py` substitutes the urbanstats
 commit it is building from into the workflow's `ref`, so the Worker is deployed from the same code
 as the site it fronts. Building the site from a commit that is not pushed to urbanstats fails that
 checkout rather than deploying a mismatched Worker.
