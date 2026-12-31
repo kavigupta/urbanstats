@@ -1,0 +1,6 @@
+{$SITE_ADDRESSES} {
+	reverse_proxy app:8000 {
+		# Requests wait for the app instead of failing while a deploy restarts it
+		lb_try_duration 15s
+	}
+}

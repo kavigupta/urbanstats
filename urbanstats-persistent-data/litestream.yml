@@ -1,0 +1,21 @@
+# Healthchecks.io posts in Discord when these pings stop. Litestream only sends them while backups succeed.
+heartbeat-url: ${LITESTREAM_HEARTBEAT_URL}
+heartbeat-interval: 5m
+
+snapshot:
+  interval: 24h
+  # Longer than the 30-day lock in infra/persistent_backups.tf, which rejects earlier deletes
+  retention: 744h
+
+dbs:
+  - path: /data/db.sqlite3
+    # Each interval with writes uploads a file, and R2 bills per upload.
+    monitor-interval: 10s
+    replica:
+      type: s3
+      bucket: urbanstats-persistent-backups
+      path: encrypted
+      endpoint: ${LITESTREAM_ENDPOINT}
+      region: auto
+      # Cloudflare doesn't keep this key, so a token with access to the bucket can't read the backups
+      sse-customer-key: ${LITESTREAM_ENCRYPTION_KEY}

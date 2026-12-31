@@ -3,7 +3,7 @@ import { expect, Page } from '@playwright/test'
 import { constantCategories } from '../src/urban-stats-script/documentation-category'
 
 import { nthEditor, waitForSelectionChange } from './editor_test_utils'
-import { loaded, screencap, target, test, urbanstatsFixture } from './test_utils'
+import { loaded, screencap, target, test, urbanstatsFixture, waitForLoading } from './test_utils'
 
 function describeSelection(page: Page): Promise<{ isCollapsed: boolean, anchor: string, focus: string, activeElement: string }> {
     return page.evaluate(() => {
@@ -24,11 +24,13 @@ urbanstatsFixture('uss documentation', `${target}/uss-documentation.html`, loade
         const result = page.locator('#test-editor-panel').first().locator('#test-editor-result')
         // Results rerender the editor and reset its selection, which can race with the next key or click
         const expectOriginal = async (): Promise<void> => {
+            await waitForLoading(page)
             await expect.poll(() => nthEditor(page, 0).textContent()).not.toBe(placeholder)
             await expect(result).toHaveText('22')
             await waitForSelectionChange(page)
         }
         const expectCleared = async (): Promise<void> => {
+            await waitForLoading(page)
             await expect.poll(() => nthEditor(page, 0).textContent()).toBe(placeholder)
             await expect(result).toHaveText('null')
             await waitForSelectionChange(page)
@@ -62,9 +64,6 @@ urbanstatsFixture('uss documentation', `${target}/uss-documentation.html`, loade
     })
 
     test('documentation screenshot collapsed', async ({ page }, testInfo) => {
-        // waitForLoading doesn't wait for the editors' results
-        await expect(page.locator('#test-editor-result').first()).toBeVisible()
-        await expect(page.locator('#test-editor-panel:not(:has(#test-editor-result))')).toHaveCount(0)
         await screencap(page, testInfo)
     })
 

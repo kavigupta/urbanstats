@@ -141,7 +141,17 @@ export function rangesEqual(first: Range | null, second: Range | null): boolean 
     return first?.start === second?.start && first?.end === second?.end
 }
 
-export function setRange(editor: HTMLElement, newRange: Range | null): void {
+/** Shift+arrow moves the focus end, which is the start of a backward selection. */
+export function isSelectionBackward(): boolean {
+    const selection = window.getSelection()
+    if (selection?.rangeCount !== 1) {
+        return false
+    }
+    const range = selection.getRangeAt(0)
+    return selection.anchorNode !== range.startContainer || selection.anchorOffset !== range.startOffset
+}
+
+export function setRange(editor: HTMLElement, newRange: Range | null, backward: boolean): void {
     const currentRange = getRange(editor)
 
     if (rangesEqual(currentRange, newRange)) {
@@ -160,8 +170,8 @@ export function setRange(editor: HTMLElement, newRange: Range | null): void {
         editor.focus()
     }
 
-    const [anchorNode, anchorOffset] = getContainerOffset(editor, newRange.start)
-    const [focusNode, focusOffset] = getContainerOffset(editor, newRange.end)
+    const [anchorNode, anchorOffset] = getContainerOffset(editor, backward ? newRange.end : newRange.start)
+    const [focusNode, focusOffset] = getContainerOffset(editor, backward ? newRange.start : newRange.end)
 
     selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset)
 }

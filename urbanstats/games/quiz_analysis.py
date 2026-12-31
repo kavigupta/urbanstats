@@ -1,3 +1,4 @@
+import os
 import sqlite3
 import subprocess
 import tempfile
@@ -84,9 +85,16 @@ def open_connection():
     tf = tempfile.mktemp(suffix=".sqlite3")
     subprocess.check_call(
         [
-            "scp",
-            "root@persistent.urbanstats.org:/root/urbanstats-persistent-data/db.sqlite3",
+            "litestream",
+            "restore",
+            "-config",
+            os.path.join(
+                os.path.dirname(__file__),
+                "../../urbanstats-persistent-data/litestream.yml",
+            ),
+            "-o",
             tf,
+            "/data/db.sqlite3",
         ]
     )
     conn = sqlite3.connect(tf)

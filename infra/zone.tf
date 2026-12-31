@@ -4,7 +4,7 @@ locals {
     always_use_https = "on"
     # 0 respects the origin's Cache-Control.
     browser_cache_ttl = 0
-    # Not strict, which would reject GitHub's certificate once it expires on 2027-01-26.
+    # Not strict, so GitHub Pages still works as a fallback after its certificate expires on 2027-01-26.
     ssl = "full"
     # Stops Cloudflare from moving ssl to strict by itself.
     ssl_automatic_mode = "custom"

@@ -1,0 +1,53 @@
+#cloud-config
+# Only runs on first boot, so changes don't reach a server that already exists.
+
+# For root, the default user in RamNode's image.
+ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFwh3PHxWhY5hokzWmmPxc+2HDTPsTpVivhhqdXREBmg kavi@teroknor
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN+J7QYnWpWRGLLOe68ToYjWHxhw2TpqsrP6DlQZHNvb kavi@unimatrix
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN4lfJOJfAPtyy17PV7d3KMsruEsFCe6Q0PgoM4vvlQa luke
+  # Its private half is a GitHub secret. It can only deploy a commit from main, not read or change the database.
+  - restrict,command="/usr/local/bin/deploy" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIkljBx6z1xT0Dm67jLSnC847HVAGm5f59S5OYlYdLQe github-deploy
+ssh_pwauth: false
+
+write_files:
+  - path: /usr/local/bin/deploy
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # A maintainer names any commit as the argument. The GitHub key can't pass one, only ask for a commit on main.
+      set -e
+      commit=${1:-$SSH_ORIGINAL_COMMAND}
+      [[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "usage: deploy <full commit SHA>"; exit 1; }
+      cd /root/urbanstats
+      git fetch --quiet origin main
+      git fetch --quiet origin "$commit"
+      if [ -z "$1" ] && ! git merge-base --is-ancestor "$commit" origin/main; then
+        echo "::error::$commit is not on main, so the API was not deployed. To deploy it anyway: ssh root@persistent.urbanstats.org deploy $commit"
+        exit 1
+      fi
+      git checkout --quiet --force --detach "$commit"
+      exec urbanstats-persistent-data/deploy.sh
+  # The default driver never deletes old logs.
+  - path: /etc/docker/daemon.json
+    content: '{"log-driver": "local"}'
+  - path: /etc/apt/apt.conf.d/60unattended-upgrades-local
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "09:00";
+
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
+packages:
+  - docker.io
+  - docker-cli
+  - docker-compose
+  - unattended-upgrades
+  - git
+
+runcmd:
+  - git clone --filter=tree:0 --sparse https://github.com/kavigupta/urbanstats.git /root/urbanstats
+  - git -C /root/urbanstats sparse-checkout set urbanstats-persistent-data

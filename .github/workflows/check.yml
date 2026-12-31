@@ -395,6 +395,15 @@ jobs:
         run: python -m pytest --cov=. --cov-report=xml --cov-report=term-missing tests
         if: "!cancelled()"
 
+  persistent-container:
+    runs-on: ubuntu-22.04
+    env:
+      SPARSE_CHECKOUT: |
+        /urbanstats-persistent-data/*
+    steps:
+      - *checkout
+      - run: urbanstats-persistent-data/test_container.sh
+
   # Sink job so that github can gate PR merge
   tests-passed:
     runs-on: ubuntu-22.04
@@ -403,6 +412,7 @@ jobs:
       - lint
       - run-unit-tests
       - e2e
+      - persistent-container
     steps:
       - name: Tests Failed
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}

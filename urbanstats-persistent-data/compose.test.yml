@@ -1,0 +1,24 @@
+# Added by test_container.sh. The s3 service stands in for R2.
+services:
+  s3:
+    image: chrislusf/seaweedfs:4.59
+    command: mini -dir=/data -bucket=urbanstats-persistent-backups
+    environment:
+      AWS_ACCESS_KEY_ID: key
+      AWS_SECRET_ACCESS_KEY: secret
+    volumes:
+      - s3:/data
+
+  litestream:
+    # Litestream refuses to send its encryption key over HTTP except to localhost
+    network_mode: service:s3
+    depends_on:
+      - s3
+
+  caddy:
+    # Some of GitHub's runners have a proxy listening on 127.0.0.2:443
+    ports: !override
+      - "8443:443"
+
+volumes:
+  s3:

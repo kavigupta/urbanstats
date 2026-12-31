@@ -1,0 +1,27 @@
+name: Deploy persistent data server
+
+# Deploys the commit that built the site, which build.py writes in below.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy-persistent
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      # The server treats the command as a commit to deploy. See infra/persistent/cloud-init.yml in urbanstats.
+      - name: Deploy
+        env:
+          DEPLOY_KEY: ${{ secrets.PERSISTENT_DEPLOY_KEY }}
+          HOST_KEY: persistent.urbanstats.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILEjUEY3sSakXL+DkHSP9enPY/z3pCptxJrA5OmBtl7F
+        run: |
+          (umask 077; base64 --decode <<< "$DEPLOY_KEY" > "$RUNNER_TEMP/key")
+          echo "$HOST_KEY" > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$RUNNER_TEMP/key" -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o ServerAliveInterval=30 \
+            root@persistent.urbanstats.org $URBANSTATS_REF

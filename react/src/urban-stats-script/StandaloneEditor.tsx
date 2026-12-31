@@ -5,6 +5,7 @@
 
 import React, { ReactNode, useEffect, useRef, useState } from 'react'
 
+import { TestUtils } from '../utils/TestUtils'
 import { UndoRedoOptions, useUndoRedo } from '../utils/useUndoRedo'
 
 import { Editor } from './Editor'
@@ -77,7 +78,9 @@ export function useStandaloneEditorState<Selection>({ ident, getCode, onChange, 
             return
         }
 
+        TestUtils.shared.startLoading('StandaloneEditor')
         const exec = await executeAsync({ descriptor: { kind: 'generic' }, stmts })
+            .finally(() => { void TestUtils.shared.finishLoading('StandaloneEditor') })
 
         if (version === ussVersion.current) {
             // avoid race conditions

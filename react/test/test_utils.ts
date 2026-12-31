@@ -131,7 +131,7 @@ export const test = base.extend<{ allowedPageErrors: string[] }>({
         if (testInfo.status !== testInfo.expectedStatus || pageErrors.length > 0 || failTestConsoleMessages.length > 0) {
             // First, since the screenshot throws if the page has closed
             await saveDebugLog(page, testInfo)
-            await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${testInfo.title}.error.png`), fullPage: true })
+            await page.screenshot({ path: path.join(snapshotsFolder(testInfo), `${titleForFileName(testInfo)}.error.png`), fullPage: true })
         }
         expect(pageErrors).toEqual([])
         expect(failTestConsoleMessages).toEqual([])
@@ -166,7 +166,7 @@ async function saveDebugLog(page: Page, testInfo: TestInfo): Promise<void> {
         console.warn('No page could provide the debug log')
         return
     }
-    const file = path.join('debug_logs', path.basename(testInfo.titlePath[0], '.spec.ts'), `${testInfo.title}.txt`)
+    const file = path.join('debug_logs', path.basename(testInfo.titlePath[0], '.spec.ts'), `${titleForFileName(testInfo)}.txt`)
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, text)
 }
@@ -189,9 +189,14 @@ export function snapshotsFolder(testInfo: TestInfo): string {
     return path.join('test_snapshots', path.basename(testInfo.titlePath[0], '.spec.ts'), 'Chrome')
 }
 
+// actions/upload-artifact fails on any path with one of these characters
+export function titleForFileName(testInfo: TestInfo): string {
+    return testInfo.title.replaceAll(/[":<>|*?]/g, '-')
+}
+
 function screenshotPath(testInfo: TestInfo, suffix = ''): string {
     screenshotNumber++
-    return path.join(snapshotsFolder(testInfo), `${testInfo.title}${suffix}-${screenshotNumber}.png`)
+    return path.join(snapshotsFolder(testInfo), `${titleForFileName(testInfo)}${suffix}-${screenshotNumber}.png`)
 }
 
 /** Puts a file the browser never wrote in front of the snapshot comparison. */

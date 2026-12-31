@@ -1,0 +1,51 @@
+name: urbanstats-persistent
+
+services:
+  app:
+    build: .
+    restart: always
+    volumes:
+      - db:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/retrostat/get_per_question_stats?week=1')"]
+      start_period: 30s
+      start_interval: 1s
+
+  litestream:
+    image: litestream/litestream:0.5.21
+    # The app's user, so that both can write the database's WAL files
+    user: "1000:1000"
+    command: replicate
+    restart: always
+    environment:
+      LITESTREAM_ENDPOINT: ${LITESTREAM_ENDPOINT:?see infra/README.md}
+      LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:?see infra/README.md}
+      LITESTREAM_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:?see infra/README.md}
+      LITESTREAM_ENCRYPTION_KEY: ${LITESTREAM_ENCRYPTION_KEY:?see infra/README.md}
+      LITESTREAM_HEARTBEAT_URL: ${LITESTREAM_HEARTBEAT_URL:?see infra/README.md}
+    volumes:
+      - db:/data
+      - ./litestream.yml:/etc/litestream.yml:ro
+    depends_on:
+      app:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: always
+    environment:
+      SITE_ADDRESSES: ${SITE_ADDRESSES:-persistent.urbanstats.org, s.urbanstats.org}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - certificates:/data
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  db:
+  certificates:
