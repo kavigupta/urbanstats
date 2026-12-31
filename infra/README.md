@@ -4,8 +4,8 @@ OpenTofu config for the `urbanstats.org` zone and the R2 bucket the site is serv
 rather than in the dashboard, since the next apply reverts dashboard edits to them. The embed Worker and its routes are
 in [`react/cf-og-worker/wrangler.toml`](../react/cf-og-worker/wrangler.toml) instead.
 
-Every site deploy applies this, from the commit the site was built from. See
-[`site_workflows/apply-cloudflare-config.yml`](../site_workflows/apply-cloudflare-config.yml), which
+Every site deploy applies this, from the commit the site was built from. See the
+`config` job in [`site_workflows/deploy-cloudflare.yml`](../site_workflows/deploy-cloudflare.yml), which
 stops if the plan would delete anything. Apply a deletion by hand before deploying it.
 
 Apply changes to R2 buckets by hand before deploying them too. The token in the site repository only has R2 Read,
