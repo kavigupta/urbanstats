@@ -190,6 +190,13 @@ def create_react_jsons() -> None:
         )
 
 
+def output_search_index_hash(site_folder: str) -> None:
+    with open(f"{site_folder}/index/pages_all.zst", "rb") as f:
+        index_hash = hashlib.sha256(f.read()).hexdigest()[:16]
+    with open("react/src/data/search_index_hash.ts", "w") as f_hash:
+        output_typescript(index_hash, f_hash)
+
+
 def build_react_site(site_folder: str, mode: str) -> None:
     if mode != "ci":
         # In ci, we cache the node_modules
@@ -200,6 +207,9 @@ def build_react_site(site_folder: str, mode: str) -> None:
         )
 
     create_react_jsons()
+    if mode != "ci":
+        # CI's site folder has no data, so it uses the committed hash
+        output_search_index_hash(site_folder)
     build_map_style(site_folder)
 
     subprocess.run(

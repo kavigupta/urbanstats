@@ -7,7 +7,7 @@ import { searchIconLink, typesInOrder } from '../navigation/links'
 import { useColors } from '../page_template/colors'
 import { useSettings } from '../page_template/settings'
 import '../common.css'
-import { SearchResult, SearchParams, getIndexCacheKey, SearchIndexConfig } from '../search'
+import { SearchResult, SearchParams, SearchIndexConfig } from '../search'
 import type { SearchWorkerInputMessage, SearchWorkerOutputMessage, SearchWorkerStatus } from '../searchWorker'
 import { Universe, useUniverse } from '../universe'
 import { GeographyKind } from '../urban-stats-script/workerManager'
@@ -39,21 +39,20 @@ export function SearchBox(props: {
     const statsUniverse = props.statisticLink && (universe ?? 'allUniverses')
 
     // Keep these in sync
-    const cacheKeyPromise = useMemo(() => getIndexCacheKey(), [])
     const searchWorker = useRef<SearchWorker | undefined>()
-    const searchWorkerConfig = useRef<AsyncConfig | undefined>()
+    const searchWorkerConfig = useRef<SearchIndexConfig | undefined>()
     const searchFocused = useRef(false)
 
     const [workerStatusProperty, setWorkerStatusProperty] = useState(defaultWorkerStatusProperty)
     const workerStatus = workerStatusProperty.use()
 
     const createSearchWorkerIfNeeded = useCallback(() => {
-        if (searchWorker.current === undefined || searchWorkerConfig.current?.cacheKeyPromise !== cacheKeyPromise || searchWorkerConfig.current.statsUniverse !== statsUniverse) {
-            searchWorker.current = createSearchWorker({ cacheKeyPromise, statsUniverse })
-            searchWorkerConfig.current = { cacheKeyPromise, statsUniverse }
+        if (searchWorker.current === undefined || searchWorkerConfig.current?.statsUniverse !== statsUniverse) {
+            searchWorker.current = createSearchWorker({ statsUniverse })
+            searchWorkerConfig.current = { statsUniverse }
             setWorkerStatusProperty(searchWorker.current.status)
         }
-    }, [cacheKeyPromise, statsUniverse])
+    }, [statsUniverse])
 
     const doSearch = useMemo(() => {
         return async (sq: string): Promise<SearchResult[]> => {
@@ -175,12 +174,9 @@ interface SearchWorker {
     indexBuilt: Promise<void>
 }
 
-type AsyncConfig = Omit<SearchIndexConfig, 'cacheKey'> & { cacheKeyPromise: Promise<string | undefined> }
-
-function createSearchWorker(config: AsyncConfig): SearchWorker {
+function createSearchWorker(config: SearchIndexConfig): SearchWorker {
     const worker = new Worker(new URL('../searchWorker', import.meta.url), { name: `${debugTabId}/search` })
-    const { cacheKeyPromise, ...configWithoutPromise } = config
-    const configured = cacheKeyPromise.then((cacheKey) => { worker.postMessage({ type: 'configure', config: { ...configWithoutPromise, cacheKey } } satisfies SearchWorkerInputMessage) })
+    worker.postMessage({ type: 'configure', config } satisfies SearchWorkerInputMessage)
     debugPerformance(`Requested new search worker at timestamp ${Date.now()}`)
     const messageQueue: ((results: SearchResult[]) => void)[] = []
     const statusProperty = new Property<SearchWorkerStatus>({ status: 'loading', message: 'Spawning worker...' })
@@ -201,7 +197,6 @@ function createSearchWorker(config: AsyncConfig): SearchWorker {
     })
     const result: SearchWorker = {
         executeSearch: async (params) => {
-            await configured
             worker.postMessage({ type: 'search', params } satisfies SearchWorkerInputMessage)
             return new Promise((resolve) => {
                 messageQueue.push(resolve)

@@ -6,9 +6,8 @@ function isChunk(url: string): boolean {
     return url.includes('/scripts/') && url.endsWith('.js') && !url.endsWith('/scripts/index.js') && !url.endsWith('/scripts/loading.js')
 }
 
-// The search index HEADs the entry and the page for its cache key, so only loads count
 function loadOf(path: string): (request: Request) => boolean {
-    return request => request.method() === 'GET' && request.url().endsWith(path)
+    return request => request.url().endsWith(path)
 }
 
 const loadOfEntry = loadOf('/scripts/index.js')
