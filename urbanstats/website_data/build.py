@@ -301,6 +301,7 @@ def build_urbanstats(
         "statistic",
         "random",
         "about",
+        "papacy",
         "data-credit",
         "uss-documentation",
         "mapper",

@@ -161,6 +161,8 @@ function PageRouter({ pageData }: { pageData: PageData }): ReactNode {
             return <IndexPanel />
         case 'about':
             return <AboutPanel />
+        case 'papacy':
+            return <pageData.panel />
         case 'dataCredit':
             return <pageData.dataCreditPanel />
         case 'ussDocumentation':
