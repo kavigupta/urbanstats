@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import type { PapacyPanel } from '../components/PapacyPanel'
 import { applySettingsParamSettings, settingsConnectionConfig } from '../components/QuerySettingsConnection'
 import type { ArticlePanel } from '../components/article-panel'
 import type { ComparisonPanel } from '../components/comparison-panel'
@@ -257,6 +258,7 @@ export const pageDescriptorSchema = z.union([
     z.object({ kind: z.literal('random') }).and(randomSchema),
     z.object({ kind: z.literal('index') }),
     z.object({ kind: z.literal('about') }),
+    z.object({ kind: z.literal('papacy') }),
     z.object({ kind: z.literal('dataCredit'), hash: z.string() }),
     z.object({ kind: z.literal('ussDocumentation') }).and(ussDocumentationSchema),
     z.object({ kind: z.literal('quiz') }).and(quizSchema),
@@ -288,6 +290,7 @@ export type PageData =
     | { kind: 'statistic', settings: StatSettings, title: string, statisticPanel: typeof StatisticPanel, counts: CountsByUT }
     | { kind: 'index' }
     | { kind: 'about' }
+    | { kind: 'papacy', panel: typeof PapacyPanel }
     | { kind: 'dataCredit', dataCreditPanel: typeof DataCreditPanel }
     | { kind: 'ussDocumentation', ussDocumentationPanel: typeof USSDocumentationPanel, doc?: ConstantCategory, hash?: string }
     | { kind: 'quiz', quizDescriptor: QuizDescriptor, quiz: QuizQuestionsModel, parameters: string, todayName?: string, quizPanel: typeof QuizPanel }
@@ -333,6 +336,8 @@ export function pageDescriptorFromURL(url: URL): PageDescriptor {
             return { kind: 'mapper', ...mapperSchemaForParams.parse(params) }
         case '/about.html':
             return { kind: 'about' }
+        case '/papacy.html':
+            return { kind: 'papacy' }
         case '/data-credit.html':
             return { kind: 'dataCredit', hash: url.hash }
         case '/uss-documentation.html':
@@ -412,6 +417,10 @@ export function urlFromPageDescriptor(pageDescriptor: ExceptionalPageDescriptor)
             break
         case 'about':
             pathname = '/about.html'
+            searchParams = {}
+            break
+        case 'papacy':
+            pathname = '/papacy.html'
             searchParams = {}
             break
         case 'dataCredit':
@@ -682,6 +691,13 @@ export async function loadPageDescriptor(newDescriptor: PageDescriptor, settings
         case 'about':
             return { pageData: newDescriptor, newPageDescriptor: newDescriptor, effects: () => undefined }
 
+        case 'papacy':
+            return {
+                pageData: { ...newDescriptor, panel: (await import('../components/PapacyPanel')).PapacyPanel },
+                newPageDescriptor: newDescriptor,
+                effects: () => undefined,
+            }
+
         case 'dataCredit':
             return {
                 pageData: {
@@ -909,6 +925,7 @@ export function pageTitle(pageData: PageData): string {
     switch (pageData.kind) {
         case 'initialLoad':
         case 'index':
+        case 'papacy':
             return 'Urban Stats'
         case 'about':
             return 'About Urban Stats'
