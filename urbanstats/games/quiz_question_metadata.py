@@ -35,17 +35,23 @@ class QuizQuestionDescriptor:
     collection: QuizQuestionCollection
     difficulty_multiplier_val: float | None = None
     exclude_geography_types: tuple[str, ...] = ()
+    # How often to ask this, relative to the other statistics in its collection
+    weight: float = 1.0
 
     def __post_init__(self):
         if isinstance(self.name, str):
             object.__setattr__(self, "name", QuizQuestionName.from_higher(self.name))
 
     @classmethod
-    def several(cls, collection, key_to_name, difficulty_multipliers=None):
+    def several(
+        cls, collection, key_to_name, difficulty_multipliers=None, *, weight=1.0
+    ):
         if difficulty_multipliers is None:
             difficulty_multipliers = {}
         return {
-            key: cls(name, collection, difficulty_multipliers.get(key, None))
+            key: cls(
+                name, collection, difficulty_multipliers.get(key, None), weight=weight
+            )
             for key, name in key_to_name.items()
         }
 
@@ -76,6 +82,9 @@ HEALTH_IHME = QuizQuestionCollection(
     "Health IHME", difficulty_multiplier=1.5, weight_entire_collection=2
 )
 INCOME = QuizQuestionCollection("Income", difficulty_multiplier=0.6)
+# Each country has its own version of every income question, in its own currency, so the versions
+# share one question's weight, split by population
+INCOME_WEIGHT_BY_COUNTRY = {"USA": 0.83, "Canada": 0.10, "Australia": 0.07}
 INCOME_MEDIAN = QuizQuestionCollection("Income Median", difficulty_multiplier=0.6)
 POVERTY = QuizQuestionCollection("Poverty", difficulty_multiplier=0.6)
 EDUCATION_LEVEL = QuizQuestionCollection("Education Level", difficulty_multiplier=0.5)

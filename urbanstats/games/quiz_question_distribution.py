@@ -61,21 +61,29 @@ def compute_geo_target(
 
 
 def compute_stat_target(qqp: QuizQuestionPossibilities) -> np.ndarray:
-    collections = collections_each(qqp)
-    count_collections = Counter(collections)
+    descriptors = descriptors_each(qqp)
+    collection_sizes: Counter = Counter()
+    for d in descriptors:
+        collection_sizes[d.collection] += d.weight
     stat_target = np.array(
-        [c.weight_entire_collection / count_collections[c] ** 0.1 for c in collections]
+        [
+            d.weight
+            * d.collection.weight_entire_collection
+            / collection_sizes[d.collection] ** 0.1
+            for d in descriptors
+        ]
     )
     stat_target /= stat_target.sum()
     return stat_target
 
 
+def descriptors_each(qqp: QuizQuestionPossibilities) -> List[Any]:
+    descriptor_map = {col: descriptor for col, descriptor, _ in get_quiz_stats()}
+    return [descriptor_map[x] for x in qqp.all_stats]
+
+
 def collections_each(qqp: QuizQuestionPossibilities) -> List[Any]:
-    collections_map = {
-        col: descriptor.collection for col, descriptor, _ in get_quiz_stats()
-    }
-    collections = [collections_map[x] for x in qqp.all_stats]
-    return collections
+    return [d.collection for d in descriptors_each(qqp)]
 
 
 def collections_index(qqp: QuizQuestionPossibilities) -> np.ndarray:

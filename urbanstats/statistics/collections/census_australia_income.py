@@ -1,5 +1,6 @@
 from urbanstats.games.quiz_question_metadata import (
     INCOME,
+    INCOME_WEIGHT_BY_COUNTRY,
     QuizQuestionDescriptor,
     QuizQuestionSkip,
 )
@@ -67,6 +68,7 @@ class CensusAustraliaIncomeIndividual(NationalCensusStatistics):
                     "individual_income_under_52k_australia": "higher % of low earners (individual income under A$52k)",
                     "individual_income_over_104k_australia": "higher % of high earners (individual income over A$104k)",
                 },
+                weight=INCOME_WEIGHT_BY_COUNTRY["Australia"],
             ),
             **QuizQuestionSkip.several("individual_income_52k_to_104k_australia"),
         }
@@ -141,6 +143,7 @@ class CensusAustraliaIncomeHousehold(NationalCensusStatistics):
                     "household_income_under_52k_australia": "higher % of low-income households (household income under A$52k)",
                     "household_income_over_104k_australia": "higher % of high-income households (household income over A$104k)",
                 },
+                weight=INCOME_WEIGHT_BY_COUNTRY["Australia"],
             ),
             **QuizQuestionSkip.several("household_income_52k_to_104k_australia"),
         }
