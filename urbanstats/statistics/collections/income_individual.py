@@ -1,6 +1,7 @@
 from urbanstats.acs.load import ACSDataEntity
 from urbanstats.games.quiz_question_metadata import (
     INCOME,
+    INCOME_WEIGHT_BY_COUNTRY,
     QuizQuestionDescriptor,
     QuizQuestionSkip,
 )
@@ -37,6 +38,7 @@ class IncomeIndividual(ACSStatisticsColection):
                     "individual_income_under_50k": "higher % of low earners (individual income under $50k)",
                     "individual_income_over_100k": "higher % of high earners (individual income over $100k)",
                 },
+                weight=INCOME_WEIGHT_BY_COUNTRY["USA"],
             ),
             **QuizQuestionSkip.several("individual_income_50k_to_100k"),
         }

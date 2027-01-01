@@ -4,6 +4,7 @@ from urbanstats.data.canada.canadian_da_data import CensusTables
 from urbanstats.games.quiz_question_metadata import (
     EDUCATION_LEVEL,
     INCOME,
+    INCOME_WEIGHT_BY_COUNTRY,
     POVERTY,
     QuizQuestionDescriptor,
     QuizQuestionSkip,
@@ -99,6 +100,7 @@ class CensusCanadaIncomeIndividual(CensusCanadaSimple):
                     "individual_income_under_50cad": "higher % of low earners (individual income under C$50k)",
                     "individual_income_above_100_cad": "higher % of high earners (individual income over C$100k)",
                 },
+                weight=INCOME_WEIGHT_BY_COUNTRY["Canada"],
             ),
             **QuizQuestionSkip.several("individual_income_50_to_100cad"),
         }
@@ -174,6 +176,7 @@ class CensusCanadaIncomeHousehold(CensusCanadaSimple):
                     "household_income_under_50cad": "higher % of low-income households (household income under C$50k)",
                     "household_income_above_100_cad": "higher % of high-income households (household income over C$100k)",
                 },
+                weight=INCOME_WEIGHT_BY_COUNTRY["Canada"],
             ),
             **QuizQuestionSkip.several("household_income_50_to_100cad"),
         }
