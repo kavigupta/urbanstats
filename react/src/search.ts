@@ -3,6 +3,7 @@ import * as idb from 'idb'
 import { AllUniverses, createStatsIndex } from './components/search-statistic'
 import type_to_priority from './data/type_to_priority'
 import { loadProtobuf } from './load_json'
+import { searchIndexLink } from './navigation/links'
 import { Universe } from './universe'
 import { DefaultMap } from './utils/DefaultMap'
 import { bitap, bitapPerformance, bitCount, Haystack, toNeedle, toSignature } from './utils/bitap'
@@ -265,7 +266,6 @@ export interface SearchParams {
 }
 
 export interface SearchIndexConfig {
-    cacheKey: string | undefined // Pre-specificed for performance reasons
     statsUniverse: Universe | AllUniverses | undefined
 }
 
@@ -457,11 +457,8 @@ export async function createIndex(config: SearchIndexConfig, reportStatus: Repor
 
     let index: NormalizedSearchIndex | undefined
     try {
-        if (config.cacheKey === undefined) {
-            throw new Error('No cache key specified')
-        }
-        // This runs in the search worker, so location is its content-hashed script url
-        const cacheKey = `${config.cacheKey},${location.href}`
+        // This runs in the search worker, so location is its script url, whose content hash covers searchIndexLink too
+        const cacheKey = location.href
 
         await reportStatus('Accessing search cache database...') // Checkpoint after since this can introduce artificial delay
         let checkpoint = performance.now()
@@ -510,7 +507,7 @@ export async function createIndex(config: SearchIndexConfig, reportStatus: Repor
     catch (error) {
         // This is going to fail during unit testing since we don't mock stuff
         console.warn('Getting cached search index failed', error)
-        index = await createIndexNoCache(status => reportStatus(`No cache key: ${status}`))
+        index = await createIndexNoCache(status => reportStatus(`Cache unavailable: ${status}`))
     }
 
     let modifiedIndex = index // Don't want to store this one back to the cache
@@ -535,7 +532,7 @@ function makeSearchFunction(searchIndex: NormalizedSearchIndex): (params: Search
 
 async function createIndexNoCache(reportStatus: ReportStatus): Promise<NormalizedSearchIndex> {
     await reportStatus('Loading search index from network...')
-    const rawIndex = await loadProtobuf('/index/pages_all.zst', 'SearchIndex')
+    const rawIndex = await loadProtobuf(searchIndexLink, 'SearchIndex')
     await reportStatus('Processing search index...')
     return processRawSearchIndex(rawIndex)
 }
@@ -553,29 +550,4 @@ function processRawSearchIndex(searchIndex: { elements: string[], metadata: ISea
     ))
     debugPerformance(`Took ${performance.now() - start}ms to process search index`)
     return result
-}
-
-export async function getIndexCacheKey(): Promise<string | undefined> {
-    try {
-        const start = performance.now()
-        const resources = ['/scripts/index.js', '/index/pages_all.zst']
-        const etags = await Promise.all(resources.map(async (resource) => {
-            const response = await fetch(resource, { method: 'HEAD' })
-            if (!response.ok) {
-                throw new Error(`${resource} is not OK`)
-            }
-            const etag = response.headers.get('etag')
-            if (etag === null) {
-                throw new Error(`${resource} does not have etag`)
-            }
-            return etag
-        }))
-
-        debugPerformance(`Took ${performance.now() - start} to get search cache key`)
-        return etags.join(',')
-    }
-    catch (error) {
-        console.warn('Getting search cache key failed', error)
-        return undefined
-    }
 }

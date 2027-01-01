@@ -219,17 +219,10 @@ urbanstatsFixture('california universe page', `${sanMarinoPage}&universe=Califor
     })
 
     test('initial loading indicator', async ({ page }, testInfo) => {
-        await page.route(url => url.pathname.includes('pages_all'), async (route) => {
-            // Without this request's etag, the worker skips the cache. The search index itself never arrives.
-            if (route.request().method() === 'HEAD') {
-                await route.abort()
-            }
-        })
-        // The page makes the HEAD request as it loads
-        await page.reload()
-        await waitForLoading(page)
+        // The search index never arrives
+        await page.route(url => url.pathname.includes('pages_all'), () => undefined)
         await searchField(page).fill('parkland by city')
-        await expect(page.locator('[data-test-id=search-load-dropdown]')).toHaveText('Building index: No cache key: Loading search index from network...')
+        await expect(page.locator('[data-test-id=search-load-dropdown]')).toHaveText('Building index: Cache miss: Loading search index from network...')
         // No spinner exists until the map mounts, which would pass the check below vacuously
         await expect(page.locator('.maplibregl-canvas-container')).toBeAttached()
         // The article map's spinner comes and goes with the shape request, and the reference has none

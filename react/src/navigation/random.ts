@@ -5,6 +5,8 @@ import { assert } from '../utils/defensive'
 import { SearchIndex } from '../utils/protos'
 import { isAllowedToBeShown } from '../utils/restricted-types'
 
+import { populationEstimatesLink, searchIndexLink } from './links'
+
 function universeIdx(universe: string): number {
     const idx = universes_ordered.indexOf(universe as typeof universes_ordered[number])
     assert(idx !== -1, `Unknown universe: ${universe}`)
@@ -17,8 +19,8 @@ function inUniverse(index: SearchIndex, idx: number, filterUniverseIdx: number):
 
 export async function byPopulation(universe: string | undefined): Promise<() => string> {
     const [index, populations] = await Promise.all([
-        loadProtobuf('/index/pages_all.zst', 'SearchIndex'),
-        loadJSON('/index/best_population_estimate.json') as Promise<number[]>,
+        loadProtobuf(searchIndexLink, 'SearchIndex'),
+        loadJSON(populationEstimatesLink) as Promise<number[]>,
     ])
     const filterUniverseIdx = universe !== undefined ? universeIdx(universe) : undefined
 
@@ -45,7 +47,7 @@ export async function byPopulation(universe: string | undefined): Promise<() => 
 }
 
 export async function uniform(universe: string | undefined): Promise<() => string> {
-    const index = (await loadProtobuf('/index/pages_all.zst', 'SearchIndex'))
+    const index = (await loadProtobuf(searchIndexLink, 'SearchIndex'))
     const filterUniverseIdx = universe !== undefined ? universeIdx(universe) : undefined
     const entries: number[] = []
     for (let i = 0; i < index.elements.length; i++) {

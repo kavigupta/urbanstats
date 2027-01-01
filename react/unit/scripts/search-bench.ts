@@ -11,7 +11,7 @@ import queries from './search-bench-queries.json'
 const rounds = 3
 
 async function main(): Promise<void> {
-    const search = await createIndex({ cacheKey: undefined, statsUniverse: 'allUniverses' }, () => Promise.resolve())
+    const search = await createIndex({ statsUniverse: 'allUniverses' }, () => Promise.resolve())
 
     const params = (pattern: string): Parameters<typeof search>[0] => ({
         unnormalizedPattern: pattern,

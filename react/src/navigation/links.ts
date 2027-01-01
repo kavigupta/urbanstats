@@ -1,4 +1,5 @@
 import validGeographies from '../data/mapper/used_geographies'
+import search_index_hash from '../data/search_index_hash'
 import type_ordering_idx from '../data/type_ordering_idx'
 import { loadProtobuf } from '../load_json'
 import { sanitize } from '../utils/paths'
@@ -62,6 +63,11 @@ export function dataLink(longname: string): Promise<string> {
 export function indexLink(universe: string, typ: string): string {
     return `/index/${universe}/${encodeURIComponent(typ)}.gz`
 }
+
+export const searchIndexLink = `/index/pages_all.zst?v=${search_index_hash}`
+
+// Entries line up with the search index's, so the two have to be from the same build
+export const populationEstimatesLink = `/index/best_population_estimate.json?v=${search_index_hash}`
 
 export function orderingLink(type: string, idx: number): string {
     return `/order/${encodeURIComponent(type)}_${idx}.gz`
