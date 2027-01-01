@@ -10,7 +10,7 @@ from urbanstats.universe.universe_constants import (
 
 # universes that are assigned by default to articles. An article's default universe is the most specific universe that
 # lies in the default_universes list.
-default_universes = ["world", "USA", "Canada"]
+default_universes = ["world", "USA", "Canada", "Australia"]
 
 
 def get_universe_name_for_state(state):

@@ -1,5 +1,6 @@
 export default [
     "world",
     "USA",
-    "Canada"
+    "Canada",
+    "Australia"
 ] as const
